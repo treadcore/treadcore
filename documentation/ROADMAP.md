@@ -1569,6 +1569,9 @@ cause, goal and step, hypothesis, proof (with the seeds a census needs,
     expanded as read. On boburner: M0083 expanded plays as itself (24 of
     24), parity 1.92e-6, 1.37 times a generation. Next: Paul's range for
     the temperatures (D4), then the two-week trial on boburner (T1).
+111. G17's deposit within reach. (20 December; LR 171, CI-119.) 16 tiles
+    from the port, not 28: the guard held 21 candidates with `ore_reach`
+    20 on it. Next: whether a scenario should pin a tuned reach at all.
 
 ## Sequencing
 

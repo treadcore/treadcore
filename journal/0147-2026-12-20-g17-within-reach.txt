@@ -1,0 +1,23 @@
+Newsgroups: treadcore.dev
+From: Paul Richeson <paul@treadcore.org>
+Date: Sun, 20 Dec 2026 18:30:00 +0000
+Subject: [JOURNAL 0147] G17's deposit within reach
+Message-ID: <0147.20261220@treadcore.org>
+In-Reply-To: <0146.20261204@treadcore.org>
+Organization: treadcore.org
+Keywords: gauntlet, G17, ore_reach, guard, census
+
+## Abstract
+
+orrery read every census since 26 October for the scalars that win when
+moved. One wins on today's brain: ore_reach 40 -> 20, +0.60 a seat over
+99,414 seeds. The guard had held all 21 candidates carrying it on G17,
+whose deposit sat 28 tiles from the tank's base. The deposit is now 16
+tiles away. G17 at ore_reach 20 is 100% (75.5% before), and every other
+file is unchanged.
+
+## Session
+
+scenarios/gauntlet/g17-the-chain-to-the-city.toml. LR 171, CI-119,
+CHANGELOG, ROADMAP 111, this entry. The analysis is orrery's
+docs/scalars-lab-report.md (tools/report/scalars.py).

@@ -34,9 +34,13 @@ heading = "any"
 seat = 1
 at = "centre"
 offset = [20, 60]
+# The deposit 16 tiles from the port, not 28 (LR 171, 20 November). A tank runs ore only from a deposit
+# within `ore_reach` of its base, the port here; at 28 tiles the file read the reach and not the chain, and
+# held every candidate with `ore_reach` 20, which the census reads +0.60 a seat on the fleet's thirteen maps.
+# Between the tank and the smelter, the chain runs as before: ore west to the smelter, shells west to the port.
 [[deposit]]
 at = "centre"
-offset = [8, 0]
+offset = [-4, 0]
 stock = 40
 [[structure]]
 kind = "smelter"

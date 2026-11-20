@@ -10593,3 +10593,26 @@ The forward pass had already been held to attend.py off the card (random genes w
 
 **Decided the same afternoon** (Paul, 4 December, D4: "1 to 16, start 4 (Recommended)"; T1: "Start now (Recommended)"). The heads' temperatures start at 4 (`ATTEND_T0`) and breeding holds them to 1..16 (`ATTEND_T_MIN`, `ATTEND_T_MAX`): at 1 a head attends almost evenly, at 16 almost only to its best token. The trial's island is boburner, set in orrery's planner (`crucible.attend`, A7); calber and whitewolf go on with NEAR.
 
+## 171. G17's deposit within a tank's reach of ore: the file tests the chain, not the reach, 20 November
+
+Paul, on orrery's page of the scalars that win: "Love it. Implement your suggestions." The first suggestion was to move G17's deposit within 20 tiles of the port (orrery, `docs/scalars-lab-report.md`).
+
+**Why.** On today's defaults (81e0df3) `ore_reach` 40 → 20 reads **+0.60 ± 0.03 a seat** over 99,414 seeds of the fleet's census, and +0.43 ± 0.03 a halving with the other dials fitted out of four-dial trials (z 17). No other scalar of the brain reads over 0.25 a seat. From 16 to 20 November orrery's guard held all 21 candidates that carried it, each on one file: G17 at 77% against its floor of 95%. A tank runs ore only from a deposit within `ore_reach` of its base (`commander.rs`, the ore run). G17's base is the port at [-20, 0], and its deposit was at [8, 0], 28 tiles away. The file was written to test the chain of ore, shells and convoys (section 130). At 28 tiles it also tested how far a tank will drive for ore, a number the census tunes.
+
+**The rule, written first.** The rules with `ore_reach` 20 and with 40 pass G17 in 95% or more of 200 runs. Every other gauntlet file reads the same as before, run for run.
+
+**What changed.** The deposit is at [-4, 0]: 16 tiles from the port, between the tank and the smelter. Ore still goes west to the smelter and shells west to the port. The floor stays 0.95. Nothing else changed.
+
+**Proved.** 200 runs a reading, seeds from 9,500,000, the rules alone (`GAUNTLET_BRAINS=scripted`, the dials by `GAUNTLET_WEIGHTS`):
+
+| `ore_reach` | G17 before | G17 after | G13 after | G14 after |
+|---|---|---|---|---|
+| 40 (today) | 100.0% | 100.0% | 100.0% | 100.0% |
+| 20 | 75.5% ± 3.0 | **100.0%** | 100.0% | 100.0% |
+| 12.77 | — | 70.0% ± 3.2 | 2.0% ± 1.0 | 3.0% ± 1.2 |
+
+Every other file is identical, run for run, at 20 and at 40. treadcore-brain: 178 passed.
+
+**Still open.** Under about 15 tiles G13 and G14 collapse, so the census's reads at 10 to 14 (+0.59) cannot pass the guard. 20 is the value to send. The training course `13-g17-with-an-enemy` keeps the old geometry. The nets' gauntlet (`make gauntlet`) reads G17 anew from today.
+
+**On main, 20 December.** The change waited on the branch `g17-reach` for a month. Since 16 December the guard had again held every candidate with `ore_reach` 20 that passed its reads and its families, on G17 and on G37. On 4472cea with the deposit moved, the rules pass G17 in 200 of 200 runs at `ore_reach` 40 and at 20; treadcore-brain: 206 passed. G37 is not touched: candidates that also shorten the reach at which a base's call is answered (`answer_base` × `ping_defend_reach`, 22 tiles today, about 6 in theirs) still fail it, at 2%.
