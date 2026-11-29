@@ -106,11 +106,11 @@ weights! {
     Threat "w_threat" 0.6, "target: menacing a teammate or the base";
     BaseR "base_r" 4.48349, "target: the base's reach for w_threat, tiles";
     Stick "w_stick" 0.322391, "target: the one already chosen";
-    Shooter "w_shooter" 2.0, "target: the tank that last shot at this one, for ten seconds (LR 142, the gauntlet's G20)";
+    Shooter "w_shooter" 1.29455, "target: the tank that last shot at this one, for ten seconds (LR 142, the gauntlet's G20)";
     FocusBlend "focus_blend" 0.25, "target (LR 117): 0 the near tank in range, 1 the wounded one a teammate is on; 0.5 both as before (each side's terms doubled toward its end)";
     // Tactics: the engagement and assignment.
     OddsR "odds_r" 14.0, "odds: tanks this near the fight count, tiles";
-    PillboxWorth "pillbox_worth" 0.7, "odds: a hostile pillbox as a share of a tank";
+    PillboxWorth "pillbox_worth" 1.4, "odds: a hostile pillbox as a share of a tank";
     StrikeWorth "strike_worth" 0.506675, "odds: a hostile strike drone as a share of a tank";
     EngageOdds "engage_odds" 0.353899, "odds: below these, with help coming, mass";
     PressOdds "press_odds" 1.33767, "odds: above these, close in";
@@ -121,7 +121,7 @@ weights! {
     Exposure "w_exposure" 0.605073, "stand: cost per gun covering a firing point";
     Flank "w_flank" 0.3, "stand: cost of leaving the flank's bearing";
     Kite "kite" 1.0, "kite: on (1) or off (0) (rounded)";
-    KiteMargin "kite_margin" 0.894871, "kite: the waiting ring past the target's reach, tiles";
+    KiteMargin "kite_margin" 0.86037, "kite: the waiting ring past the target's reach, tiles";
     KiteIn "kite_in" 1.125, "kite: the ring a step in ends on, tiles";
     KiteInAlone "kite_in_alone" 6.0, "kite: the ring a step in ends on with no friend inside `odds_r` of the target, tiles: alone, a shallow step in fires from near the target's reach and is out again before its gun is loaded; with friends, the step in closes (LR 145, the gauntlet's G21 and G22; Paul: \"kite and dance, unless we have backup\")";
     KiteTurn "kite_turn" 0.8, "kite: seconds a step in takes beyond the drive";
@@ -274,7 +274,7 @@ weights! {
     EscortDistance "escort_distance" 4.0, "wingman: the station behind the leader, tiles";
     WingLeash "wing_leash" 5.0, "wingman: nothing takes it further than this from its leader, tiles";
     WingGreed "wing_greed" 31.8307, "wingman: a pillbox or depot this near the leader is worth taking, tiles";
-    WingThreat "wing_threat" 10.0, "wingman: anything hostile this near the leader is its first job, tiles";
+    WingThreat "wing_threat" 20.0, "wingman: anything hostile this near the leader is its first job, tiles";
     WingAhead "wing_ahead" 16.0, "wingman: it hits what is ahead of the leader within this, tiles";
     WingStance "wing_stance" 0.0, "wingman: where its station is (choice: shadow | flank | screen): shadow behind the leader as built; flank off its side, each wingman its own side; screen ahead of it";
     Breach "w_breach" 0.0, "intrusion (LR 153; Paul, 6 November: \"amend the brainz coding to consider intrusion given its weights (and maybe temperment of bio)\"): a tank storming a base whose way in is shut, or longer than this many times the straight line, shells the first wall on that line (a mortar's splash brings a wall down) and goes through; 0 never, the brain as it was; the press temper scales it, as it scales press_odds";
