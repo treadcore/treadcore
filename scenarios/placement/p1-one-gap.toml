@@ -1,0 +1,78 @@
+# The placement oracle's first file (2 December; LAB-REPORT-DEPLOYABLES 5.2b, phase D4a; Paul: "verify
+# that we thought about creating a system where the placement of the pillbox and its upgrades can be
+# optimized"). A wall across the field with one gap two tiles wide, 16 tiles in front of home. Four
+# attackers beyond it come for seat 0's tank, parked at home with no brain, so what the pillbox does is
+# its own (four attackers; `play_out`, because the bait's death ended the match and capped every site at what it did by then). The planner places the pillbox; `make placement` plays it on every site to find the best.
+name = "P1 one gap: the gun where they all come through"
+players = 5
+teams = [0, 1, 1, 1, 1]
+seconds = 90
+play_out = true
+# A depot of seat 0 beside home (since the fourth run): a pillbox within PILLBOX_SUPPLY_REACH of
+# it is fed, as a base's are; unfed, 8 shells made one tank finished the ceiling of every site.
+pillboxes = false
+depots = false
+[[terrain]]
+near = "centre"
+kind = "grass"
+x = [-40, 40]
+y = [-40, 40]
+[[terrain]]
+near = "centre"
+kind = "wall"
+x = [-40, -1]
+y = [-6, -6]
+[[terrain]]
+near = "centre"
+kind = "wall"
+x = [2, 40]
+y = [-6, -6]
+[[tank]]
+seat = 0
+at = "centre"
+offset = [0, 10]
+[[tank]]
+seat = 1
+at = "centre"
+offset = [-20, -28]
+heading = "any"
+reload = [0, 2]
+[[tank]]
+seat = 2
+at = "centre"
+offset = [22, -28]
+heading = "any"
+reload = [0, 2]
+[[tank]]
+seat = 3
+at = "centre"
+offset = [-8, -34]
+heading = "any"
+reload = [0, 2]
+[[tank]]
+seat = 4
+at = "centre"
+offset = [10, -34]
+heading = "any"
+reload = [0, 2]
+[[depot]]
+near = "seat:0"
+at = "seat:0"
+offset = [0, 2]
+owner = 0
+[[pillbox]]
+near = "seat:0"
+owner = 0
+planner = { threats = ["seat:1", "seat:2", "seat:3", "seat:4"] }
+[[brain]]
+seat = 1
+kind = "commander"
+[[brain]]
+seat = 2
+kind = "commander"
+[[brain]]
+seat = 3
+kind = "commander"
+[[brain]]
+seat = 4
+kind = "commander"

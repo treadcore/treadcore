@@ -953,6 +953,94 @@ mod harness {
         gauntlet_of(&who, out, "gauntlet.tsv", threads);
     }
 
+    /// `PLACEMENT=1` (LAB-REPORT-DEPLOYABLES 5.2b, phase D4a): the placement oracle. For each file in
+    /// `scenarios/placement/`, the planner's pillboxes as placed, on `PLACEMENT_RUNS` seeds (20) from
+    /// 9,600,000, their worth in kill-equivalents (`scenario::worth`) together; then, for each
+    /// planner's pillbox in turn with the others held where the planner put them, the same seeds with
+    /// it on every candidate on a `PLACEMENT_GRID` (2) tile grid, and on the planner's own site. The
+    /// best measured is the optimum; regret = (optimum - planner) / optimum; the planner's rank among
+    /// the sites measured; and whether the optimum is within 1.5 tiles of the planner's top three.
+    /// Written to `OUT/placement.tsv`, and every site measured, with the planner's terms for it, to
+    /// `OUT/placement-sites.tsv` (`scripts/fit-siting.py` reads it). `PLACEMENT_FILES` picks files;
+    /// orrery runs it as the harness kind `placement` (`fleet-queue.py DIR new placement`).
+    fn placement(out: &std::path::Path, threads: usize) {
+        use crate::scenario::{run_seeded, worth, SITE_OVERRIDE};
+        let dir = crate::scenario::find("scenarios/placement");
+        let mut files: Vec<_> = std::fs::read_dir(&dir).expect("scenarios/placement/").filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().map(|x| x == "toml").unwrap_or(false)).collect();
+        files.sort();
+        // `PLACEMENT_FILES=p1,p3`: only the files whose names begin so (a fleet job a file).
+        let only = std::env::var("PLACEMENT_FILES").unwrap_or_default();
+        let only: Vec<&str> = only.split(',').map(str::trim).filter(|x| !x.is_empty()).collect();
+        files.retain(|f| only.is_empty() || only.iter().any(|o| f.file_name().map(|n| n.to_string_lossy().starts_with(o)).unwrap_or(false)));
+        let runs: u64 = env("PLACEMENT_RUNS", 20);
+        let grid: i32 = env("PLACEMENT_GRID", 2);
+        let seeds: Vec<u64> = (9_600_000..9_600_000 + runs).collect();
+        let stat = |v: &[f64]| {
+            let n = v.len().max(1) as f64;
+            let m = v.iter().sum::<f64>() / n;
+            let var = v.iter().map(|x| (x - m) * (x - m)).sum::<f64>() / (n - 1.0).max(1.0);
+            (m, (var / n).sqrt())
+        };
+        let mut every = format!("file\tpillbox\tx\ty\tplanned\tvalue\tworth\tse\t{}\n", crate::siting::TERMS.join("\t"));
+        let mut tsv = String::from("file\tpillbox\tplanned_x\tplanned_y\tplanned\tplanned_se\tbest_x\tbest_y\tbest\tbest_se\tregret\tplanned_rank\tbest_in_top3\tsites\n");
+        for f in &files {
+            // Read as a scenario: a placement file has no net to train, which a Course asks for.
+            let doc = &crate::scenario::parse(&std::fs::read_to_string(f).unwrap()).unwrap_or_else(|e| panic!("{}: {}", f.display(), e));
+            let name = &f.file_stem().unwrap().to_string_lossy().to_string();
+            let started = std::time::Instant::now();
+            let total = |over: &Vec<Option<V2>>| -> Vec<f64> {
+                spread(seeds.len(), threads, &|i| {
+                    SITE_OVERRIDE.with(|o| *o.borrow_mut() = over.clone());
+                    let (o, _) = run_seeded(doc, Some(seeds[i])).unwrap_or_else(|e| panic!("{}: {}", name, e));
+                    SITE_OVERRIDE.with(|o| o.borrow_mut().clear());
+                    (0..o.pillbox_damage.len()).map(|k| worth(&o, k)).sum::<f64>()
+                })
+            };
+            let (o0, _) = run_seeded(doc, Some(seeds[0])).unwrap_or_else(|e| panic!("{}: {}", name, e));
+            if o0.sites.is_empty() {
+                println!("placement: {} has no planner's pillbox", name);
+                continue;
+            }
+            let planned: Vec<Option<V2>> = (0..o0.pillbox_damage.len()).map(|k| o0.sites.iter().find(|s| s.pillbox == k).map(|s| s.planned)).collect();
+            let (pm, pse) = stat(&total(&planned));
+            for s in &o0.sites {
+                let mut sites: Vec<V2> = vec![s.planned];
+                sites.extend(s.ranked.iter().map(|r| r.0).filter(|p| {
+                    let (x, y) = p.tile();
+                    x.rem_euclid(grid) == 0 && y.rem_euclid(grid) == 0 && p.dist(s.planned) > 0.5
+                }));
+                let measured: Vec<(V2, f64, f64)> = sites
+                    .iter()
+                    .map(|at| {
+                        let mut over = planned.clone();
+                        over[s.pillbox] = Some(*at);
+                        let (m, se) = stat(&total(&over));
+                        (*at, m, se)
+                    })
+                    .collect();
+                for (at, m, se) in &measured {
+                    if let Some(i) = s.ranked.iter().position(|r| r.0 == *at) {
+                        let t = s.terms[i].iter().map(|x| format!("{:.5}", x)).collect::<Vec<_>>().join("\t");
+                        every += &format!("{}\t{}\t{:.1}\t{:.1}\t{}\t{:.5}\t{:.4}\t{:.4}\t{}\n", name, s.pillbox, at.x, at.y, (*at == s.planned) as u8, s.ranked[i].1, m, se, t);
+                    }
+                }
+                let best = measured.iter().fold(measured[0], |b, x| if x.1 > b.1 { *x } else { b });
+                let rank = 1 + measured.iter().filter(|x| x.1 > pm).count();
+                let top3 = s.ranked.iter().take(3).any(|r| r.0.dist(best.0) <= 1.5);
+                let regret = if best.1 > 0.0 { ((best.1 - pm) / best.1).max(0.0) } else { 0.0 };
+                println!(
+                    "placement: {:<34} pillbox {}  planner ({:.1},{:.1}) {:.2} +/- {:.2}  optimum ({:.1},{:.1}) {:.2} +/- {:.2}  regret {:.2}  rank {} of {}  optimum in top 3: {}  ({:.0} s)",
+                    name, s.pillbox, s.planned.x, s.planned.y, pm, pse, best.0.x, best.0.y, best.1, best.2, regret, rank, measured.len(), top3, started.elapsed().as_secs_f32()
+                );
+                tsv += &format!("{}\t{}\t{:.1}\t{:.1}\t{:.4}\t{:.4}\t{:.1}\t{:.1}\t{:.4}\t{:.4}\t{:.4}\t{}\t{}\t{}\n", name, s.pillbox, s.planned.x, s.planned.y, pm, pse, best.0.x, best.0.y, best.1, best.2, regret, rank, top3, measured.len());
+            }
+        }
+        std::fs::create_dir_all(out).ok();
+        std::fs::write(out.join("placement.tsv"), tsv).unwrap();
+        std::fs::write(out.join("placement-sites.tsv"), every).unwrap();
+        println!("placement: written {}", out.join("placement.tsv").display());
+    }
+
     /// The rules with a candidate's dials (LR 143): `GAUNTLET_WEIGHTS=file`, a weights file as the
     /// census reads one, given to the learner's commander as its `weights` table, so the gauntlet reads
     /// the rules a promotion would make. Without it, the doc as it was.
@@ -1715,6 +1803,10 @@ mod harness {
         }
         if !std::env::var("GAUNTLET").unwrap_or_default().is_empty() {
             gauntlet(&std::path::PathBuf::from(env("OUT", "build/train".to_string())), threads);
+            return;
+        }
+        if !std::env::var("PLACEMENT").unwrap_or_default().is_empty() {
+            placement(&std::path::PathBuf::from(env("OUT", "build/train".to_string())), threads);
             return;
         }
         if std::env::var("PROBE").map(|p| p == "sim").unwrap_or(false) {

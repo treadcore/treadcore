@@ -245,9 +245,40 @@ impl Recording {
     }
 }
 
+/// A pillbox placed by the planner (`[[pillbox]] planner`): its index among the placed ones,
+/// its home, the planner's pick, and every candidate with its worth, best first (the oracle's list).
+#[derive(Clone, Debug)]
+pub struct SiteRecord {
+    pub pillbox: usize,
+    pub home: V2,
+    pub planned: V2,
+    /// Where it stood: the planner's pick, or the oracle's site.
+    pub at: V2,
+    pub ranked: Vec<(V2, f32)>,
+    /// The planner's terms for each of `ranked` (`siting::TERMS`), for the weights' fit.
+    pub terms: Vec<[f32; 5]>,
+}
+
+thread_local! {
+    /// The placement oracle's sites on this thread: for placed pillbox k, Some(site) puts a planner's
+    /// pillbox there in place of the planner's pick.
+    pub static SITE_OVERRIDE: std::cell::RefCell<Vec<Option<V2>>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// A placed pillbox's worth in kill-equivalents (LAB-REPORT-DEPLOYABLES 5.2): the damage it did as
+/// a share of a tank's armour. A kill is a tank's armour of it, so it is counted once (the first
+/// form added the kill as well, and a finished tank read 2.05); `pillbox_kills` keeps the count.
+pub fn worth(out: &Outcome, k: usize) -> f64 {
+    out.pillbox_damage.get(k).copied().unwrap_or(0.0) as f64 / TANK_ARMOR as f64
+}
+
 /// What a run saw, for the checks and the trace.
 #[derive(Debug, Default)]
 pub struct Outcome {
+    /// Each placed pillbox: the tanks it finished (its shot and the tank's end in one tick).
+    pub pillbox_kills: Vec<u32>,
+    /// The planner's pillboxes, as placed.
+    pub sites: Vec<SiteRecord>,
     /// Each seat's tank: where it started and ended, its shells then
     /// and now, and the hits it took (by whom).
     pub start: BTreeMap<PlayerId, (V2, u16)>,
@@ -554,6 +585,7 @@ fn run_inner(doc: &Doc, seed: Option<u64>, net: Option<&crate::net::Net>, make: 
             w.structures.push(Structure { id: pid, kind: StructureKind::Power, pos: pad, owner, health: STRUCTURE_HEALTH, capture: 0, capturer: None, powered: false, ore: 0, shells: 0, oil: 0 });
         }
     }
+    let mut sites: Vec<SiteRecord> = Vec::new();
     for (k, p) in list("pillbox").iter().enumerate() {
         // As the hand-written tests place one: `away` tiles from the
         // anchor toward the map's centre, on open ground it can reach.
@@ -564,11 +596,35 @@ fn run_inner(doc: &Doc, seed: Option<u64>, net: Option<&crate::net::Net>, make: 
             None => (w.map.center() - home).norm(),
         };
         let mut at = Map::tile_centre(home + toward.scale(num(p, "away", 20.0) as f32));
+        // `exact = [dx, dy]`: at the anchor and that offset, as it is (the placement oracle's sites).
+        let exact = p.contains_key("exact");
+        if exact {
+            at = Map::tile_centre(home + offset(p.get("exact"))?);
+        }
+        // `planner = { threats = ["seat:1", ...] }`: where siting.rs's planner puts it, home its
+        // anchor, given the placed pillboxes of its owner before it (LAB-REPORT-DEPLOYABLES 5.2b).
+        // The oracle replaces it by a site of its own (`SITE_OVERRIDE`).
+        let mut planned = false;
+        if let Some(Value::Table(pl)) = p.get("planner") {
+            let owner = p.get("owner").and_then(Value::num).map(|o| o as PlayerId);
+            let threats = match pl.get("threats") {
+                Some(Value::List(v)) => v.iter().map(|a| place(&w, &depots, &pillboxes, a.str().ok_or("planner threats: anchors")?, None)).collect::<Result<Vec<_>, _>>()?,
+                _ => return Err(format!("pillbox {}: planner = {{ threats = [anchors] }}", k)),
+            };
+            let ours: Vec<V2> = w.pillboxes.iter().filter(|b| owner.is_some() && b.owner == owner).map(|b| b.pos).collect();
+            let g = crate::siting::Ground::read(&w.map, home, &threats, &crate::siting::SiteWeights::DEFAULT);
+            let ranked = crate::siting::ranked(&w.map, &g, &ours, &crate::siting::SiteWeights::DEFAULT);
+            let terms = ranked.iter().map(|r| crate::siting::terms(&w.map, &g, r.0, &ours, &crate::siting::SiteWeights::DEFAULT)).collect();
+            let chosen = SITE_OVERRIDE.with(|o| o.borrow().get(k).copied().flatten());
+            at = chosen.or(ranked.first().map(|r| r.0)).ok_or(format!("pillbox {}: the planner found no site", k))?;
+            sites.push(SiteRecord { pillbox: k, home, planned: ranked.first().map(|r| r.0).unwrap_or(at), at, ranked, terms });
+            planned = true;
+        }
         // An anchor at sea (naval's starts are landing craft) has no land route to anywhere; the
         // pillbox stands on the first open ground toward the centre, where the craft will land (LR 137).
         let afloat = w.tanks.iter().any(|t| t.boat && t.pos.dist(home) < 0.5);
         let mut tries = 0;
-        while !w.map.at(at).passable() || (!afloat && w.map.route(home, at).is_empty()) {
+        while !exact && !planned && (!w.map.at(at).passable() || (!afloat && w.map.route(home, at).is_empty())) {
             at = Map::tile_centre(at + toward);
             tries += 1;
             if tries > 200 {
@@ -738,7 +794,7 @@ fn run_inner(doc: &Doc, seed: Option<u64>, net: Option<&crate::net::Net>, make: 
         };
         brains.push((seat, brain));
     }
-    let mut out = Outcome { pillbox_damage: vec![0.0; pillboxes.len()], pillbox_struck: vec![0.0; pillboxes.len()], pillbox_owned: vec![BTreeMap::new(); pillboxes.len()], depot_owned: vec![BTreeMap::new(); depots.len()], ..Default::default() };
+    let mut out = Outcome { pillbox_kills: vec![0; pillboxes.len()], sites, pillbox_damage: vec![0.0; pillboxes.len()], pillbox_struck: vec![0.0; pillboxes.len()], pillbox_owned: vec![BTreeMap::new(); pillboxes.len()], depot_owned: vec![BTreeMap::new(); depots.len()], ..Default::default() };
     for t in &w.tanks {
         out.start.insert(t.owner, (t.pos, t.shells));
         out.armor.insert(t.owner, (t.armor, t.armor));
@@ -822,6 +878,20 @@ fn run_inner(doc: &Doc, seed: Option<u64>, net: Option<&crate::net::Net>, make: 
                 }
             }
         }
+        // A tank finished by a placed pillbox: the pillbox fired on it in the tick it ended.
+        for e in &w.events {
+            if let Event::TankDestroyed { tank, .. } = e {
+                for f in &w.events {
+                    if let Event::PillboxFired { pillbox, tank: t, .. } = f {
+                        if t == tank {
+                            if let Some(k) = pillboxes.iter().position(|p| p == pillbox) {
+                                out.pillbox_kills[k] += 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
         for e in &w.events {
             match e {
                 Event::TankDamaged { tank, by, damage, .. } => {
@@ -900,7 +970,16 @@ fn run_inner(doc: &Doc, seed: Option<u64>, net: Option<&crate::net::Net>, make: 
                 out.depot_owned[k].entry(o).or_insert(w.tick);
             }
         }
-        if w.over {
+        // `play_out = true`: the file's seconds are played to the end even when the world calls the
+        // match over (the placement files: the bait dead, the attackers go on at the pillbox).
+        if w.over && out.over.is_none() && doc.top.get("play_out") == Some(&Value::Bool(true)) {
+            out.over = Some(w.tick as f64 / TICK_HZ as f64);
+            out.trace.push(format!("{:>5.1} s  the match is over; played out", w.tick as f64 / TICK_HZ as f64));
+        }
+        // The world stands still once over; a played-out run asks it to go on, a tick at a time.
+        if w.over && doc.top.get("play_out") == Some(&Value::Bool(true)) {
+            w.over = false;
+        } else if w.over && doc.top.get("play_out") != Some(&Value::Bool(true)) {
             out.over = Some(w.tick as f64 / TICK_HZ as f64);
             out.seconds = w.tick as f64 / TICK_HZ as f64;
             out.trace.push(format!("{:>5.1} s  the match is over", w.tick as f64 / TICK_HZ as f64));
@@ -1116,6 +1195,14 @@ fn check(expect: &BTreeMap<String, Value>, out: &Outcome) -> Result<Vec<String>,
                 let d = out.pillbox_damage.get(k).copied().unwrap_or(0.0) as f64;
                 if let Some(m) = field(t, "max").filter(|m| d > *m) {
                     failed.push(format!("pillbox {} did {} damage, at most {} expected", k, d, m));
+                }
+            }
+            // `placed_worth = { at_least = 1.2 }`: the placed pillboxes' kill-equivalents together
+            // (`worth`), the placement files' measure (LAB-REPORT-DEPLOYABLES 5.2).
+            "placed_worth" => {
+                let n: f64 = (0..out.pillbox_damage.len()).map(|k| worth(out, k)).sum();
+                if let Some(m) = field(t, "at_least").filter(|m| n < *m) {
+                    failed.push(format!("the placed pillboxes were worth {:.2} kills, at least {} expected", n, m));
                 }
             }
             // `alive = { seat = 0 }`, `dead = { seat = 1 }`: the tank's

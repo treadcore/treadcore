@@ -583,3 +583,76 @@ git push                                 # only when Paul asks
   push, then start D4", and the Fleet Commander tank. Added 4.8b (the
   commander's turret, its hitch, braced mode, its price, G44, phase D6).
   Closed questions 3 and 4. D0 committed and pushed. D4 next.
+- **2 Dec 2026, D4a begun: the rule before the run.** D4 is split. **D4a**
+  adds the planner (`siting.rs`), placement files P1 to P3
+  (`scenarios/placement/`) and the oracle (`PLACEMENT=1`). It changes no
+  bot's behaviour and no default, so it needs no census. **D4b** has the
+  rules brain place with the planner (on by default, census and families),
+  and adds G34 to G36 as brain gauntlets. The measure is
+  **kill-equivalents**, kills + damage / 100, because a lone pillbox
+  (15 a shot, 2 s reload, 8 tiles, against 100 armour and a 10-tile gun)
+  seldom finishes a tank by itself. *D4a is confirmed if* the planner's
+  regret against the oracle is ≤ 0.25 on each of P1 to P3, and the
+  optimum is within 1.5 tiles of the planner's top 3 on at least two of
+  them. *If not,* the planner's weights (`SiteWeights`) are moved, and the
+  oracle's table says which way, before D4b begins.
+- **2 Dec 2026, D4a, first oracle run (20 seeds a site): not confirmed.**
+  P1 regret 0.00 (the planner's site is the optimum, rank 1 of 140). P3
+  regret 0.15 (optimum in the top 3). P2 regret 0.50 and 0.64: the planner
+  bunched both pillboxes 3 tiles apart between the gaps, and its second
+  site ranked 127 of 132. The two together were worth 0.78, while the
+  oracle's best placement for the first was worth 1.55 and for the second
+  2.17. Reading: a tank's gun reaches 10 tiles and a pillbox's 8, so from
+  the gaps an attacker shoots the middle sites without being shot, and the
+  planner did not count that. Also, most sites read ± 0.00: the seeds
+  played the same match. Changed:
+  - `SiteWeights::exposure` (1.0), attackers' ground between 8 and 10
+    tiles with a clear line and covered by none of ours, subtracted;
+  - the attackers in P1 to P3 start on a heading and reload drawn by the
+    seed.
+
+  Rerun against the same rule.
+- **2 Dec 2026, D4a, second oracle run: not confirmed.** P1 regret 0.00
+  and P2 0.05 and 0.05 (exposure ended the bunching: the pair went from
+  0.78 to 2.05). P3 regret 0.45: same site, but with the attackers' drawn
+  starts it reads 1.13 ± 0.23 against the oracle's 2.05 ± 0.00
+  two tiles north. The optimum is in the top 3 on P1 only. Reading: **the
+  measure saturates.** Two attackers make 2.05 (both killed) the ceiling,
+  and many sites reach it, so ties hide the ranking. Changed:
+  - every file sends four attackers;
+  - the oracle writes every site it measures, with the planner's terms
+    for it (`placement-sites.tsv`);
+  - `scripts/fit-siting.py` fits `SiteWeights` to that table by least
+    mean regret.
+
+  Paul: "continue. implement. assume my agreement."
+- **2 Dec 2026, D4a, third oracle run (four attackers): the measure was
+  wrong, not the planner.** The table is bimodal: sites read 0 or exactly
+  2.05. A trace of P1 showed why. The bait, seat 0's only tank, dies at
+  about 43 s, its side is gone, and the world ends the match with the
+  pillbox still standing. Every site was capped at what it did before the
+  bait died. And 2.05 was one tank finished, counted twice: 105 damage as
+  1.05 plus the kill as 1. Changed (harness only, not the game):
+  - `play_out = true` in a scenario plays its seconds to the end, and the
+    runner asks the world on, a tick at a time, after it calls the match
+    over;
+  - `worth` is damage ÷ a tank's armour, so a kill is counted once, and
+    `pillbox_kills` keeps the count of kills.
+
+  The brain's 183 tests pass. Run three's regrets (P1 0.00, P2 0.09 and
+  0.09, P3 0.14) are void, read on the wrong measure. Rerun.
+- **2 Dec 2026, D4a, fourth oracle run (played out): a second cap, the
+  magazine.** P1 0.00, P2 0.12 and 0.16, P3 0.27; 194 of P2's sites read
+  exactly 1.05, one tank finished. A pillbox holds 8 shells and 7 hits
+  finish a tank, and with no depot it is left with one shell regrown every
+  10 s. That is the transcript's magazine depth, and D5's reason to exist.
+  The fit (feed 0.4, exposure 0.5) cut mean regret from 0.138 to 0.078,
+  but only on P3, and P3 left out of the fit read 0.271. So it is not
+  taken. Changed:
+  - each file has a depot of seat 0 beside home;
+  - `feed` is the game's rule: 1 within `PILLBOX_SUPPLY_REACH` (12) of
+    home, else 0.
+
+  A quick check (2 seeds, a 6-tile grid) reads from 0.2 to 2.85, with no
+  ceiling, and the planner spreads P2's pair on its own. The full run is
+  next.

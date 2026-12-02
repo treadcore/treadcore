@@ -1,0 +1,269 @@
+//! Siting (LAB-REPORT-DEPLOYABLES 5.2 and 5.2b; phase D4a): where a
+//! pillbox does the most, as a tower-defense player places a tower.
+//!
+//! The ground an attacker drives over is read once: each threat's route
+//! to home, sampled every half tile. A site is worth the samples its gun
+//! reaches with a clear line, those already held by one of ours counted
+//! at a share (`overlap`), and the samples where attackers stop to shoot
+//! (a direct shot's range from home) counted more (`dwell`); plus a
+//! little for a friend in reach, a clear ring and nearness to home.
+//!
+//! `plan` is the quick answer (5.2b, level 1): greedy, the best site,
+//! then the best given that one, to the budget. It is checked by the
+//! oracle (`make placement`, learn.rs), which plays a pillbox on every
+//! candidate and measures what it does; the weights here are the dials
+//! that close the gap between the two. They are constants until the
+//! brain places with them (D4b), when they become weights.
+
+use treadcore_sim::*;
+
+/// The dials of a site's worth.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SiteWeights {
+    /// The attackers' ground the gun reaches with a clear line.
+    pub cover: f32,
+    /// What a sample already held by one of ours is still worth, a share.
+    pub overlap: f32,
+    /// More for each sample a direct shot's range from home, where an
+    /// attacker stops to shoot.
+    pub dwell: f32,
+    /// Ours within the gun's reach of the site, up to two, as a share.
+    pub support: f32,
+    /// The share of the gun's ring with a clear line.
+    pub sight: f32,
+    /// Within `PILLBOX_SUPPLY_REACH` of home, where a depot feeds a pillbox its shells.
+    pub feed: f32,
+    /// Less for the attackers' ground a tank's gun reaches the site from and the pillbox's does not
+    /// (between `PILLBOX_RANGE` and `DIRECT_RANGE`, a clear line), unless one of ours covers it: where
+    /// an attacker shoots it without being shot (P2 of the first oracle run, 2 December).
+    pub exposure: f32,
+}
+
+impl SiteWeights {
+    pub const DEFAULT: SiteWeights = SiteWeights { cover: 1.0, overlap: 0.3, dwell: 3.0, support: 0.15, sight: 0.1, feed: 0.1, exposure: 1.0 };
+}
+
+/// Sites are looked for within this of home, and no nearer than this.
+pub const SITE_REACH: f32 = 14.0;
+pub const SITE_CLEAR: f32 = DEPOT_RADIUS + 1.0;
+/// The routes are sampled this often, tiles.
+const STEP: f32 = 0.5;
+/// The rays of the sight term.
+const RAYS: usize = 16;
+
+/// The attackers' ground: each sample and its weight, and how many
+/// routes there were.
+#[derive(Clone, Debug)]
+pub struct Ground {
+    pub home: V2,
+    pub samples: Vec<(V2, f32)>,
+    pub routes: usize,
+}
+
+impl Ground {
+    /// Each threat's route to home on `map`, sampled. A threat with no
+    /// route adds nothing.
+    pub fn read(map: &Map, home: V2, threats: &[V2], w: &SiteWeights) -> Ground {
+        let mut samples = Vec::new();
+        let mut routes = 0;
+        for &t in threats {
+            let r = map.route(t, home);
+            if r.is_empty() {
+                continue;
+            }
+            routes += 1;
+            let mut prev = t;
+            for &p in &r {
+                let n = (prev.dist(p) / STEP).ceil().max(1.0) as usize;
+                for i in 1..=n {
+                    let q = prev.lerp(p, i as f32 / n as f32);
+                    let stop = (q.dist(home) - DIRECT_RANGE).abs() <= 1.0;
+                    samples.push((q, if stop { 1.0 + w.dwell } else { 1.0 }));
+                }
+                prev = p;
+            }
+        }
+        Ground { home, samples, routes }
+    }
+}
+
+/// The terms of a site's worth, before their weights: cover (with `overlap` and `dwell` inside it),
+/// support, sight, feed and exposure, in that order (`TERMS`). The oracle writes them beside what
+/// it measured, so the weights can be fitted to it (`scripts/fit-siting.py`).
+pub const TERMS: [&str; 5] = ["cover", "support", "sight", "feed", "exposure"];
+
+pub fn terms(map: &Map, g: &Ground, at: V2, ours: &[V2], w: &SiteWeights) -> [f32; 5] {
+    if g.routes == 0 {
+        return [0.0; 5];
+    }
+    let mut cover = 0.0;
+    let mut exposed = 0.0;
+    for &(q, wt) in &g.samples {
+        let d = q.dist(at);
+        if d > DIRECT_RANGE || !map.line_clear(at, q) {
+            continue;
+        }
+        let held = ours.iter().any(|o| q.dist(*o) <= PILLBOX_RANGE && map.line_clear(*o, q));
+        if d <= PILLBOX_RANGE {
+            cover += wt * if held { w.overlap } else { 1.0 };
+        } else if !held {
+            exposed += wt;
+        }
+    }
+    // A straight route through the middle of the ring gives one.
+    let full = g.routes as f32 * (2.0 * PILLBOX_RANGE / STEP);
+    let support = ours.iter().filter(|o| o.dist(at) <= PILLBOX_RANGE).count().min(2) as f32 / 2.0;
+    let clear = (0..RAYS).filter(|k| map.line_clear(at, at + V2::from_heading(*k as f32 * std::f32::consts::TAU / RAYS as f32).scale(PILLBOX_RANGE))).count();
+    let sight = clear as f32 / RAYS as f32;
+    // Fed: within the reach a pillbox draws a depot's shells from (home is the depot's side).
+    let feed = if at.dist(g.home) <= PILLBOX_SUPPLY_REACH { 1.0 } else { 0.0 };
+    [cover / full, support, sight, feed, exposed / full]
+}
+
+/// What a pillbox at `at` is worth, with `ours` already standing.
+pub fn value(map: &Map, g: &Ground, at: V2, ours: &[V2], w: &SiteWeights) -> f32 {
+    let t = terms(map, g, at, ours, w);
+    w.cover * t[0] + w.support * t[1] + w.sight * t[2] + w.feed * t[3] - w.exposure * t[4]
+}
+
+/// Every tile a squad could raise a pillbox on near home: open ground
+/// (not forest, water, a wall or the depot), `PILLBOX_SPACING` from
+/// ours, and a walk from home. Row by row, so the order is the same on
+/// every machine.
+pub fn candidates(map: &Map, home: V2, ours: &[V2]) -> Vec<V2> {
+    let (cx, cy) = home.tile();
+    let r = SITE_REACH.ceil() as i32;
+    let mut out = Vec::new();
+    for dy in -r..=r {
+        for dx in -r..=r {
+            let p = V2::new((cx + dx) as f32 + 0.5, (cy + dy) as f32 + 0.5);
+            let d = p.dist(home);
+            if d > SITE_REACH || d < SITE_CLEAR || !map.in_bounds(p) {
+                continue;
+            }
+            let t = map.at(p);
+            if !t.passable() || matches!(t, Terrain::Forest | Terrain::Depot) {
+                continue;
+            }
+            if ours.iter().any(|o| o.dist(p) < PILLBOX_SPACING) {
+                continue;
+            }
+            if map.route(home, p).is_empty() {
+                continue;
+            }
+            out.push(p);
+        }
+    }
+    out
+}
+
+/// Every candidate with its worth, best first (ties in the candidates'
+/// order).
+pub fn ranked(map: &Map, g: &Ground, ours: &[V2], w: &SiteWeights) -> Vec<(V2, f32)> {
+    let mut v: Vec<(V2, f32)> = candidates(map, g.home, ours).into_iter().map(|p| (p, value(map, g, p, ours, w))).collect();
+    v.sort_by(|a, b| b.1.total_cmp(&a.1));
+    v
+}
+
+/// The quick answer (5.2b): `n` sites, greedy, each the best given the
+/// ones before it and `ours`.
+pub fn plan(map: &Map, home: V2, threats: &[V2], ours: &[V2], n: usize, w: &SiteWeights) -> Vec<(V2, f32)> {
+    let g = Ground::read(map, home, threats, w);
+    let mut have = ours.to_vec();
+    let mut out = Vec::new();
+    for _ in 0..n {
+        let Some(&best) = ranked(map, &g, &have, w).first() else { break };
+        have.push(best.0);
+        out.push(best);
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A field of grass with a wall across it, one gap: the routes from
+    /// beyond the wall all pass the gap.
+    fn choke() -> (Map, V2, Vec<V2>) {
+        let mut m = Map::generate(7);
+        for y in 0..m.h as i32 {
+            for x in 0..m.w as i32 {
+                m.set(V2::new(x as f32 + 0.5, y as f32 + 0.5), Terrain::Grass);
+            }
+        }
+        for x in 0..m.w as i32 {
+            if !(30..=31).contains(&x) {
+                m.set(V2::new(x as f32 + 0.5, 20.5), Terrain::Wall);
+            }
+        }
+        let home = V2::new(30.5, 34.5);
+        (m, home, vec![V2::new(8.5, 4.5), V2::new(55.5, 4.5)])
+    }
+
+    #[test]
+    fn the_first_site_covers_the_gap() {
+        let (m, home, threats) = choke();
+        let p = plan(&m, home, &threats, &[], 1, &SiteWeights::DEFAULT);
+        let (at, v) = p[0];
+        assert!(v > 0.0);
+        assert!(at.dist(V2::new(31.0, 20.5)) <= PILLBOX_RANGE, "{:?} does not reach the gap", at);
+    }
+
+    #[test]
+    fn the_second_site_is_spaced_and_supports_the_first() {
+        let (m, home, threats) = choke();
+        let p = plan(&m, home, &threats, &[], 2, &SiteWeights::DEFAULT);
+        assert_eq!(p.len(), 2);
+        let d = p[0].0.dist(p[1].0);
+        assert!(d >= PILLBOX_SPACING, "too close: {:.1}", d);
+        assert!(p[1].1 <= p[0].1 + 1e-6, "the greedy second is worth no more than the first");
+    }
+
+    #[test]
+    fn a_wall_between_takes_the_cover_away() {
+        let (m, home, threats) = choke();
+        let g = Ground::read(&m, home, &threats, &SiteWeights::DEFAULT);
+        // Beside the gap on the far side of the wall's line but walled off from the route: x = 10, y = 22.
+        let near_gap = value(&m, &g, V2::new(30.5, 23.5), &[], &SiteWeights::DEFAULT);
+        let behind = value(&m, &g, V2::new(10.5, 23.5), &[], &SiteWeights::DEFAULT);
+        assert!(near_gap > behind, "{} <= {}", near_gap, behind);
+    }
+
+    /// Each file in scenarios/placement/ places its planner's pillboxes where the planner says,
+    /// and an override from the oracle wins (a second of play, under the pinned brain).
+    #[test]
+    fn the_placement_files_place_by_the_planner() {
+        use crate::scenario::{parse, run_seeded, with_base, Value, SITE_OVERRIDE};
+        let dir = crate::scenario::find("scenarios/placement");
+        let mut files: Vec<_> = std::fs::read_dir(&dir).unwrap().filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().map(|x| x == "toml").unwrap_or(false)).collect();
+        files.sort();
+        assert!(files.len() >= 3);
+        for f in &files {
+            let mut doc = parse(&std::fs::read_to_string(f).unwrap()).unwrap();
+            doc.top.insert("seconds".into(), Value::Num(1.0));
+            let (o, _) = with_base(crate::weights::Settings::pinned(), || run_seeded(&doc, Some(9_600_000))).unwrap();
+            assert!(!o.sites.is_empty(), "{}: no planner's pillbox", f.display());
+            for s in &o.sites {
+                assert_eq!(s.ranked[0].0, s.planned, "{}", f.display());
+                assert_eq!(s.at, s.planned, "{}", f.display());
+            }
+            let moved = V2::new(o.sites[0].home.x + 3.5, o.sites[0].home.y + 3.5);
+            SITE_OVERRIDE.with(|x| *x.borrow_mut() = vec![Some(moved)]);
+            let (o2, _) = with_base(crate::weights::Settings::pinned(), || run_seeded(&doc, Some(9_600_000))).unwrap();
+            SITE_OVERRIDE.with(|x| x.borrow_mut().clear());
+            assert_eq!(o2.pillbox_damage.len(), o.pillbox_damage.len());
+            assert!(o2.sites[0].planned == o.sites[0].planned, "the record keeps the planner's pick");
+            assert_eq!(o2.sites[0].at, moved, "the oracle's site wins");
+        }
+    }
+
+    #[test]
+    fn the_plan_is_the_same_every_time() {
+        let (m, home, threats) = choke();
+        let a = plan(&m, home, &threats, &[], 3, &SiteWeights::DEFAULT);
+        let b = plan(&m, home, &threats, &[], 3, &SiteWeights::DEFAULT);
+        assert_eq!(a, b);
+    }
+}
+

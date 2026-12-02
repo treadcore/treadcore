@@ -41,6 +41,7 @@ pub mod patch;
 pub mod rotation;
 pub mod scenario;
 pub mod senses;
+pub mod siting;
 pub mod status;
 pub mod styles;
 pub mod tactics;
