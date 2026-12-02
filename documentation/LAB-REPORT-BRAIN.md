@@ -10382,3 +10382,16 @@ Paul: "I want to accept the world, the best suggested way to move forward ... an
 **Proved.** `floors.py` on a family at 52.0% of a 55% floor: passes, floor to 0.51; on `a-raid-on-the-held-ground` at 0 of 400: a collapse, exit 1, nothing written. treadcore-brain: 178 passed.
 
 **Still open.** A floor moved down stays down until a person raises it: a run of small drops can walk a floor a long way, five points at a time. orrery's watch lists what moved.
+
+## 159. Deployables, settlements and loadouts: a plan in phases, 2 December
+
+Paul asked for upgrades for pillboxes and the rewards for their kills, placement taught as in a tower-defense game, base calls that tanks answer, logistics (crawlers, jump-pack quadcopters, metal from forges), settlements that draw refugees, a trailer a tank can tow, classes chosen at spawn, the net widened to set an upgrade goal, and what it all changes in orrery. He asked for it as a lab report in phases first, and later sent a transcript on layered point defence (the Phalanx replacement).
+
+**What changed.** A subject report of its own: `LAB-REPORT-DEPLOYABLES.md`. It has goals D-G1 to D-G9, each with its confirming result; an inventory of what exists, so the plan builds on supply, `Command::Buy`, `Command::Tow`, Defend pings, `Job::Request`, smelters and carriers instead of duplicating them; the architecture (metal and the Forge, pillbox mods with upkeep, kill credit and bounties, `BaseAlarm` and `Job::Upgrade`, crawler and quad carriers, settlements and refugees, classes with "Line" exactly today's tank, and from the transcript one mount and one weapon: Gun, Launcher, Laser and Rack, with a C-RAM trailer); the placement scorer `site_value` and an oracle that plays every candidate tile, with regret as the metric; a DEPLOY sense block of 32 and a Build head of 6, appended and masked; gauntlets G34 to G43; orrery's changes; phases D0 to D9.
+
+**Proved.** Nothing. It is a plan, and no code changed.
+
+**Answered the same day.** Weapons stack on a pillbox's hardpoints, limited by the feed its base can carry. A crew not revived within its 20 s becomes refugees. The pillbox and its upgrades are optimized together by a planner (greedy by value per cost, the report's 5.2b), checked by an oracle that plays the best builds.
+
+**Still open.** Two questions in its section 12 (classes in the census; the order of the phases), and the go for D1.
+

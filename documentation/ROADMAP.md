@@ -1501,6 +1501,12 @@ cause, goal and step, hypothesis, proof (with the seeds a census needs,
     first. Next: each probe seed's telling read as an exam item's.
 98. Two client tests mended. (6 November; LR 156, CI-105.) They read
     the key row and the weight's default from the game as it is.
+99. Deployables, settlements and loadouts. (2 December; LR 159, CI-106;
+    LAB-REPORT-DEPLOYABLES.md.) Planned in ten phases, D0 to D9: pillbox
+    mods and mounts for supply and metal, kill bounties, base calls,
+    placement scored against an oracle (G34 to G43), carriers, classes and
+    the trailer, settlements and refugees, the net's DEPLOY senses and Build
+    head. D0 done; D1 waits for Paul's go.
 
 ## Sequencing
 

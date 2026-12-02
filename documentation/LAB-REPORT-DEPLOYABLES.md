@@ -1,0 +1,585 @@
+# Lab report: deployables, settlements and loadouts — a plan in phases
+
+Opened 2 December 2026 (LR 159 in `LAB-REPORT-BRAIN.md` points here).
+Author: Paul Richeson, with Claude Code.
+
+**Status:** phase D0 (this plan) is written. No code has been changed. The
+next step is **D1**, and it starts only when Paul says go. Each phase
+below is one step in the PROCESS.md sense: it gets its own LR section, a
+backlog line, a CHANGELOG line, a journal entry and a check-in. This file
+is the subject's running record. After every phase, add a dated entry to
+section 13 here. It says what changed, why, the git commands and the result.
+
+**Resume after a crash:** read section 13 (last entry), then the phase
+it names in section 10. Memory note: `project-deployables-plan.md`.
+
+
+## 1. The request
+
+Paul asked for the following (quoted in full in CI-106):
+
+1. Upgrades for pillboxes and other deployables, bought with resources and currency.
+2. Rewards for the kills those upgrades make.
+3. Training the net on rewards and game score.
+4. A harness with gauntlets that teach placement, as in a tower-defense game,
+   and a function that detects the optimal placement and the most kills.
+5. A wider net: more senses, and outputs that let a tank set the goal of
+   upgrading.
+6. Base demands. A pillbox asks for upgrades through the tank's UI, and calls
+   for help when it is under attack. Tanks answer.
+7. Logistics to keep the deployables alive: workers, animated crawlers and
+   jump-pack quadcopters for delivery, and metal from refineries and forges.
+8. Settlements that grow. A well-defended settlement attracts refugees, who
+   work in its industry making refills.
+9. Deployable systems, such as a trailer a tank can drag if it can tow.
+10. Tank classes chosen at spawn, as loadouts are chosen in MechWarrior.
+11. What all of this changes in orrery.
+
+**The transcript** came in a second message. It is Pacific Deterrent's "The
+U.S. Navy's Phalanx Replacement Is Finally Here!" (YouTube, 30 November 2026),
+about Phalanx CIWS, RAM and SeaRAM, Coyote, Roadrunner and HELIOS. Section 4.9
+maps its systems onto treadcore. Only the mechanics are adapted. The game
+models no real ship, unit or event.
+
+
+## 2. Goals, each with the result that confirms it
+
+The rule before the run applies: each goal says what result would confirm it.
+Two standard errors is the bar.
+
+| # | Goal | Confirmed when |
+| --- | --- | --- |
+| D-G1 | Deployables can be upgraded with supply and metal | sim tests: each mod changes the number it names, and only that one; refused without the price, with a chair tag |
+| D-G2 | A deployable's kills are credited and rewarded | `Event::Kill` carries the shooter's entity; the ledger counts kills by pillbox; the bounty arrives in the owner's supply |
+| D-G3 | A base asks, and tanks answer | in G37, the rules answer a Defend call within 20 s on ≥ 80% of seeds, and the call is dropped when the base is safe |
+| D-G4 | Placement can be scored against an optimum | `fortify::best_sites` finds the hand-proved best tile in G34 to G36. A brain's regret, (best − its kills) / best, is reported for every gauntlet that places |
+| D-G5 | Deployables are kept alive by logistics | in G38, a fed pillbox outlives an unfed one by ≥ 2×, and carriers can be shot down or taken |
+| D-G6 | Classes and loadouts, with "Line" exactly today's tank | the census on all-Line teams reads today's number to the seed. A mixed team is a family with its own floor |
+| D-G7 | Settlements grow, and refugees choose the best-defended one | in G40, refugees go to the better-defended of two towns on ≥ 90% of seeds, and their work raises its output |
+| D-G8 | The net senses deployables and can choose to upgrade | old nets widened with zeros play to the seed. A net cloned from the rules passes G34 to G38 above their floors |
+| D-G9 | It ships on and does not break the game | census within two standard errors of the line before, or better. Every family and gauntlet floor holds (LR 158's give) |
+
+
+## 3. What exists today (build on it, do not duplicate)
+
+| Already in the sim or brain | Where | Used by this plan for |
+| --- | --- | --- |
+| Supply, earned by a side; `Upgrade::DepotStores`; `Command::Buy { upgrade, at }` | `lib.rs` 505, 996 | the currency and the buy path. Other upgrades are new variants of `Upgrade` |
+| PROPOSAL-UPGRADES.md: 16 upgrades priced, 1 built | `documentation/` | the price list. D1 builds its pillbox rows first |
+| `Command::Tow` and `Job::Haul`: two tanks drag a pillbox or depot | `lib.rs` 979 | the trailer (D6): a hitch in the loadout lets one tank tow alone |
+| `PillboyTask::Lift` / `Job::Fetch`: a squad carries a pillbox | `lib.rs` 575 | relocating a deployable to the placement scorer's site |
+| `PingKind::{Help, Defend, ...}`, `calls.rs`, `ping_defend_hold` | `lib.rs` 926, brain | the base's help call (D3) is a Defend ping that the world raises for a base |
+| `Command::Request { job }` with `Job::{Muster, Build, Fetch, Haul}` | `lib.rs` 975 | a base's upgrade request is a new `Job::Upgrade` |
+| Ore, `Deposit`, `Smelter` (ore to shells), `Refinery` (oil), `Harvester` | games 6 to 8 | metal: a new `Forge` turns ore into metal |
+| `Carry` workers on roads (shells, supply), lost to splash, taken by tanks | `lib.rs` 491 | crawlers and quads are kinds of carrier |
+| `Cycle::improvement`, `upgrade_vs_mend`, `w_mend`, `w_mine`, `w_works` | brain `cycle.rs` | the rules brain's "upgrade" goal |
+| `fortify.rs`: the castle, its turret slots | brain | the candidate sites for the placement scorer |
+| Net: 7 heads; senses blocks appended last; `Net::widen` pads with zeros | `net.rs`, `senses.rs` | a DEPLOY sense block and a Build head, added at the end |
+| Gauntlet: 32 TOML files, floors, `GAUNTLET=1`, orrery nightly | `scenarios/gauntlet` | G34 to G41 |
+
+
+## 4. Architecture
+
+### 4.1 Principles
+
+- **Deterministic.** Everything new is world state. It is hashed, recorded
+  in the replay, and the same on every machine.
+- **Old files play as they did.** `Scenario::deployables`, `classes` and
+  `settlements` are false when they are absent, as `industry` is. Standard
+  matches turn them on, because features ship on by default.
+- **Each rule phase bumps `GAME_VERSION`.** That is D1, D2, D5, D6 and D7.
+  The fleet cannot see a rule change by itself.
+- **Every number is a `pub const` in `rules.rs` with its sentence.** Every
+  brain choice is a weight in `weights.rs` with a range in `RANGES`. Either/or
+  becomes a blend. No decrees.
+- **The class "Line" is today's tank, number for number,** so every census
+  before this plan can be run again.
+
+### 4.2 Resources: supply and metal
+
+Supply stays a side's currency: it is earned by holding and killing. **Metal**
+is new. It is a side's material for upgrades, made from ore by a **Forge**, a
+new `StructureKind` sited at a deposit like the Smelter. A Smelter makes
+shells and a Forge makes metal, so ore goes to one or the other. That split
+is a scalar the brain learns (`w_forge_vs_smelt`).
+
+| Thing | First guess |
+| --- | --- |
+| Forge | cost 5 material, 1 metal per 2 ore, one every 3 s while staffed |
+| Metal store | held by the side (`World::metal[side]`), like supply |
+| Refugee labour | each worker housed in a settlement adds 10% to forge and smelter speed, up to +100% |
+
+### 4.3 Deployables and their mods
+
+A pillbox gets `mods: PillboxMods`, with a level for each mod. An upgrade is
+`Upgrade::Pillbox(Mod)` bought **at a pillbox** (`at` = the pillbox id). It is
+installed by a squad (`PillboyTask::Install`) or by a quad delivery (D5).
+
+| Mod | Levels | Effect | Price per level (supply, metal) |
+| --- | --- | --- | --- |
+| Calibre | 2 | range 8 → 9 → 10 tiles | 60, 2 / 120, 4 |
+| Plating | 2 | health 60 → 75 → 90 | 60, 3 / 120, 6 |
+| Autoloader | 1 | reload −30% | 80, 3 |
+| Flak | 1 | the anti-drone gun reaches twice as far | 80, 2 |
+| Radar | 1 | sees and alarms at 16 tiles; feeds the side's air picture | 60, 2 |
+| Magazine | 1 | holds twice the shells; slower to starve | 40, 2 |
+
+**Upkeep keeps turtling honest.** A pillbox fires from `shells`, which already
+regrow slowly. A modded pillbox burns 1 more shell per shot per level. It
+starves unless fed by a carrier (D5), so a fortress needs a supply line, and
+a supply line is something an enemy can cut.
+
+**The trailer.** A `Trailer` is a pillbox in towed mode, a deployable on
+wheels. It is silent while hitched and sets up in 3 s when released. Today
+two tanks are needed to tow. A loadout with a **hitch** (D6) tows alone at
+`TOW_SPEED`. That is how a tank brings a gun forward.
+
+### 4.4 Kills, credit and rewards
+
+- `Event::Kill` (or the event that ends a tank) carries `by_entity`: the
+  pillbox, drone or tank that fired. The ledger counts kills, damage and
+  held seconds for each deployable.
+- **The bounty.** A kill by a deployable pays its owner side
+  `BOX_KILL_SUPPLY` (8) and gives the pillbox 1 veterancy, which is +5%
+  accuracy, up to 3.
+- **For training,** the score a fitness reads adds
+  `w_fit_box_kill × deployable kills − w_fit_spent × metal spent`. Both are
+  in orrery's fitness, not the game.
+
+### 4.5 Base demands: requests and the help warning
+
+- **Under attack.** A pillbox, depot or settlement hit within the last 3 s
+  raises `Event::BaseAlarm { at, level }`. The level runs from 1 to 3, by
+  attackers counted and health lost. The world then makes it a `Defend` ping
+  for the side, rate-limited to one each 5 s. Bots already answer pings
+  (`ping_defend_hold`); a new weight `w_answer_base` blends "answer" with
+  "keep my goal".
+- **Requests.** A base whose pillbox is weak against what attacks it posts
+  `Job::Upgrade { pillbox, upgrade }` through `Command::Request`. The pillbox
+  is the requester; the owner's commander posts it on its behalf. The
+  person's HUD shows it as a toast: *"Pillbox 3 asks: plating (60 s, 3 m)
+  — [U] buy, [G] go"*.
+- **Rules brain.** A request becomes a candidate in `Cycle::improvement`,
+  weighed by `upgrade_vs_mend` and `w_up_<mod>`, and by posture: Defend leans
+  to plating and flak, Fortify to calibre.
+
+### 4.6 Logistics: carriers that keep it alive
+
+`Carry` gets a `mode`:
+
+| Mode | Moves | Load | Risk | Look (client) |
+| --- | --- | --- | --- | --- |
+| Walker (today's worker) | road route | 10 | splash, taken by a tank | as now |
+| **Crawler** | road or open ground at half speed | 20 | armoured: two splashes | a six-legged crawler, legs animated |
+| **Quad** (jump-pack quadcopter) | straight line, 3× a walker | 4 | shot by interceptors and flak | rotors and a hop-arc in the sprite |
+
+`CarryKind` adds `Metal`. A pillbox becomes a destination: shells and metal
+for its mods. The world dispatches carriers from the side's depots and forges
+by standing orders, so a person does not micromanage them. The brain's only
+choice is the share of carriers given to the front versus the economy
+(`w_feed_front`).
+
+### 4.7 Settlements and refugees
+
+- **A settlement is a depot** with a ring of things of its side within
+  `BASE_R`. It has `housing` (2 per structure, 4 per depot) and an
+  **appeal** = firepower covering it (pillbox guns × mods) + walls + recent
+  safety (no alarm in 60 s) − nearby threats.
+- **Refugees are neutral walkers** (Paul, 2 December: "tank crew refugees
+  when tank dies, or at least when it does not get revived"). When a tank is
+  destroyed, its crew bails out beside the wreck while the tank is down
+  (`DOWNED_TICKS`, 20 s). If an ally revives the tank, the crew climbs back
+  aboard. If the 20 s pass without a revive, the crew become refugees. A
+  respawned tank starts with a fresh crew at its start, as now. A few
+  refugees also drift in from the map's edges each minute in settlement
+  matches. A refugee walks to the highest-appeal
+  settlement within 60 tiles that has room. Fire scatters them back toward
+  the next-best.
+- **Housed refugees are workers.** They staff forges and smelters (4.2's
+  labour bonus) and crew carriers, so a well-defended settlement grows.
+  Refugees killed by a side cost that side supply, so shelling a town is a
+  price and not a strategy.
+
+### 4.8 Classes and loadouts
+
+A loadout is slots against a **tonnage budget**. Classes are presets, chosen
+in the lobby (and by the scenario for bots).
+
+| Class | Armour | Speed | Shells | Bay | Squad | Special |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Line** (default) | today's | today's | today's | today's | 4 | none: exactly today's tank |
+| Scout | −30% | +30% | −30% | +1 recon | 3 | sees 1.5× |
+| Heavy | +40% | −25% | +20% | −1 strike | 4 | no boat |
+| Engineer | −10% | −10% | −20% | today's | 6 | builds and installs 30% faster, −1 metal per mod |
+| Hauler | +10% | −15% | −20% | −1 strike | 4 | **hitch**: tows a trailer alone; carries 12 material |
+
+For the bot, a team's mix is a set of weights (`w_class_<name>`), a share
+that blends classes. "Line only" is the default until a family proves a
+mix.
+
+### 4.8b The Fleet Commander tank: a pillbox on tracks
+
+Paul, 2 December: "It would be nice, to have the main fleet command to have
+a tow trailor or perhaps even battle tech experimental deployment on top of
+your tank. A Fleet Commander Tank, at that point you are a tank upgradable
+pillbox. The upgrade is expensive, but very rewarding."
+
+- **What it is.** A tank upgrade, `Upgrade::CommandTurret`, bought at a depot
+  of the side. Only the side's fleet commander can buy it: the person, or
+  the bot whose `Commander` leads the side. It is one per side at a time.
+- **What it gives:**
+  - The tank gets a pillbox's **hardpoints** (4.9): an automatic turret
+    gun that fires on its own, plus up to 3 stacked weapons, fed by the
+    tank's own shells and by carriers that come to it as they come to a
+    pillbox.
+  - A **hitch**: it tows a trailer alone, as the Hauler class does.
+  - Its kills are deployable kills (4.4): bounty and veterancy.
+- **Braced mode** (the experimental deployment). A key (**B**) or the
+  brain's choice locks the tracks in 3 s. Braced, the tank cannot move; its
+  turret's range is +2 and its reload −30%; and it counts as a **base** for
+  the help system (4.5) and for a settlement's appeal (4.7). Unbracing takes
+  3 s.
+- **The price, expensive but rewarding.** 300 supply and 12 metal, about
+  five times a pillbox mod. Mobile, it is −15% speed and cannot board a
+  boat. Lost, the upgrade is gone: a respawned tank starts plain, as
+  PROPOSAL-UPGRADES 1.2 says, but a revive keeps it. Its feed demand is a
+  pillbox's, so it needs the logistics too.
+- **For the bots.** `w_up_command_turret` weighs it in `Cycle::improvement`.
+  `w_brace` blends "brace when the base is attacked and I am in it" against
+  "keep moving". Both are on by default with a starting number, and the
+  census guards.
+- **Proof:** a sim test, *a braced commander turret fires as a pillbox and
+  does not move*; and gauntlet **G44, the commander holds the gate**: a
+  braced commander with a gun and a launcher holds a gap against two tanks
+  and a drone swarm for 60 s.
+- **Phase:** D6, with classes and the hitch. It reuses D1's mods and D5b's
+  hardpoints, so it comes after them.
+
+### 4.9 Layered point defence (from the transcript)
+
+The transcript describes a ship's defence in layers. In order of range:
+long-range missiles far out, cheap drone-killers in the middle, a missile
+launcher as the last line, and the old gun behind it. Its lessons carry over
+to the game as follows.
+
+| Transcript | Lesson | In treadcore |
+| --- | --- | --- |
+| Phalanx: a gun that finds, tracks and shoots on its own, short range, about 20 s of fire | the last line must decide alone, and its magazine is small | **Gun mount** (today's pillbox gun, the default). The anti-drone gun is automatic. `Magazine` (4.3) is its depth |
+| Closed-loop spotting: the radar watches its own bullets and corrects | accuracy grows during a burst | the Gun's hit chance on a drone rises 10% a shot on the same target, up to +30%, and resets on a new target |
+| SeaRAM: the Phalanx's own mount with an 11-round launcher in place of the gun; carriers keep the Phalanx beside RAM | **layers stack, if they are fed** | a pillbox has **hardpoints**: the Gun, plus up to 3 weapons from Launcher, Laser and Rack (Paul, 2 December: "weapons can stack, but you need logistics to support them"). See *stacking and upkeep* below |
+| RAM reaches about 5 miles against 1, so there is time for a second shot | range buys a second chance | **Launcher**: drone and longshot kills at 2.5× the gun's anti-drone range, 11 rounds (21 with Magazine), homing, 1 metal a round |
+| A kill at half a mile still throws debris into the ship | a close kill is not clean | a drone killed within 2 tiles of what it dived at still does 25% of its damage |
+| Centurion: a land Phalanx **on trailers** that shot rockets and mortar rounds down over a base | point defence can be towed, and can stop indirect fire | the **trailer** (4.3) with a Gun mount and the C-RAM mod kills **mortar shells in flight** within 4 tiles of itself, one per 2 s, 50% each |
+| Coyote, about a tenth of a RAM; Roadrunner lands and is used again | a cheap layer under the dear one | **Rack**: 4 short-range interceptor drones that launch on their own; one that finds no target comes back to be used again |
+| HELIOS laser: the shot costs electricity, limited by weather, range and heat | cheap per shot, but capped by power and heat | **Laser**: needs a powered plant in `POWER_RANGE`, no ammunition, short range, heat (3 shots, then 4 s to cool) |
+| SPY-6 sees smaller things farther; SEWIP jams seekers | sensors and electronic warfare are a layer of their own | Radar (4.3); the existing Jammer; a jammed longshot loses its homing and lands off by up to 3 tiles |
+| USS Stark: the Phalanx was on standby and never fired | a defence works only if it is switched on and trusted | a mount needs crew. An unpowered Laser or an unfed Launcher is **on standby**, shown red on the HUD. It is a sense, and it raises the base's request |
+| Cheap drones drain dear missiles, and the side that runs out of shots first loses | **cost exchange** and **saturation** | a side's spend per kill is in the ledger. `w_layer_cheap` blends matching a cheap layer to cheap threats (Rack, Laser) against "best kill chance" (Launcher). Swarms timed to arrive together are a gauntlet |
+| Reloading in a fight is slow handwork | magazines are a logistics problem | a Launcher reloads only by carrier delivery (4.6), 1 round each 3 s. That is D5's job |
+| Fratricide: one ship's Phalanx locked on chaff and hit another ship | an automatic gun can hit friends | not adopted. Pillboxes never fire on their own side, as today |
+
+**Stacking and upkeep.** Every weapon on a pillbox has a feed it must be
+given each minute: a Launcher needs rounds and metal, a Laser needs power, a
+Rack needs drones, and the Gun needs shells. The pillbox's **feed demand** is
+the sum. Carriers (4.6) and power plants supply it. When the supply falls
+short, weapons go on **standby**, the last installed first, until the demand
+fits. A stacked pillbox is strong only as long as its base can feed it, which
+makes logistics the limit instead of a hard cap. Each weapon also adds
+`STACK_HEALTH` (+10) and takes a hardpoint. A fourth hardpoint is a base
+upgrade.
+
+**Battleships.** A boat (`Tank::boat`) can take one mount as a tank upgrade,
+bought at a depot. That puts point defence on the water. Today one hit sinks
+a boat, so a Rack or Launcher on a boat is a convoy escort, not armour.
+
+New gauntlets: **G42 the swarm comes first** (drones timed to empty a
+Launcher before a longshot arrives; pass if the target lives, and the rules
+must keep a round back) and **G43 the trailer over the base** (a C-RAM
+trailer under mortar fire; pass if the depot lives 60 s). New senses for
+DEPLOY: the nearest own mount's kind (4, one-hot), its magazine share, and
+standby. That makes the block **32**.
+
+
+## 5. The brain and the net
+
+### 5.1 The rules brain (first, because it teaches the net)
+
+- **A goal: upgrade.** `Cycle::improvement` gains upgrade candidates: base
+  requests (4.5) and the brain's own view of a weak pillbox. It already holds
+  the slot for them (`upgrade_vs_mend`).
+- **Answering the base.** `w_answer_base` (0 to 1, start 0.6), a blend of
+  goal and call. Threat and distance raise or lower it.
+- **Placement.** `fortify.rs` asks `best_sites` (5.2) for turret slots in
+  place of its fixed ring. `w_place_scored` blends ring and scorer, start
+  1.0, on by default.
+
+### 5.2 The placement scorer and the oracle
+
+`fortify::site_value(world, side, at) -> f32` is a cheap, deterministic sum:
+
+- **approach cover:** the share of A* routes from enemy spawns and depots to
+  our depot that pass within the gun's range of `at`. The routes are counted
+  on a coarse grid, once per map.
+- **mutual support:** the number of own pillboxes whose range covers `at`.
+  It is capped, because two are enough.
+- **standoff:** distance outside the enemy mortar's comfortable ring (12+)
+  from the nearest cover.
+- **sight:** the share of the gun ring not blocked by forest or wall.
+- **feed:** the route length from the nearest depot (shorter is cheaper to
+  keep alive).
+
+Weights `w_site_*` blend the terms. `best_sites(k)` returns the top k after
+suppressing neighbours.
+
+**The oracle**, for gauntlets and labels only, is `GAUNTLET_ORACLE=1`. For
+each candidate tile on a placement gauntlet, it plays N seeds with a pillbox
+fixed there and counts kills and survival. The argmax is the **optimum**. A
+brain's **placement regret** = (optimum kills − its kills) / optimum kills.
+The oracle checks the scorer: if the scorer's top 3 do not include the
+oracle's best on a file, the scorer's weights are wrong, and the census can
+tune them.
+
+### 5.2b Optimizing the whole build: where, and what to fit
+
+Paul, 2 December: "verify that we thought about creating a system where the
+placement of the pillbox and its upgrades can be optimized. we can take a
+best case solution now". Placement alone is not enough. The question is
+**which sites, with which weapons and mods, within the supply, the metal and
+the feed the base can carry**. It is answered at three levels: a quick
+answer now, a checker for the truth, and learning that closes the gap.
+
+1. **The best answer now: greedy by value per cost.** The planner is
+   `fortify::plan_build(world, side, budget) -> Vec<(site, fit)>`.
+   - Read the **threat mix** from the ledger: the shares of attacks by
+     tanks, drones and shells over the last 2 minutes. Until the ledger has
+     2 minutes, use the scenario's guess.
+   - Find the candidate sites with `best_sites(k)`.
+   - For every candidate step (a new pillbox at a site, or a weapon or mod
+     added to an existing one), compute **marginal value** =
+     `site_value` × the expected kills its weapon adds against the threat
+     mix. A Launcher is worth more against drones and longshots, Plating
+     against tanks, the C-RAM mod against shells. Overlap with what already
+     covers the site lowers the value.
+   - Divide by **cost**: supply + metal + the feed per minute it adds,
+     weighted by `w_cost_feed` (feed is the scarce one).
+   - Take the best step that fits the budget and the base's spare feed.
+     Repeat until nothing fits.
+
+   Greedy by value per cost is the standard best quick answer to a budgeted
+   choice like this, and it is deterministic and fast enough to run every
+   decision. The rules brain uses it, and it is what the HUD's placement
+   overlay and "recommended upgrade" show a person.
+2. **The truth: the oracle searches builds, not only sites.** In a
+   placement gauntlet the oracle takes the planner's top 5 sites and, for
+   each, the top 4 fits that the budget allows. It plays every pair on N
+   seeds (`GAUNTLET_ORACLE=1`) and keeps a beam of the best 3 to extend with
+   a second pillbox. The best measured build is the **optimum**: most kills,
+   with survival as the tie-break. Regret is measured against it, as in 5.2.
+3. **Closing the gap.** The `w_site_*`, `w_cost_feed` and threat-value
+   weights are in `RANGES`, so orrery's search tunes the planner toward the
+   oracle: the fitness on G34 to G36 and G42 to G43 is minus the regret. The
+   oracle's builds are also the labels the net imitates (5.4). A net whose
+   Build head beats the planner's regret shows it has learned something the
+   planner has not.
+
+**Proof (D4):**
+- On G34 to G36, the planner's build is within 25% of the oracle's kills.
+- With a doubled budget, the planner's build does not do worse than with
+  the plain budget.
+- A test: with the feed cut in half, the planner fits fewer weapons and
+  none go on standby.
+
+### 5.3 The net: senses and outputs
+
+**A new sense block, DEPLOY,** appended after ECON. Old nets widen with zeros
+and play to the seed. That is the LR 97 rule.
+
+| Sense | Count |
+| --- | --- |
+| side's metal / 50, supply / 200 | 2 |
+| nearest own pillbox under alarm: sine, cosine, nearness, health, shells, alarm level | 6 |
+| nearest open request: sine, cosine, nearness, is-upgrade, is-defend | 5 |
+| best site (`best_sites(1)`): sine, cosine, nearness, value | 4 |
+| own class, one-hot (5) | 5 |
+| towing, has hitch | 2 |
+| nearest settlement's appeal, free housing / 10 | 2 |
+| nearest own pillbox's weapons: which of 4 are fitted, feed met (share), weapons on standby (share) | 6 |
+| **DEPLOY** | **32** |
+
+**A new head, Build,** appended last, with 6 choices: hold; place a pillbox
+at the best site; upgrade the alarmed pillbox (the mod the rules would pick);
+answer the nearest request; hitch or unhitch; send a quad to the alarmed
+pillbox. The new head's output rows are added with zero weights and the
+choice is **masked to hold** until the gauntlets G34 to G38 teach it, as the
+Squad head was until LR 131. The masking is a Caps switch (`net_build_head`),
+off by default until D8's rule passes, then on.
+
+### 5.4 Training with rewards and score
+
+1. **Imitation first.** `tools/bc` clones the rules on the new gauntlets and
+   on settlement matches. The labels are the rules' Build choices and the
+   oracle's sites.
+2. **Then fitness.** orrery's search and crucible's islands score a net by
+   game score + `w_fit_box_kill` × deployable kills + gauntlet passes −
+   regret. The fitness is a plan setting in orrery, not a game rule.
+3. **Guard.** The families and every gauntlet floor gate promotion, as
+   today (LR 143, 158).
+
+
+## 6. The gauntlets: the placement harness
+
+New files in `scenarios/gauntlet`, each with a floor at today's success
+(LR 141's rule) once read. New `[expect]` keys: `kills_by_deployables >= n`,
+`placement_regret_max`, `answered_within_s`, `refugees_at = { settlement, n }`.
+
+| File | Teaches | Pass |
+| --- | --- | --- |
+| G34 one pillbox, one choke | place where routes funnel | regret ≤ 0.25 |
+| G35 two pillboxes support | spacing, overlap | regret ≤ 0.25 and both alive |
+| G36 the budget | choose a mod against the attacker (drones → flak, tanks → plating) | the attack fails |
+| G37 the base calls | answer a Defend call, leave when safe | within 20 s; back to the goal after |
+| G38 keep it fed | assign carriers to a starving pillbox | the pillbox fires at 60 s |
+| G39 the trailer to the ford | Hauler tows a trailer, deploys at the crossing | ≥ 1 kill by the trailer |
+| G40 refugees choose | defend one of two towns | refugees housed in it ≥ 3 |
+| G41 the loadout | pick a class against a given enemy | wins ≥ the Line's rate |
+
+**The tower-defense feel:** G34 to G36 give a fixed budget and waves of
+attackers on routes. Score = kills by deployables, and the oracle's optimum
+is printed beside the brain's.
+
+
+## 7. What changes in orrery
+
+- **The nightly gauntlet** reads every file in `scenarios/gauntlet`, so the
+  new files run without a change. `Results, Gauntlet` gains columns for
+  regret and deployable kills (from the tsv).
+- **The plan** (`tools/plans/treadcore.py`): new weights (`w_answer_base`,
+  `w_up_*`, `w_site_*`, `w_feed_front`, `w_forge_vs_smelt`, `w_class_*`) are
+  searchable once in `RANGES`. A new family, **fortress**
+  (`plan/families.json`), is a settlement match with its own floor.
+- **Evidence resets** at each `GAME_VERSION` bump, already enforced. Expect
+  the queue to empty its evidence five times over D1 to D7. Batch the
+  bumps if the fleet is short of time.
+- **Nets.** `tools/nets.py` and `growth.py` learn the new SENSES and OUTPUTS
+  sizes through `Net::widen`. A net file states its sizes, and a promoted net
+  of the old sizes keeps working.
+- **Fitness.** `w_fit_box_kill`, `w_fit_spent` and regret are plan settings.
+- **crucible (CUDA)** twins of G34 to G41 come after the CPU files read
+  stably, as G23 to G28 did.
+- **Auto mode** keeps pushing promotions. Pull with `git pull --rebase`
+  before each phase's push.
+
+
+## 8. Game balance (first guesses, for the census to move)
+
+- **Turtling** is checked by upkeep (4.3) and by the supply line, and two
+  levels per mod is a cap. Watch the match length, which Paul wants longer
+  (PROPOSAL-UPGRADES 2), and the attacker's win rate in the fortress family.
+- **Snowball:** bounties are small (8) next to a tank kill (10), and
+  veterancy is capped at 3.
+- **Refugees:** the appeal favours defence, not size, so a small,
+  well-guarded town can out-draw a sprawling one.
+- **Classes:** the budget is equal in tonnage. A class whose win rate in
+  the mixed family moves more than two standard errors from Line's is
+  re-priced.
+
+
+## 9. How a person is expected to play it
+
+1. **Lobby:** choose a class. Line is the default, and the tooltip shows the
+   tonnage.
+2. **Early:** drive, take pillboxes, build a forge at ore. Supply and metal
+   show on the HUD beside material.
+3. **Fortify:** press **P** for the placement overlay, a heat map of
+   `site_value`. Order the squad to build or lift a pillbox there. Open the
+   works tab, or click a pillbox, to buy a mod.
+4. **Answer:** a red ring and toast when a base calls. **G** goes to it and
+   **U** buys the asked mod remotely, delivered by quad.
+5. **Haul:** a Hauler presses **T** near a trailer to hitch, drives, and
+   presses **T** again to set it up.
+6. **Grow:** refugees stream to the safest town. More workers mean more metal
+   and more upgrades. SKILL=0.6 remains the dial for the bots.
+
+
+## 10. The phases
+
+Each phase is one synchronous step: code, tests, records, then commit and
+push when Paul asks.
+
+| Phase | Builds | Rule bump | Confirming result (written before the run) |
+| --- | --- | --- | --- |
+| **D0** | this plan | — | Paul's review |
+| **D1** | metal, Forge, `Upgrade::Pillbox(Mod)`, install, upkeep; PROPOSAL rows for pillboxes | yes | sim tests per mod; census within 2 SE (no bot buys yet) |
+| **D2** | kill credit by entity, ledger columns, bounty, veterancy | yes | `a_pillbox_kill_pays_its_side`; census within 2 SE |
+| **D3** | `BaseAlarm`, world-made Defend ping, `Job::Upgrade`, `w_answer_base`, rules buy mods | no | G37 ≥ 80%; census within 2 SE, families hold |
+| **D4** | `site_value`, `best_sites`, oracle, regret; G34 to G36; fortify uses it | no | the scorer's top 3 hold the oracle's best on G34 to G36; floors set |
+| **D5** | crawler, quad, `CarryKind::Metal`, feeding pillboxes; client animation | yes | G38; census within 2 SE |
+| **D5b** | hardpoints and stacking with feed demand (Gun, Launcher, Laser, Rack), spotting, debris, C-RAM on a trailer, boat mounts, standby (4.9); G42, G43 | yes | G42 and G43 floors set; a Launcher outranges a Gun in a sim test; census within 2 SE |
+| **D6** | classes and loadouts, hitch, trailer, the Fleet Commander's turret and braced mode (4.8b); lobby UI; G39, G41, G44 | yes | all-Line census to the seed; mixed family has a floor |
+| **D7** | settlements, appeal, refugees, labour; G40; fortress family | yes | G40 ≥ 90%; fortress family floor |
+| **D8** | DEPLOY senses, Build head (masked), bc on G34 to G40, orrery fitness | no | widened nets to the seed; a cloned net above floors on G34 to G38, then the head unmasked |
+| **D9** | balance pass: census, families, prices | maybe | each change outside 2 SE or reverted |
+
+
+## 11. Git, for each phase
+
+```sh
+git pull --rebase                       # orrery's auto mode may have moved main
+cd ~/code/orrery && git pull --rebase && cd -
+cargo test -p treadcore-sim -p treadcore-brain
+GAUNTLET=1 GAUNTLET_RUNS=200 make ...   # the phase's files (CENSUS.md for the census)
+git add -A && git commit -m "LR 16x: <phase>"   # only when Paul asks
+git push                                 # only when Paul asks
+```
+
+
+## 12. Open questions for Paul
+
+1. ~~Mount slot or stacking?~~ Answered on 2 December: weapons stack,
+   limited by logistics (4.9, *stacking and upkeep*).
+2. ~~Refugees from stranded squads?~~ Answered on 2 December: the crew
+   become refugees when the tank is not revived within its 20 s down (4.7).
+3. ~~Classes in the census?~~ Answered on 2 December: "census all-Line is
+   fine".
+4. ~~Order?~~ Answered on 2 December: "start D4", the placement planner
+   first, on today's pillboxes.
+
+
+## 13. Record of changes to this subject
+
+- **2 Dec 2026, D0.** Both repos pulled (treadcore to 87efec4, orrery to its
+  main). Read PROPOSAL-UPGRADES, LAB-REPORT-PILLBOYS, the sim's types, the
+  net's heads and senses, and the gauntlet files. Wrote this plan, LR 159,
+  backlog 99, CI-106 and journal 0134. No code was changed and nothing was
+  committed. Why: Paul asked for the plan in phases first, starting from the
+  goals and the architecture.
+- **2 Dec 2026, D0 addendum.** Paul sent the transcript (Pacific
+  Deterrent, the Phalanx replacement). Its systems are mapped in section
+  4.9: one mount and one weapon, closed-loop spotting, the Launcher's reach,
+  debris, the Centurion-style C-RAM trailer, the cheap Rack, the power- and
+  heat-limited Laser, standby, cost exchange and saturation, and slow
+  reloads. Fratricide was not adopted. G42, G43 and phase D5b were added, and
+  DEPLOY grew to 32 senses. Why: the transcript is a working layered defence,
+  and it gives the upgrades a shape of their own (layers and ranges), not
+  just bigger numbers.
+- **2 Dec 2026, D0 answers.** Paul: "weapons can stack, but you need
+  logistics to support them. yes. tank crew refugees when tank dies, or at
+  least when it does not get revived ... verify that we thought about
+  creating a system where the placement of the pillbox and its upgrades can
+  be optimized. we can take a best case solution now". Changed:
+  - 4.9: the single mount became hardpoints with a feed demand, and
+    weapons go on standby when unfed;
+  - 4.7: refugees come from a crew not revived within `DOWNED_TICKS`;
+  - new 5.2b: the build planner (greedy by value per cost), the oracle's
+    beam search over sites and fits, and the planner tuned toward the
+    oracle;
+  - the DEPLOY senses: "which weapons fitted, feed met, on standby";
+  - section 12: questions 1 and 2 closed.
+
+  Why: stacking makes logistics the limit, as Paul wants, and the planner is
+  the best answer available now, with a checker that measures how far off
+  it is.
+- **2 Dec 2026, D0 closed.** Paul: "yes census all-Line is fine. commit
+  push, then start D4", and the Fleet Commander tank. Added 4.8b (the
+  commander's turret, its hitch, braced mode, its price, G44, phase D6).
+  Closed questions 3 and 4. D0 committed and pushed. D4 next.

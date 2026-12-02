@@ -1,0 +1,32 @@
+Newsgroups: treadcore.dev
+From: Paul Richeson <paul@treadcore.org>
+Date: Wed, 02 Dec 2026 19:00:00 +0000
+Subject: [JOURNAL 0134] Deployables, settlements and loadouts, planned
+Message-ID: <0134.20261202@treadcore.org>
+In-Reply-To: <0133.20261106@treadcore.org>
+Organization: treadcore.org
+Keywords: upgrades, pillboxes, placement, settlements, loadouts, plan
+X-Session: Linux machine, Claude Code (Claude Opus 5.5)
+X-Commits: none (not committed)
+
+## Abstract
+
+Paul asked for upgradeable deployables, kill rewards, placement taught as
+in a tower-defense game, base calls, carriers, settlements with refugees,
+tank classes and a towed trailer, planned in phases before any code. Both
+repos were pulled. LAB-REPORT-DEPLOYABLES.md holds the plan, D0 to D9. A
+transcript on the Navy's layered point defence became pillbox mounts (Gun,
+Launcher, Laser, Rack) and a C-RAM trailer. Nothing was built. The thing
+learned: most of it stands on games 6 to 8, which were already there.
+
+## Session
+
+Pulled. Read the upgrades proposal, the Pillboy report, the sim's types,
+the net's heads and the gauntlets. Wrote a memory note first, then the
+plan, then the transcript's section, then LR 159, backlog 99, the
+CHANGELOG line and CI-106.
+
+## Next
+
+D1 (metal, the Forge, pillbox mods, upkeep), on Paul's go and his answers
+to the report's section 12.

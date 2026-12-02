@@ -6,6 +6,7 @@ fixed form (`journal/TEMPLATE.txt`).
 
 ## Unreleased
 
+- **Deployables, settlements and loadouts, planned** (2 December; LR 159; `LAB-REPORT-DEPLOYABLES.md`; Paul: "design a system ... write a lab report about these additions ... in phases"): goals with confirming results, the architecture built on what exists, the transcript's layered point defence mapped onto pillbox mounts, the placement scorer and oracle, gauntlets G34 to G43, the net's DEPLOY block and Build head, orrery's changes, phases D0 to D9. No code changed.
 - **Two client tests mended** (6 November; LR 156; Paul: "Fix 2 old client tests"): the key setup's test finds key-setup's row, and the tuning page's test expects a step up from alpha's default as it is today.
 - **The census's probe seeds** (6 November; LR 155; Paul: "Map order first, Probe seeds"): with MAP=all a census plays 8 probe seeds first, the same for every candidate, on naval, constanine, island, industry and the generated map, part of its SEEDS; `PROBE`, `PROBE_MAPS`, `PROBES` in run.env.
 - **A wall takes the gun** (6 November; LR 154; game 9; Paul: "continue unifiying the motor and the types of direct fire to take down a wall. Treadcore's rules should match crucible"): a direct shot aimed at a wall tile takes 45 from it and its neighbour along the wall (`WALL_HEALTH` 90), two hits open a gap two tiles wide, as crucible's walls now open; the mortar still fells walls; the breach uses the gun in range; three tests.
