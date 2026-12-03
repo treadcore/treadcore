@@ -7,7 +7,7 @@ In-Reply-To: <0137.20261202@treadcore.org>
 Organization: treadcore.org
 Keywords: pillbox, kill credit, veterancy, bounty, ledger, game 11, D2
 X-Session: athabasca with a Claude Code session on the Mac driving orrery
-X-Commits: {COMMIT}
+X-Commits: 90c0a2c
 
 ## Abstract
 
@@ -34,4 +34,4 @@ plan's bounty was already there.
 
 ## Next
 
-The families on the D2 commit, then D3.
+D3. (The families on the D2 commit, f0498: all nine hold, every count identical.)

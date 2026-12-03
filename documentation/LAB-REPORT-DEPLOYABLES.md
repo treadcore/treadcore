@@ -922,4 +922,8 @@ git push                                 # only when Paul asks
   from f0496's; the families with guns (a raid on a guarded base, a tank
   under a ready gun) are where they would. The sim test
   `a_pillbox_kill_pays_its_side` and the workspace's tests must pass.
+- **3 Dec 2026, D2 closed: confirmed.** Families f0498 (defaults@9a94ee2,
+  saskatchewan-2): all nine hold, every count identical to f0496. As the
+  Mac session noted, identical counts cannot tell "no effect" from
+  "never exercised"; a family seldom lasts to a pillbox's second kill.
 

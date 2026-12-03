@@ -46,7 +46,7 @@ the D2 commit run on the fleet: the queue's defaults@COMMIT job.
 ## IV. Results
 
 The workspace passes: the sim's 73 (one new), the brain's 185, the
-client's and server's 52. Families: {FAMILIES}
+client's and server's 52. Families: f0498 (defaults@9a94ee2, 90c0a2c with the line's replayed r0362 weights, saskatchewan-2) against f0496: all nine hold, every count, percent and error identical. The rule is met. Identical counts cannot tell "no effect" from "never exercised": a family seldom lasts to a pillbox's first kill and its next shot.
 
 ## V. Discussion
 

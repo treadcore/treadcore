@@ -1525,7 +1525,7 @@ cause, goal and step, hypothesis, proof (with the seeds a census needs,
 103. A pillbox's kills, D2, game 11. (3 December; LR 163, CI-110.)
     `Event::PillboxKill`, veterancy (+5% damage a kill, up to 3), the
     bounty (8) for a modded pillbox's kill; `turret_kills` exact.
-    Next: the families on the D2 commit, then D3.
+    Families f0498: all nine hold, identical counts; confirmed.
 
 ## Sequencing
 

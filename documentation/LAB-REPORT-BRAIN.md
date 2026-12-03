@@ -10437,5 +10437,5 @@ Paul: "more. continue. next". The deployables plan's D2 (`LAB-REPORT-DEPLOYABLES
 
 **Proved.** `a_pillbox_kill_pays_its_side`: a bare and a modded pillbox each finish a tank; the event names the pillbox; veterancy 1 and its damage; the bounty paid only for the modded one; a veteran of three does 15% more. The workspace passes: the sim's 73, the brain's 185 (17 ignored), the client's and server's 52.
 
-**Still to read.** Veterancy changes bot games. The families on the D2 commit must all hold above their floors.
+**Confirmed.** Veterancy changes bot games, so the families were the guard: f0498 (defaults@9a94ee2, 90c0a2c with the line's weights) against f0496, all nine hold with every count identical, likely because a family seldom reaches a pillbox's second kill.
 
