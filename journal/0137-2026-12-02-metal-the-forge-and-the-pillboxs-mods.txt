@@ -7,7 +7,7 @@ In-Reply-To: <0136.20261202@treadcore.org>
 Organization: treadcore.org
 Keywords: metal, forge, mods, upkeep, game 10, D1, castle census
 X-Session: athabasca with a Claude Code session on the Mac driving orrery
-X-Commits: {COMMIT}
+X-Commits: aa0dc28
 
 ## Abstract
 
@@ -39,4 +39,4 @@ changes no game a bot plays until a bot buys.
 
 ## Next
 
-The families on the D1 commit, then D2.
+D2. (The families on the D1 commit, f0496: all nine hold, every count identical.)

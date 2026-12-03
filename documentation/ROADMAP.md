@@ -1520,8 +1520,8 @@ cause, goal and step, hypothesis, proof (with the seeds a census needs,
 102. Metal, the forge and the pillbox's mods, D1, game 10. (2 December;
     LR 162, CI-109.) Forge, `Player::metal`, `Upgrade::Pillbox(Mod)`:
     calibre, plating, autoloader, flak, magazine, with upkeep in shells;
-    F7 buys. No bot buys yet. Next: the families on the D1 commit, then
-    D2 (kill credit, the bounty).
+    F7 buys. No bot buys yet. Families f0496: all nine hold, identical
+    counts; confirmed. Next: D2 (kill credit, the bounty).
 
 ## Sequencing
 

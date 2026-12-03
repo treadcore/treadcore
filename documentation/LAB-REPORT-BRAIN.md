@@ -10427,5 +10427,5 @@ Paul: "do both, census on the fleet and start D1". The first rule phase of the d
 
 **Proved.** Four new sim tests: `a_forge_turns_ore_into_metal`, `every_pillbox_mod_buys_and_works` (each level's price, each effect, a starved pillbox's mods dark), `a_mod_is_refused_far_short_or_not_ours`, `calibre_reaches_further_while_fed_and_burns_its_upkeep` (and a bare pillbox's shot is still free). The whole workspace passes: the sim's 72, the brain's 185 (17 ignored, as before), the client's and server's 52.
 
-**What it says.** Nothing a bot does changes: no bot builds a forge or buys a mod until D3, and a bare pillbox is today's number for number. The families on the D1 commit are the check that it is so; the census that measures mods is D3's.
+**What it says.** Nothing a bot does changes: no bot builds a forge or buys a mod until D3, and a bare pillbox is today's number for number. The families on the D1 commit are the check that it is so: f0496 (defaults@4ab3f8b, aa0dc28 with auto's replayed r0362 weights) against f0491 (defaults@57829c9, the same weights without D1): all nine hold, every count identical. Confirmed. The census that measures mods is D3's.
 

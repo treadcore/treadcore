@@ -51,7 +51,7 @@ seeds × 3 games, 3 respawns.
 
 D1: `cargo test --release --workspace`. Four new sim tests (forge; every
 mod's price and effect; refusals; calibre's reach and upkeep). The
-families on the D1 commit are queued on the fleet after the push.
+families: f0496, defaults@4ab3f8b (aa0dc28 plus auto's replayed r0362 weights, saskatchewan-2) against f0491, defaults@57829c9 (the same weights without D1). The queue cannot run families on an overlay, so the rule was restated before the run to this pair, which differs only by D1's code.
 
 ## IV. Results
 
@@ -60,6 +60,8 @@ Castle census: +0.00 ± 0.00; constanine +0.02 ± 0.02 (one seed,
 the trial team in 134 of 165 games.
 
 D1: The whole workspace passes: the sim's 72, the brain's 185 (17 ignored, as before), the client's and server's 52.
+
+Families f0496 against f0491: all nine hold, every field identical (duel 251/400, naval islet 400/400, guarded base 281/400, held ground 400/400, rolling one shell 997/1000, rolling two 993/1000, standing one 1000/1000, standing two 997/1000, ready gun 795/1000). Confirmed by the rule written before the run.
 
 ## V. Discussion
 

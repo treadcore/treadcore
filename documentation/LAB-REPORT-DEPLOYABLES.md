@@ -880,3 +880,17 @@ git push                                 # only when Paul asks
   ("within 2 SE") is met by construction while no bot buys; the census
   that measures mods is D3's.
 
+- **2 Dec 2026, D1's families: the rule restated before the run.** The
+  queue cannot run families on a weight overlay. The planner replayed
+  its line (auto's r0362) onto aa0dc28 as 4ab3f8b, so defaults@4ab3f8b
+  against defaults@57829c9 (f0491) has the same weights on both sides
+  and differs only by D1's code. The rule: all nine hold, with counts
+  identical to f0491's (duel 251/400, naval islet 400/400, guarded base
+  281/400, held ground 400/400, rolling one shell 997/1000, rolling two
+  993/1000, standing one 1000/1000, standing two 997/1000, ready gun
+  795/1000). It serves the same purpose as the overlay.
+- **2 Dec 2026, D1 closed: confirmed.** Families f0496
+  (defaults@4ab3f8b, saskatchewan-2): all nine hold, every field
+  identical to f0491 (held, runs, percent, se, floor, verdict). D1's code
+  changes nothing any family plays. All three conditions hold: the sim's
+  tests per mod, the workspace's tests, the families. Next: D2.
