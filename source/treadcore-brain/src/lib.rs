@@ -38,6 +38,7 @@ pub mod meter;
 pub mod learn;
 pub mod net;
 pub mod onenet;
+pub mod onenet_senses;
 pub mod patch;
 pub mod rotation;
 pub mod scenario;
