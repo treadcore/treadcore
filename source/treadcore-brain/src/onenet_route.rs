@@ -18,6 +18,8 @@ use treadcore_sim::*;
 
 pub const CELL: f32 = 2.0;
 pub const CLEAR_MARGIN: f32 = 0.4;
+/// How far down the field the route looks for the smooth line, cells.
+pub const CLEAR_AHEAD: usize = 12;
 /// How far round the tank, in cells, the route looks for the best cell the hull reaches straight.
 pub const SIGHT_CELLS: usize = 4;
 pub const NAV_SENSE: u32 = 3;
@@ -55,6 +57,11 @@ fn no_room(map: &Map, x: f32, y: f32) -> bool {
 
 /// Can the hull drive straight from a to b (crucible's hull_clear)?
 pub fn hull_clear(map: &Map, a: V2, b: V2) -> bool {
+    hull_clear_at(map, a, b, None)
+}
+
+/// The hull's test; `tight`, the hull alone with that much room and no margin (a passage only as wide as the tank).
+pub fn hull_clear_at(map: &Map, a: V2, b: V2, tight: Option<f32>) -> bool {
     let (dx, dy) = (b.x - a.x, b.y - a.y);
     let d = (dx * dx + dy * dy).sqrt();
     if d < 1e-3 {
@@ -66,7 +73,9 @@ pub fn hull_clear(map: &Map, a: V2, b: V2) -> bool {
         let s = (i as f32 * 0.5).min(d);
         let (x, y) = (a.x + dx * s / d, a.y + dy * s / d);
         let mut r = TANK_R + CLEAR_MARGIN.min(0.2 * s);
-        if d0 < r {
+        if let Some(t) = tight {
+            r = t;
+        } else if d0 < r {
             r = r.min((d0 - 0.05).max(0.0) + 0.3 * s);
         }
         if x < TANK_R || y < TANK_R || x > map.w as f32 - TANK_R || y > map.h as f32 - TANK_R {
@@ -75,8 +84,16 @@ pub fn hull_clear(map: &Map, a: V2, b: V2) -> bool {
         if clearance(map, x, y, r + 0.5) < r {
             return false;
         }
+        // Deep forest (a forest tile with forest on its four sides) is no straight way, as crucible's grove core.
+        if deep_forest(map, x, y) {
+            return false;
+        }
     }
     true
+}
+
+fn deep_forest(map: &Map, x: f32, y: f32) -> bool {
+    [(0.0, 0.0), (1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)].iter().all(|(ox, oy)| map.at(V2::new(x + ox, y + oy)) == treadcore_sim::map::Terrain::Forest)
 }
 
 /// The route's field toward a goal: the steps from every open cell to the goal's (u16::MAX: no way).
@@ -151,33 +168,78 @@ impl Field {
         if walled {
             return (self.goal, RANGE, true);
         }
-        if hull_clear(map, p, self.goal) {
-            return (self.goal, p.dist(self.goal), false);
-        }
-        // THE BEST CELL IN SIGHT. The field's own path hugs the walls (a cell is shut only when its own tiles are),
-        // so every cell down it can be too near a wall for the hull, and the next cell grazed the corner (the
-        // pac-maze's east bar held the generations there). Of the cells within SIGHT_CELLS of the tank and nearer
-        // the goal than its own, the nearest to the goal that the whole hull reaches straight, the farther first
-        // among equals: up and round the corner with room.
-        let mut cand: Vec<(u16, f32, usize)> = Vec::new();
-        let k = SIGHT_CELLS as i32;
-        for dy in -k..=k {
-            for dx in -k..=k {
-                let (ax, ay) = (cx + dx, cy + dy);
-                if ax < 0 || ay < 0 || ax >= self.gw as i32 || ay >= self.gh as i32 {
-                    continue;
-                }
-                let n = ay as usize * self.gw + ax as usize;
-                if self.d[n] < self.d[c] {
-                    cand.push((self.d[n], -p.dist(self.middle(n)), n));
-                }
+        // Within the gun's reach, a line of no width to the goal is the way (a shell is that thin), as crucible has it.
+        let gd = p.dist(self.goal);
+        if gd < DIRECT_RANGE && gd > 1e-6 {
+            let (ux, uy) = ((self.goal.x - p.x) / gd, (self.goal.y - p.y) / gd);
+            if crate::onenet_senses::ray_tiles(map, p.x, p.y, ux, uy, 1e9) >= gd && !(1..(gd * 2.0) as i32).any(|k| deep_forest(map, p.x + ux * k as f32 * 0.5, p.y + uy * k as f32 * 0.5)) {
+                return (self.goal, gd, false);
             }
         }
-        cand.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.partial_cmp(&b.1).unwrap()));
-        for &(dn, _, n) in &cand {
-            let m = self.middle(n);
-            if hull_clear(map, p, m) {
-                return (m, (dn as f32 + 1.0) * CELL + p.dist(m), false);
+        // Two tiers: the hull with its margin, then the hull alone (a passage only as wide as the tank).
+        for tight in [None, Some(TANK_R - 0.1)] {
+            if hull_clear_at(map, p, self.goal, tight) {
+                return (self.goal, p.dist(self.goal), false);
+            }
+            // First the smooth line: down the field, CLEAR_AHEAD cells at most, the farthest the hull reaches straight
+            // (crucible's order; the pac-maze's A/B of 3 December kept speed through turns this way).
+            let mut path = Vec::new();
+            let mut cur = c;
+            for _ in 0..CLEAR_AHEAD {
+                let (ux, uy) = ((cur % self.gw) as i32, (cur / self.gw) as i32);
+                let mut nd = self.d[cur];
+                let mut nb = None;
+                for dy in -1..=1 {
+                    for dx in -1..=1 {
+                        let (ax, ay) = (ux + dx, uy + dy);
+                        if (dx == 0 && dy == 0) || ax < 0 || ay < 0 || ax >= self.gw as i32 || ay >= self.gh as i32 {
+                            continue;
+                        }
+                        let n = ay as usize * self.gw + ax as usize;
+                        if self.d[n] < nd {
+                            nd = self.d[n];
+                            nb = Some(n);
+                        }
+                    }
+                }
+                let Some(n) = nb else { break };
+                path.push(n);
+                cur = n;
+                if nd == 0 {
+                    break;
+                }
+            }
+            for &n in path.iter().rev() {
+                let m = self.middle(n);
+                if hull_clear_at(map, p, m, tight) {
+                    return (m, (self.d[n] as f32 + 1.0) * CELL + p.dist(m), false);
+                }
+            }
+            // Then THE BEST CELL IN SIGHT, when none down the field is the hull's. The field's own path hugs the walls (a cell is shut only when its own tiles are),
+            // so every cell down it can be too near a wall for the hull, and the next cell grazed the corner (the
+            // pac-maze's east bar held the generations there). Of the cells within SIGHT_CELLS of the tank and nearer
+            // the goal than its own, the nearest to the goal that the whole hull reaches straight, the farther first
+            // among equals: up and round the corner with room.
+            let mut cand: Vec<(u16, f32, usize)> = Vec::new();
+            let k = SIGHT_CELLS as i32;
+            for dy in -k..=k {
+                for dx in -k..=k {
+                    let (ax, ay) = (cx + dx, cy + dy);
+                    if ax < 0 || ay < 0 || ax >= self.gw as i32 || ay >= self.gh as i32 {
+                        continue;
+                    }
+                    let n = ay as usize * self.gw + ax as usize;
+                    if self.d[n] < self.d[c] {
+                        cand.push((self.d[n], -p.dist(self.middle(n)), n));
+                    }
+                }
+            }
+            cand.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.partial_cmp(&b.1).unwrap()));
+            for &(dn, _, n) in &cand {
+                let m = self.middle(n);
+                if hull_clear_at(map, p, m, tight) {
+                    return (m, (dn as f32 + 1.0) * CELL + p.dist(m), false);
+                }
             }
         }
         // Pressed in a corner: two tiles straight out of the nearest blocked tile.
@@ -197,9 +259,14 @@ impl Field {
             }
         }
         if let Some((e, ox, oy)) = near {
-            if e < TANK_R + CLEAR_MARGIN {
+            // Only a hull that overlaps a wall; one beside a wall in a narrow way keeps the next cell, as before.
+            if e < TANK_R - 0.05 {
                 return (p + V2::new(ox, oy).scale(2.0), (self.d[c] as f32 + 1.0) * CELL, false);
             }
+        }
+        // As crucible before CLEARANCE: the goal by a line of no width, or the next cell.
+        if crate::onenet_senses::ray_tiles(map, p.x, p.y, (self.goal.x - p.x) / p.dist(self.goal).max(1e-6), (self.goal.y - p.y) / p.dist(self.goal).max(1e-6), 1e9) >= p.dist(self.goal) {
+            return (self.goal, p.dist(self.goal), false);
         }
         let n = bc.unwrap_or(c);
         (self.middle(n), (best as f32 + 1.0) * CELL, false)

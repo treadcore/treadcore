@@ -233,6 +233,18 @@ mod tests {
         println!("onenet: fixture of {} inputs, a {}-48-48-6 net, at {}", xs.len(), nin, path);
     }
 
+    /// U4's converter: ONENET_FROM (a champion, bare or TCNET2) written as TCNET2 to ONENET_TO.
+    #[test]
+    #[ignore]
+    fn onenet_convert() {
+        let from = std::env::var("ONENET_FROM").expect("ONENET_FROM");
+        let to = std::env::var("ONENET_TO").expect("ONENET_TO");
+        let net = OneNet::load(&from).unwrap();
+        net.save(&to).unwrap();
+        assert_eq!(OneNet::load(&to).unwrap(), net);
+        println!("onenet: {} ({}-{}-{}-{}) written as TCNET2 to {}", from, net.nin, net.h, net.h, net.nout, to);
+    }
+
     #[test]
     #[ignore]
     fn onenet_parity_against_crucible() {

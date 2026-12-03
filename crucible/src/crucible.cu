@@ -125,14 +125,16 @@
 #define NAV_IN 0
 #endif
 // THE CLOSEST RADIUS (NEAR=1, with NAV; Paul, 3 December 2026: "Add more sensors ... In general I think expanding
-// the sensors and the closest radius will help us not collide with the wall"): ten senses after the maze's. Eight
-// whiskers round the hull, every 45 degrees from its heading, each the share of NEAR_RANGE tiles the tank's centre
-// could go that way before the hull meets a wall, a pillar or the edge (1: clear); and the route's next bend, the
-// turn it asks at the waypoint (-1..1 is -pi..pi) and how far the waypoint is (of RANGE), so a net can lay its
-// line for a corner before it is on it and not brake there. A net of 64 inputs loads widened, these at zero, and
+// the sensors and the closest radius will help us not collide with the wall"): seven senses after the maze's. Five
+// whiskers across the front half of the hull, left, ahead-left, ahead, ahead-right and right of its heading, each
+// the share of NEAR_RANGE tiles the tank's centre could go that way before the hull meets a wall, a pillar or the
+// edge (1: clear) -- not behind it: treadcore's tank has no reverse -- and the route's next bend, the turn it asks
+// at the waypoint (-1..1 is -pi..pi) and how far the waypoint is (of RANGE), so a net can lay its line for a corner
+// before it is on it and not brake there. Seven and not ten: two nets of H=48 must fit 48 KB of shared memory,
+// and 71 inputs is the most that do (74 was 49,968 bytes). A net of 64 inputs loads widened, these at zero, and
 // plays as it did until training gives them weight.
 #if defined(NEAR) && defined(NAV)
-#define NEAR_IN 10
+#define NEAR_IN 7
 #define NEAR_RANGE 4.0f
 #else
 #define NEAR_IN 0
@@ -546,24 +548,50 @@ __device__ inline void nav_reset(const Arena& w, Grid& g, Nav& a, Nav* b) {
 // without slowing down at corners"). The route's waypoint was the goal whenever a line of no width reached it,
 // and else the next cell (two tiles) downhill: both graze a wall's corner that a hull of TANK_R cannot pass, and
 // in the pac-maze the best generations spent 44 to 66 s of 120 pressed on walls, their rules steering, the net's
-// gate shut. With CLEARANCE the waypoint is the goal or the farthest cell down the route the whole hull can drive
-// to in a straight line, kept TANK_R from every wall and pillar and, past its first tiles, CLEAR_MARGIN more:
+// gate shut. With CLEARANCE the waypoint is the goal or the cell in sight nearest the goal that the whole hull can
+// drive to in a straight line, kept TANK_R from every wall and pillar and, past its first tiles, CLEAR_MARGIN more:
 // the corner is rounded with room, and the tank aims beyond it instead of braking into it. 0: as before.
 #ifndef CLEARANCE
 #define CLEARANCE 1
 #endif
 #define CLEAR_MARGIN 0.4f
 #define CLEAR_AHEAD 12
+#define SIGHT_CELLS 4                // how far round the tank, in cells, the route looks for the hull's best cell
+// The room round a point: its distance to the nearest standing wall's face, pillar's rim or the arena's edge.
+__device__ inline float clearance(const Arena& w, float x, float y) {
+    float best = fminf(fminf(x, y), fminf(ARENA - x, ARENA - y));
+#ifdef FOREST
+    for (int b = 0; b < w.nwall; b++) {
+        if (w.wx0[b] > w.wx1[b]) continue;
+        float ex = fmaxf(fmaxf(w.wx0[b] - x, x - w.wx1[b]), 0.0f), ey = fmaxf(fmaxf(w.wy0[b] - y, y - w.wy1[b]), 0.0f);
+        best = fminf(best, sqrtf(ex * ex + ey * ey));
+    }
+#endif
+    for (int p = 0; p < PILLARS; p++) {
+        float px = x - w.px[p], py = y - w.py[p];
+        best = fminf(best, sqrtf(px * px + py * py) - w.pr[p]);
+    }
+    return best;
+}
 // Can the hull drive straight from a to b? Points every half tile past the start, each at least TANK_R (and a
-// margin growing to CLEAR_MARGIN over its first two tiles, so a tank touching a wall may still leave it or run
-// along it) from every standing wall and pillar, and inside the arena.
-__device__ inline bool hull_clear(const Arena& w, float ax, float ay, float bx, float by) {
+// margin growing to CLEAR_MARGIN over its first two tiles) from every standing wall and pillar, and inside the
+// arena. A tank already closer than that (pressed on a wall, as the pac-maze's east bar held the generations)
+// is asked from where it stands: its own room, growing 0.3 a tile, so a way that leaves the wall passes and one
+// that grazes along it or into it does not. (Asked the full room at once, nothing passed from a corner, and the
+// route fell back to the cell that grazed it: M0080 sat 170 steps there.)
+// TIGHT (> 0): the hull alone, that much room and no margin, for a passage only as wide as the tank: the gauntlet's
+// S and 5 mazes and the trees, where nothing keeps a margin (asked one everywhere, the route turned the tanks away
+// from every gap: M1 2 of 32 and M2 0 against main's 64 of 64, 3 December).
+__device__ inline bool hull_clear(const Arena& w, float ax, float ay, float bx, float by, float tight = -1.0f) {
     float dx = bx - ax, dy = by - ay, d = sqrtf(dx * dx + dy * dy);
     if (d < 1e-3f) return true;
+    float d0 = clearance(w, ax, ay);
     int n = (int)(d * 2.0f) + 1;
     for (int i = 1; i <= n; i++) {
         float s_ = fminf(i * 0.5f, d), x = ax + dx * s_ / d, y = ay + dy * s_ / d;
         float r = TANK_R + fminf(CLEAR_MARGIN, 0.2f * s_);
+        if (tight > 0.0f) r = tight;
+        else if (d0 < r) r = fminf(r, fmaxf(d0 - 0.05f, 0.0f) + 0.3f * s_);
         if (x < TANK_R || y < TANK_R || x > ARENA - TANK_R || y > ARENA - TANK_R) return false;
 #ifdef FOREST
         for (int b = 0; b < w.nwall; b++) {
@@ -576,9 +604,21 @@ __device__ inline bool hull_clear(const Arena& w, float ax, float ay, float bx, 
             float px = x - w.px[p], py = y - w.py[p], m = w.pr[p] + r;
             if (px * px + py * py < m * m) return false;
         }
+#ifdef FOREST
+        // A grove's core is no straight way, as line_clear has it (F2, round the trees: 64 of 64 on main, 0 when the
+        // hull's test drove through them).
+        for (int g = 0; g < GROVES; g++) {
+            float gr = w.gr[g] - GROVE_EDGE;
+            if (gr <= 0.0f) continue;
+            float gx = x - w.gx[g], gy = y - w.gy[g];
+            if (gx * gx + gy * gy < gr * gr) return false;
+        }
+#endif
     }
     return true;
 }
+
+__device__ inline int best_d_or(const Nav& nv, int c) { return nv.d[c] < 255 ? nv.d[c] : 0; }
 
 // The route from a place: the bearing to the next waypoint (the neighbouring cell nearest the goal, or the
 // goal itself when the line to it is clear; with CLEARANCE, the hull's way above), the route's length in tiles,
@@ -594,41 +634,98 @@ __device__ void route_from(const Nav& nv, const Arena& w, float x, float y, floa
         }
     *walled = best >= 255;
 #if CLEARANCE
+    // Within the gun's reach, a line of no width to the goal is the way, as before: a shell is that thin, and the
+    // errand's "face it and shell it" waits on it (M0, round a bar to the pillbox: 1.00 on main, 0.75 without).
+    if (!*walled && (nv.gx - x) * (nv.gx - x) + (nv.gy - y) * (nv.gy - y) < GUN_RANGE * GUN_RANGE && line_clear(x, y, nv.gx, nv.gy, w)) {
+        float dx = nv.gx - x, dy = nv.gy - y;
+        *wx = nv.gx; *wy = nv.gy; *len = sqrtf(dx * dx + dy * dy);
+        return;
+    }
     if (!*walled) {
-        if (hull_clear(w, x, y, nv.gx, nv.gy)) {
+      // Two tiers: the hull with its margin, then (a passage only as wide as the tank) the hull alone.
+      for (int tier = 0; tier < 2; tier++) {
+        float tight = tier ? TANK_R - 0.1f : -1.0f;
+        if (hull_clear(w, x, y, nv.gx, nv.gy, tight)) {
             float dx = nv.gx - x, dy = nv.gy - y;
             *wx = nv.gx; *wy = nv.gy; *len = sqrtf(dx * dx + dy * dy);
             return;
         }
-        // Down the field from this cell, CLEAR_AHEAD cells at most; the farthest the hull reaches straight.
-        int path[CLEAR_AHEAD], np = 0, cur = c;
-        for (int k = 0; k < CLEAR_AHEAD; k++) {
-            int ux = cur % GRID, uy = cur / GRID, nb = -1, nd = nv.d[cur];
-            for (int dy = -1; dy <= 1; dy++)
-                for (int dx = -1; dx <= 1; dx++) {
-                    int ax = ux + dx, ay = uy + dy;
-                    if ((!dx && !dy) || ax < 0 || ay < 0 || ax >= GRID || ay >= GRID) continue;
-                    if (nv.d[ay * GRID + ax] < nd) { nd = nv.d[ay * GRID + ax]; nb = ay * GRID + ax; }
+        // First the smooth line: down the field from this cell, CLEAR_AHEAD cells at most, the farthest the hull
+        // reaches straight (A/B on the pac-maze, 3 December: this order kept the generations' speed through turns,
+        // 1.59 tiles a second against 0.91 for the best cell alone, with walls at 3.3 s a run against 2.2).
+        {
+            int path[CLEAR_AHEAD], np = 0, cur = c;
+            for (int k = 0; k < CLEAR_AHEAD; k++) {
+                int ux = cur % GRID, uy = cur / GRID, nb = -1, nd = nv.d[cur];
+                for (int dy = -1; dy <= 1; dy++)
+                    for (int dx = -1; dx <= 1; dx++) {
+                        int ax = ux + dx, ay = uy + dy;
+                        if ((!dx && !dy) || ax < 0 || ay < 0 || ax >= GRID || ay >= GRID) continue;
+                        if (nv.d[ay * GRID + ax] < nd) { nd = nv.d[ay * GRID + ax]; nb = ay * GRID + ax; }
+                    }
+                if (nb < 0) break;
+                path[np++] = nb;
+                cur = nb;
+                if (nd == 0) break;
+            }
+            for (int i = np - 1; i >= 0; i--) {
+                float px = (path[i] % GRID + 0.5f) * CELL, py = (path[i] / GRID + 0.5f) * CELL;
+                if (hull_clear(w, x, y, px, py, tight)) {
+                    *wx = px; *wy = py;
+                    *len = (nv.d[path[i]] + 1) * CELL + sqrtf((px - x) * (px - x) + (py - y) * (py - y));
+                    return;
                 }
-            if (nb < 0) break;
-            path[np++] = nb;
-            cur = nb;
-            if (nd == 0) break;
-        }
-        for (int i = np - 1; i >= 0; i--) {
-            float px = (path[i] % GRID + 0.5f) * CELL, py = (path[i] / GRID + 0.5f) * CELL;
-            if (hull_clear(w, x, y, px, py)) {
-                *wx = px; *wy = py;
-                *len = (nv.d[path[i]] + 1) * CELL + sqrtf((px - x) * (px - x) + (py - y) * (py - y));
-                return;
             }
         }
-        // None the hull reaches straight (pressed in a corner): the next cell, as before.
-    }
-    if (*walled) {
-#else
-    if (*walled || line_clear(x, y, nv.gx, nv.gy, w)) {
+        // Then THE BEST CELL IN SIGHT, when none down the field is the hull's. The field's own path hugs the walls (a cell is shut only when a wall is within
+        // 0.9 of its middle), so every cell down it can be too near a wall for the hull, and the next cell grazed
+        // the corner (the pac-maze's east bar held the generations there even with the hull's test). Of the cells
+        // within SIGHT_CELLS of the tank and nearer the goal than its own, the nearest to the goal that the whole
+        // hull reaches straight, the farther first among equals: up and round the corner with room. (Found in the
+        // CPU's copy, treadcore-brain onenet_route.rs, whose test of a plain wall went to the corner.)
+        int bd = 255, bn = -1;
+        float bdist = -1.0f;
+        for (int dy = -SIGHT_CELLS; dy <= SIGHT_CELLS; dy++)
+            for (int dx = -SIGHT_CELLS; dx <= SIGHT_CELLS; dx++) {
+                int ax = cx + dx, ay = cy + dy;
+                if (ax < 0 || ay < 0 || ax >= GRID || ay >= GRID) continue;
+                int n = ay * GRID + ax, dn = nv.d[n];
+                if (dn >= nv.d[c] || dn > bd) continue;
+                float px = (ax + 0.5f) * CELL, py = (ay + 0.5f) * CELL;
+                float dd = (px - x) * (px - x) + (py - y) * (py - y);
+                if (dn == bd && dd <= bdist) continue;
+                if (!hull_clear(w, x, y, px, py, tight)) continue;
+                bd = dn; bn = n; bdist = dd;
+            }
+        if (bn >= 0) {
+            float px = (bn % GRID + 0.5f) * CELL, py = (bn / GRID + 0.5f) * CELL;
+            *wx = px; *wy = py;
+            *len = (nv.d[bn] + 1) * CELL + sqrtf((px - x) * (px - x) + (py - y) * (py - y));
+            return;
+        }
+      }
+        // None the hull reaches straight: pressed in a corner. Two tiles straight away from the nearest face, out
+        // of it (the old next cell grazed the very corner that held it).
+        float best = 1e9f, ox = 0.0f, oy = 0.0f;
+#ifdef FOREST
+        for (int b = 0; b < w.nwall; b++) {
+            if (w.wx0[b] > w.wx1[b]) continue;
+            float cx_ = fminf(fmaxf(x, w.wx0[b]), w.wx1[b]), cy_ = fminf(fmaxf(y, w.wy0[b]), w.wy1[b]);
+            float ex = x - cx_, ey = y - cy_, e = sqrtf(ex * ex + ey * ey);
+            if (e < best && e > 1e-4f) { best = e; ox = ex / e; oy = ey / e; }
+        }
 #endif
+        // Only for a hull that overlaps a wall (pushed in by its own speed): one merely beside a wall in a narrow way
+        // keeps the old next cell below, as the mazes need.
+        if (best < TANK_R - 0.05f) {
+            *wx = fminf(fmaxf(x + 2.0f * ox, TANK_R), ARENA - TANK_R); *wy = fminf(fmaxf(y + 2.0f * oy, TANK_R), ARENA - TANK_R);
+            *len = (best_d_or(nv, c) + 1) * CELL;
+            return;
+        }
+    }
+#endif
+    // As before CLEARANCE, and after both its tiers find nothing: the goal by a line of no width, or the next cell.
+    if (*walled || line_clear(x, y, nv.gx, nv.gy, w)) {
         *wx = nv.gx; *wy = nv.gy;
         float dx = nv.gx - x, dy = nv.gy - y;
         *len = *walled ? RANGE : sqrtf(dx * dx + dy * dy);
@@ -984,8 +1081,8 @@ __device__ int decide(const float* __restrict__ wt, Tank& me, const Tank& en, co
         }
         me.navc[4] = arc_free(me, w, -1.0f); me.navc[5] = arc_free(me, w, 0.0f); me.navc[6] = arc_free(me, w, 1.0f);
 #if NEAR_IN
-        for (int k = 0; k < 8; k++) {
-            float a = me.a + k * 0.78539816f, f = 1.0f;
+        for (int k = 0; k < 5; k++) {
+            float a = me.a + (k - 2) * 0.78539816f, f = 1.0f;
             for (int i = 1; i <= (int)(NEAR_RANGE * 2.0f); i++) {
                 float s_ = i * 0.5f;
                 if (no_room(w, me.x + __cosf(a) * s_, me.y + __sinf(a) * s_)) { f = (s_ - 0.5f) / NEAR_RANGE; break; }
@@ -993,15 +1090,15 @@ __device__ int decide(const float* __restrict__ wt, Tank& me, const Tank& en, co
             me.nearc[k] = f;
         }
         float wpx = me.navc[0] - me.x, wpy = me.navc[1] - me.y;
-        me.nearc[8] = 0.0f;
-        me.nearc[9] = fminf(sqrtf(wpx * wpx + wpy * wpy) / RANGE, 1.0f);
+        me.nearc[5] = 0.0f;
+        me.nearc[6] = fminf(sqrtf(wpx * wpx + wpy * wpy) / RANGE, 1.0f);
         if (nv && me.navc[7] < 0.5f) {
             // The bend: the route again from the waypoint, and the turn between the two legs.
             float w2x, w2y, l2;
             bool wl2;
             route_from(*nv, w, me.navc[0], me.navc[1], &w2x, &w2y, &l2, &wl2);
             float b1 = atan2f(wpy, wpx), b2 = atan2f(w2y - me.navc[1], w2x - me.navc[0]);
-            me.nearc[8] = wrap(b2 - b1) / 3.14159265f;
+            me.nearc[5] = wrap(b2 - b1) / 3.14159265f;
         }
 #endif
     }
@@ -2456,7 +2553,7 @@ static std::string shape(Dims d) {
 // H that fits. False when none does.
 static bool dims_of(long nw, Dims* out) {
     if (nw == nw_of(HERE)) { *out = HERE; return true; }
-    static const int kinds[7][2] = {{32, 3}, {35, 4}, {52, 3}, {55, 4}, {61, 5}, {64, 6}, {74, 6}};
+    static const int kinds[7][2] = {{32, 3}, {35, 4}, {52, 3}, {55, 4}, {61, 5}, {64, 6}, {71, 6}};
     for (auto& k : kinds)
         for (int h = 1; h <= 512; h++) {
             Dims d = {k[0], h, k[1]};
@@ -2473,12 +2570,12 @@ static bool dims_of(long nw, Dims* out) {
 // senses into a net without them), and the widening is refused.
 static int input_to(int i, Dims s) {
     if (i < 32) return i;
-    bool s_rules = s.nin == 35 || s.nin == 55 || s.nin == 64;
+    bool s_rules = s.nin == 35 || s.nin == 55 || s.nin == 64 || s.nin == 71;
     if (s_rules && i < 35) return RULES_IN ? i : -1;
     int at = s_rules ? 35 : 32;
-    int s_world = (s.nin == 52 || s.nin == 55 || s.nin == 61 || s.nin == 64) ? 20 : 0;
+    int s_world = (s.nin == 52 || s.nin == 55 || s.nin == 61 || s.nin == 64 || s.nin == 71) ? 20 : 0;
     if (i < at + s_world) return WORLD_IN ? AT_WORLD + (i - at) : -1;
-    // A maze net's route, arcs and memory (NAV), after the world's twenty; then a NEAR net's ten.
+    // A maze net's route, arcs and memory (NAV), after the world's twenty; then a NEAR net's seven.
     int s_nav = s.nin >= 61 ? 7 + 2 : 0;
     if (i < at + s_world + s_nav) return NAV_IN ? AT_NAV + (i - at - s_world) : -1;
     return NEAR_IN ? AT_NEAR + (i - at - s_world - s_nav) : -1;
@@ -2516,18 +2613,37 @@ static const char* widen(const float* src, Dims s, float* dst) {
 
 // A champion's file (raw floats, no header), widened when it is of a
 // smaller net. False, with the old sentence, when it is of no shape here.
+// ONE WEIGHTS FILE FOR BOTH (orrery's docs/one-net-plan.md, U4): a champion may be treadcore-brain's TCNET2 --
+// eight bytes of magic, four little-endian u32 (the spec's version, NIN, H, NOUT), then the weights in this file's
+// order -- as well as the bare weights the islands have always written. The header's shape must be one of the
+// kinds dims_of knows, and agree with the weights that follow; then the net is read, and widened, as a bare one.
 static bool read_champion(const std::string& path, std::vector<float>& w, std::string* note) {
     FILE* f = fopen(path.c_str(), "rb");
     if (!f) return false;
     fseek(f, 0, SEEK_END);
     long bytes = ftell(f);
     fseek(f, 0, SEEK_SET);
-    Dims s;
-    if (bytes <= 0 || bytes % 4 || !dims_of(bytes / 4, &s)) { fclose(f); return false; }
+    long skip = 0;
+    Dims s = {0, 0, 0};
+    if (bytes >= 24) {
+        unsigned char hd[24];
+        if (fread(hd, 1, 24, f) == 24 && memcmp(hd, "TCNET2\0\0", 8) == 0) {
+            uint32_t sp, ni, hh, no;
+            memcpy(&sp, hd + 8, 4); memcpy(&ni, hd + 12, 4); memcpy(&hh, hd + 16, 4); memcpy(&no, hd + 20, 4);
+            Dims t = {(int)ni, (int)hh, (int)no};
+            if (nw_of(t) * 4 != bytes - 24) { fclose(f); return false; }
+            skip = 24;
+            s = t;
+        }
+        fseek(f, skip, SEEK_SET);
+    }
+    bytes -= skip;
+    if (bytes <= 0 || bytes % 4 || (!skip && !dims_of(bytes / 4, &s))) { fclose(f); return false; }
     std::vector<float> raw(bytes / 4);
     bool ok = fread(raw.data(), 4, raw.size(), f) == raw.size();
     fclose(f);
     if (!ok) return false;
+    if (skip) *note = "a TCNET2 file";
     w.assign(NW, 0.0f);
     if (same(s, HERE)) { w = raw; return true; }
     if (widen(raw.data(), s, w.data())) return false;
