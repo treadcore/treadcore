@@ -37,7 +37,8 @@ pub struct SiteWeights {
     /// (between `PILLBOX_RANGE` and `DIRECT_RANGE`, a clear line), unless one of ours covers it: where
     /// an attacker shoots it without being shot (P2 of the first oracle run, 2 December).
     pub exposure: f32,
-    /// More for a site within the gun's reach of home: the attackers come to what is there and stop
+    /// More for a site well within the gun's reach of home (whole within `GUARD_FULL`, falling to
+    /// nothing at the reach's edge): the attackers come to what is there and stop
     /// to shoot it, and a pillbox that reaches them then fires while they are busy. One farther out
     /// meets them alone (P1 on the fleet, 2 December: 2 to 2.7 kill-equivalents within 8 tiles of
     /// home, nearly none just beyond, whatever its cover).
@@ -51,6 +52,8 @@ impl SiteWeights {
 /// Sites are looked for within this of home, and no nearer than this.
 pub const SITE_REACH: f32 = 14.0;
 pub const SITE_CLEAR: f32 = DEPOT_RADIUS + 1.0;
+/// The guard term is whole within this of home and falls to nothing at `PILLBOX_RANGE`.
+pub const GUARD_FULL: f32 = PILLBOX_RANGE - 2.0;
 /// The routes are sampled this often, tiles.
 const STEP: f32 = 0.5;
 /// The rays of the sight term.
@@ -122,7 +125,9 @@ pub fn terms(map: &Map, g: &Ground, at: V2, ours: &[V2], w: &SiteWeights) -> [f3
     let sight = clear as f32 / RAYS as f32;
     // Fed: within the reach a pillbox draws a depot's shells from (home is the depot's side).
     let feed = if at.dist(g.home) <= PILLBOX_SUPPLY_REACH { 1.0 } else { 0.0 };
-    let guard = if at.dist(g.home) <= PILLBOX_RANGE { 1.0 } else { 0.0 };
+    // Full within `GUARD_FULL` of home, nothing at `PILLBOX_RANGE`, a line between: a site on the
+    // edge of the reach was the worst of those within it (P1 and P2 on the fleet, 2 December).
+    let guard = ((PILLBOX_RANGE - at.dist(g.home)) / (PILLBOX_RANGE - GUARD_FULL)).clamp(0.0, 1.0);
     [cover / full, support, sight, feed, exposed / full, guard]
 }
 
@@ -207,13 +212,17 @@ mod tests {
         (m, home, vec![V2::new(8.5, 4.5), V2::new(55.5, 4.5)])
     }
 
+    /// The first site guards home on the attackers' way in: well within the gun's reach of home,
+    /// on the gap's side of it. (It was "covers the gap" until the fleet's oracle, 2 December: a
+    /// pillbox forward at the gap meets the attackers alone; one by home fires while they shoot.)
     #[test]
-    fn the_first_site_covers_the_gap() {
+    fn the_first_site_guards_home_on_the_way_in() {
         let (m, home, threats) = choke();
         let p = plan(&m, home, &threats, &[], 1, &SiteWeights::DEFAULT);
         let (at, v) = p[0];
         assert!(v > 0.0);
-        assert!(at.dist(V2::new(31.0, 20.5)) <= PILLBOX_RANGE, "{:?} does not reach the gap", at);
+        assert!(at.dist(home) <= GUARD_FULL + 0.01, "{:?} is not well within reach of home", at);
+        assert!(at.y < home.y, "{:?} is not on the gap's side of home", at);
     }
 
     #[test]

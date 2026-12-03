@@ -681,3 +681,32 @@ git push                                 # only when Paul asks
   that reaches them then fires while they are busy. Added:
   `SiteWeights::guard` (0.5), the sixth term, 1 within `PILLBOX_RANGE`
   of home. The fleet reruns P1 to P3 with it, and fit-siting.py fits it.
+- **2 Dec 2026, D4a, the fleet's P2 (r0347, dd7bfc4, without guard; on
+  saskatchewan-2, 731 s).** The first pillbox: regret 0.25, at the limit
+  (2.08 ± 0.20 against 2.75 at (60.5, 68.5)). The second: regret 0.33,
+  rank 103 of 131, not confirmed. Its table: the planner's pick, forward
+  at (70.5, 64.5) and about 12 tiles from home, leaves the pair at 2.08,
+  while the second placed almost anywhere behind home, covering nothing,
+  leaves them at about 2.4. A forward pillbox is found alone and draws the
+  fight away. The optimum (64.5, 70.5), 3.12 ± 0.08, sits between the
+  first pillbox and home, 4 tiles from home, with exposure 0. Guard (1
+  there, 0 at the planner's pick) is the term that tells them apart. It is
+  in 7deb243, and the fleet reruns P1 to P3 on it.
+- **2 Dec 2026, D4a, the guard reruns (7deb243; r0349 P1 on jaguaribe,
+  r0350 P2 on columbia, r0351 P3 on whitewolf): not confirmed.** P1 0.16
+  and P3 0.05, picks unchanged. P2's second pillbox moved from the forward
+  site to (64.5, 69.5), regret 0.33 to 0.22, optimum now in its top 3.
+  P2's first pillbox: 0.32, rank 120 of 140. The fit (exposure 2.0) gains
+  only on P2's second, and P2 left out of the fit reads 0.266, so it is
+  not taken. Both failures are one site: (64.5, 66.5), exactly 8.0 tiles
+  from home, the planner's first pick in P1 and in P2, and the worst of
+  the sites within reach (P1: 2.28 ± 0.22, while sites 2 to 4 tiles
+  further in read 2.5 to 2.7). An on/off guard cannot tell just inside
+  from well inside. Changed: guard is graded, whole within `GUARD_FULL`
+  (6 tiles) of home and falling to nothing at 8. The first unit test now
+  asks that the first site guards home on the way in, well within its
+  reach and on the gap's side, not that it reaches the gap. A pillbox
+  forward at the gap meets the attackers alone; that is what the oracle
+  showed. The oracle's tables match to the digit across machines
+  (boburner and whitewolf, P3), so the fleet's reads may be pooled across
+  machines. They are not a census.
