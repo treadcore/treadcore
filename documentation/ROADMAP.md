@@ -1533,7 +1533,9 @@ cause, goal and step, hypothesis, proof (with the seeds a census needs,
 105. Crates, game 13; crucible's endless files. (3 December; LR 165, CI-112.)
     `Crate`, `Event::CrateDropped`/`CrateTaken`, `crate_reach` (10).
     crucible: `endless`, `[[site]]`, `take_pay`, `drops`; trace v4 (40
-    floats). Next: the census `crate_reach = 0`, the families.
+    floats). Merged 3 December (42ba12d). Paul: "first to the wreck gets
+    it" (the reviver too; the revived tank keeps nothing). Next: census
+    r0365 (`crate_reach = 0`), the families.
 
 ## Sequencing
 
