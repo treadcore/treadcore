@@ -619,7 +619,9 @@ fn run_inner(doc: &Doc, seed: Option<u64>, net: Option<&crate::net::Net>, make: 
             let wts = crate::siting::SiteWeights::DEFAULT;
             // Ours: the owner's pillboxes not placed by the planner (those are in the plan).
             let base: Vec<V2> = w.pillboxes.iter().filter(|b| owner.is_some() && b.owner == owner && !planner_ids.contains(&b.id)).map(|b| b.pos).collect();
-            let plan = joint.get_or_insert_with(|| crate::siting::plan_joint(&w.map, home, &threats, &base, n_planned, &wts)).clone();
+            // Greedy (`plan`). The pair planned together (`plan_joint`) spread P2's pair to the gaps
+            // and lost 0.88 kill-equivalents to greedy's (f16926d, 2 December); kept, not used.
+            let plan = joint.get_or_insert_with(|| crate::siting::plan(&w.map, home, &threats, &base, n_planned, &wts).into_iter().map(|p| p.0).collect()).clone();
             let j = sites.len();
             let mine = *plan.get(j).ok_or(format!("pillbox {}: the planner found no site", k))?;
             // Every candidate for this one, with the plan's others standing (the oracle's list).

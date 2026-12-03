@@ -43,10 +43,15 @@ pub struct SiteWeights {
     /// meets them alone (P1 on the fleet, 2 December: 2 to 2.7 kill-equivalents within 8 tiles of
     /// home, nearly none just beyond, whatever its cover).
     pub guard: f32,
+    /// The scale at which cover saturates: cover counts as `c (1 - e^(-cover / c))`, so more of a
+    /// long route in reach gives less and less. A pillbox's magazine and life cap what it can use, and
+    /// in every case of the fleet's oracle the best site had less cover than the planner's pick
+    /// (2 December). 0 is cover as it is.
+    pub cover_scale: f32,
 }
 
 impl SiteWeights {
-    pub const DEFAULT: SiteWeights = SiteWeights { cover: 1.0, overlap: 0.3, dwell: 3.0, support: 0.15, sight: 0.1, feed: 0.1, exposure: 1.0, guard: 0.5 };
+    pub const DEFAULT: SiteWeights = SiteWeights { cover: 1.0, overlap: 0.3, dwell: 3.0, support: 0.15, sight: 0.1, feed: 0.1, exposure: 1.0, guard: 0.5, cover_scale: 0.8 };
 }
 
 /// Sites are looked for within this of home, and no nearer than this.
@@ -128,7 +133,9 @@ pub fn terms(map: &Map, g: &Ground, at: V2, ours: &[V2], w: &SiteWeights) -> [f3
     // Full within `GUARD_FULL` of home, nothing at `PILLBOX_RANGE`, a line between: a site on the
     // edge of the reach was the worst of those within it (P1 and P2 on the fleet, 2 December).
     let guard = ((PILLBOX_RANGE - at.dist(g.home)) / (PILLBOX_RANGE - GUARD_FULL)).clamp(0.0, 1.0);
-    [cover / full, support, sight, feed, exposed / full, guard]
+    let cover = cover / full;
+    let cover = if w.cover_scale > 0.0 { w.cover_scale * (1.0 - (-cover / w.cover_scale).exp()) } else { cover };
+    [cover, support, sight, feed, exposed / full, guard]
 }
 
 /// What a pillbox at `at` is worth, with `ours` already standing.
@@ -203,6 +210,10 @@ pub fn joint_value(map: &Map, g: &Ground, sites: &[V2], ours: &[V2], w: &SiteWei
         .sum()
 }
 
+/// Tried and set aside (f16926d, 2 December): on P2 it spread the pair to the gaps and lost 0.88
+/// kill-equivalents to greedy's pair by home, because the worth it maximises pays for spread cover.
+/// Kept for when the worth is right; the scenario runner plans greedily.
+///
 /// The quick answer for several pillboxes at once (5.2b; Paul, 2 December: "do a and b"): `n` sites
 /// scored together (`joint_value`), not one after another as if each would stand alone. A beam of
 /// `JOINT_BEAM`: the best single sites, each set extended by the best sites given it, the best

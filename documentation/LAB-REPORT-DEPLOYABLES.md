@@ -752,3 +752,13 @@ git push                                 # only when Paul asks
   optimum would need exposure about 6, and 6 breaks elsewhere). If the
   joint run does not confirm, the next change is a saturating cover: a
   pillbox's magazine and life cap what more cover can give.
+- **2 Dec 2026, D4a, the joint planner (f16926d; r0355 to r0357): (b)
+  refuted.** Regret: P1 0.047 (top 3 within 2 se: yes), P2 0.327 and
+  0.351 (no), P3 0.050 (no). The joint pair stood one at each gap,
+  (60.5, 70.5) and (68.5, 70.5), worth 1.75 against greedy's 2.63 by
+  home. Scoring together maximised harder a worth that pays for spread
+  cover. (The fit run on these tables does not model a joint planner, so
+  it is set aside.) Changed: the runner plans greedily again
+  (`plan_joint` is kept, marked unused); one change against f7e7fc6:
+  cover saturates, `SiteWeights::cover_scale` 0.8, counted as
+  c (1 − e^(−cover / c)). Same rule as restated.
