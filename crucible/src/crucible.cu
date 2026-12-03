@@ -2246,7 +2246,8 @@ __global__ void __launch_bounds__(256, 1) trace_play(const float* __restrict__ c
     Skill skill = YARDSTICK;
     const float* opp = nullptr;
     int oi = -1;
-    if (dice.u() >= 0.5f && n_opps > 0) { oi = min((int)(dice.u() * n_opps), n_opps - 1); opp = opps + (size_t)oi * NW; }
+    if (n_opps < 0) { oi = -1; }     // --trace-yardstick: the yardstick (skill as set above, style 0, the script)
+    else if (dice.u() >= 0.5f && n_opps > 0) { oi = min((int)(dice.u() * n_opps), n_opps - 1); opp = opps + (size_t)oi * NW; }
     else {
         skill = Skill{dice.in(0.05f, 0.6f), dice.in(SPAR_NEAR, SPAR_FAR), 0};
         skill.style = min((int)(dice.u() * STYLES), STYLES - 1);
@@ -2399,7 +2400,7 @@ __global__ void __launch_bounds__(256, 1) trace_scen_play(const float* __restric
         o[0] = A.x; o[1] = A.y; o[2] = A.a; o[3] = A.hp; o[4] = A.sx; o[5] = A.sy; o[6] = A.slife;
         o[7] = B.x; o[8] = B.y; o[9] = B.a; o[10] = B.hp; o[11] = B.sx; o[12] = B.sy; o[13] = B.slife;
         for (int k = 0; k < PILLBOXES; k++) o[14 + k] = w.bx[k] < -500.0f ? -999.0f : w.bhp[k];   // -999: a castle not yet risen
-        o[18] = (float)(code & 3); o[19] = (float)((code >> 2) & 3); o[20] = (float)((code >> 4) & 3); o[21] = 0.0f;
+        o[18] = (float)(code & 3); o[19] = (float)((code >> 2) & 3); o[20] = (float)((code >> 4) & 3); o[21] = (float)run.stage + 0.001f * fminf(run.camp, 999.0f);   // the camp's stage and pay so far (orrery's trial films)
         if (sc.early && t % 5 == 4 && (camp_over(sc, run) || scen_judge(sc, w, T, run))) { t++; break; }
     }
     bool ok = scen_judge(sc, w, T, run);
@@ -2490,6 +2491,7 @@ struct Opt {
     int trace_duels = 64;
     uint32_t trace_seed = 7;
     float trace_spread = 0.0f;
+    bool trace_yard = false;          // --trace-yardstick: every trace duel against the yardstick (orrery's gen_trial.py films)
     std::string gauntlet = "", gauntlet_out = "", gauntlet_ref = "", trace_scen = "";
     std::string parity_fx = "", parity_out = "";   // --parity-net FIXTURE OUT (one-net plan, U1)
     int gauntlet_runs = 256;
@@ -3157,7 +3159,7 @@ static int run_trace(const Opt& o) {
         CK(cudaMemset(d_rec, 0, recn * sizeof(float)));
         CK(cudaMemset(d_mind, 0, mindn * sizeof(float)));
         if (d_scen) trace_scen_play<<<1, nd>>>(d_ch + c * NW, d_scen, o.steps, o.trace_seed, d_rec, d_out, d_last, d_fit, d_opp, d_ar, d_mind);
-        else trace_play<<<1, nd>>>(d_ch + c * NW, d_op, (int)os.size(), o.steps, o.trace_seed, o.draw, o.trace_spread, d_rec, d_out, d_last, d_fit, d_opp, d_ar, d_mind);
+        else trace_play<<<1, nd>>>(d_ch + c * NW, d_op, o.trace_yard ? -1 : (int)os.size(), o.steps, o.trace_seed, o.draw, o.trace_spread, d_rec, d_out, d_last, d_fit, d_opp, d_ar, d_mind);
         CK(cudaGetLastError());
         CK(cudaDeviceSynchronize());
         CK(cudaMemcpy(rec.data(), d_rec, recn * sizeof(float), cudaMemcpyDeviceToHost));
@@ -3224,6 +3226,7 @@ int main(int argc, char** argv) {
         else if (a == "--opponents") o.opps = val();
         else if (a == "--trace-duels") o.trace_duels = atoi(val());
         else if (a == "--trace-seed") o.trace_seed = (uint32_t)atol(val());
+        else if (a == "--trace-yardstick") o.trace_yard = true;
         else if (a == "--trace-spread") o.trace_spread = (float)atof(val());
         else if (a == "--gauntlet") o.gauntlet = val();
         else if (a == "--gauntlet-out") o.gauntlet_out = val();

@@ -146,6 +146,42 @@ past the stage it died in.
 **Traces.** `--trace OUT --champions C` writes duels step by step for
 orrery's montage. `--trace-scen FILE` writes runs of a gauntlet file instead,
 for its maze films and footage. A camp's castle is written where it will
-rise, and as not risen (-999) until it does.
+rise, and as not risen (-999) until it does. `--trace-yardstick` sets every
+traced duel against the yardstick (the same start, the same fixed foe), and a
+scenario's step carries the camp's stage and pay so far (its last float), for
+orrery's trial films (`tools/report/gen_trial.py`).
+
+**The economy** (3 December 2026). A gauntlet or task file may name the
+game's economy, by treadcore's numbers, and a file that names none of it plays
+as before: `[[tank]] shells = N` (the gun's load at the start), `[[depot]]`
+(rearms a shell a second and mends 4 armour every half second within 2 tiles,
+and smelts ore brought within 3), `[[ore]] stock = N` (6 s stood on it for 4
+ore, 8 carried at most), `[[pellet]]` and `[[pellets]] from to every` (paid
+once each), `expand = N` (every N ore delivered raises the learner's next
+dormant pillbox), `hold_pays` (its own pillboxes pay the game's hold), `vest
+= S` (a capture pays only once held S seconds, once a run: 125 is the game's
+even point, where holding pays at least what trading would), and the stage
+goals `deliver` (ore) and `arm` (shells), which the route steers to.
+
+**The hull's route** (`CLEARANCE`, on; `R_CLEARANCE=0` is the old route).
+The maze's waypoint is one the whole hull can drive to straight: within the
+gun's reach a line of no width to the goal, as before; then the goal, the
+farthest cell down the field, or the best cell in sight, each asked first
+with a margin and then for the hull alone; two tiles out of a wall for a hull
+that overlaps one; and else the old route exactly. A grove's core is no way.
+On orrery's pac-maze the generations spent 69 s of 120 pressed on walls with
+the old route and 7.7 s with this one, and every gauntlet file holds its
+share (mean 0.844 against 0.840).
+
+**The closest radius** (`R_NEAR=1`, with NAV). Seven senses after the maze's:
+five whiskers over the front half and the route's next bend. Two nets of H=48
+must fit 48 KB of shared memory, and 71 inputs is the most that do. A 64-input
+net loads widened and plays as it did.
+
+**One net** (orrery's `docs/one-net-plan.md`). A champion may be a `TCNET2`
+file (eight bytes of magic, the spec's version, NIN, H and NOUT, then the
+weights) as well as the bare weights; `--parity-net FIXTURE OUT` runs `think`
+on a fixture from `treadcore-brain`'s `onenet.rs`, which computes the same net
+on the CPU (equal to 2.83e-7 over 1,000 inputs).
 
 Paul Richeson, 2026. MIT.
