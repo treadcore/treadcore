@@ -1,0 +1,37 @@
+Newsgroups: treadcore.dev
+From: Paul Richeson <paul@treadcore.org>
+Date: Thu, 03 Dec 2026 00:30:00 +0000
+Subject: [JOURNAL 0138] A pillbox's kills
+Message-ID: <0138.20261203@treadcore.org>
+In-Reply-To: <0137.20261202@treadcore.org>
+Organization: treadcore.org
+Keywords: pillbox, kill credit, veterancy, bounty, ledger, game 11, D2
+X-Session: athabasca with a Claude Code session on the Mac driving orrery
+X-Commits: {COMMIT}
+
+## Abstract
+
+D1 closed: the families on its commit matched the run before it,
+count for count. D2: a pillbox that finishes a tank has the kill by
+name, grows a veteran (+5% damage a kill, up to three), and, if it
+carries a mod, pays its side a bounty of 8. Game 11.
+
+## What happened
+
+The plan said veterancy is accuracy. A pillbox's shot always hits,
+so accuracy would buy nothing; it became damage. The plan said a
+bounty for any deployable's kill. A pillbox's kill already paid its
+owner the kill's supply, so the bounty became what Paul asked for:
+the reward for a kill by an upgraded one.
+
+The ledger used to guess a turret's kill from a shot and a kill in
+one tick. It reads the world's event now.
+
+## The thing learned
+
+Check what the game already pays before adding a reward. Half the
+plan's bounty was already there.
+
+## Next
+
+The families on the D2 commit, then D3.

@@ -136,7 +136,7 @@ pub fn ground(task: Task, seed: u64) -> Ground {
             w.depots.push(d);
         }
         Target::Pillbox => {
-            w.pillboxes.push(Pillbox { id: 70_001, pos: at, owner: None, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
+            w.pillboxes.push(Pillbox { id: 70_001, pos: at, owner: None, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default(), veterancy: 0 });
         }
     }
     Ground { world: w, target, at, seed }

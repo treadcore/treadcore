@@ -367,7 +367,7 @@ mod tests {
         }
         w.tanks[0].pillboys.material = PILLBOY_MATERIAL_MAX;
         w.pillboxes.clear();
-        w.pillboxes.push(Pillbox { id: 9000, pos: base + V2::new(20.0, 0.0), owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
+        w.pillboxes.push(Pillbox { id: 9000, pos: base + V2::new(20.0, 0.0), owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default(), veterancy: 0 });
         let mut plan = Plan::castle(base, base + V2::new(-30.0, 0.0));
         let s = Settings::pinned();
         let mut c = Cycle::default();
@@ -413,7 +413,7 @@ mod tests {
         let mut w = World::new(sc);
         let base = Map::tile_centre(w.tanks[0].pos);
         w.pillboxes.clear();
-        w.pillboxes.push(Pillbox { id: 9001, pos: base + V2::new(3.0, 0.0), owner: Some(0), health: PILLBOX_HEALTH * 0.3, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
+        w.pillboxes.push(Pillbox { id: 9001, pos: base + V2::new(3.0, 0.0), owner: Some(0), health: PILLBOX_HEALTH * 0.3, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default(), veterancy: 0 });
         let obs = w.observe(0);
         let f = Some(V2::new(1.0, 0.0));
         // Named here: which goes first follows the two weights, and w_mine 2 was a fair trial that failed this.

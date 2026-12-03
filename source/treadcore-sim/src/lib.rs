@@ -757,6 +757,9 @@ pub struct Pillbox {
     /// Game 10: the mods bought for it.
     #[serde(default)]
     pub mods: PillboxMods,
+    /// Game 11: its kills, up to `VETERAN_MAX`, each `VETERAN_DAMAGE` more damage.
+    #[serde(default)]
+    pub veterancy: u8,
 }
 
 impl Pillbox {
@@ -785,6 +788,10 @@ impl Pillbox {
     /// Its full health: `PILLBOX_HEALTH`, more with plating.
     pub fn max_health(&self) -> f32 {
         PILLBOX_HEALTH + MOD_PLATING_HEALTH * self.mods.plating as f32
+    }
+    /// A shot's damage: `PILLBOX_DAMAGE`, more with veterancy (game 11).
+    pub fn shot_damage(&self) -> f32 {
+        PILLBOX_DAMAGE * (1.0 + VETERAN_DAMAGE * self.veterancy as f32)
     }
     /// The shells it holds at most: `PILLBOX_SHELLS`, more with a magazine.
     pub fn shell_cap(&self) -> u16 {
@@ -1173,6 +1180,9 @@ pub enum Event {
     StrikeHit { drone: EntityId, tank: EntityId, damage: f32 },
     TankDamaged { tank: EntityId, by: Option<PlayerId>, damage: f32, armor_left: f32 },
     TankDestroyed { tank: EntityId, owner: PlayerId, by: Option<PlayerId> },
+    /// Game 11: a pillbox's shot finished a tank (after its `TankDestroyed`); `owner` is the
+    /// pillbox's, none if neutral; `bounty` the supply a modded one's kill paid.
+    PillboxKill { pillbox: EntityId, owner: Option<PlayerId>, tank: EntityId, bounty: u32 },
     DepotCaptured { depot: EntityId, by: PlayerId },
     Resupplied { tank: EntityId, depot: EntityId },
     SwarmInbound { count: u32, from: V2 },
@@ -1586,7 +1596,7 @@ impl World {
             let id = w.alloc();
             // An owner the scenario does not seat is neutral.
             let owner = p.owner.filter(|o| (*o as usize) < scenario.players.len().min(MAX_PLAYERS).min(w.map.starts.len()));
-            w.pillboxes.push(Pillbox { id, pos: p.pos, owner, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
+            w.pillboxes.push(Pillbox { id, pos: p.pos, owner, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default(), veterancy: 0 });
         }
         for st in w.map.structures.clone() {
             let id = w.alloc();
@@ -3331,7 +3341,7 @@ impl World {
                     match what {
                         BuildKind::Pillbox => {
                             let id = self.alloc();
-                            self.pillboxes.push(Pillbox { id, pos: at, owner: Some(owner), health: carried.unwrap_or(PILLBOX_HEALTH), reload: PILLBOX_RELOAD_TICKS, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
+                            self.pillboxes.push(Pillbox { id, pos: at, owner: Some(owner), health: carried.unwrap_or(PILLBOX_HEALTH), reload: PILLBOX_RELOAD_TICKS, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default(), veterancy: 0 });
                             self.events.push(Event::PillboxBuilt { pillbox: id, by: owner, at });
                         }
                         BuildKind::Wall => self.set_terrain(at, Terrain::Wall),
@@ -3468,7 +3478,7 @@ impl World {
             self.tank_mut(tid).unwrap().pillboys.carrying = None;
             let at = Map::tile_centre(at);
             let id = self.alloc();
-            self.pillboxes.push(Pillbox { id, pos: at, owner: Some(owner), health: 0.0, reload: PILLBOX_RELOAD_TICKS, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
+            self.pillboxes.push(Pillbox { id, pos: at, owner: Some(owner), health: 0.0, reload: PILLBOX_RELOAD_TICKS, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default(), veterancy: 0 });
             self.events.push(Event::PillboxDropped { pillbox: id, owner, at });
         }
     }
@@ -3614,7 +3624,7 @@ impl World {
                 .filter(|(_, o, pos, hidden)| !allied_with(p.owner, *o) && pos.dist(p.pos) <= p.range() && self.map.line_clear(p.pos, *pos) && (!hidden || pos.dist(p.pos) <= CONCEAL_RANGE))
                 .min_by(|a, b| a.2.dist(p.pos).total_cmp(&b.2.dist(p.pos)).then(a.0.cmp(&b.0)));
             if let Some((tid, _, _, _)) = tank {
-                shots.push((p.id, shooter, *tid, PILLBOX_DAMAGE));
+                shots.push((p.id, shooter, *tid, p.shot_damage()));
                 p.reload = reloads[pi];
                 // Game 10: the shot burns the upkeep of the gun's mods while they work.
                 if p.fed() {
@@ -3643,7 +3653,22 @@ impl World {
         for (pid, shooter, tid, dmg) in shots {
             self.events.push(Event::PillboxFired { pillbox: pid, owner: shooter, tank: tid, damage: dmg });
             let by = Some(shooter).filter(|s| *s != NEUTRAL);
+            let was_alive = self.tank(tid).is_some_and(|t| t.alive);
             self.damage(tid, dmg, by);
+            // Game 11: the shot that finished it is the pillbox's kill.
+            if was_alive && self.tank(tid).is_some_and(|t| !t.alive) {
+                let mut bounty = 0;
+                if let Some(p) = self.pillbox_mut(pid) {
+                    p.veterancy = (p.veterancy + 1).min(VETERAN_MAX);
+                    if p.mods.levels() > 0 && by.is_some() {
+                        bounty = BOX_KILL_SUPPLY;
+                    }
+                }
+                if let (Some(b), true) = (by, bounty > 0) {
+                    self.pay_supply(b, bounty);
+                }
+                self.events.push(Event::PillboxKill { pillbox: pid, owner: by, tank: tid, bounty });
+            }
         }
         for (pid, shooter, did, link) in air {
             let p_kill = INTERCEPT_BASE + (INTERCEPT_LINKED - INTERCEPT_BASE) * link;
@@ -6074,7 +6099,7 @@ mod tests {
         w.map.set(at + V2::new(1.0, 0.0), Terrain::Grass);
         for n in 0..4 {
             let id = 90_000 + n;
-            w.pillboxes.push(Pillbox { id, pos: at + V2::new(0.0, n as f32 * 2.0), owner: Some(me), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default() });
+            w.pillboxes.push(Pillbox { id, pos: at + V2::new(0.0, n as f32 * 2.0), owner: Some(me), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default(), veterancy: 0 });
         }
         let _ = foe;
         w.step(&[]);
@@ -6169,7 +6194,7 @@ mod tests {
         let home = w.tanks[0].pos;
         let at = (0..32).map(|i| Map::tile_centre(home + V2::from_heading(i as f32 * 0.8).scale(3.0))).find(|p| w.map.at(*p).passable() && w.map.at(*p) != Terrain::Forest && !w.depots.iter().any(|d| d.pos.dist(*p) <= DEPOT_RADIUS)).unwrap();
         let id = w.alloc();
-        w.pillboxes.push(Pillbox { id, pos: at, owner: None, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
+        w.pillboxes.push(Pillbox { id, pos: at, owner: None, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default(), veterancy: 0 });
         let mate = w.tanks[1].id;
         w.tank_mut(mate).unwrap().pos = home + (home - at).norm().scale(1.0);
         w.step(&[Order { player: 0, cmd: Command::Deploy { task: PillboyTask::Capture { pillbox: id } } }]);
@@ -6200,10 +6225,10 @@ mod tests {
         let spot = |w: &World, from: V2| (0..32).map(|i| { let a = i as f32 * 0.6; Map::tile_centre(from + V2::new(a.cos(), a.sin()).scale(3.0 + (i / 8) as f32)) }).find(|p| free(w, *p)).expect("no free tile");
         let at = spot(&w, home);
         let mine = w.alloc();
-        w.pillboxes.push(Pillbox { id: mine, pos: at, owner: Some(0), health: 40.0, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
+        w.pillboxes.push(Pillbox { id: mine, pos: at, owner: Some(0), health: 40.0, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default(), veterancy: 0 });
         let far = spot(&w, home + V2::new(0.0, 12.0));
         let theirs = w.alloc();
-        w.pillboxes.push(Pillbox { id: theirs, pos: far, owner: Some(1), health: 0.0, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
+        w.pillboxes.push(Pillbox { id: theirs, pos: far, owner: Some(1), health: 0.0, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default(), veterancy: 0 });
         w.step(&[Order { player: 0, cmd: Command::Deploy { task: PillboyTask::Lift { pillbox: theirs } } }]);
         assert!(w.events.iter().any(|e| matches!(e, Event::Rejected { .. })), "lifted theirs: {:?}", w.events);
         w.step(&[Order { player: 0, cmd: Command::Deploy { task: PillboyTask::Lift { pillbox: mine } } }]);
@@ -6793,7 +6818,7 @@ mod tests {
         }
         let at = Map::tile_centre(at);
         let id = w.alloc();
-        w.pillboxes.push(Pillbox { id, pos: at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default() });
+        w.pillboxes.push(Pillbox { id, pos: at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default(), veterancy: 0 });
         for (i, off) in [(0usize, -1.0f32), (2, 1.0)] {
             let t = w.tanks.iter_mut().find(|t| t.owner == i as PlayerId).unwrap();
             t.pos = at + V2::new(-1.0, off * 0.8);
@@ -7275,7 +7300,7 @@ mod tests {
             w.map.set(c + V2::new(0.0, dy as f32 + 2.0), Terrain::Grass);
         }
         let pid = w.alloc();
-        w.pillboxes.push(Pillbox { id: pid, pos: c + V2::new(0.0, 6.0), owner: None, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default() });
+        w.pillboxes.push(Pillbox { id: pid, pos: c + V2::new(0.0, 6.0), owner: None, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default(), veterancy: 0 });
         assert!(!w.spotted_by(0, c), "spotted through the trees");
         assert!(!w.observe(0).tanks.iter().any(|t| t.owner == 1), "seen through the trees");
         w.step(&[]);
@@ -7363,8 +7388,8 @@ mod tests {
     fn a_hit_pillbox_loses_its_stock_and_its_depot_sends_more() {
         let mut w = World::new(Scenario::bots(2));
         let at = w.map.center();
-        w.pillboxes.push(Pillbox { id: 9001, pos: at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
-        w.pillboxes.push(Pillbox { id: 9002, pos: at + V2::new(40.0, 0.0), owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default() });
+        w.pillboxes.push(Pillbox { id: 9001, pos: at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default(), veterancy: 0 });
+        w.pillboxes.push(Pillbox { id: 9002, pos: at + V2::new(40.0, 0.0), owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default(), veterancy: 0 });
         w.depots.push(Depot { id: 9003, pos: at + V2::new(4.0, 0.0), owner: Some(0), capture: 0, capturer: None, stores: false, stock: DepotStock { kinds: [10, 0, 0, 0, 0, 0], turn: 0 } });
         w.damage_pillbox(9001, 10.0, Some(1));
         assert_eq!(w.pillbox(9001).unwrap().shells, 0, "the stock went up with the hit");
@@ -7638,7 +7663,7 @@ mod tests {
         let depot = w.depots.iter().find(|d| d.owner == Some(0)).unwrap().clone();
         // A pillbox of ours nine tiles from the depot, empty, and the depot stocked: a worker leaves.
         let pb_at = open_near(&w, depot.pos + V2::new(9.0, 0.0));
-        w.pillboxes.push(Pillbox { id: 9401, pos: pb_at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default() });
+        w.pillboxes.push(Pillbox { id: 9401, pos: pb_at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default(), veterancy: 0 });
         w.depots.iter_mut().find(|d| d.id == depot.id).unwrap().stock.kinds[STOCK_SHELL] = 10;
         w.tank_mut(me).unwrap().pos = home + V2::new(0.0, 30.0);
         let mut carry = None;
@@ -7755,7 +7780,7 @@ mod tests {
         let me = w.players[0].tank;
         let home = w.tank(me).unwrap().pos;
         let at = open_near(w, home + V2::new(4.0, 0.0));
-        w.pillboxes.push(Pillbox { id: 9601, pos: at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
+        w.pillboxes.push(Pillbox { id: 9601, pos: at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default(), veterancy: 0 });
         w.tank_mut(me).unwrap().pos = at + V2::new(1.0, 0.0);
         w.players[0].supply = 1000;
         w.players[0].metal = 100;
@@ -7872,5 +7897,46 @@ mod tests {
         }
         assert!(fired);
         assert_eq!(w.pillbox(pid).unwrap().shells, PILLBOX_SHELLS, "a bare pillbox's shot is free");
+    }
+
+    /// Game 11: a pillbox whose shot finishes a hostile tank has the kill, named in
+    /// `Event::PillboxKill`; it gains veterancy (more damage, up to `VETERAN_MAX`); a modded one's
+    /// kill pays its side the bounty on top of the kill's own supply; a bare one's does not.
+    #[test]
+    fn a_pillbox_kill_pays_its_side() {
+        for modded_box in [false, true] {
+            let mut w = World::new(Scenario::bots(2));
+            let (pid, at) = modded(&mut w);
+            let them = w.players[1].tank;
+            if modded_box {
+                w.pillbox_mut(pid).unwrap().mods.plating = 1;
+            }
+            let dir = (0..16).map(|k| { let a = k as f32 * std::f32::consts::TAU / 16.0; V2::new(a.cos(), a.sin()) }).find(|d| w.map.line_clear(at, at + d.scale(5.0))).expect("a clear line");
+            w.players[0].supply = 0;
+            let mut kill = None;
+            for _ in 0..(3 * TICK_HZ) {
+                if let Some(t) = w.tank_mut(them) {
+                    t.pos = at + dir.scale(5.0);
+                    if t.alive {
+                        t.armor = t.armor.min(1.0);
+                    }
+                }
+                w.step(&[]);
+                if let Some(Event::PillboxKill { pillbox, owner, tank, bounty }) = w.events.iter().find(|e| matches!(e, Event::PillboxKill { .. })) {
+                    kill = Some((*pillbox, *owner, *tank, *bounty));
+                    break;
+                }
+            }
+            let want = if modded_box { BOX_KILL_SUPPLY } else { 0 };
+            assert_eq!(kill, Some((pid, Some(0), them, want)), "modded {}", modded_box);
+            assert_eq!(w.players[0].supply, SUPPLY_KILL + want, "the kill's supply, and the bounty if modded");
+            let p = w.pillbox(pid).unwrap();
+            assert_eq!(p.veterancy, 1);
+            assert!((p.shot_damage() - PILLBOX_DAMAGE * (1.0 + VETERAN_DAMAGE)).abs() < 1e-6);
+        }
+        let mut p = Pillbox { id: 1, pos: V2::new(0.0, 0.0), owner: None, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default(), veterancy: VETERAN_MAX };
+        assert!((p.shot_damage() - PILLBOX_DAMAGE * 1.15).abs() < 1e-5, "a veteran of three");
+        p.veterancy = 0;
+        assert_eq!(p.shot_damage(), PILLBOX_DAMAGE, "a new pillbox is today's");
     }
 }

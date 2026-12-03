@@ -387,6 +387,17 @@ pub const MOD_MAGAZINE_SHELLS: u16 = 2;
 /// depot's worker brings more: a fortress needs a supply line. Plating and magazine are passive.
 pub const MOD_UPKEEP_PER_LEVEL: u16 = 1;
 
+// ---- game 11: a pillbox's kills (LAB-REPORT-DEPLOYABLES 4.4; D2) ------------------------------------
+/// GAME 11 (Paul, 2 December: "rewards for kills made by upgraded deployables"). A pillbox whose shot
+/// finishes a hostile tank has the kill: `Event::PillboxKill` names it. Its owner is paid for the kill
+/// as before (`SCORE_KILL`, `SUPPLY_KILL`). The pillbox gains a level of veterancy, up to
+/// `VETERAN_MAX`, each `VETERAN_DAMAGE` more damage a shot: its crew knows the ground. A modded
+/// pillbox's kill also pays its owner `BOX_KILL_SUPPLY`, the bounty that pays back an upgrade.
+/// Veterancy stays with the pillbox when it is captured or towed, and goes when it is lifted.
+pub const VETERAN_MAX: u8 = 3;
+pub const VETERAN_DAMAGE: f32 = 0.05;
+pub const BOX_KILL_SUPPLY: u32 = 8;
+
 // ---- game 7: oil, the workers, supply --------------------------------------
 /// GAME 7, THE LOGISTICS OF A BASE (the plan's chapter 13, stage 3). Wells of oil as deposits of ore:
 /// a map object with a finite stock, pumped by the squad as ore is mined, carried to a refinery of

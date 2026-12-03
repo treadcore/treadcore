@@ -3,9 +3,9 @@
 Opened 2 December 2026 (LR 159 in `LAB-REPORT-BRAIN.md` points here).
 Author: Paul Richeson, with Claude Code.
 
-**Status (2 December):** D0, D4a, D4b and D1 are done (LR 159 to 162).
-D1 (metal, the forge, five pillbox mods, game 10) waits for its families
-on the fleet. Next: D2 (kill credit and the bounty). Each phase
+**Status (3 December):** D0, D4a, D4b and D1 are done (LR 159 to 162).
+D2 (a pillbox's kills, veterancy, the bounty; game 11, LR 163) waits for
+its families. Next: D3 (the base's alarm; the rules brain buys mods). Each phase
 below is one step in the PROCESS.md sense: it gets its own LR section, a
 backlog line, a CHANGELOG line, a journal entry and a check-in. This file
 is the subject's running record. After every phase, add a dated entry to
@@ -894,3 +894,32 @@ git push                                 # only when Paul asks
   identical to f0491 (held, runs, percent, se, floor, verdict). D1's code
   changes nothing any family plays. All three conditions hold: the sim's
   tests per mod, the workspace's tests, the families. Next: D2.
+- **3 Dec 2026, D2 built: a pillbox's kills (game 11).** Paul: "more.
+  continue. next". As 4.4, with these changes, each for its cause:
+  - **`Event::PillboxKill { pillbox, owner, tank, bounty }`**, pushed
+    after the `TankDestroyed` its shot caused. A new event, not a field on
+    `TankDestroyed`, which 25 matches across the crates spell out.
+  - **The kill already paid its owner** (`SCORE_KILL`, `SUPPLY_KILL`:
+    a pillbox's shot carries its owner as `by`). **The bounty
+    (`BOX_KILL_SUPPLY` 8) is paid only for a modded pillbox's kill.** That
+    is Paul's "rewards for kills made by upgraded deployables", and the
+    pay-back for the metal.
+  - **Veterancy is damage, not accuracy:** a pillbox's shot always hits,
+    so +5% accuracy would do nothing. Each kill is +5% damage
+    (`VETERAN_DAMAGE`), up to 3 (`VETERAN_MAX`), on every pillbox,
+    neutral ones too. A veteran of three does 17.25, so it finishes a
+    tank in 6 shots, not 7. Captured and towed pillboxes keep it; a lifted
+    one loses it.
+  - **The ledger's `turret_kills` reads the event.** Before, it guessed: a
+    pillbox's shot and its owner's kill in one tick. The count orrery's
+    fitness weighs (`turret_kill`) is now exact.
+  - The plan's "ledger columns" and `w_fit_box_kill` are this column. The
+    metal term (`w_fit_spent`) waits for D3, when bots spend.
+  **Rule before the run:** veterancy changes bot games, because pillboxes
+  that kill grow stronger. A census compares weights on one game and
+  cannot compare games 10 and 11. The guard is the families on the D2
+  commit, which must all hold above their floors. Their counts may move
+  from f0496's; the families with guns (a raid on a guarded base, a tank
+  under a ready gun) are where they would. The sim test
+  `a_pillbox_kill_pays_its_side` and the workspace's tests must pass.
+

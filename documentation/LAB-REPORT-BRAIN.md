@@ -10429,3 +10429,13 @@ Paul: "do both, census on the fleet and start D1". The first rule phase of the d
 
 **What it says.** Nothing a bot does changes: no bot builds a forge or buys a mod until D3, and a bare pillbox is today's number for number. The families on the D1 commit are the check that it is so: f0496 (defaults@4ab3f8b, aa0dc28 with auto's replayed r0362 weights) against f0491 (defaults@57829c9, the same weights without D1): all nine hold, every count identical. Confirmed. The census that measures mods is D3's.
 
+## 163. A pillbox's kills: credit, veterancy and the bounty (D2, game 11), 3 December
+
+Paul: "more. continue. next". The deployables plan's D2 (`LAB-REPORT-DEPLOYABLES.md` 4.4; section 13 has each choice and its cause).
+
+**What changed (game 11, `GAME_VERSION` 11).** A pillbox whose shot finishes a hostile tank has the kill: `Event::PillboxKill { pillbox, owner, tank, bounty }`. It gains a level of veterancy (`Pillbox::veterancy`, up to `VETERAN_MAX` 3), each +5% damage (`VETERAN_DAMAGE`; `Pillbox::shot_damage`). A modded pillbox's kill also pays its owner the bounty `BOX_KILL_SUPPLY` (8), on top of the kill's own `SUPPLY_KILL`, which every pillbox kill already paid. The ledger's `turret_kills` counts the event, not a same-tick guess. The newswire says "X's pillbox has the kill: bounty 8".
+
+**Proved.** `a_pillbox_kill_pays_its_side`: a bare and a modded pillbox each finish a tank; the event names the pillbox; veterancy 1 and its damage; the bounty paid only for the modded one; a veteran of three does 15% more. The workspace passes: the sim's 73, the brain's 185 (17 ignored), the client's and server's 52.
+
+**Still to read.** Veterancy changes bot games. The families on the D2 commit must all hold above their floors.
+

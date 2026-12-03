@@ -650,7 +650,7 @@ fn run_inner(doc: &Doc, seed: Option<u64>, net: Option<&crate::net::Net>, make: 
         }
         let owner = p.get("owner").and_then(Value::num).map(|o| o as PlayerId);
         let id = 70_001 + k as EntityId;
-        w.pillboxes.push(Pillbox { id, pos: at, owner, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
+        w.pillboxes.push(Pillbox { id, pos: at, owner, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default(), veterancy: 0 });
         pillboxes.push(id);
     }
     // `[[shell]]`: lands at an anchor and `offset`, plus up to `scatter`

@@ -400,10 +400,6 @@ impl Tally {
         let seat = |p: PlayerId| -> Option<usize> { ((p as usize) < n).then_some(p as usize) };
         // Two players hostile: both on teams, not the same one.
         let hostile = |a: PlayerId, b: PlayerId| matches!((w.team_of(a), w.team_of(b)), (Some(x), Some(y)) if x != y);
-        // A pillbox's shot this tick, by the tank it struck: a tank destroyed in the same tick by that
-        // pillbox's owner was the turret's kill (the owner's seat counts it among its kills as well).
-        let struck: std::collections::HashMap<EntityId, PlayerId> =
-            w.events.iter().filter_map(|e| if let Event::PillboxFired { tank, owner, .. } = e { Some((*tank, *owner)) } else { None }).collect();
         for e in &w.events {
             match e {
                 Event::PillboxRepaired { by, .. } | Event::StructureRepaired { by, .. } => {
@@ -428,14 +424,15 @@ impl Tally {
                         self.seats[i].mine_hits += n as u32;
                     }
                 }
-                Event::TankDestroyed { tank, owner, by } => {
-                    if let (Some(pb), Some(k)) = (struck.get(tank), by) {
-                        if pb == k && hostile(*owner, *k) {
-                            if let Some(t) = w.team_of(*k) {
-                                *self.turret_kills.entry(t).or_insert(0) += 1;
-                            }
-                        }
+                // Game 11: the world names the pillbox whose shot finished a tank (before, a pillbox's
+                // shot and its owner's kill in one tick were read as the turret's). The owner's seat
+                // counts it among its kills as well.
+                Event::PillboxKill { owner: Some(k), .. } => {
+                    if let Some(t) = w.team_of(*k) {
+                        *self.turret_kills.entry(t).or_insert(0) += 1;
                     }
+                }
+                Event::TankDestroyed { tank, owner, by } => {
                     if let Some(i) = seat(*owner) {
                         self.seats[i].deaths += 1;
                         self.laid_out[i] = 0;
@@ -855,7 +852,7 @@ mod tests {
         let base = V2::new(30.5, 30.5);
         w.depots[0].owner = Some(0);
         w.depots[0].pos = base;
-        let mk = |owner: PlayerId, at: V2, id: EntityId, shells: u16| Pillbox { id, pos: at, owner: Some(owner), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells, mods: Default::default() };
+        let mk = |owner: PlayerId, at: V2, id: EntityId, shells: u16| Pillbox { id, pos: at, owner: Some(owner), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells, mods: Default::default(), veterancy: 0 };
         // Team 0's two guns at the base, one stocked and one dry; team 1's one far off.
         w.pillboxes = vec![mk(0, base + V2::new(3.0, 0.0), 91_001, 5), mk(2, base + V2::new(5.0, 0.0), 91_002, 0), mk(1, V2::new(90.5, 90.5), 91_003, 5)];
         let mut t = Tally::new(&w);
@@ -870,6 +867,7 @@ mod tests {
             // Seat 0's pillbox kills seat 1's tank: the seat's kill, and team 0's turret kill.
             Event::PillboxFired { pillbox: 91_001, owner: 0, tank: t1, damage: PILLBOX_DAMAGE },
             Event::TankDestroyed { tank: t1, owner: 1, by: Some(0) },
+            Event::PillboxKill { pillbox: 91_001, owner: Some(0), tank: t1, bounty: 0 },
         ];
         // From one second in: at tick 0 an advance's window (the capture's ninety seconds) reads as open.
         for sec in 1..=60u64 {
@@ -902,7 +900,7 @@ mod tests {
         assert_ne!(w.team_of(0), w.team_of(1));
         let tank = |w: &World, p: PlayerId| w.tanks.iter().find(|t| t.owner == p).unwrap().id;
         // Two pillboxes only: one neutral, one seat 1's.
-        let mk = |owner: Option<PlayerId>, at: V2, id: EntityId| Pillbox { id, pos: at, owner, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() };
+        let mk = |owner: Option<PlayerId>, at: V2, id: EntityId| Pillbox { id, pos: at, owner, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default(), veterancy: 0 };
         w.pillboxes = vec![mk(None, V2::new(10.5, 10.5), 90_001), mk(Some(1), V2::new(40.5, 40.5), 90_002)];
         let mut t = Tally::new(&w);
         let (t1, t2) = (tank(&w, 1), tank(&w, 2));
