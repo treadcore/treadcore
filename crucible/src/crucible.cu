@@ -124,6 +124,19 @@
 #define MEM 0
 #define NAV_IN 0
 #endif
+// THE CLOSEST RADIUS (NEAR=1, with NAV; Paul, 3 December 2026: "Add more sensors ... In general I think expanding
+// the sensors and the closest radius will help us not collide with the wall"): ten senses after the maze's. Eight
+// whiskers round the hull, every 45 degrees from its heading, each the share of NEAR_RANGE tiles the tank's centre
+// could go that way before the hull meets a wall, a pillar or the edge (1: clear); and the route's next bend, the
+// turn it asks at the waypoint (-1..1 is -pi..pi) and how far the waypoint is (of RANGE), so a net can lay its
+// line for a corner before it is on it and not brake there. A net of 64 inputs loads widened, these at zero, and
+// plays as it did until training gives them weight.
+#if defined(NEAR) && defined(NAV)
+#define NEAR_IN 10
+#define NEAR_RANGE 4.0f
+#else
+#define NEAR_IN 0
+#endif
 #ifdef HYBRID
 #define RULES_IN 3
 #define NOUT_BASE 4
@@ -147,7 +160,8 @@
 #endif
 #define AT_WORLD (32 + RULES_IN)
 #define AT_NAV (AT_WORLD + WORLD_IN)
-#define NIN (32 + RULES_IN + WORLD_IN + NAV_IN)
+#define AT_NEAR (AT_NAV + NAV_IN)
+#define NIN (32 + RULES_IN + WORLD_IN + NAV_IN + NEAR_IN)
 #define NW (NIN * H + H + H * H + H + H * NOUT + NOUT)
 // Two nets sit in a block's shared memory, and a Pascal card gives a block
 // 48 KB: H=48 with WORLD and HYBRID (55 in, 4 out) is 41,888 bytes; H=64
@@ -324,6 +338,9 @@ struct Tank {
     // The route's waypoint (x, y), its length, walled, and the three arcs' free shares: worked out every
     // NAV_SENSE steps and kept, the bearing to the waypoint taken fresh each step (it moves with the hull).
     float navc[8];
+#if NEAR_IN
+    float nearc[NEAR_IN];          // the whiskers and the bend (NEAR), worked out with the route
+#endif
     int tick;
 #endif
 };
@@ -524,8 +541,48 @@ __device__ inline void nav_reset(const Arena& w, Grid& g, Nav& a, Nav* b) {
     if (b) { b->gc = -1; b->g = &g; b->at = 0; b->stage = 0; }
 }
 
+// THE WHOLE HULL'S WAY (Paul, 3 December 2026, watching the generations in the pac-maze: "we are still getting
+// stuck on walls. is there a way to improve the nearest radius turning accuracy ... find bots that navigate
+// without slowing down at corners"). The route's waypoint was the goal whenever a line of no width reached it,
+// and else the next cell (two tiles) downhill: both graze a wall's corner that a hull of TANK_R cannot pass, and
+// in the pac-maze the best generations spent 44 to 66 s of 120 pressed on walls, their rules steering, the net's
+// gate shut. With CLEARANCE the waypoint is the goal or the farthest cell down the route the whole hull can drive
+// to in a straight line, kept TANK_R from every wall and pillar and, past its first tiles, CLEAR_MARGIN more:
+// the corner is rounded with room, and the tank aims beyond it instead of braking into it. 0: as before.
+#ifndef CLEARANCE
+#define CLEARANCE 1
+#endif
+#define CLEAR_MARGIN 0.4f
+#define CLEAR_AHEAD 12
+// Can the hull drive straight from a to b? Points every half tile past the start, each at least TANK_R (and a
+// margin growing to CLEAR_MARGIN over its first two tiles, so a tank touching a wall may still leave it or run
+// along it) from every standing wall and pillar, and inside the arena.
+__device__ inline bool hull_clear(const Arena& w, float ax, float ay, float bx, float by) {
+    float dx = bx - ax, dy = by - ay, d = sqrtf(dx * dx + dy * dy);
+    if (d < 1e-3f) return true;
+    int n = (int)(d * 2.0f) + 1;
+    for (int i = 1; i <= n; i++) {
+        float s_ = fminf(i * 0.5f, d), x = ax + dx * s_ / d, y = ay + dy * s_ / d;
+        float r = TANK_R + fminf(CLEAR_MARGIN, 0.2f * s_);
+        if (x < TANK_R || y < TANK_R || x > ARENA - TANK_R || y > ARENA - TANK_R) return false;
+#ifdef FOREST
+        for (int b = 0; b < w.nwall; b++) {
+            if (w.wx0[b] > w.wx1[b]) continue;              // fallen
+            float ex = fmaxf(fmaxf(w.wx0[b] - x, x - w.wx1[b]), 0.0f), ey = fmaxf(fmaxf(w.wy0[b] - y, y - w.wy1[b]), 0.0f);
+            if (ex * ex + ey * ey < r * r) return false;
+        }
+#endif
+        for (int p = 0; p < PILLARS; p++) {
+            float px = x - w.px[p], py = y - w.py[p], m = w.pr[p] + r;
+            if (px * px + py * py < m * m) return false;
+        }
+    }
+    return true;
+}
+
 // The route from a place: the bearing to the next waypoint (the neighbouring cell nearest the goal, or the
-// goal itself when the line to it is clear), the route's length in tiles, and whether there is no way.
+// goal itself when the line to it is clear; with CLEARANCE, the hull's way above), the route's length in tiles,
+// and whether there is no way.
 __device__ void route_from(const Nav& nv, const Arena& w, float x, float y, float* wx, float* wy, float* len, bool* walled) {
     int c = cell_of(x, y), cx = c % GRID, cy = c / GRID, best = nv.d[c], bc = -1;
     for (int dy = -1; dy <= 1; dy++)
@@ -536,7 +593,42 @@ __device__ void route_from(const Nav& nv, const Arena& w, float x, float y, floa
             if (nv.d[n] < best) { best = nv.d[n]; bc = n; }
         }
     *walled = best >= 255;
+#if CLEARANCE
+    if (!*walled) {
+        if (hull_clear(w, x, y, nv.gx, nv.gy)) {
+            float dx = nv.gx - x, dy = nv.gy - y;
+            *wx = nv.gx; *wy = nv.gy; *len = sqrtf(dx * dx + dy * dy);
+            return;
+        }
+        // Down the field from this cell, CLEAR_AHEAD cells at most; the farthest the hull reaches straight.
+        int path[CLEAR_AHEAD], np = 0, cur = c;
+        for (int k = 0; k < CLEAR_AHEAD; k++) {
+            int ux = cur % GRID, uy = cur / GRID, nb = -1, nd = nv.d[cur];
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++) {
+                    int ax = ux + dx, ay = uy + dy;
+                    if ((!dx && !dy) || ax < 0 || ay < 0 || ax >= GRID || ay >= GRID) continue;
+                    if (nv.d[ay * GRID + ax] < nd) { nd = nv.d[ay * GRID + ax]; nb = ay * GRID + ax; }
+                }
+            if (nb < 0) break;
+            path[np++] = nb;
+            cur = nb;
+            if (nd == 0) break;
+        }
+        for (int i = np - 1; i >= 0; i--) {
+            float px = (path[i] % GRID + 0.5f) * CELL, py = (path[i] / GRID + 0.5f) * CELL;
+            if (hull_clear(w, x, y, px, py)) {
+                *wx = px; *wy = py;
+                *len = (nv.d[path[i]] + 1) * CELL + sqrtf((px - x) * (px - x) + (py - y) * (py - y));
+                return;
+            }
+        }
+        // None the hull reaches straight (pressed in a corner): the next cell, as before.
+    }
+    if (*walled) {
+#else
     if (*walled || line_clear(x, y, nv.gx, nv.gy, w)) {
+#endif
         *wx = nv.gx; *wy = nv.gy;
         float dx = nv.gx - x, dy = nv.gy - y;
         *len = *walled ? RANGE : sqrtf(dx * dx + dy * dy);
@@ -673,6 +765,9 @@ __device__ void sense(const Tank& me, const Tank& en, const Arena& w, float* in,
     }
     r[4] = me.navc[4]; r[5] = me.navc[5]; r[6] = me.navc[6];
     for (int m = 0; m < MEM; m++) r[7 + m] = me.mem[m];
+#endif
+#if NEAR_IN
+    for (int k = 0; k < NEAR_IN; k++) in[AT_NEAR + k] = me.nearc[k];
 #endif
 }
 
@@ -871,7 +966,11 @@ __device__ void errand(const Tank& me, const Tank& en, const Arena& w, const Nav
 __device__ int decide(const float* __restrict__ wt, Tank& me, const Tank& en, const Arena& w, float* in, float* out, Nav* nv = nullptr) {
 #ifdef NAV
     if (me.tick++ % NAV_SENSE == 0) {
+#if CLEARANCE
+        if (nv && hull_clear(w, me.x, me.y, nv->gx, nv->gy)) {
+#else
         if (nv && line_clear(me.x, me.y, nv->gx, nv->gy, w)) {
+#endif
             // The way is the straight line: no field needed (route_from's own answer when the line is clear).
             float dx = nv->gx - me.x, dy = nv->gy - me.y;
             me.navc[0] = nv->gx; me.navc[1] = nv->gy; me.navc[2] = sqrtf(dx * dx + dy * dy); me.navc[3] = 0.0f; me.navc[7] = 1.0f;
@@ -884,6 +983,27 @@ __device__ int decide(const float* __restrict__ wt, Tank& me, const Tank& en, co
             me.navc[7] = (wx == nv->gx && wy == nv->gy) ? 1.0f : 0.0f;
         }
         me.navc[4] = arc_free(me, w, -1.0f); me.navc[5] = arc_free(me, w, 0.0f); me.navc[6] = arc_free(me, w, 1.0f);
+#if NEAR_IN
+        for (int k = 0; k < 8; k++) {
+            float a = me.a + k * 0.78539816f, f = 1.0f;
+            for (int i = 1; i <= (int)(NEAR_RANGE * 2.0f); i++) {
+                float s_ = i * 0.5f;
+                if (no_room(w, me.x + __cosf(a) * s_, me.y + __sinf(a) * s_)) { f = (s_ - 0.5f) / NEAR_RANGE; break; }
+            }
+            me.nearc[k] = f;
+        }
+        float wpx = me.navc[0] - me.x, wpy = me.navc[1] - me.y;
+        me.nearc[8] = 0.0f;
+        me.nearc[9] = fminf(sqrtf(wpx * wpx + wpy * wpy) / RANGE, 1.0f);
+        if (nv && me.navc[7] < 0.5f) {
+            // The bend: the route again from the waypoint, and the turn between the two legs.
+            float w2x, w2y, l2;
+            bool wl2;
+            route_from(*nv, w, me.navc[0], me.navc[1], &w2x, &w2y, &l2, &wl2);
+            float b1 = atan2f(wpy, wpx), b2 = atan2f(w2y - me.navc[1], w2x - me.navc[0]);
+            me.nearc[8] = wrap(b2 - b1) / 3.14159265f;
+        }
+#endif
     }
 #endif
     sense(me, en, w, in, nv);
@@ -1156,6 +1276,9 @@ __device__ void place(Tank& t, Rng& r, float x0, float x1, const Arena& w) {
 #ifdef NAV
     for (int m = 0; m < MEM; m++) t.mem[m] = 0.0f;
     for (int k = 0; k < 8; k++) t.navc[k] = 0.0f;
+#if NEAR_IN
+    for (int k = 0; k < NEAR_IN; k++) t.nearc[k] = 0.0f;
+#endif
     t.tick = 0;
 #endif
 }
@@ -1235,6 +1358,26 @@ __device__ inline void lay_out(Arena& w, Tank& A, Tank& B, Rng& r) {
 // (1 + CAMP_QUICK) times its reward.
 #define STAGES 4
 #define CAMP_QUICK 1.0f
+// THE GAME'S ECONOMY IN A FILE (Paul, 3 December 2026: "pellets to collect, perhaps resources to mine and extract
+// quick for rapid expansion"; "a pacman situation where it start with a base nearby, and the tank starts with zero
+// ammo"; "seems like crucible needs to be expanded to match the rules of the game more accurately"). treadcore's
+// numbers (rules.rs): a depot serves within DEPOT_RADIUS 2, every RESUPPLY_EVERY half second, a shell a second in
+// all ("a depot makes one thing a second") and REPAIR_PER_TICK 4 armour; a deposit is mined ORE_TICKS 6 s for
+// ORE_HARVEST 4, carried up to PILLBOY_ORE_MAX 8, unloaded within SMELTER_RANGE 3 of a working smelter -- here
+// the side's depot is its smelter. The pellets are the maze's own: the arcade's dots, paid once each. A file
+// that names none of it plays as before, to the bit.
+#define G_DEP 2
+#define G_ORE 4
+#define G_PEL 32
+#define DEPOT_R 2.0f
+#define RESUPPLY_S 0.5f
+#define REPAIR_HP 4.0f
+#define SMELT_R 3.0f
+#define ORE_R 1.5f
+#define ORE_S 6.0f
+#define ORE_HARVEST 4.0f
+#define ORE_MAX 8.0f
+#define PEL_R 1.0f
 #define G_GROVES 4
 #define G_IDLE -2
 #define G_NET -1
@@ -1283,6 +1426,20 @@ struct Scen {
     // camp's training -- a run that falls early still learns the stages after, at a price, where before it
     // ended and taught nothing past the stage it died in.
     float last_pay;
+    // The economy (above): each seat's shells at the start (SHELLS, unless the file says); the depots, the
+    // deposits and the pellets, each an offset from the centre; what a pellet and a delivered ore pay; every
+    // `expand` ore delivered raises the next dormant pillbox of the learner's (0: none); `hold_pays`, the
+    // learner's standing pillboxes pay the game's hold. Stage kinds 3 "deliver" (st_n ore delivered) and
+    // 4 "arm" (st_n shells in the gun).
+    float shells[2];
+    int ndep, dep_own[G_DEP], nore, npel, expand, hold_pays;
+    // A CAPTURE VESTS (Paul, 3 December: "a single base exchanged and not defended would result in an unreasonable
+    // high score, so we need a way to reward maintaining a base, equal or greater than swapping bases"): with
+    // `vest = S`, a pillbox taken pays the game's capture only once it has stood the learner's S seconds, and once
+    // a run whatever it changes hands. The game's numbers make S = 125 the even point (a capture's 25 is the hold's
+    // 2 a ten seconds for 125 s): from there, holding pays at least what trading it would. 0: as before.
+    float vest;
+    float dep_off[G_DEP][2], ore_off[G_ORE][2], ore_stock[G_ORE], pel_off[G_PEL][2], pel_pay, ore_pay, st_n[STAGES];
 };
 
 // A scenario played: what the judge reads at its end.
@@ -1296,14 +1453,52 @@ struct ScenRun {
     // The last chance: taken or not, and where the stage now played began (the learner's place and heading).
     int last;
     float lx, ly, la;
+    // The economy's: the pellets eaten (a bit each), each deposit's stock, the ore carried and delivered, the
+    // time on a deposit, the depots' half-second clock and its count, the pillboxes the deliveries raised (a bit
+    // each), and the time the learner's own pillboxes have stood.
+    unsigned int pel, raised, vested;
+    int ticks;
+    float own_t[PILLBOXES];
+    float ostock[G_ORE], carry, delivered, at_ore, resup, held_own;
 };
 
 #ifdef WORLD
+// The nearest of the learner's depots to (x, y), as a place; the centre when the file has none.
+__device__ inline void econ_depot(const Scen& sc, float x, float y, float& gx, float& gy) {
+    const float c = 0.5f * ARENA;
+    float best = 1e30f;
+    gx = gy = c;
+    for (int k = 0; k < sc.ndep; k++) {
+        if (sc.dep_own[k] != 0) continue;
+        float dx = c + sc.dep_off[k][0], dy = c + sc.dep_off[k][1], dd = (x - dx) * (x - dx) + (y - dy) * (y - dy);
+        if (dd < best) { best = dd; gx = dx; gy = dy; }
+    }
+}
+// Where an "arm" or "deliver" stage sends the learner: to its depot to arm, or to unload; else to the nearest
+// deposit with ore left.
+__device__ inline void econ_goal(const Scen& sc, const Tank* T, const ScenRun& run, int s, float& gx, float& gy) {
+    const Tank& A = T[0];
+    const float c = 0.5f * ARENA;
+    bool home = sc.st_kind[s] == 4 || run.carry >= ORE_MAX || run.delivered + run.carry >= sc.st_n[s];
+    float best = 1e30f;
+    if (!home) {
+        for (int k = 0; k < sc.nore; k++) {
+            if (run.ostock[k] <= 0.0f) continue;
+            float ox = c + sc.ore_off[k][0], oy = c + sc.ore_off[k][1], dd = (A.x - ox) * (A.x - ox) + (A.y - oy) * (A.y - oy);
+            if (dd < best) { best = dd; gx = ox; gy = oy; }
+        }
+        home = best > 1e29f && run.carry > 0.0f;
+        if (best > 1e29f && !home) { econ_depot(sc, A.x, A.y, gx, gy); return; }
+    }
+    if (home) econ_depot(sc, A.x, A.y, gx, gy);
+}
+
 // The goal a task is measured toward: its first pillbox when the file is about pillboxes, else the enemy.
 __device__ inline void scen_goal(const Scen& sc, const Arena& w, const Tank* T, float& gx, float& gy, const ScenRun* run = nullptr) {
     if (sc.nst > 0 && run) {
         int s = min(run->stage, sc.nst - 1);
         if (sc.st_kind[s] == 0) { gx = run->gx[s]; gy = run->gy[s]; }
+        else if (sc.st_kind[s] >= 3) econ_goal(sc, T, *run, s, gx, gy);
         else { gx = w.bx[sc.st_pb[s]]; gy = w.by[sc.st_pb[s]]; }
         return;
     }
@@ -1345,7 +1540,7 @@ __device__ void scen_setup(const Scen& sc, Rng& r, Arena& w, Tank* T, ScenRun& r
         Tank& t = T[i];
         t.x = fminf(fmaxf(bx + ox, 1.5f), ARENA - 1.5f);
         t.y = fminf(fmaxf(by + oy, 1.5f), ARENA - 1.5f);
-        t.v = 0; t.hp = sc.armor[i] * HP; t.reload = sc.reload[i]; t.slife = 0; t.sx = t.sy = -100.0f; t.sdx = t.sdy = 0; t.shells = SHELLS;
+        t.v = 0; t.hp = sc.armor[i] * HP; t.reload = sc.reload[i]; t.slife = 0; t.sx = t.sy = -100.0f; t.sdx = t.sdy = 0; t.shells = sc.shells[i];
         t.a = sc.head_any[i] ? r.in(-3.14159265f, 3.14159265f) : sc.head[i];
 #ifdef FOREST
         t.side = i;
@@ -1390,6 +1585,9 @@ __device__ void scen_setup(const Scen& sc, Rng& r, Arena& w, Tank* T, ScenRun& r
     for (int i = 0; i < 2; i++) {
         for (int m = 0; m < MEM; m++) T[i].mem[m] = 0.0f;
         for (int k = 0; k < 8; k++) T[i].navc[k] = 0.0f;
+#if NEAR_IN
+        for (int k = 0; k < NEAR_IN; k++) T[i].nearc[k] = 0.0f;
+#endif
         T[i].tick = 0;
     }
 #endif
@@ -1397,6 +1595,10 @@ __device__ void scen_setup(const Scen& sc, Rng& r, Arena& w, Tank* T, ScenRun& r
     run.when = -1.0f; run.held = 0.0f; run.a0 = T[0].hp;
     run.stage = 0; run.st_at = 0.0f; run.camp = 0.0f;
     run.last = 0; run.lx = T[0].x; run.ly = T[0].y; run.la = T[0].a;
+    run.pel = run.raised = run.vested = 0; run.ticks = 0;
+    for (int q = 0; q < PILLBOXES; q++) run.own_t[q] = 0.0f;
+    run.carry = run.delivered = run.at_ore = run.resup = run.held_own = 0.0f;
+    for (int k = 0; k < G_ORE; k++) run.ostock[k] = k < sc.nore ? sc.ore_stock[k] : 0.0f;
 #ifdef FOREST
     for (int s = 0; s < sc.nst && s < STAGES; s++) {
         float z = 0.0f;
@@ -1421,6 +1623,9 @@ __device__ void scen_nav(const Scen& sc, Arena& w, const Tank* T, Grid& g, Nav& 
     if (t == 0 || w.changed) { nav_reset(w, g, nv, nullptr); w.changed = 0; }
     scen_goal(sc, w, T, nv.gx, nv.gy, &run);
     if (nv.stage != run.stage) { nv.gc = -1; nv.stage = run.stage; }
+    // An "arm" or "deliver" stage's goal changes within the stage (a deposit, then home): the field follows it.
+    // Every other goal stands still for its stage, or is a tank, whose field the reset above keeps as it was.
+    if (sc.nst > 0 && run.stage < sc.nst && sc.st_kind[run.stage] >= 3 && nv.gc >= 0 && nv.gc != cell_of(nv.gx, nv.gy)) nv.gc = -1;
     nv.now = t;
     // A task's goal mostly stands still (a pillbox, a point), so its field is made once a run; the run's
     // progress along the route (run.g0, g1) reads it at the start and the end.
@@ -1434,6 +1639,80 @@ __device__ inline void nav_fresh(Nav& nv) {
 __device__ inline float geo_of(const Nav& nv, float x, float y) {
     int d = nv.d[cell_of(x, y)];
     return d >= 255 ? -1.0f : d * CELL;
+}
+#endif
+
+#ifdef FOREST
+// One step of the economy (above): depots rearm and mend their side, the learner eats pellets, mines and hauls,
+// and what it delivers raises its pillboxes. What it earns goes to the camp's pay, as a stage's does, and at the
+// last chance's price after a fall.
+__device__ void scen_economy(const Scen& sc, Arena& w, Tank* T, ScenRun& run) {
+    const float c = 0.5f * ARENA;
+    Tank& A = T[0];
+    float price = run.last ? sc.last_pay : 1.0f;
+    run.resup += DT;
+    bool tick = run.resup >= RESUPPLY_S - 1e-4f;
+    if (tick) { run.resup -= RESUPPLY_S; run.ticks++; }
+    for (int k = 0; k < sc.ndep; k++) {
+        float x = c + sc.dep_off[k][0], y = c + sc.dep_off[k][1];
+        for (int i = 0; i < 2; i++) {
+            Tank& u = T[i];
+            if (u.hp <= 0.0f || sc.dep_own[k] != i) continue;
+            float dd = (u.x - x) * (u.x - x) + (u.y - y) * (u.y - y);
+            if (tick && dd <= DEPOT_R * DEPOT_R) {
+                u.hp = fminf(u.hp + REPAIR_HP, HP);
+                if ((run.ticks & 1) == 0) u.shells = fminf(u.shells + 1.0f, SHELLS);
+            }
+            if (i == 0 && run.carry > 0.0f && dd <= SMELT_R * SMELT_R) {
+                run.camp += price * sc.ore_pay * run.carry;
+                run.delivered += run.carry;
+                run.carry = 0.0f;
+                // Rapid expansion: each `expand` ore delivered raises the next dormant pillbox of the learner's.
+                while (sc.expand > 0 && run.delivered >= (float)(sc.expand * (__popc(run.raised) + 1))) {
+                    int q = -1;
+                    for (int b = 0; b < sc.npb && b < PILLBOXES; b++)
+                        if ((sc.pb_dormant & (1 << b)) && sc.pb_own[b] == 0 && !(run.raised & (1 << b)) && w.bhp[b] <= 0.0f) { q = b; break; }
+                    if (q < 0) break;
+                    run.raised |= 1 << q;
+                    camp_spawn(w, run, 1 << q);
+                    w.bown[q] = 0;
+                }
+            }
+        }
+    }
+    if (A.hp > 0.0f) {
+        // The deposits: standing on one with ore left, ORE_S seconds for ORE_HARVEST, up to ORE_MAX carried.
+        bool on = false;
+        for (int k = 0; k < sc.nore; k++) {
+            float x = c + sc.ore_off[k][0], y = c + sc.ore_off[k][1];
+            if (run.ostock[k] <= 0.0f || run.carry >= ORE_MAX || (A.x - x) * (A.x - x) + (A.y - y) * (A.y - y) > ORE_R * ORE_R) continue;
+            on = true;
+            run.at_ore += DT;
+            if (run.at_ore >= ORE_S - 1e-4f) {
+                float h = fminf(fminf(ORE_HARVEST, run.ostock[k]), ORE_MAX - run.carry);
+                run.ostock[k] -= h; run.carry += h; run.at_ore = 0.0f;
+            }
+            break;
+        }
+        if (!on) run.at_ore = 0.0f;
+        // The pellets: each once, as the tank passes over it.
+        for (int k = 0; k < sc.npel; k++) {
+            if (run.pel & (1u << k)) continue;
+            float x = c + sc.pel_off[k][0], y = c + sc.pel_off[k][1];
+            if ((A.x - x) * (A.x - x) + (A.y - y) * (A.y - y) <= PEL_R * PEL_R) { run.pel |= 1u << k; run.camp += price * sc.pel_pay; }
+        }
+    }
+    if (sc.hold_pays)
+        for (int q = 0; q < sc.npb && q < PILLBOXES; q++)
+            if (w.bhp[q] > 0.0f && w.bown[q] == 0) run.held_own += DT;
+    // The vesting clock: a pillbox that was not the learner's at the start (nor raised by its deliveries) and stands
+    // its now; lost or down, the clock starts again.
+    if (sc.vest > 0.0f)
+        for (int q = 0; q < sc.npb && q < PILLBOXES; q++) {
+            bool mine_now = w.bhp[q] > 0.0f && w.bown[q] == 0 && sc.pb_own[q] != 0 && !(run.raised & (1u << q));
+            run.own_t[q] = mine_now ? run.own_t[q] + DT : 0.0f;
+            if (run.own_t[q] >= sc.vest - 1e-4f) run.vested |= 1u << q;
+        }
 }
 #endif
 
@@ -1457,10 +1736,13 @@ __device__ int scen_step(const Scen& sc, const float* net, Arena& w, Tank* T, fl
 #ifdef FOREST
     run.took += takeover(w, A, B);
     if (sc.hold_pb >= 0 && w.bhp[sc.hold_pb] > 0.0f && w.bown[sc.hold_pb] == 0) run.held += DT;
+    if (sc.ndep || sc.nore || sc.npel || sc.hold_pays || sc.vest > 0.0f) scen_economy(sc, w, T, run);
     if (sc.nst > 0 && run.stage < sc.nst) {
         int s = run.stage, q = sc.st_pb[s];
         bool done = sc.st_kind[s] == 0 ? (A.x - run.gx[s]) * (A.x - run.gx[s]) + (A.y - run.gy[s]) * (A.y - run.gy[s]) <= sc.st_r[s] * sc.st_r[s]
                   : sc.st_kind[s] == 1 ? w.bhp[q] > 0.0f && w.bown[q] == 0
+                  : sc.st_kind[s] == 3 ? run.delivered >= sc.st_n[s]
+                  : sc.st_kind[s] == 4 ? A.shells >= sc.st_n[s]
                   : w.bhp[q] <= 0.0f;
         if (done && A.hp > 0.0f) {
             float took = t * DT - run.st_at;
@@ -1483,7 +1765,7 @@ __device__ int scen_step(const Scen& sc, const float* net, Arena& w, Tank* T, fl
         if (A.hp <= 0.0f && sc.last_pay > 0.0f && !run.last && run.stage < sc.nst) {
             run.last = 1;
             A.hp = run.a0; A.x = run.lx; A.y = run.ly; A.a = run.la; A.v = 0.0f;
-            A.reload = sc.reload[0]; A.slife = 0.0f; A.sx = A.sy = -100.0f; A.sdx = A.sdy = 0.0f; A.shells = SHELLS;
+            A.reload = sc.reload[0]; A.slife = 0.0f; A.sx = A.sy = -100.0f; A.sdx = A.sdy = 0.0f; A.shells = sc.shells[0];
             run.st_at = t * DT;
         }
     }
@@ -1545,14 +1827,66 @@ __device__ float scen_fitness(const Scen& sc, const Arena& w, const Tank* T, con
     if (run.g0 > 0.0f && g1 >= 0.0f) progress = fminf(fmaxf((run.g0 - g1) / run.g0, -1.0f), 1.0f);
     float f = (pass ? TASK_PASS : 0.0f) + progress + (float)run.hits - (float)run.hits_on - 0.33f * run.pb_on;
 #ifdef FOREST
-    f += SCORE_CAPTURE_W * run.took + SCORE_HOLD_W * (run.held / HOLD_EVERY_S) + SCORE_KILL_W * (T[1].hp <= 0.0f ? 1.0f : 0.0f);
+    // With `vest`, a capture pays once it has vested (above), not as it is taken.
+    f += SCORE_CAPTURE_W * (sc.vest > 0.0f ? (float)__popc(run.vested) : (float)run.took) + SCORE_HOLD_W * (run.held / HOLD_EVERY_S) + SCORE_KILL_W * (T[1].hp <= 0.0f ? 1.0f : 0.0f);
     // The camp's stages, each paid as it was done (the quicker, the more); the progress above is toward the
-    // stage it stands at.
+    // stage it stands at. The economy's pellets and ore are in it too.
     f += run.camp;
+    if (sc.hold_pays) f += SCORE_HOLD_W * (run.held_own / HOLD_EVERY_S);
 #endif
     return f;
 }
 #endif
+
+// ---- ONE NET, TWO TARGETS (orrery's docs/one-net-plan.md, phase U1) ----------------------------------
+// treadcore-brain's onenet.rs runs this file's `think` on the CPU; the two must agree. `--parity-net FIXTURE OUT`
+// reads the fixture onenet.rs writes (magic TCPAR1, a count, a TCNET2 net, the inputs), puts every input through
+// the GPU's own `think` with the fixture's weights, and writes the outputs, NOUT floats an input, for onenet.rs's
+// test to compare. The fixture's net must be this build's shape.
+__global__ void parity_think(const float* __restrict__ w, const float* __restrict__ xs, float* ys, int n) {
+    int k = blockIdx.x * blockDim.x + threadIdx.x;
+    if (k >= n) return;
+    float in[NIN], out[NOUT];
+    for (int i = 0; i < NIN; i++) in[i] = xs[(size_t)k * NIN + i];
+    think(w, in, out);
+    for (int j = 0; j < NOUT; j++) ys[(size_t)k * NOUT + j] = out[j];
+}
+
+static int run_parity(const std::string& fx, const std::string& outp) {
+    FILE* f = fopen(fx.c_str(), "rb");
+    if (!f) { perror(fx.c_str()); return 1; }
+    std::vector<unsigned char> b;
+    unsigned char buf[65536];
+    size_t got;
+    while ((got = fread(buf, 1, sizeof buf, f)) > 0) b.insert(b.end(), buf, buf + got);
+    fclose(f);
+    auto u32 = [&](size_t at) { uint32_t v; memcpy(&v, &b[at], 4); return (int)v; };
+    if (b.size() < 36 || memcmp(&b[0], "TCPAR1\0\0", 8) != 0 || memcmp(&b[12], "TCNET2\0\0", 8) != 0) { fprintf(stderr, "%s: not a parity fixture\n", fx.c_str()); return 1; }
+    int n = u32(8), nin = u32(24), h = u32(28), nout = u32(32);
+    if (nin != NIN || h != H || nout != NOUT) {
+        fprintf(stderr, "%s: a %d-%d-%d-%d net; this build's is %d-%d-%d-%d\n", fx.c_str(), nin, h, h, nout, NIN, H, H, NOUT);
+        return 1;
+    }
+    size_t at_w = 36, at_x = at_w + (size_t)NW * 4;
+    if (b.size() != at_x + (size_t)n * NIN * 4) { fprintf(stderr, "%s: %zu bytes, not the fixture's own\n", fx.c_str(), b.size()); return 1; }
+    std::vector<float> w(NW), xs((size_t)n * NIN), ys((size_t)n * NOUT);
+    memcpy(w.data(), &b[at_w], (size_t)NW * 4);
+    memcpy(xs.data(), &b[at_x], xs.size() * 4);
+    float *d_w, *d_x, *d_y;
+    CK(cudaMalloc(&d_w, w.size() * 4)); CK(cudaMalloc(&d_x, xs.size() * 4)); CK(cudaMalloc(&d_y, ys.size() * 4));
+    CK(cudaMemcpy(d_w, w.data(), w.size() * 4, cudaMemcpyHostToDevice));
+    CK(cudaMemcpy(d_x, xs.data(), xs.size() * 4, cudaMemcpyHostToDevice));
+    parity_think<<<(n + 127) / 128, 128>>>(d_w, d_x, d_y, n);
+    CK(cudaGetLastError());
+    CK(cudaDeviceSynchronize());
+    CK(cudaMemcpy(ys.data(), d_y, ys.size() * 4, cudaMemcpyDeviceToHost));
+    FILE* o = fopen(outp.c_str(), "wb");
+    if (!o) { perror(outp.c_str()); return 1; }
+    fwrite(ys.data(), 4, ys.size(), o);
+    fclose(o);
+    printf("# parity: %d inputs through think, a %d-%d-%d-%d net, to %s\n", n, NIN, H, H, NOUT, outp.c_str());
+    return 0;
+}
 
 // ---- one generation's play ----------------------------------------------------------
 
@@ -2060,6 +2394,7 @@ struct Opt {
     uint32_t trace_seed = 7;
     float trace_spread = 0.0f;
     std::string gauntlet = "", gauntlet_out = "", gauntlet_ref = "", trace_scen = "";
+    std::string parity_fx = "", parity_out = "";   // --parity-net FIXTURE OUT (one-net plan, U1)
     int gauntlet_runs = 256;
     std::string tasks = "";
     float task_p = 0.25f;
@@ -2121,7 +2456,7 @@ static std::string shape(Dims d) {
 // H that fits. False when none does.
 static bool dims_of(long nw, Dims* out) {
     if (nw == nw_of(HERE)) { *out = HERE; return true; }
-    static const int kinds[6][2] = {{32, 3}, {35, 4}, {52, 3}, {55, 4}, {61, 5}, {64, 6}};
+    static const int kinds[7][2] = {{32, 3}, {35, 4}, {52, 3}, {55, 4}, {61, 5}, {64, 6}, {74, 6}};
     for (auto& k : kinds)
         for (int h = 1; h <= 512; h++) {
             Dims d = {k[0], h, k[1]};
@@ -2143,8 +2478,10 @@ static int input_to(int i, Dims s) {
     int at = s_rules ? 35 : 32;
     int s_world = (s.nin == 52 || s.nin == 55 || s.nin == 61 || s.nin == 64) ? 20 : 0;
     if (i < at + s_world) return WORLD_IN ? AT_WORLD + (i - at) : -1;
-    // A maze net's route, arcs and memory (NAV), after the world's twenty.
-    return NAV_IN ? AT_NAV + (i - at - s_world) : -1;
+    // A maze net's route, arcs and memory (NAV), after the world's twenty; then a NEAR net's ten.
+    int s_nav = s.nin >= 61 ? 7 + 2 : 0;
+    if (i < at + s_world + s_nav) return NAV_IN ? AT_NAV + (i - at - s_world) : -1;
+    return NEAR_IN ? AT_NEAR + (i - at - s_world - s_nav) : -1;
 }
 
 // One net of shape `s` into this build's layout, every new weight zero: a
@@ -2292,7 +2629,7 @@ static bool gauntlet_file(const std::string& path, GFile& g, std::string* why) {
     if (t.empty()) { *why = "unreadable"; return false; }
     Scen sc;
     memset(&sc, 0, sizeof sc);
-    for (int i = 0; i < 2; i++) { sc.rel[i] = G_CENTRE; sc.head_to[i] = -1; sc.armor[i] = 1.0f; sc.brain[i] = G_IDLE; sc.head_any[i] = 1; }
+    for (int i = 0; i < 2; i++) { sc.rel[i] = G_CENTRE; sc.head_to[i] = -1; sc.armor[i] = 1.0f; sc.brain[i] = G_IDLE; sc.head_any[i] = 1; sc.shells[i] = SHELLS; }
     sc.hits_min = sc.hits_on_max = sc.alive = sc.pb_dmg_max = sc.standing_max = sc.outscores = sc.win = -1;
     sc.armor_share = -1.0f;
     sc.hold_pb = -1;
@@ -2306,6 +2643,12 @@ static bool gauntlet_file(const std::string& path, GFile& g, std::string* why) {
     sc.last_pay = top.count("last_chance") ? (float)atof(top["last_chance"].c_str()) : 0.0f;
     if (sc.last_pay < 0.0f || sc.last_pay > 1.0f) { *why = "last_chance is a share, 0 to 1"; return false; }
     sc.reaction = g.reaction == "move" ? 1 : 0;
+    // The economy's prices: a pellet, an ore delivered; the expansion's step; the learner's own hold.
+    sc.pel_pay = top.count("pellet") ? (float)atof(top["pellet"].c_str()) : 0.05f;
+    sc.ore_pay = top.count("ore_pay") ? (float)atof(top["ore_pay"].c_str()) : 0.25f;
+    sc.expand = top.count("expand") ? atoi(top["expand"].c_str()) : 0;
+    sc.hold_pays = top.count("hold_pays") && unq(top["hold_pays"]) == "true";
+    sc.vest = top.count("vest") ? (float)atof(top["vest"].c_str()) : 0.0f;
     if (top.count("needs") && unq(top["needs"]) == "forest") {
 #ifndef FOREST
         *why = "it needs the trees: a FOREST=1 build";
@@ -2368,6 +2711,7 @@ static bool gauntlet_file(const std::string& path, GFile& g, std::string* why) {
             if (kv.count("toward")) { int to = place_of(kv["toward"]); if (to >= 0 && to < 10) { sc.head_any[s] = 0; sc.head_to[s] = to; } }
             if (kv.count("armor")) sc.armor[s] = (float)atof(kv["armor"].c_str());
             if (kv.count("reload")) sc.reload[s] = (float)atof(kv["reload"].c_str());
+            if (kv.count("shells")) sc.shells[s] = fminf(fmaxf((float)atof(kv["shells"].c_str()), 0.0f), SHELLS);
         } else if (kind == "pillbox" || kind == "grove") {
             bool pb = kind == "pillbox";
             int n = pb ? sc.npb : sc.ngr;
@@ -2399,8 +2743,10 @@ static bool gauntlet_file(const std::string& path, GFile& g, std::string* why) {
             if (sc.nst >= STAGES) { *why = "more stages than a camp holds"; return false; }
             int n = sc.nst++;
             std::string goal = unq(kv["goal"]);
-            sc.st_kind[n] = goal == "reach" ? 0 : goal == "take" ? 1 : goal == "destroy" ? 2 : -1;
-            if (sc.st_kind[n] < 0) { *why = "a stage's goal: reach, take or destroy"; return false; }
+            sc.st_kind[n] = goal == "reach" ? 0 : goal == "take" ? 1 : goal == "destroy" ? 2 : goal == "deliver" ? 3 : goal == "arm" ? 4 : -1;
+            if (sc.st_kind[n] < 0) { *why = "a stage's goal: reach, take, destroy, deliver or arm"; return false; }
+            // `goal = "deliver" ore = 8`: so much ore unloaded at the learner's depot; `goal = "arm" shells = 6`.
+            sc.st_n[n] = kv.count("ore") ? (float)atof(kv["ore"].c_str()) : kv.count("shells") ? (float)atof(kv["shells"].c_str()) : 1.0f;
             sc.st_near[n] = kv.count("at") ? place_of(kv["at"]) : G_CENTRE;
             if (kv.count("offset")) pair_of(kv["offset"], sc.st_off[n]);
             sc.st_r[n] = kv.count("within") ? (float)atof(kv["within"].c_str()) : 2.0f;
@@ -2413,6 +2759,42 @@ static bool gauntlet_file(const std::string& path, GFile& g, std::string* why) {
                 std::istringstream is(v);
                 int k;
                 while (is >> k) sc.st_spawn[n] |= 1 << k;
+            }
+        } else if (kind == "depot" || kind == "ore" || kind == "pellet" || kind == "pellets") {
+            // The economy's places, each an offset from the centre: `[[depot]] offset = [x, y] owner = 0`,
+            // `[[ore]] offset = [x, y] stock = 24`, `[[pellet]] offset = [x, y]`, or a row of them,
+            // `[[pellets]] from = [x, y] to = [x, y] every = 3`.
+#ifndef FOREST
+            *why = "the economy: a FOREST=1 build"; return false;
+#endif
+            if (kv.count("near") && place_of(kv["near"]) != G_CENTRE) { *why = kind + ": an offset from the centre only"; return false; }
+            float off[2] = {0, 0};
+            if (kv.count("offset") && !pair_of(kv["offset"], off)) { *why = kind + ": offset not [x, y]"; return false; }
+            if (kind == "depot") {
+                if (sc.ndep >= G_DEP) { *why = "more than 2 depots"; return false; }
+                int n = sc.ndep++;
+                sc.dep_off[n][0] = off[0]; sc.dep_off[n][1] = off[1];
+                sc.dep_own[n] = kv.count("owner") ? atoi(kv["owner"].c_str()) : 0;
+                if (sc.dep_own[n] < 0 || sc.dep_own[n] > 1) { *why = "a depot's owner: seat 0 or 1"; return false; }
+            } else if (kind == "ore") {
+                if (sc.nore >= G_ORE) { *why = "more than 4 deposits"; return false; }
+                int n = sc.nore++;
+                sc.ore_off[n][0] = off[0]; sc.ore_off[n][1] = off[1];
+                sc.ore_stock[n] = kv.count("stock") ? (float)atof(kv["stock"].c_str()) : 24.0f;
+            } else if (kind == "pellet") {
+                if (sc.npel >= G_PEL) { *why = "more than 32 pellets"; return false; }
+                sc.pel_off[sc.npel][0] = off[0]; sc.pel_off[sc.npel][1] = off[1]; sc.npel++;
+            } else {
+                float a[2], b[2];
+                if (!pair_of(kv["from"], a) || !pair_of(kv["to"], b)) { *why = "pellets: from = [x, y] and to = [x, y]"; return false; }
+                float every = kv.count("every") ? (float)atof(kv["every"].c_str()) : 3.0f;
+                float len = sqrtf((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]));
+                int n = every > 0.1f ? (int)(len / every + 0.5f) + 1 : 1;
+                for (int k = 0; k < n; k++) {
+                    if (sc.npel >= G_PEL) { *why = "more than 32 pellets"; return false; }
+                    float f = n > 1 ? (float)k / (n - 1) : 0.0f;
+                    sc.pel_off[sc.npel][0] = a[0] + f * (b[0] - a[0]); sc.pel_off[sc.npel][1] = a[1] + f * (b[1] - a[1]); sc.npel++;
+                }
             }
         } else if (kind == "brain") {
             int s = atoi(kv["seat"].c_str());
@@ -2459,7 +2841,9 @@ static bool gauntlet_file(const std::string& path, GFile& g, std::string* why) {
         for (int s = 0; s < sc.nst; s++) {
             if (sc.st_spawn[s] & ~sc.pb_dormant) { *why = "a stage spawns a pillbox that is not dormant"; return false; }
             up |= sc.st_spawn[s];
-            if (sc.st_kind[s] && (sc.st_pb[s] >= sc.npb || !(up & (1 << sc.st_pb[s])))) { *why = "a stage about a pillbox not yet in the arena"; return false; }
+            if ((sc.st_kind[s] == 1 || sc.st_kind[s] == 2) && (sc.st_pb[s] >= sc.npb || !(up & (1 << sc.st_pb[s])))) { *why = "a stage about a pillbox not yet in the arena"; return false; }
+            if (sc.st_kind[s] >= 3 && !sc.ndep) { *why = "an arm or deliver stage with no depot of the learner's"; return false; }
+            if (sc.st_kind[s] == 3 && !sc.nore) { *why = "a deliver stage with no deposit"; return false; }
         }
     }
     sc.early = sc.alive < 0 && sc.hold_pb < 0 && sc.hits_on_max < 0 && sc.armor_share < 0.0f && sc.outscores < 0 && sc.pb_dmg_max < 0;
@@ -2732,6 +3116,7 @@ int main(int argc, char** argv) {
         else if (a == "--gauntlet-seed") o.gauntlet_seed = (uint32_t)atol(val());
         else if (a == "--tasks") o.tasks = val();
         else if (a == "--trace-scen") o.trace_scen = val();
+        else if (a == "--parity-net") { o.parity_fx = val(); o.parity_out = val(); }
         else if (a == "--task-p") o.task_p = (float)atof(val());
         else usage();
     }
@@ -2760,6 +3145,7 @@ int main(int argc, char** argv) {
            "vision %g; pillboxes %g tiles for %g every %g s, health %g\n",
            VMAX, ACCEL, BRAKE, TURN, HP, SHELLS, GUN_RANGE, SSPEED, DAMAGE, RELOAD, HIT_R, VISION, PB_RANGE, PB_DAMAGE, PB_RELOAD, PB_HEALTH);
 #endif
+    if (!o.parity_fx.empty()) return run_parity(o.parity_fx, o.parity_out);
     if (!o.trace.empty()) return run_trace(o);
 #ifdef WORLD
     if (!o.gauntlet.empty() && !o.champs.empty()) {
