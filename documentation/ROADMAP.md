@@ -1512,6 +1512,11 @@ cause, goal and step, hypothesis, proof (with the seeds a census needs,
     finds (P1 0.044, P3 0.045). A pair is not (P2 0.25 and 0.27); not
     confirmed, stopped by plan. The oracle runs on the fleet as orrery's
     `placement` kind. Next: Paul's choice, LAB-REPORT-DEPLOYABLES section 13.
+101. The castle's road pillboxes by the planner, D4b. (2 December; LR 161,
+    CI-108.) `place_scored`, on. Census −0.01 ± 0.02 and the nine
+    families hold: confirmed, but the census seldom reaches the road
+    pillboxes (53 of 55 seeds identical). Next: a census on the castle
+    maps at 1800 s.
 
 ## Sequencing
 

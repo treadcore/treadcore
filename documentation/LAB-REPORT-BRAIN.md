@@ -10405,3 +10405,15 @@ Paul: "yes census all-Line is fine. commit push, then start D4", then "continue.
 
 **Still open.** A pair, which does best clustered deep by home. D4b, and whether the planner or the oracle's labels teach the brain.
 
+## 161. The castle's road pillboxes where the placement planner puts them (D4b), 2 December
+
+Paul: "do 1, D4b for single placements". The rules brain's single placements are a capped castle's road pillboxes (`castle_road` 2; the two inside are decreed). They stood beside the road every four tiles out, 8 and 12 tiles from home, the forward, lone site the oracle measured worst (LR 160).
+
+**What changed.** `Plan::score_road_sites` (fortify.rs) puts each where siting.rs's greedy planner puts a single pillbox, the castle's pillboxes standing, against the plan's threat, outside the wall and off the plan's tiles; the Commander scores them once with the map in hand (`think_on`). `place_scored` (choice: beside_road | planner), default planner, range 0 to 1; `pinned.weights` names it. No rule changed.
+
+**Proved.** The census (r0361-00, jaguaribe, 5ce3d54, 55 seeds by 3, 900 s, every map; `place_scored = 0` against the defaults, `adopt=no`): −0.01 ± 0.02, within the noise. The families on defaults@5ce3d54 (f0488): all nine hold. The brain's 185 tests pass, one new (`the_road_pillboxes_go_where_the_planner_says`). Confirmed by the rule written before the run.
+
+**What it says.** It does no harm and seldom runs: in 53 of 55 seeds the games are bit-identical either way. The road pillboxes are the last thing a castle does, and 900 s seldom reaches them.
+
+**Still open.** A census on the castle maps alone, 1800 s, to read whether the planner's sites help.
+

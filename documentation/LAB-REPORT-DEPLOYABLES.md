@@ -801,3 +801,24 @@ git push                                 # only when Paul asks
   them, the feature ships on, as features do since 20 October. Gauntlets
   G34 to G36 wait: a castle's road pillboxes come minutes into a match,
   too late for a gauntlet's minute.
+- **2 Dec 2026, D4b, the census (r0361-00, jaguaribe, 5ce3d54; 55 seeds
+  × 3 games, 900 s, every map; `place_scored = 0` against today's
+  defaults, `adopt=no`).** Margin −0.01 ± 0.02 (the trial less the
+  defaults), within the noise, leaning to the planner. The first
+  condition holds. **Barely exercised.** In 53 of 55 seeds the three games
+  are bit-identical whichever team carries the old siting; it changed
+  play in two seeds (big-lizard 99dda5b4e, europe 16a0a95763). Castles
+  are held in 56 of 165 games (constanine, flame-war-modified,
+  fortressisles2 and x, proving). The road pillboxes are the last thing
+  a castle does: added once it stands and nothing has come at it, filled
+  by fetching outlying pillboxes, and seldom reached in 900 s. So the
+  census reads "does no harm, seldom runs", not "no effect". The
+  families (defaults@5ce3d54) are next.
+- **2 Dec 2026, D4b closed: confirmed, ships on, seldom exercised.** The
+  families on defaults@5ce3d54 (f0488, macmini): all nine hold, every
+  count the same as defaults@f2874f9; none has a castle in it. All three
+  conditions hold: the census, the families and the brain's 185 tests.
+  The census was never adopted (`adopt=no`). What D4b has not shown is
+  that the planner's road sites *help*: the census seldom reaches them.
+  The sharper read, for Paul: a census on the castle maps alone
+  (constanine, flame-war-modified, fortressisles2 and x, proving), 1800 s.

@@ -1,0 +1,22 @@
+Newsgroups: treadcore.dev
+From: Paul Richeson <paul@treadcore.org>
+Date: Wed, 02 Dec 2026 20:30:00 +0000
+Subject: [JOURNAL 0136] The castle's road pillboxes by the planner
+Message-ID: <0136.20261202@treadcore.org>
+In-Reply-To: <0135.20261202@treadcore.org>
+Organization: treadcore.org
+Keywords: placement, castle, census, families, D4b
+X-Session: athabasca with a Claude Code session on the Mac driving orrery
+X-Commits: 5ce3d54
+
+## Abstract
+
+D4b: the castle's two road pillboxes go where the planner puts a single
+pillbox (`place_scored`, on). The census is within the noise and the
+families hold, so it ships. But 53 of 55 seeds never reached the road
+pillboxes in 900 s. The thing learned: "no harm" is a weak bar for a
+change that seldom runs.
+
+## Next
+
+A census on the castle maps at 1800 s, or D1.
