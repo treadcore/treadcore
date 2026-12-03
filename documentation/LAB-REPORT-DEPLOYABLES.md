@@ -656,3 +656,28 @@ git push                                 # only when Paul asks
   A quick check (2 seeds, a 6-tile grid) reads from 0.2 to 2.85, with no
   ceiling, and the planner spreads P2's pair on its own. The full run is
   next.
+- **2 Dec 2026, D4a on the fleet.** Paul: "yes push to orrery too,
+  option 2". Changes:
+  - treadcore dd7bfc4: the D4a code, on main, so the fleet builds it;
+    `PLACEMENT_FILES` picks files, so each file can be its own job;
+  - orrery 53d2e3a: `placement` is a harness kind
+    (`fleet-queue.py $Q new placement runs=20 grid=2 files=p3`), with its
+    tables in the job's out; documented in docs/fleet-train.md, and not
+    in the rotation.
+
+  The talk between machines is option 2: a Claude Code session on the
+  Mac, in `~/code/orrery`, reached from this one by message once both
+  have Remote Control on.
+- **2 Dec 2026, D4a, the first fleet reads (fed pillboxes, 20 seeds a
+  site).** On boburner: P1 took 42 s and P3 32 s, against more than an
+  hour here, so the local fifth run was stopped. P1: regret 0.16
+  (planner 2.28 ± 0.22, optimum 2.70 at (68.5, 68.5)). P3: regret 0.05
+  (2.84 ± 0.01 against 2.99 ± 0.01). Both are under 0.25, and neither
+  optimum is in the top 3, among many sites close to it. P1's table shows
+  a step the planner did not have: within 8 tiles of home, sites read 2
+  to 2.7; just beyond, nearly 0, whatever their cover. The planner's own
+  pick is at exactly 8.0 (2.28), and its neighbours at 8.25 read 0.09 and
+  0.14. The attackers come to home and stop to shoot it, and a pillbox
+  that reaches them then fires while they are busy. Added:
+  `SiteWeights::guard` (0.5), the sixth term, 1 within `PILLBOX_RANGE`
+  of home. The fleet reruns P1 to P3 with it, and fit-siting.py fits it.

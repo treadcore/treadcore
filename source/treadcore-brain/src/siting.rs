@@ -37,10 +37,15 @@ pub struct SiteWeights {
     /// (between `PILLBOX_RANGE` and `DIRECT_RANGE`, a clear line), unless one of ours covers it: where
     /// an attacker shoots it without being shot (P2 of the first oracle run, 2 December).
     pub exposure: f32,
+    /// More for a site within the gun's reach of home: the attackers come to what is there and stop
+    /// to shoot it, and a pillbox that reaches them then fires while they are busy. One farther out
+    /// meets them alone (P1 on the fleet, 2 December: 2 to 2.7 kill-equivalents within 8 tiles of
+    /// home, nearly none just beyond, whatever its cover).
+    pub guard: f32,
 }
 
 impl SiteWeights {
-    pub const DEFAULT: SiteWeights = SiteWeights { cover: 1.0, overlap: 0.3, dwell: 3.0, support: 0.15, sight: 0.1, feed: 0.1, exposure: 1.0 };
+    pub const DEFAULT: SiteWeights = SiteWeights { cover: 1.0, overlap: 0.3, dwell: 3.0, support: 0.15, sight: 0.1, feed: 0.1, exposure: 1.0, guard: 0.5 };
 }
 
 /// Sites are looked for within this of home, and no nearer than this.
@@ -88,13 +93,13 @@ impl Ground {
 }
 
 /// The terms of a site's worth, before their weights: cover (with `overlap` and `dwell` inside it),
-/// support, sight, feed and exposure, in that order (`TERMS`). The oracle writes them beside what
+/// support, sight, feed, exposure and guard, in that order (`TERMS`). The oracle writes them beside what
 /// it measured, so the weights can be fitted to it (`scripts/fit-siting.py`).
-pub const TERMS: [&str; 5] = ["cover", "support", "sight", "feed", "exposure"];
+pub const TERMS: [&str; 6] = ["cover", "support", "sight", "feed", "exposure", "guard"];
 
-pub fn terms(map: &Map, g: &Ground, at: V2, ours: &[V2], w: &SiteWeights) -> [f32; 5] {
+pub fn terms(map: &Map, g: &Ground, at: V2, ours: &[V2], w: &SiteWeights) -> [f32; 6] {
     if g.routes == 0 {
-        return [0.0; 5];
+        return [0.0; 6];
     }
     let mut cover = 0.0;
     let mut exposed = 0.0;
@@ -117,13 +122,14 @@ pub fn terms(map: &Map, g: &Ground, at: V2, ours: &[V2], w: &SiteWeights) -> [f3
     let sight = clear as f32 / RAYS as f32;
     // Fed: within the reach a pillbox draws a depot's shells from (home is the depot's side).
     let feed = if at.dist(g.home) <= PILLBOX_SUPPLY_REACH { 1.0 } else { 0.0 };
-    [cover / full, support, sight, feed, exposed / full]
+    let guard = if at.dist(g.home) <= PILLBOX_RANGE { 1.0 } else { 0.0 };
+    [cover / full, support, sight, feed, exposed / full, guard]
 }
 
 /// What a pillbox at `at` is worth, with `ours` already standing.
 pub fn value(map: &Map, g: &Ground, at: V2, ours: &[V2], w: &SiteWeights) -> f32 {
     let t = terms(map, g, at, ours, w);
-    w.cover * t[0] + w.support * t[1] + w.sight * t[2] + w.feed * t[3] - w.exposure * t[4]
+    w.cover * t[0] + w.support * t[1] + w.sight * t[2] + w.feed * t[3] - w.exposure * t[4] + w.guard * t[5]
 }
 
 /// Every tile a squad could raise a pillbox on near home: open ground

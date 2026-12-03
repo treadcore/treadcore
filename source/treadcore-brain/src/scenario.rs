@@ -256,7 +256,7 @@ pub struct SiteRecord {
     pub at: V2,
     pub ranked: Vec<(V2, f32)>,
     /// The planner's terms for each of `ranked` (`siting::TERMS`), for the weights' fit.
-    pub terms: Vec<[f32; 5]>,
+    pub terms: Vec<[f32; 6]>,
 }
 
 thread_local! {

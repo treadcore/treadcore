@@ -20,12 +20,13 @@ import itertools
 import sys
 from collections import defaultdict
 
-TODAY = {"support": 0.15, "sight": 0.1, "feed": 0.1, "exposure": 1.0}
+TODAY = {"support": 0.15, "sight": 0.1, "feed": 0.1, "exposure": 1.0, "guard": 0.5}
 GRID = {
     "support": [0.0, 0.15, 0.3, 0.6],
     "sight": [0.0, 0.1, 0.2, 0.4],
     "feed": [0.0, 0.1, 0.2, 0.4],
     "exposure": [0.0, 0.5, 1.0, 1.5, 2.0, 3.0],
+    "guard": [0.0, 0.25, 0.5, 1.0, 2.0],
 }
 NAMES = list(GRID)
 
@@ -34,13 +35,13 @@ def read(path):
     cases = defaultdict(list)
     with open(path) as f:
         for r in csv.DictReader(f, delimiter="\t"):
-            t = [float(r[k]) for k in ("cover", "support", "sight", "feed", "exposure")]
+            t = [float(r.get(k) or 0.0) for k in ("cover", "support", "sight", "feed", "exposure", "guard")]
             cases[(r["file"], int(r["pillbox"]))].append((t, float(r["worth"]), r["planned"] == "1", (r["x"], r["y"])))
     return cases
 
 
 def value(t, w):
-    return t[0] + w["support"] * t[1] + w["sight"] * t[2] + w["feed"] * t[3] - w["exposure"] * t[4]
+    return t[0] + w["support"] * t[1] + w["sight"] * t[2] + w["feed"] * t[3] - w["exposure"] * t[4] + w["guard"] * t[5]
 
 
 def regret(sites, w):
