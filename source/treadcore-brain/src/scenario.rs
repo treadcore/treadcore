@@ -586,6 +586,11 @@ fn run_inner(doc: &Doc, seed: Option<u64>, net: Option<&crate::net::Net>, make: 
         }
     }
     let mut sites: Vec<SiteRecord> = Vec::new();
+    // The planner's pillboxes are planned together, at the first of them (`siting::plan_joint`):
+    // how many there are, the plan, and the ids of those placed by it (not counted as `ours`).
+    let n_planned = list("pillbox").iter().filter(|p| p.contains_key("planner")).count();
+    let mut joint: Option<Vec<V2>> = None;
+    let mut planner_ids: Vec<EntityId> = Vec::new();
     for (k, p) in list("pillbox").iter().enumerate() {
         // As the hand-written tests place one: `away` tiles from the
         // anchor toward the map's centre, on open ground it can reach.
@@ -611,13 +616,21 @@ fn run_inner(doc: &Doc, seed: Option<u64>, net: Option<&crate::net::Net>, make: 
                 Some(Value::List(v)) => v.iter().map(|a| place(&w, &depots, &pillboxes, a.str().ok_or("planner threats: anchors")?, None)).collect::<Result<Vec<_>, _>>()?,
                 _ => return Err(format!("pillbox {}: planner = {{ threats = [anchors] }}", k)),
             };
-            let ours: Vec<V2> = w.pillboxes.iter().filter(|b| owner.is_some() && b.owner == owner).map(|b| b.pos).collect();
-            let g = crate::siting::Ground::read(&w.map, home, &threats, &crate::siting::SiteWeights::DEFAULT);
-            let ranked = crate::siting::ranked(&w.map, &g, &ours, &crate::siting::SiteWeights::DEFAULT);
-            let terms = ranked.iter().map(|r| crate::siting::terms(&w.map, &g, r.0, &ours, &crate::siting::SiteWeights::DEFAULT)).collect();
+            let wts = crate::siting::SiteWeights::DEFAULT;
+            // Ours: the owner's pillboxes not placed by the planner (those are in the plan).
+            let base: Vec<V2> = w.pillboxes.iter().filter(|b| owner.is_some() && b.owner == owner && !planner_ids.contains(&b.id)).map(|b| b.pos).collect();
+            let plan = joint.get_or_insert_with(|| crate::siting::plan_joint(&w.map, home, &threats, &base, n_planned, &wts)).clone();
+            let j = sites.len();
+            let mine = *plan.get(j).ok_or(format!("pillbox {}: the planner found no site", k))?;
+            // Every candidate for this one, with the plan's others standing (the oracle's list).
+            let ours: Vec<V2> = base.iter().copied().chain(plan.iter().enumerate().filter(|(i, _)| *i != j).map(|(_, q)| *q)).collect();
+            let g = crate::siting::Ground::read(&w.map, home, &threats, &wts);
+            let ranked = crate::siting::ranked(&w.map, &g, &ours, &wts);
+            let terms = ranked.iter().map(|r| crate::siting::terms(&w.map, &g, r.0, &ours, &wts)).collect();
             let chosen = SITE_OVERRIDE.with(|o| o.borrow().get(k).copied().flatten());
-            at = chosen.or(ranked.first().map(|r| r.0)).ok_or(format!("pillbox {}: the planner found no site", k))?;
-            sites.push(SiteRecord { pillbox: k, home, planned: ranked.first().map(|r| r.0).unwrap_or(at), at, ranked, terms });
+            at = chosen.unwrap_or(mine);
+            planner_ids.push(70_001 + k as EntityId);
+            sites.push(SiteRecord { pillbox: k, home, planned: mine, at, ranked, terms });
             planned = true;
         }
         // An anchor at sea (naval's starts are landing craft) has no land route to anywhere; the

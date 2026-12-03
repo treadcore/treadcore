@@ -710,3 +710,45 @@ git push                                 # only when Paul asks
   showed. The oracle's tables match to the digit across machines
   (boburner and whitewolf, P3), so the fleet's reads may be pooled across
   machines. They are not a census.
+- **2 Dec 2026, D4a, graded guard (f7e7fc6; r0352 P1 and r0354 P3 on
+  boburner, r0353 P2 on saskatchewan): close, not confirmed.** Regret:
+  P1 0.044 (the pick moved off the edge to (64.5, 68.5), rank 3 of 140),
+  P2's first 0.247, P2's second 0.269, P3 0.050; mean 0.184 to 0.153.
+  The optimum is in the top 3 on none. The fit again moves only exposure
+  to 2 and gains only on P2's second (0.269 to 0.208); P2 left out reads
+  0.258, so it is not taken. What is left:
+  1. P2's pair. Each pillbox, the other held, does best at (60.5, 72.5),
+     about 4.5 tiles from home (3.5 to 3.6), where the planner put them 5
+     to 6 out (2.63). A lone pillbox does best about 7 out (P1). The greedy
+     planner scores the first pillbox as if it will stand alone.
+  2. The top-3 condition reads noise. Dozens of sites lie within a few
+     hundredths of each other (P3: the optimum 2.99, the pick 2.84, many
+     at 2.85).
+
+  Put to Paul: (a) restate the top-3 condition as the best measured of the
+  planner's top 3 within two standard errors of the optimum, judged on the
+  next run only; (b) score the pair together, not greedily.
+- **2 Dec 2026, D4a, the rule restated (Paul: "yes, do a and b").** This
+  is changed after seeing the data, and is written here before the run it
+  judges. *D4a is confirmed if,* on the next fleet run of P1 to P3:
+  - regret ≤ 0.25 in every case (the four cases: P1, P2's two, P3); and
+  - on at least two of the three files, the best measured of the
+    planner's top three sites is within two standard errors of the
+    optimum. Both errors are combined, √(se_best² + se_top²), and the
+    oracle now measures the planner's top three explicitly.
+
+  (b): the pair is scored together. Several planner's pillboxes of one
+  owner are planned at once (`siting::plan_joint`), each site scored with
+  the others standing: Σ value(sᵢ | the rest). Greedy scored the first as
+  if it would stand alone.
+- **2 Dec 2026, D4a, (a) and (b) built.** `siting::plan_joint` (a beam
+  of 10; a pair scored together, each site with the others standing). The
+  scenario runner plans every planner's pillbox of a file at once. The
+  oracle measures the planner's top three whatever the grid, and writes
+  `top3_best` and `top3_within_2se`. A seventh planner test: the joint
+  pair is worth no less than greedy's. The brain's 184 tests pass. The
+  Mac session's read-only analysis of f7e7fc6: in all four cases the
+  optimum has *less* cover than the pick, and no weight fixes P2 (its
+  optimum would need exposure about 6, and 6 breaks elsewhere). If the
+  joint run does not confirm, the next change is a saturating cover: a
+  pillbox's magazine and life cap what more cover can give.

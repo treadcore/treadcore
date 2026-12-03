@@ -982,7 +982,7 @@ mod harness {
             (m, (var / n).sqrt())
         };
         let mut every = format!("file\tpillbox\tx\ty\tplanned\tvalue\tworth\tse\t{}\n", crate::siting::TERMS.join("\t"));
-        let mut tsv = String::from("file\tpillbox\tplanned_x\tplanned_y\tplanned\tplanned_se\tbest_x\tbest_y\tbest\tbest_se\tregret\tplanned_rank\tbest_in_top3\tsites\n");
+        let mut tsv = String::from("file\tpillbox\tplanned_x\tplanned_y\tplanned\tplanned_se\tbest_x\tbest_y\tbest\tbest_se\tregret\tplanned_rank\tbest_in_top3\tsites\ttop3_best\ttop3_within_2se\n");
         for f in &files {
             // Read as a scenario: a placement file has no net to train, which a Course asks for.
             let doc = &crate::scenario::parse(&std::fs::read_to_string(f).unwrap()).unwrap_or_else(|e| panic!("{}: {}", f.display(), e));
@@ -1004,11 +1004,17 @@ mod harness {
             let planned: Vec<Option<V2>> = (0..o0.pillbox_damage.len()).map(|k| o0.sites.iter().find(|s| s.pillbox == k).map(|s| s.planned)).collect();
             let (pm, pse) = stat(&total(&planned));
             for s in &o0.sites {
+                // The planner's pick, its top three (measured whatever the grid), then the grid.
+                let top: Vec<V2> = s.ranked.iter().take(3).map(|r| r.0).collect();
                 let mut sites: Vec<V2> = vec![s.planned];
-                sites.extend(s.ranked.iter().map(|r| r.0).filter(|p| {
+                for p in top.iter().copied().chain(s.ranked.iter().map(|r| r.0).filter(|p| {
                     let (x, y) = p.tile();
-                    x.rem_euclid(grid) == 0 && y.rem_euclid(grid) == 0 && p.dist(s.planned) > 0.5
-                }));
+                    x.rem_euclid(grid) == 0 && y.rem_euclid(grid) == 0
+                })) {
+                    if !sites.iter().any(|q| q.dist(p) < 0.5) {
+                        sites.push(p);
+                    }
+                }
                 let measured: Vec<(V2, f64, f64)> = sites
                     .iter()
                     .map(|at| {
@@ -1027,12 +1033,19 @@ mod harness {
                 let best = measured.iter().fold(measured[0], |b, x| if x.1 > b.1 { *x } else { b });
                 let rank = 1 + measured.iter().filter(|x| x.1 > pm).count();
                 let top3 = s.ranked.iter().take(3).any(|r| r.0.dist(best.0) <= 1.5);
+                // The restated condition (2 December): the best measured of the planner's top three
+                // within two standard errors of the optimum, both errors together.
+                let t3 = measured.iter().filter(|x| top.iter().any(|t| t.dist(x.0) < 0.5)).fold(None, |b: Option<(V2, f64, f64)>, x| match b {
+                    Some(b) if b.1 >= x.1 => Some(b),
+                    _ => Some(*x),
+                });
+                let within = t3.map(|t| best.1 - t.1 <= 2.0 * (best.2 * best.2 + t.2 * t.2).sqrt()).unwrap_or(false);
                 let regret = if best.1 > 0.0 { ((best.1 - pm) / best.1).max(0.0) } else { 0.0 };
                 println!(
-                    "placement: {:<34} pillbox {}  planner ({:.1},{:.1}) {:.2} +/- {:.2}  optimum ({:.1},{:.1}) {:.2} +/- {:.2}  regret {:.2}  rank {} of {}  optimum in top 3: {}  ({:.0} s)",
-                    name, s.pillbox, s.planned.x, s.planned.y, pm, pse, best.0.x, best.0.y, best.1, best.2, regret, rank, measured.len(), top3, started.elapsed().as_secs_f32()
+                    "placement: {:<34} pillbox {}  planner ({:.1},{:.1}) {:.2} +/- {:.2}  optimum ({:.1},{:.1}) {:.2} +/- {:.2}  regret {:.2}  rank {} of {}  optimum in top 3: {}  top 3 within 2 se: {} ({:.2})  ({:.0} s)",
+                    name, s.pillbox, s.planned.x, s.planned.y, pm, pse, best.0.x, best.0.y, best.1, best.2, regret, rank, measured.len(), top3, within, t3.map(|t| t.1).unwrap_or(0.0), started.elapsed().as_secs_f32()
                 );
-                tsv += &format!("{}\t{}\t{:.1}\t{:.1}\t{:.4}\t{:.4}\t{:.1}\t{:.1}\t{:.4}\t{:.4}\t{:.4}\t{}\t{}\t{}\n", name, s.pillbox, s.planned.x, s.planned.y, pm, pse, best.0.x, best.0.y, best.1, best.2, regret, rank, top3, measured.len());
+                tsv += &format!("{}\t{}\t{:.1}\t{:.1}\t{:.4}\t{:.4}\t{:.1}\t{:.1}\t{:.4}\t{:.4}\t{:.4}\t{}\t{}\t{}\t{:.4}\t{}\n", name, s.pillbox, s.planned.x, s.planned.y, pm, pse, best.0.x, best.0.y, best.1, best.2, regret, rank, top3, measured.len(), t3.map(|t| t.1).unwrap_or(0.0), within);
             }
         }
         std::fs::create_dir_all(out).ok();

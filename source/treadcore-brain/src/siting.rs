@@ -190,6 +190,60 @@ pub fn plan(map: &Map, home: V2, threats: &[V2], ours: &[V2], n: usize, w: &Site
     out
 }
 
+/// How many sites the joint plan considers at each step.
+pub const JOINT_BEAM: usize = 10;
+
+/// What a set of sites is worth together: each scored with all the others standing.
+pub fn joint_value(map: &Map, g: &Ground, sites: &[V2], ours: &[V2], w: &SiteWeights) -> f32 {
+    (0..sites.len())
+        .map(|i| {
+            let others: Vec<V2> = ours.iter().copied().chain(sites.iter().enumerate().filter(|(j, _)| *j != i).map(|(_, p)| *p)).collect();
+            value(map, g, sites[i], &others, w)
+        })
+        .sum()
+}
+
+/// The quick answer for several pillboxes at once (5.2b; Paul, 2 December: "do a and b"): `n` sites
+/// scored together (`joint_value`), not one after another as if each would stand alone. A beam of
+/// `JOINT_BEAM`: the best single sites, each set extended by the best sites given it, the best
+/// `JOINT_BEAM` sets kept at each size. One site is `plan`'s. Ties keep the candidates' order.
+pub fn plan_joint(map: &Map, home: V2, threats: &[V2], ours: &[V2], n: usize, w: &SiteWeights) -> Vec<V2> {
+    let g = Ground::read(map, home, threats, w);
+    if n == 0 {
+        return Vec::new();
+    }
+    let mut beam: Vec<Vec<V2>> = ranked(map, &g, ours, w).into_iter().take(JOINT_BEAM).map(|(p, _)| vec![p]).collect();
+    for _ in 1..n {
+        let mut next: Vec<(Vec<V2>, f32)> = Vec::new();
+        for set in &beam {
+            let have: Vec<V2> = ours.iter().chain(set.iter()).copied().collect();
+            for (p, _) in ranked(map, &g, &have, w).into_iter().take(JOINT_BEAM) {
+                let mut s = set.clone();
+                s.push(p);
+                // The same sites in another order are one set.
+                let mut key = s.clone();
+                key.sort_by(|a, b| a.x.total_cmp(&b.x).then(a.y.total_cmp(&b.y)));
+                if next.iter().any(|(t, _)| {
+                    let mut k = t.clone();
+                    k.sort_by(|a, b| a.x.total_cmp(&b.x).then(a.y.total_cmp(&b.y)));
+                    k == key
+                }) {
+                    continue;
+                }
+                let v = joint_value(map, &g, &s, ours, w);
+                next.push((s, v));
+            }
+        }
+        next.sort_by(|a, b| b.1.total_cmp(&a.1));
+        next.truncate(JOINT_BEAM);
+        if next.is_empty() {
+            break;
+        }
+        beam = next.into_iter().map(|(s, _)| s).collect();
+    }
+    beam.into_iter().next().unwrap_or_default()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -260,7 +314,13 @@ mod tests {
             let (o, _) = with_base(crate::weights::Settings::pinned(), || run_seeded(&doc, Some(9_600_000))).unwrap();
             assert!(!o.sites.is_empty(), "{}: no planner's pillbox", f.display());
             for s in &o.sites {
-                assert_eq!(s.ranked[0].0, s.planned, "{}", f.display());
+                // One pillbox: the planner's best site. Several are planned together, so each is a
+                // candidate, not always the first given the others.
+                if o.sites.len() == 1 {
+                    assert_eq!(s.ranked[0].0, s.planned, "{}", f.display());
+                } else {
+                    assert!(s.ranked.iter().any(|r| r.0 == s.planned), "{}", f.display());
+                }
                 assert_eq!(s.at, s.planned, "{}", f.display());
             }
             let moved = V2::new(o.sites[0].home.x + 3.5, o.sites[0].home.y + 3.5);
@@ -271,6 +331,20 @@ mod tests {
             assert!(o2.sites[0].planned == o.sites[0].planned, "the record keeps the planner's pick");
             assert_eq!(o2.sites[0].at, moved, "the oracle's site wins");
         }
+    }
+
+    /// Two sites planned together are worth no less together than greedy's two.
+    #[test]
+    fn the_joint_pair_is_worth_at_least_the_greedy_pair() {
+        let (m, home, threats) = choke();
+        let g = Ground::read(&m, home, &threats, &SiteWeights::DEFAULT);
+        let greedy: Vec<V2> = plan(&m, home, &threats, &[], 2, &SiteWeights::DEFAULT).into_iter().map(|p| p.0).collect();
+        let joint = plan_joint(&m, home, &threats, &[], 2, &SiteWeights::DEFAULT);
+        assert_eq!(joint.len(), 2);
+        assert!(joint[0].dist(joint[1]) >= PILLBOX_SPACING);
+        let (vg, vj) = (joint_value(&m, &g, &greedy, &[], &SiteWeights::DEFAULT), joint_value(&m, &g, &joint, &[], &SiteWeights::DEFAULT));
+        assert!(vj >= vg - 1e-5, "joint {} < greedy {}", vj, vg);
+        assert_eq!(plan_joint(&m, home, &threats, &[], 1, &SiteWeights::DEFAULT)[0], greedy[0]);
     }
 
     #[test]
