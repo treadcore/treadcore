@@ -162,7 +162,7 @@ impl Default for Tactics {
             w_called: 0.8,
             called_for: 7.5,
             w_focus: 0.5,
-            focus_cap: 2,
+            focus_cap: 4,
             w_overkill: 0.6,
             w_in_range: 1.4,
             w_threat: 0.6,
