@@ -965,6 +965,9 @@ pub struct Player {
     /// The tick of this player's last ping.
     #[serde(default)]
     pub last_ping: Option<Tick>,
+    /// Game 12: the tick of the last base alarm this seat's pillboxes raised.
+    #[serde(default)]
+    pub last_alarm: Option<Tick>,
 }
 
 /// Who a chat line is for (SPEC UI-22): everyone, the team, the tanks
@@ -1183,6 +1186,9 @@ pub enum Event {
     /// Game 11: a pillbox's shot finished a tank (after its `TankDestroyed`); `owner` is the
     /// pillbox's, none if neutral; `bounty` the supply a modded one's kill paid.
     PillboxKill { pillbox: EntityId, owner: Option<PlayerId>, tank: EntityId, bounty: u32 },
+    /// Game 12: a pillbox of `owner`'s was hit by a hostile; `level` 1 to 3, by the hostile tanks
+    /// near it. Heard by the side alone.
+    BaseAlarm { owner: PlayerId, at: V2, level: u8 },
     DepotCaptured { depot: EntityId, by: PlayerId },
     Resupplied { tank: EntityId, depot: EntityId },
     SwarmInbound { count: u32, from: V2 },
@@ -1647,6 +1653,7 @@ impl World {
                 last_chat: None,
                 respawned: 0,
                 last_ping: None,
+                last_alarm: None,
                 supply: 0,
                 metal: 0,
             });
@@ -3714,6 +3721,20 @@ impl World {
             }
             self.events.push(Event::PillboxDestroyed { pillbox: pid, owner, by });
         }
+        // Game 12: the base calls, one alarm a side every `ALARM_EVERY`.
+        if let (Some(o), Some(b)) = (owner, by) {
+            let tick = self.tick;
+            let quiet = self.players.iter().filter(|x| self.allied(x.id, o)).all(|x| x.last_alarm.map(|t| tick >= t + ALARM_EVERY).unwrap_or(true));
+            if b != o && quiet {
+                let at = self.pillbox(pid).map(|p| p.pos).unwrap_or_default();
+                let n = self.tanks.iter().filter(|t| t.alive && !self.allied(t.owner, o) && t.pos.dist(at) <= ALARM_COUNT_R).count();
+                let level = n.clamp(1, 3) as u8;
+                if let Some(pl) = self.players.iter_mut().find(|x| x.id == o) {
+                    pl.last_alarm = Some(tick);
+                }
+                self.events.push(Event::BaseAlarm { owner: o, at, level });
+            }
+        }
     }
 
     /// A deployed squad under a splash loses Pillboys; at zero it is gone.
@@ -5007,6 +5028,7 @@ impl World {
             }
             Event::Proposed { from, to, .. } => *from == p || self.allied(*to, p),
             Event::Pinged { player, .. } => self.allied(*player, p),
+            Event::BaseAlarm { owner, .. } => self.allied(*owner, p),
             Event::Requested { from, .. } => self.allied(*from, p),
             _ => true,
         }
@@ -7938,5 +7960,31 @@ mod tests {
         assert!((p.shot_damage() - PILLBOX_DAMAGE * 1.15).abs() < 1e-5, "a veteran of three");
         p.veterancy = 0;
         assert_eq!(p.shot_damage(), PILLBOX_DAMAGE, "a new pillbox is today's");
+    }
+
+    /// Game 12: a pillbox of a seat hit by a hostile raises the side's alarm, its level the hostile
+    /// tanks near it; one a side every `ALARM_EVERY`; heard by the side alone.
+    #[test]
+    fn a_hit_pillbox_raises_its_sides_alarm() {
+        let mut w = World::new(Scenario::bots(3));
+        let (pid, at) = modded(&mut w);
+        let them = w.players[1].tank;
+        w.tank_mut(them).unwrap().pos = at + V2::new(3.0, 0.0);
+        w.damage_pillbox(pid, 5.0, Some(1));
+        let alarm = w.events.iter().find_map(|e| if let Event::BaseAlarm { owner, at, level } = e { Some((*owner, *at, *level)) } else { None });
+        assert_eq!(alarm, Some((0, at, 1)));
+        let heard = |w: &World, p: PlayerId| w.observe(p).events.iter().any(|e| matches!(e, Event::BaseAlarm { .. }));
+        assert!(heard(&w, 0) && !heard(&w, 1) && !heard(&w, 2), "the side alone hears it");
+        w.events.clear();
+        w.damage_pillbox(pid, 5.0, Some(1));
+        assert!(!w.events.iter().any(|e| matches!(e, Event::BaseAlarm { .. })), "one a side every ALARM_EVERY");
+        w.tick += ALARM_EVERY;
+        w.events.clear();
+        w.damage_pillbox(pid, 5.0, None);
+        assert!(!w.events.iter().any(|e| matches!(e, Event::BaseAlarm { .. })), "no shooter, no alarm");
+        let other = w.players[2].tank;
+        w.tank_mut(other).unwrap().pos = at + V2::new(-3.0, 0.0);
+        w.damage_pillbox(pid, 5.0, Some(2));
+        assert!(w.events.iter().any(|e| matches!(e, Event::BaseAlarm { owner: 0, level: 2, .. })), "two hostile tanks near: level 2");
     }
 }

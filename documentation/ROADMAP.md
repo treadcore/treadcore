@@ -1526,6 +1526,10 @@ cause, goal and step, hypothesis, proof (with the seeds a census needs,
     `Event::PillboxKill`, veterancy (+5% damage a kill, up to 3), the
     bounty (8) for a modded pillbox's kill; `turret_kills` exact.
     Families f0498: all nine hold, identical counts; confirmed.
+104. The base calls, D3a, game 12. (3 December; LR 164, CI-111.)
+    `Event::BaseAlarm`; `answer_base` (0.6). G37 91.5% answered against
+    2.5% not. Next: the census `answer_base = 0` and the families,
+    then D3b (the rules brain buys mods).
 
 ## Sequencing
 

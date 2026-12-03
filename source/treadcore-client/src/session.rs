@@ -886,6 +886,7 @@ fn describe(e: &Event, me: PlayerId, view: &View) -> Option<String> {
         Event::Bought { player, upgrade, .. } => format!("{} bought {}", who(player), upgrade.word()),
         Event::PillboxKill { owner: Some(o), bounty, .. } if *bounty > 0 => format!("{}'s pillbox has the kill: bounty {}", who(o), bounty),
         Event::PillboxKill { .. } => return None,
+        Event::BaseAlarm { owner, at, level } => format!("{}'s pillbox at ({:.0},{:.0}) calls for help: {} attacking", who(owner), at.x, at.y, level),
         Event::Chained { owner, on: true, haulers, .. } if (*haulers as usize) < TOW_HAULERS => format!("{} chained on: one more tank of the side to haul it", who(owner)),
         Event::Chained { owner, on: true, .. } => format!("{} chained on: hauling, slow", who(owner)),
         Event::Chained { owner, on: false, .. } => format!("{} let the chain go", who(owner)),

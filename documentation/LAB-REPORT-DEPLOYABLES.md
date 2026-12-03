@@ -4,8 +4,8 @@ Opened 2 December 2026 (LR 159 in `LAB-REPORT-BRAIN.md` points here).
 Author: Paul Richeson, with Claude Code.
 
 **Status (3 December):** D0, D4a, D4b and D1 are done (LR 159 to 162).
-D2 (a pillbox's kills, veterancy, the bounty; game 11, LR 163) waits for
-its families. Next: D3 (the base's alarm; the rules brain buys mods). Each phase
+D2 is done (LR 163). D3a (the base's alarm, game 12, LR 164) waits for
+its census and families. Next: D3b (the rules brain buys mods). Each phase
 below is one step in the PROCESS.md sense: it gets its own LR section, a
 backlog line, a CHANGELOG line, a journal entry and a check-in. This file
 is the subject's running record. After every phase, add a dated entry to
@@ -926,4 +926,46 @@ git push                                 # only when Paul asks
   saskatchewan-2): all nine hold, every count identical to f0496. As the
   Mac session noted, identical counts cannot tell "no effect" from
   "never exercised"; a family seldom lasts to a pillbox's second kill.
+
+- **3 Dec 2026, D3a built: the base's alarm (game 12).** Paul: "more.
+  continue. next". D3 is split as D4 was. D3a is the alarm and its
+  answer; D3b is the rules brain buying mods. As 4.5, with these
+  changes, each for its cause:
+  - **A rule bump, though the plan said D3 has none.** A world-made alarm
+    is a rule.
+  - **`Event::BaseAlarm { owner, at, level }`, not a world-made
+    `Pinged`.** A ping names a player, and a bot skips its own pings, so a
+    seat whose pillbox called would never hear its own base. The alarm is
+    heard by every seat of the side, the owner too, and by no one else.
+  - **Pillboxes only for now.** Depots take no damage. Settlements are
+    D7's.
+  - **One a side every 5 s** (`ALARM_EVERY`). The level is the hostile
+    tanks within `ALARM_COUNT_R` (12) of the pillbox, 1 to 3.
+  - **`answer_base` (0 to 1, start 0.6) is a reach, not a coin.** The
+    alarm is answered as a Defend call within `answer_base ×
+    ping_defend_reach` (about 54 tiles at the pinned 90). At 0 it is
+    never answered. Bots that answer calls (`answers_pings`, by role)
+    answer it through the same rally, with its assignment and crew rules.
+  - The person sees "X's pillbox at (x,y) calls for help: n attacking" on
+    the newswire. The red ring and the G key are the HUD pass.
+  **Rule before the run.**
+  1. G37 (`g37-the-base-calls.toml`): the rules hit the attacker within
+     30 s on at least 80% of seeds, and fall short of that with
+     `answer_base = 0`.
+  2. A census on the D3a commit: `answer_base = 0` against the defaults,
+     55 seeds × 3, 900 s, every map. The alarm **helps** if the margin
+     (trial less defaults) is below −2 se, and **hurts** if it is above
+     +2 se. Either way the weight stays in its range for the search;
+     only a hurt turns the default down.
+  3. The families on the D3a commit hold above their floors.
+  4. The workspace's tests pass.
+- **3 Dec 2026, G37 read (the rules, 200 seeds, from seed 1).** The first
+  form (the tank 35 tiles off; passed if it hit the attacker in 30 s)
+  leaked. The two tanks saw each other at 26 tiles, after the offsets
+  turned, and lobbed at that range. And the attacker took the pillbox in
+  about 20 s, which gave seat 0 a hostile pillbox to hunt. It read 93.0%
+  ± 1.8% answered against 78.5% ± 2.9% with `answer_base = 0`. Restated:
+  the tank is 50 tiles off, the game is 25 s, and it passes if seat 0
+  ends within 14 tiles of the pillbox. That read **91.5% ± 2.0%** answered
+  against **2.5% ± 1.1%** unanswered. Condition 1 holds; floor 0.88.
 

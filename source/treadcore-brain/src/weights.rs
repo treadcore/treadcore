@@ -168,6 +168,7 @@ weights! {
     PingHelpReach "ping_help_reach" 60.0, "pings: a call for help is answered this near, tiles";
     PingDefendReach "ping_defend_reach" 99.2672, "pings: a call to defend is answered this near, tiles";
     PingDefendHold "ping_defend_hold" 3.0, "pings: a defence is held this many times as long as a rally";
+    AnswerBase "answer_base" 0.6, "the base's alarm (game 12): answered within this share of ping_defend_reach; 0 never";
     PingWarnReach "ping_warn_reach" 6.25, "pings: a warning moves a tank this near it, tiles";
     PingWarnFlee "ping_warn_flee" 15.0, "pings: a warned tank moves this far away, tiles";
     PingCautionReach "ping_caution_reach" 20.0, "pings: a rally this near a caution is dropped, tiles";

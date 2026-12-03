@@ -1,0 +1,44 @@
+# The deployables plan's G37 (LAB-REPORT-DEPLOYABLES 4.5, 6; D3a, game 12; Paul, 2 December: "base help
+# requests that tanks answer"): the base calls. Seat 0's pillbox stands alone; its tank is 50 tiles
+# off, beyond sight and a lob, hunting pillboxes there are none of. Seat 1 comes at the pillbox. The
+# pillbox, hit, raises the side's alarm (`Event::BaseAlarm`); nothing else tells seat 0 before the
+# pillbox falls. Decision: answer it. Passed: seat 0 is within 14 tiles of the pillbox at 25 s.
+name = "G37 the base calls"
+reaction = "move"
+floor = 0.88
+players = 2
+seconds = 25
+pillboxes = false
+depots = false
+[[terrain]]
+near = "centre"
+kind = "grass"
+x = [-60, 60]
+y = [-60, 60]
+[[pillbox]]
+at = "centre"
+owner = 0
+[[tank]]
+seat = 0
+at = "centre"
+offset = [50, 0]
+around = true
+heading = "any"
+[[tank]]
+seat = 1
+at = "centre"
+offset = [0, 10]
+around = true
+heading = "any"
+[[brain]]
+seat = 0
+kind = "net"
+goal = "hunt_pillboxes"
+pings = true
+[[brain]]
+seat = 1
+kind = "commander"
+goal = "hunt_pillboxes"
+seed = 5
+[expect]
+ends_near = { seat = 0, at = "pillbox:0", within = 14 }

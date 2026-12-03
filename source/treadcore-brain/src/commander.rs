@@ -2440,11 +2440,21 @@ impl Commander {
     /// A teammate's ping within `RALLY_REACH`, if this bot answers them.
     fn hear_pings(&mut self, obs: &Observation, me: &Tank) {
         self.heard.retain(|(_, t)| obs.tick < t + PING_EVERY);
-        for e in &obs.events {
-            if let Event::Pinged { player, at, kind } = e {
-                if *player == obs.player || !obs.allied(*player) {
-                    continue;
-                }
+        // Game 12: the base's alarm is the side's call to defend, by the world on a pillbox's behalf; it
+        // is heard by every seat of the side, the pillbox's owner too, within `answer_base` of
+        // `ping_defend_reach` (D3a).
+        let calls: Vec<(PlayerId, V2, PingKind, bool)> = obs
+            .events
+            .iter()
+            .filter_map(|e| match e {
+                Event::Pinged { player, at, kind } if *player != obs.player && obs.allied(*player) => Some((*player, *at, *kind, false)),
+                Event::BaseAlarm { owner, at, .. } if *owner == obs.player || obs.allied(*owner) => Some((*owner, *at, PingKind::Defend, true)),
+                _ => None,
+            })
+            .collect();
+        for (player, at, kind, alarm) in calls.iter() {
+            let (player, at, kind, alarm) = (player, at, kind, *alarm);
+            {
                 self.heard.push((*at, obs.tick));
                 // A fleet's orders: a wingman in a wedge answers its own
                 // leader's calls, all of them, and nobody else's while
@@ -2463,13 +2473,13 @@ impl Commander {
                 // person said it was. A bot's ping is read by kind only under a
                 // `ping_style` that carries it, and at 0 this is all as it was.
                 let style = self.settings.choice(crate::weights::W::PingStyle);
-                let person = obs.players.iter().any(|p| p.id == *player && !p.is_bot);
-                let typed = style > 0 || person;
+                let person = !alarm && obs.players.iter().any(|p| p.id == *player && !p.is_bot);
+                let typed = style > 0 || person || alarm;
                 let may_answer = self.answers_pings || (typed && self.cap_held.answers_pings);
                 let mut hold = RALLY_FOR;
                 if typed {
                     use crate::weights::W;
-                    if !person && !style_carries(style, *kind) {
+                    if !person && !alarm && !style_carries(style, *kind) {
                         continue;
                     }
                     let d = me.pos.dist(*at);
@@ -2496,7 +2506,8 @@ impl Commander {
                             }
                         }
                         PingKind::Defend => {
-                            if !person && d > self.settings.w[W::PingDefendReach] {
+                            let reach = self.settings.w[W::PingDefendReach] * if alarm { self.settings.w[W::AnswerBase].max(0.0) } else { 1.0 };
+                            if !person && d > reach {
                                 continue;
                             }
                             hold = (RALLY_FOR as f32 * self.settings.w[W::PingDefendHold].max(0.0)) as Tick;

@@ -1,0 +1,38 @@
+Newsgroups: treadcore.dev
+From: Paul Richeson <paul@treadcore.org>
+Date: Thu, 03 Dec 2026 08:30:00 +0000
+Subject: [JOURNAL 0139] The base calls
+Message-ID: <0139.20261203@treadcore.org>
+In-Reply-To: <0138.20261203@treadcore.org>
+Organization: treadcore.org
+Keywords: base alarm, pings, answer_base, G37, game 12, D3a
+X-Session: athabasca with a Claude Code session on the Mac driving orrery
+X-Commits: {COMMIT}
+
+## Abstract
+
+D2 closed with its families unchanged. D3a: a pillbox hit by a hostile
+now raises its side's alarm, and the side's tanks come if they are
+within reach. G37 reads it: 91.5% answered, 2.5% when the weight is 0.
+
+## What happened
+
+A world-made ping would have been simplest, but a ping names a player
+and a bot skips its own, so a seat would not hear its own pillbox. The
+alarm became an event heard by the whole side.
+
+G37's first form leaked: the tanks saw and lobbed at each other at 26
+tiles, and the attacker took the pillbox in twenty seconds, which gave
+the defender a target of its own. Its control passed 78.5% of the time.
+Moving the defender to 50 tiles and judging where it is at 25 seconds
+made the control fall to 2.5%.
+
+## The thing learned
+
+Run a gauntlet's control (the decision switched off) before trusting
+its pass rate. A test the brain passes without deciding measures
+nothing.
+
+## Next
+
+The census of `answer_base = 0` and the families, then D3b.

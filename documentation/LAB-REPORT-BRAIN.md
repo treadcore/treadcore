@@ -10439,3 +10439,13 @@ Paul: "more. continue. next". The deployables plan's D2 (`LAB-REPORT-DEPLOYABLES
 
 **Confirmed.** Veterancy changes bot games, so the families were the guard: f0498 (defaults@9a94ee2, 90c0a2c with the line's weights) against f0496, all nine hold with every count identical, likely because a family seldom reaches a pillbox's second kill.
 
+## 164. The base calls: the alarm and its answer (D3a, game 12), 3 December
+
+Paul: "more. continue. next". The deployables plan's D3, split: D3a is the alarm, D3b the rules brain buying mods (`LAB-REPORT-DEPLOYABLES.md` 4.5; section 13 has each choice and its cause).
+
+**What changed (game 12, `GAME_VERSION` 12).** A pillbox of a seat hit by a hostile raises `Event::BaseAlarm { owner, at, level }` for its side, heard by the side alone, the owner too. It comes one a side every `ALARM_EVERY` (5 s), at a level of 1 to 3 by the hostile tanks within `ALARM_COUNT_R`. The Commander hears it as a Defend call (`hear_pings`) within `answer_base × ping_defend_reach`. `answer_base` is a new weight, 0.6, range 0 to 1, pinned; 0 never answers. The newswire shows the call to a person.
+
+**Proved.** `a_hit_pillbox_raises_its_sides_alarm` (the event, its level, the side alone, the rate, no shooter no alarm). G37 `g37-the-base-calls.toml`, the rules on 200 seeds: 91.5% ± 2.0% answered, 2.5% ± 1.1% with `answer_base = 0`; floor 0.88. The workspace passes: the sim's 74, the brain's 185 (17 ignored), the client's and server's 52.
+
+**Still to read.** The census `answer_base = 0` against the defaults, and the families on the D3a commit.
+

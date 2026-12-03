@@ -398,6 +398,14 @@ pub const VETERAN_MAX: u8 = 3;
 pub const VETERAN_DAMAGE: f32 = 0.05;
 pub const BOX_KILL_SUPPLY: u32 = 8;
 
+// ---- game 12: the base's alarm (LAB-REPORT-DEPLOYABLES 4.5; D3a) ------------------------------------
+/// GAME 12 (Paul, 2 December: "base help requests that tanks answer"). A pillbox of a seat hit by a
+/// hostile raises `Event::BaseAlarm` for its side, heard by the side alone: the base calls even when
+/// no tank of ours sees who is shooting. One a side every `ALARM_EVERY`. Its level is the hostile tanks
+/// within `ALARM_COUNT_R` of the pillbox, from 1 to 3.
+pub const ALARM_EVERY: u64 = 5 * TICK_HZ as u64;
+pub const ALARM_COUNT_R: f32 = PILLBOX_RANGE + 4.0;
+
 // ---- game 7: oil, the workers, supply --------------------------------------
 /// GAME 7, THE LOGISTICS OF A BASE (the plan's chapter 13, stage 3). Wells of oil as deposits of ore:
 /// a map object with a finite stock, pumped by the squad as ore is mined, carried to a refinery of
