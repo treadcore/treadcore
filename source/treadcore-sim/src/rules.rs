@@ -404,6 +404,16 @@ pub const BOX_KILL_SUPPLY: u32 = 8;
 /// no tank of ours sees who is shooting. One a side every `ALARM_EVERY`. Its level is the hostile tanks
 /// within `ALARM_COUNT_R` of the pillbox, from 1 to 3.
 pub const ALARM_EVERY: u64 = 5 * TICK_HZ as u64;
+
+// ---- crates (game 13) ----------------------------------------------------
+
+/// Game 13 (Paul, 3 December 2026: "crates need to exsit in the treadcore world. as in. when a tank is killed. its
+/// resources are dropped on the map like crates"). A tank destroyed on land leaves a crate where it fell, with its
+/// shells and its squad's material, ore and oil; any living tank, of any side, within `CRATE_RADIUS` takes what it
+/// has room for. A crate lies `CRATE_TICKS`, then is gone. A tank sunk at sea leaves none: the water takes it. A tank
+/// revived from the wreck comes back with what is left in it, which is nothing: the crate has it.
+pub const CRATE_RADIUS: f32 = 1.2;
+pub const CRATE_TICKS: u64 = 60 * TICK_HZ as u64;
 pub const ALARM_COUNT_R: f32 = PILLBOX_RANGE + 4.0;
 
 // ---- game 7: oil, the workers, supply --------------------------------------

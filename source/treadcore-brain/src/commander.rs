@@ -825,6 +825,26 @@ impl Commander {
         }
     }
 
+    /// Game 13: the nearest crate in sight within `crate_reach` holding something the tank has room for, with no
+    /// hostile tank within `FIGHT_NEAR`; none afloat, and none with the weight at 0.
+    fn crate_near(&self, obs: &Observation, me: &Tank) -> Option<V2> {
+        use crate::weights::W;
+        let reach = self.settings.w[W::CrateReach];
+        if reach <= 0.0 || me.boat || obs.crates.is_empty() {
+            return None;
+        }
+        if obs.hostile_tanks().any(|t| t.alive && t.pos.dist(me.pos) <= crate::hop::FIGHT_NEAR) {
+            return None;
+        }
+        let wants = |c: &Crate| {
+            (c.shells > 0 && me.shells < TANK_SHELLS)
+                || (c.ore > 0 && me.pillboys.ore < PILLBOY_ORE_MAX)
+                || (c.material > 0 && me.pillboys.material < PILLBOY_MATERIAL_MAX)
+                || (c.oil > 0 && me.pillboys.oil < PILLBOY_OIL_MAX)
+        };
+        obs.crates.iter().filter(|c| wants(c) && c.pos.dist(me.pos) <= reach).map(|c| c.pos).min_by(|a, b| a.dist(me.pos).total_cmp(&b.dist(me.pos)))
+    }
+
     /// Whether to go home to resupply: once low on shells or armour
     /// (the constants blended to the weights by `w_smooth`), until full
     /// again; held between thinks in `resupplying`.
@@ -3516,6 +3536,14 @@ impl Commander {
         } else {
             self.fill_watch = (me.shells, obs.tick);
         }
+        // Game 13: a crate in sight, with what the tank has room for, within `crate_reach` and no fight near:
+        // taken on the way, before the road home.
+        if let Some(at) = self.crate_near(obs, &me) {
+            self.set_doing(Act::Resupply, format!("a crate, {:.0} tiles", me.pos.dist(at)));
+            self.go(obs, &me, at, &mut cmds);
+            cmds.extend(doctrine.into_iter().filter(|c| Self::keep_inner(c, true)));
+            return cmds;
+        }
         if self.needs_home(&me, obs.tick) {
             if let Some(home) = self.home(obs, &me) {
                 self.set_doing(Act::Resupply, format!("home to resupply, {:.0} tiles", me.pos.dist(home)));
@@ -3717,6 +3745,33 @@ mod tests {
         let mut cmds = said();
         c.blunt(&obs, &mut cmds);
         assert_eq!(cmds, said());
+    }
+
+    /// Game 13: a crate in sight with what the tank has room for is taken within `crate_reach`, no fight near;
+    /// not by a full tank, not with the weight at 0, not with a hostile tank within `FIGHT_NEAR`.
+    #[test]
+    fn a_tank_short_of_shells_goes_for_a_crate_in_sight() {
+        let mut w = World::new(Scenario { swarm_interval: 0, time_limit: 0, ..Scenario::bots(2) });
+        let me = w.tanks[0].pos;
+        let at = me + V2::new(4.0, 0.0);
+        w.tanks[0].shells = 5;
+        w.tanks[1].pos = me + V2::new(60.0, 60.0);
+        w.crates.push(Crate { id: 80_001, pos: at, shells: 12, material: 0, ore: 0, oil: 0, from: 1, until: w.tick + CRATE_TICKS });
+        let c = Commander::pinned(17, "commander");
+        let obs = w.observe(0);
+        let tank = obs.me.clone().unwrap();
+        assert_eq!(c.crate_near(&obs, &tank), Some(at), "a crate 4 tiles off, the gun short");
+        let mut full = tank.clone();
+        full.shells = TANK_SHELLS;
+        assert_eq!(c.crate_near(&obs, &full), None, "a full gun leaves a crate of shells");
+        let mut off = Commander::pinned(17, "commander");
+        let mut s = crate::weights::Settings::pinned();
+        s.w[crate::weights::W::CrateReach] = 0.0;
+        off.set_settings(s);
+        assert_eq!(off.crate_near(&obs, &tank), None, "crate_reach 0: never");
+        w.tanks[1].pos = me + V2::new(3.0, 3.0);
+        let near = w.observe(0);
+        assert_eq!(c.crate_near(&near, &near.me.clone().unwrap()), None, "a fight near comes first");
     }
 
     /// Paul's castle in play (roadmap 12h): alone, the capped castle goes

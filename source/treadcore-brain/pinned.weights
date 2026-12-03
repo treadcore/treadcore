@@ -176,3 +176,4 @@ smooth_supply = 0  # smooth, split (LR 157): resupply by the doctrine alone, by 
 smooth_rung = 0  # smooth, split (LR 157): the rung's confirmation by itself (choice: with_w_smooth | off | on)
 place_scored = 1  # castle: where its road pillboxes stand (choice: beside_road | planner): beside the road every four tiles out, as built; planner where siting.rs puts them one at a time, the castle's pillboxes standing (LAB-REPORT-DEPLOYABLES D4b, LR 161)
 answer_base = 0.6  # the base's alarm (game 12): answered within this share of ping_defend_reach; 0 never
+crate_reach = 10  # a crate in sight with what the tank has room for (game 13) is taken within this many tiles; 0 never

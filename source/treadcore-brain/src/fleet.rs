@@ -513,6 +513,51 @@ mod tests {
         }
     }
 
+    /// Game 13's crates in a match: how many a match drops, how many are taken and by whom (a crate's own side or
+    /// another), and the shells and ore they move. Not a test, a measurement:
+    /// `cargo test --release -p treadcore-brain crate_count -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn crate_count() {
+        use treadcore_sim::*;
+        let seats = 16usize;
+        let minutes = 8u64;
+        for seed in 0..8u64 {
+            let team = |s: usize| (0..seats).filter(|x| x % 3 == s % 3).collect::<Vec<usize>>();
+            let names: Vec<(String, bool)> = (0..seats).map(|i| (format!("s{}", i), true)).collect();
+            let map = MapSource::Text(include_str!("../../../maps/naval.map").into());
+            let sc = Scenario { seed: 0x5407_0000 + seed, players: names, map, respawns: 3, time_limit: 0, ..Scenario::default() }.with_teams(3);
+            let mut w = World::new(sc);
+            let mut bots: Vec<(PlayerId, Box<dyn Brain>)> = (0..seats).map(|i| { let t = team(i); (i as PlayerId, team_brain(i, &t, seed ^ i as u64, t[0] == 0, &format!("s{}", i))) }).collect();
+            let (mut dropped, mut taken, mut own, mut shells_dropped, mut shells_taken, mut ore_taken, mut kills) = (0u32, 0u32, 0u32, 0u32, 0u32, 0u32, 0u32);
+            let mut from: std::collections::HashMap<EntityId, PlayerId> = Default::default();
+            while w.tick < minutes * 60 * TICK_HZ as Tick && !w.over {
+                let orders = crate::run_bots(&w, &mut bots);
+                w.step(&orders);
+                for e in &w.events {
+                    match e {
+                        Event::CrateDropped { id, from: f, shells, .. } => {
+                            dropped += 1;
+                            shells_dropped += *shells as u32;
+                            from.insert(*id, *f);
+                        }
+                        Event::CrateTaken { id, owner, shells, ore, .. } => {
+                            taken += 1;
+                            shells_taken += *shells as u32;
+                            ore_taken += *ore as u32;
+                            if from.get(id).map(|f| w.allied(*f, *owner)).unwrap_or(false) {
+                                own += 1;
+                            }
+                        }
+                        Event::TankDestroyed { .. } => kills += 1,
+                        _ => {}
+                    }
+                }
+            }
+            println!("CRATES seed {} kills {} dropped {} (shells {}) taken {} (by the fallen's side {}) shells taken {} ore taken {}", seed, kills, dropped, shells_dropped, taken, own, shells_taken, ore_taken);
+        }
+    }
+
     #[test]
     fn the_default_match_plays_as_teams() {
         use treadcore_sim::*;

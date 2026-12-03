@@ -489,6 +489,28 @@ pub enum CarryKind {
     Supply,
 }
 
+/// A crate (game 13): what a destroyed tank carried, lying where it fell until a tank takes it or
+/// `CRATE_TICKS` pass.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Crate {
+    pub id: EntityId,
+    pub pos: V2,
+    pub shells: u16,
+    pub material: u8,
+    pub ore: u8,
+    pub oil: u8,
+    /// Whose tank it was.
+    pub from: PlayerId,
+    /// The tick it is gone.
+    pub until: Tick,
+}
+
+impl Crate {
+    pub fn empty(&self) -> bool {
+        self.shells == 0 && self.material == 0 && self.ore == 0 && self.oil == 0
+    }
+}
+
 /// A worker on the road (game 7): a stock in transit from one thing of
 /// the side to another, along the map's route; lost to a splash, taken
 /// by a hostile tank that drives up to it.
@@ -1247,6 +1269,10 @@ pub enum Event {
     WorkerArrived { carry: EntityId, owner: PlayerId, kind: CarryKind, amount: u16, to: EntityId },
     WorkerLost { carry: EntityId, owner: PlayerId, kind: CarryKind, amount: u16, by: Option<PlayerId> },
     WorkerTaken { carry: EntityId, owner: PlayerId, kind: CarryKind, amount: u16, by: PlayerId },
+    /// Game 13: a destroyed tank left a crate of what it carried.
+    CrateDropped { id: EntityId, from: PlayerId, at: V2, shells: u16, material: u8, ore: u8, oil: u8 },
+    /// Game 13: a tank took what it had room for from a crate.
+    CrateTaken { id: EntityId, tank: EntityId, owner: PlayerId, shells: u16, material: u8, ore: u8, oil: u8 },
     /// Game 7: supply spent on an upgrade at a depot.
     Bought { player: PlayerId, upgrade: Upgrade, at: EntityId },
     /// To the layer only.
@@ -1518,6 +1544,9 @@ pub struct World {
     pub wells: Vec<Well>,
     #[serde(default)]
     pub carries: Vec<Carry>,
+    /// Game 13: what destroyed tanks left (`Crate`).
+    #[serde(default)]
+    pub crates: Vec<Crate>,
     /// What the gun has taken from wall tiles not yet fallen (LR 154): a
     /// tile and its health left, in the order first struck.
     #[serde(default)]
@@ -1580,6 +1609,7 @@ impl World {
             deposits: Vec::new(),
             wells: Vec::new(),
             carries: Vec::new(),
+            crates: Vec::new(),
             rng: Rng::new(scenario.seed ^ 0xA5A5_5A5A),
             next_id: 1,
             over: false,
@@ -2049,6 +2079,7 @@ impl World {
         self.step_structures();
         self.step_trade();
         self.step_carries();
+        self.step_crates();
         self.step_swarm();
         self.step_match();
     }
@@ -4489,6 +4520,42 @@ impl World {
     }
 
     /// Game 7: the workers walk, deliver, are taken or are lost.
+    /// Game 13: each crate gives what fits to the nearest living tank within `CRATE_RADIUS` (shells up to the game
+    /// type's load, the squad's material, ore and oil up to their most), and goes when it is empty or its time is up.
+    fn step_crates(&mut self) {
+        if self.crates.is_empty() {
+            return;
+        }
+        let tick = self.tick;
+        let load = self.scenario.game_type.shells();
+        for k in 0..self.crates.len() {
+            let at = self.crates[k].pos;
+            let Some(ti) = self.tanks.iter().enumerate().filter(|(_, t)| t.alive && !t.boat && t.pos.dist(at) <= CRATE_RADIUS).min_by(|a, b| a.1.pos.dist(at).total_cmp(&b.1.pos.dist(at))).map(|(i, _)| i) else {
+                continue;
+            };
+            let c = &mut self.crates[k];
+            let t = &mut self.tanks[ti];
+            let shells = c.shells.min(load.saturating_sub(t.shells));
+            let material = c.material.min(PILLBOY_MATERIAL_MAX.saturating_sub(t.pillboys.material));
+            let ore = c.ore.min(PILLBOY_ORE_MAX.saturating_sub(t.pillboys.ore));
+            let oil = c.oil.min(PILLBOY_OIL_MAX.saturating_sub(t.pillboys.oil));
+            if shells == 0 && material == 0 && ore == 0 && oil == 0 {
+                continue;
+            }
+            t.shells += shells;
+            t.pillboys.material += material;
+            t.pillboys.ore += ore;
+            t.pillboys.oil += oil;
+            c.shells -= shells;
+            c.material -= material;
+            c.ore -= ore;
+            c.oil -= oil;
+            let (id, tank, owner) = (c.id, t.id, t.owner);
+            self.events.push(Event::CrateTaken { id, tank, owner, shells, material, ore, oil });
+        }
+        self.crates.retain(|c| !c.empty() && c.until > tick);
+    }
+
     fn step_carries(&mut self) {
         if self.carries.is_empty() {
             return;
@@ -4656,6 +4723,22 @@ impl World {
             t.pillboys.task = None;
             t.pillboys.route.clear();
 
+            // Game 13: what it carried, left where it fell as a crate (none at sea: the water takes it).
+            let t = self.tank_mut(tank).unwrap();
+            let loot = (t.shells, t.pillboys.material, t.pillboys.ore, t.pillboys.oil, t.pos);
+            let afloat = sunk || t.boat;
+            if !afloat {
+                t.shells = 0;
+                t.pillboys.material = 0;
+                t.pillboys.ore = 0;
+                t.pillboys.oil = 0;
+            }
+            let (shells, material, ore, oil, at) = loot;
+            if !afloat && (shells > 0 || material > 0 || ore > 0 || oil > 0) {
+                let id = self.alloc();
+                self.crates.push(Crate { id, pos: at, shells, material, ore, oil, from: owner, until: tick + CRATE_TICKS });
+                self.events.push(Event::CrateDropped { id, from: owner, at, shells, material, ore, oil });
+            }
             if let Some(p) = self.players.iter_mut().find(|p| p.id == owner) {
                 p.alive = false;
             }
@@ -4988,6 +5071,7 @@ impl World {
             deposits: self.deposits.clone(),
             wells: self.wells.clone(),
             carries: self.carries.iter().filter(|c| self.allied(c.owner, p) || self.seen_by(&eyes, c.pos)).cloned().collect(),
+            crates: self.crates.iter().filter(|c| self.seen_by(&eyes, c.pos)).cloned().collect(),
             supply: self.supply_of_side(p),
             metal: self.metal_of_side(p),
             forest,
@@ -5322,6 +5406,9 @@ pub struct Observation {
     pub wells: Vec<Well>,
     #[serde(default)]
     pub carries: Vec<Carry>,
+    /// Game 13: the crates this player's eyes see.
+    #[serde(default)]
+    pub crates: Vec<Crate>,
     #[serde(default)]
     pub supply: u32,
     /// Game 10: the side's metal.
@@ -7986,5 +8073,60 @@ mod tests {
         w.tank_mut(other).unwrap().pos = at + V2::new(-3.0, 0.0);
         w.damage_pillbox(pid, 5.0, Some(2));
         assert!(w.events.iter().any(|e| matches!(e, Event::BaseAlarm { owner: 0, level: 2, .. })), "two hostile tanks near: level 2");
+    }
+
+    #[test]
+    fn a_destroyed_tank_leaves_a_crate_that_a_tank_takes() {
+        // Game 13: what a destroyed tank carried lies where it fell; a tank driving over it takes what fits.
+        let mut w = World::new(Scenario::bots(2));
+        let (a, b) = (w.players[0].tank, w.players[1].tank);
+        let at = w.tank(a).unwrap().pos;
+        {
+            let t = w.tank_mut(a).unwrap();
+            t.shells = 10;
+            t.pillboys.ore = 3;
+            t.pillboys.material = 0;
+            t.pillboys.oil = 0;
+        }
+        w.damage(a, TANK_ARMOR + 1.0, Some(1));
+        let dropped = w.events.iter().find_map(|e| if let Event::CrateDropped { from, shells, ore, .. } = e { Some((*from, *shells, *ore)) } else { None });
+        assert_eq!(dropped, Some((0, 10, 3)), "the crate holds what the tank carried");
+        assert_eq!(w.crates.len(), 1);
+        assert_eq!((w.tank(a).unwrap().shells, w.tank(a).unwrap().pillboys.ore), (0, 0), "the wreck is empty: a revive brings back nothing of it");
+        assert!(w.observe(1).crates.is_empty() || w.observe(1).crates[0].pos == at, "seen where it fell");
+        // The other tank, 4 shells short of its load, drives onto it: it takes 4 shells and the ore; 6 shells lie on.
+        let load = w.scenario.game_type.shells();
+        {
+            let t = w.tank_mut(b).unwrap();
+            t.pos = at + V2::new(0.5, 0.0);
+            t.shells = load - 4;
+            t.pillboys.ore = 0;
+        }
+        w.events.clear();
+        w.step_crates();
+        let took = w.events.iter().find_map(|e| if let Event::CrateTaken { owner, shells, ore, .. } = e { Some((*owner, *shells, *ore)) } else { None });
+        assert_eq!(took, Some((1, 4, 3)));
+        assert_eq!(w.crates.len(), 1);
+        assert_eq!(w.crates[0].shells, 6, "what did not fit lies on");
+        // A full tank takes nothing, and the crate is gone at its time.
+        w.events.clear();
+        w.step_crates();
+        assert!(!w.events.iter().any(|e| matches!(e, Event::CrateTaken { .. })), "a full gun leaves it");
+        w.tick = w.crates[0].until;
+        w.step_crates();
+        assert!(w.crates.is_empty(), "gone after CRATE_TICKS");
+    }
+
+    #[test]
+    fn a_tank_sunk_at_sea_leaves_no_crate() {
+        let mut w = World::new(Scenario::bots(2));
+        let a = w.players[0].tank;
+        {
+            let t = w.tank_mut(a).unwrap();
+            t.boat = true;
+            t.shells = 10;
+        }
+        w.damage(a, 1.0, Some(1));
+        assert!(w.crates.is_empty(), "the water takes it");
     }
 }

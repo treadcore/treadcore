@@ -1526,6 +1526,10 @@ __device__ inline void lay_out(Arena& w, Tank& A, Tank& B, Rng& r) {
 // depot) paying `ammo_pay`; and with `smelt`, ore delivered becomes the depot's stock of shells, one ore one shell, as
 // treadcore's smelter makes one a second into the side's depot: a depot with stock rearms a second shell a second.
 #define G_AMMO 8
+#define G_SITE 8                        // ENDLESS: the places a new pillbox may rise
+#define G_DROP 3                        // DROPS: the crates a fallen tank left, lying at once
+#define MEND_LOW 0.4f                   // ENDLESS: under this share of its armour, a learner with a depot mends first,
+#define MEND_FULL 0.9f                  // until this share
 #define AMMO_R 1.2f
 #define G_GROVES 4
 #define G_IDLE -2
@@ -1592,6 +1596,17 @@ struct Scen {
     // Ammo (above): the crates (offsets from the centre, shells each), the pay a shell gained, the smelter.
     int nammo, smelt;
     float ammo_off[G_AMMO][2], ammo_n[G_AMMO], ammo_pay;
+    // ENDLESS (Paul, 3 December: "when the pillbox is taken down, a second appears somewhere else. infinatly. and at
+    // the point, the tank should continue to try to take the pillboxes and colelct crates"). With `endless`, once the
+    // camp's stages are done (or from the start, a file without stages), the pillbox to take is the target: taken by
+    // the learner, it stays the learner's and pays `take_pay`, and a new one rises, the other side's, whole, at the
+    // next of the file's `[[site]] offset` places in turn, with its guard (seat 1) beside it, risen whole if it fell.
+    // The run goes on to its time. A free slot is used first, else the learner's pillbox taken longest ago.
+    // DROPS (the same: "when a tank is killed. its resources are dropped on the map like crates"): with `drops`, a
+    // tank that falls leaves a crate where it fell with its shells and, the learner's, the ore it carried; the
+    // learner drives over it to take them, up to the gun's load and ORE_MAX, each shell paid as a crate's.
+    int endless, nsite, drops;
+    float site_off[G_SITE][2], take_pay;
 };
 
 // A scenario played: what the judge reads at its end.
@@ -1610,6 +1625,12 @@ struct ScenRun {
     // each), and the time the learner's own pillboxes have stood.
     unsigned int pel, raised, vested, crates;
     float dstock;                     // the learner's depot's shells from smelted ore
+    // ENDLESS: the pillbox to take now, the next site, the takes since the stages, when each slot was taken.
+    int target, site, ends, falls, mending;
+    float took_at[PILLBOXES];
+    // DROPS: the crates lying (x, y, shells, ore; empty when both are 0), and whether each seat's fall has dropped.
+    float drop[G_DROP][4];
+    int dropped[2];
     int ticks;
     float own_t[PILLBOXES];
     float ostock[G_ORE], carry, delivered, at_ore, resup, held_own;
@@ -1648,6 +1669,15 @@ __device__ inline void econ_goal(const Scen& sc, const Tank* T, const ScenRun& r
 
 // The goal a task is measured toward: its first pillbox when the file is about pillboxes, else the enemy.
 __device__ inline void scen_goal(const Scen& sc, const Arena& w, const Tank* T, float& gx, float& gy, const ScenRun* run = nullptr) {
+    if (sc.endless && run && (sc.nst == 0 || run->stage >= sc.nst) && run->target >= 0) {
+#ifdef WORLD
+        // MEND FIRST: an endless learner low on armour goes to its depot (4 armour every half second there)
+        // before the next pillbox, as treadcore's Commander goes home to resupply.
+        if (run->mending && sc.ndep) { econ_depot(sc, T[0].x, T[0].y, gx, gy); return; }
+#endif
+        gx = w.bx[run->target]; gy = w.by[run->target];
+        return;
+    }
     if (sc.nst > 0 && run) {
         int s = min(run->stage, sc.nst - 1);
         if (sc.st_kind[s] == 0) { gx = run->gx[s]; gy = run->gy[s]; }
@@ -1750,6 +1780,10 @@ __device__ void scen_setup(const Scen& sc, Rng& r, Arena& w, Tank* T, ScenRun& r
     run.stage = 0; run.st_at = 0.0f; run.camp = 0.0f;
     run.last = 0; run.lx = T[0].x; run.ly = T[0].y; run.la = T[0].a;
     run.pel = run.raised = run.vested = run.crates = 0; run.ticks = 0; run.dstock = 0.0f;
+    run.target = sc.nst > 0 ? sc.st_pb[sc.nst - 1] : 0; run.site = 0; run.ends = 0; run.falls = 0; run.mending = 0;
+    for (int q = 0; q < PILLBOXES; q++) run.took_at[q] = -1.0f;
+    for (int k = 0; k < G_DROP; k++) run.drop[k][0] = run.drop[k][1] = run.drop[k][2] = run.drop[k][3] = 0.0f;
+    run.dropped[0] = run.dropped[1] = 0;
     for (int q = 0; q < PILLBOXES; q++) run.own_t[q] = 0.0f;
     run.carry = run.delivered = run.at_ore = run.resup = run.held_own = 0.0f;
     for (int k = 0; k < G_ORE; k++) run.ostock[k] = k < sc.nore ? sc.ore_stock[k] : 0.0f;
@@ -1780,6 +1814,8 @@ __device__ void scen_nav(const Scen& sc, Arena& w, const Tank* T, Grid& g, Nav& 
     // An "arm" or "deliver" stage's goal changes within the stage (a deposit, then home): the field follows it.
     // Every other goal stands still for its stage, or is a tank, whose field the reset above keeps as it was.
     if (sc.nst > 0 && run.stage < sc.nst && sc.st_kind[run.stage] >= 3 && nv.gc >= 0 && nv.gc != cell_of(nv.gx, nv.gy)) nv.gc = -1;
+    // ENDLESS: the target moves (a new pillbox, or the depot to mend): the field follows it.
+    if (sc.endless && nv.gc >= 0 && nv.gc != cell_of(nv.gx, nv.gy)) nv.gc = -1;
     nv.now = t;
     // A task's goal mostly stands still (a pillbox, a point), so its field is made once a run; the run's
     // progress along the route (run.g0, g1) reads it at the start and the end.
@@ -1865,6 +1901,15 @@ __device__ void scen_economy(const Scen& sc, Arena& w, Tank* T, ScenRun& run) {
             A.shells += got;
             run.camp += price * sc.ammo_pay * got;
         }
+        // DROPS: what a fallen tank left, taken as the learner passes over it, each shell paid as a crate's.
+        for (int k = 0; k < G_DROP; k++) {
+            float* d = run.drop[k];
+            if (d[2] <= 0.0f && d[3] <= 0.0f) continue;
+            if ((A.x - d[0]) * (A.x - d[0]) + (A.y - d[1]) * (A.y - d[1]) > AMMO_R * AMMO_R) continue;
+            float got = fminf(d[2], SHELLS - A.shells), ore = fminf(d[3], ORE_MAX - run.carry);
+            if (got > 0.0f) { A.shells += got; d[2] -= got; run.camp += price * sc.ammo_pay * got; }
+            if (ore > 0.0f) { run.carry += ore; d[3] -= ore; }
+        }
         // The pellets: each once, as the tank passes over it.
         for (int k = 0; k < sc.npel; k++) {
             if (run.pel & (1u << k)) continue;
@@ -1906,7 +1951,22 @@ __device__ int scen_step(const Scen& sc, const float* net, Arena& w, Tank* T, fl
 #ifdef FOREST
     run.took += takeover(w, A, B);
     if (sc.hold_pb >= 0 && w.bhp[sc.hold_pb] > 0.0f && w.bown[sc.hold_pb] == 0) run.held += DT;
-    if (sc.ndep || sc.nore || sc.npel || sc.nammo || sc.hold_pays || sc.vest > 0.0f) scen_economy(sc, w, T, run);
+    // DROPS: a tank that has just fallen leaves its crate (the oldest crate gives way when all are lying).
+    if (sc.drops)
+        for (int i = 0; i < 2; i++) {
+            Tank& u = T[i];
+            if (u.hp > 0.0f) { run.dropped[i] = 0; continue; }
+            if (run.dropped[i]) continue;
+            run.dropped[i] = 1;
+            float ore = i == 0 ? run.carry : 0.0f;
+            if (u.shells <= 0.0f && ore <= 0.0f) continue;
+            int k = 0;
+            for (int j = 0; j < G_DROP; j++) if (run.drop[j][2] <= 0.0f && run.drop[j][3] <= 0.0f) { k = j; break; } else if (j == G_DROP - 1) k = run.ends % G_DROP;
+            run.drop[k][0] = u.x; run.drop[k][1] = u.y; run.drop[k][2] = u.shells; run.drop[k][3] = ore;
+            u.shells = 0.0f;
+            if (i == 0) run.carry = 0.0f;
+        }
+    if (sc.ndep || sc.nore || sc.npel || sc.nammo || sc.hold_pays || sc.vest > 0.0f || sc.drops) scen_economy(sc, w, T, run);
     if (sc.nst > 0 && run.stage < sc.nst) {
         int s = run.stage, q = sc.st_pb[s];
         bool done = sc.st_kind[s] == 0 ? (A.x - run.gx[s]) * (A.x - run.gx[s]) + (A.y - run.gy[s]) * (A.y - run.gy[s]) <= sc.st_r[s] * sc.st_r[s]
@@ -1940,12 +2000,58 @@ __device__ int scen_step(const Scen& sc, const float* net, Arena& w, Tank* T, fl
         }
     }
 #endif
+#ifdef FOREST
+    if (sc.endless && sc.nsite > 0 && (sc.nst == 0 || run.stage >= sc.nst)) {
+        // The endless learner never stops: fallen, it rises at once at its depot (else where its last stage began),
+        // whole, its gun at the file's load, its memory kept; what it carried lies where it fell (DROPS), and every
+        // take from then pays last_chance's share. Under MEND_LOW of its armour it mends first, to MEND_FULL.
+        if (A.hp <= 0.0f) {
+            float gx = run.lx, gy = run.ly;
+#ifdef WORLD
+            if (sc.ndep) econ_depot(sc, A.x, A.y, gx, gy);
+#endif
+            run.last = 1; run.falls++;
+            A.hp = run.a0; A.x = gx; A.y = gy; A.v = 0.0f;
+            A.reload = sc.reload[0]; A.slife = 0.0f; A.sx = A.sy = -100.0f; A.sdx = A.sdy = 0.0f; A.shells = sc.shells[0];
+        }
+        if (A.hp < MEND_LOW * run.a0) run.mending = 1;
+        else if (A.hp >= MEND_FULL * run.a0) run.mending = 0;
+    }
+    // ENDLESS: the target taken (the stages done), a new one rises at the next site, the other side's, its guard beside it.
+    if (sc.endless && sc.nsite > 0 && (sc.nst == 0 || run.stage >= sc.nst) && A.hp > 0.0f) {
+        int q = run.target;
+        if (q >= 0 && q < PILLBOXES && w.bhp[q] > 0.0f && w.bown[q] == 0) {
+            run.took_at[q] = t * DT;
+            run.ends++;
+            run.camp += (run.last ? sc.last_pay : 1.0f) * sc.take_pay;
+            int k = -1;
+            for (int j = 0; j < PILLBOXES; j++) if (w.bx[j] < -100.0f && !(sc.pb_dormant & (1 << j))) { k = j; break; }
+            if (k < 0)
+                for (int j = 0; j < PILLBOXES; j++)
+                    if (j != q && w.bown[j] == 0 && (k < 0 || run.took_at[j] < run.took_at[k])) k = j;
+            if (k < 0) k = q;
+            const float c = 0.5f * ARENA;
+            int s_ = run.site++ % sc.nsite;
+            w.bx[k] = c + sc.site_off[s_][0]; w.by[k] = c + sc.site_off[s_][1];
+            w.bhp[k] = PB_HEALTH; w.brl[k] = PB_RELOAD; w.bown[k] = 1;
+            run.target = k;
+            if (sc.brain[1] >= 0) {
+                Tank& G = T[1];
+                if (G.hp <= 0.0f) {
+                    G.hp = HP; G.v = 0.0f; G.reload = sc.reload[1]; G.slife = 0.0f; G.sx = G.sy = -100.0f; G.sdx = G.sdy = 0.0f;
+                    G.shells = sc.shells[1];
+                }
+                G.x = w.bx[k] + 2.0f; G.y = w.by[k];
+            }
+        }
+    }
+#endif
     // What the shells and the pillboxes did this step, for a trace: A's shell, B's, pillbox shots on A.
     return fa | (fb << 2) | (min(pa, 3) << 4);
 }
 
 // A camp whose stages are all done is over, passed or (done on its last chance) not: for the early end.
-__device__ inline bool camp_over(const Scen& sc, const ScenRun& run) { return sc.nst > 0 && run.stage >= sc.nst; }
+__device__ inline bool camp_over(const Scen& sc, const ScenRun& run) { return !sc.endless && sc.nst > 0 && run.stage >= sc.nst; }
 
 // Did the run do what its file asks?
 __device__ bool scen_judge(const Scen& sc, const Arena& w, const Tank* T, const ScenRun& run) {
@@ -2287,7 +2393,9 @@ __global__ void __launch_bounds__(256, MINB) play(const float* __restrict__ pop,
 // TNET floats of the champion's mind, the NIN numbers its net read and the
 // NOUT it drove with, so the film can draw the net thinking; the hidden
 // layers are recomputed from its weights, the forward pass being exact.
-#define TREC 22
+// Version 4 (orrery, 3 December, the endless files): 40 floats a step, the first 22 as before, then the pillboxes'
+// x and y (they rise elsewhere), the crates lying (x, y, shells, three of them) and the endless takes so far.
+#define TREC 40
 #define TNET (NIN + NOUT)
 // The arena as the trace writes it: pillars' x, y, r, pillboxes' x, y, and under FOREST the groves' x, y,
 // r. A forest trace is version 3, and says how many groves after the net's shape.
@@ -2407,6 +2515,7 @@ __global__ void __launch_bounds__(256, 1) trace_play(const float* __restrict__ c
         o[7] = B.x; o[8] = B.y; o[9] = B.a; o[10] = B.hp; o[11] = B.sx; o[12] = B.sy; o[13] = B.slife;
         for (int k = 0; k < PILLBOXES; k++) o[14 + k] = w.bhp[k];
         o[18] = (float)fa; o[19] = (float)fb; o[20] = (float)pa; o[21] = (float)pb;
+        for (int k = 0; k < PILLBOXES && k < 4; k++) { o[22 + 2 * k] = w.bx[k]; o[23 + 2 * k] = w.by[k]; }
     }
     bool won = B.hp <= 0.0f && A.hp > 0.0f, lost = A.hp <= 0.0f && B.hp > 0.0f, drew = !won && !lost;
     float dealt = (float)hit_tank, taken = (HP - fmaxf(A.hp, 0.0f)) / DAMAGE;
@@ -2474,6 +2583,9 @@ __global__ void __launch_bounds__(256, 1) trace_scen_play(const float* __restric
         o[7] = B.x; o[8] = B.y; o[9] = B.a; o[10] = B.hp; o[11] = B.sx; o[12] = B.sy; o[13] = B.slife;
         for (int k = 0; k < PILLBOXES; k++) o[14 + k] = w.bx[k] < -500.0f ? -999.0f : w.bhp[k];   // -999: a castle not yet risen
         o[18] = (float)(code & 3); o[19] = (float)((code >> 2) & 3); o[20] = (float)((code >> 4) & 3); o[21] = (float)run.stage + 0.001f * fminf(run.camp, 999.0f);   // the camp's stage and pay so far (orrery's trial films)
+        for (int k = 0; k < PILLBOXES && k < 4; k++) { o[22 + 2 * k] = w.bx[k]; o[23 + 2 * k] = w.by[k]; }
+        for (int k = 0; k < G_DROP; k++) { o[30 + 3 * k] = run.drop[k][0]; o[31 + 3 * k] = run.drop[k][1]; o[32 + 3 * k] = run.drop[k][2] + run.drop[k][3]; }
+        o[39] = (float)run.ends;
         if (sc.early && t % 5 == 4 && (camp_over(sc, run) || scen_judge(sc, w, T, run))) { t++; break; }
     }
     bool ok = scen_judge(sc, w, T, run);
@@ -2842,6 +2954,9 @@ static bool gauntlet_file(const std::string& path, GFile& g, std::string* why) {
     sc.vest = top.count("vest") ? (float)atof(top["vest"].c_str()) : 0.0f;
     sc.ammo_pay = top.count("ammo_pay") ? (float)atof(top["ammo_pay"].c_str()) : 0.0f;
     sc.smelt = top.count("smelt") && unq(top["smelt"]) == "true";
+    sc.endless = top.count("endless") && unq(top["endless"]) == "true";
+    sc.drops = top.count("drops") && unq(top["drops"]) == "true";
+    sc.take_pay = top.count("take_pay") ? (float)atof(top["take_pay"].c_str()) : 2.0f;
     if (top.count("needs") && unq(top["needs"]) == "forest") {
 #ifndef FOREST
         *why = "it needs the trees: a FOREST=1 build";
@@ -2953,6 +3068,11 @@ static bool gauntlet_file(const std::string& path, GFile& g, std::string* why) {
                 int k;
                 while (is >> k) sc.st_spawn[n] |= 1 << k;
             }
+        } else if (kind == "site") {
+            // `[[site]] offset = [x, y]`: a place an endless file's next pillbox may rise, from the centre.
+            if (sc.nsite >= G_SITE) { *why = "more than 8 sites"; return false; }
+            if (!kv.count("offset") || !pair_of(kv["offset"], sc.site_off[sc.nsite])) { *why = "site: offset = [x, y]"; return false; }
+            sc.nsite++;
         } else if (kind == "depot" || kind == "ore" || kind == "pellet" || kind == "pellets" || kind == "ammo") {
             // The economy's places, each an offset from the centre: `[[depot]] offset = [x, y] owner = 0`,
             // `[[ore]] offset = [x, y] stock = 24`, `[[pellet]] offset = [x, y]`, or a row of them,
@@ -3045,7 +3165,8 @@ static bool gauntlet_file(const std::string& path, GFile& g, std::string* why) {
             if (sc.st_kind[s] == 3 && !sc.nore) { *why = "a deliver stage with no deposit"; return false; }
         }
     }
-    sc.early = sc.alive < 0 && sc.hold_pb < 0 && sc.hits_on_max < 0 && sc.armor_share < 0.0f && sc.outscores < 0 && sc.pb_dmg_max < 0;
+    sc.early = sc.alive < 0 && sc.hold_pb < 0 && sc.hits_on_max < 0 && sc.armor_share < 0.0f && sc.outscores < 0 && sc.pb_dmg_max < 0 && !sc.endless;
+    if (sc.endless && sc.nsite == 0) { *why = "endless: at least one [[site]]"; return false; }
     if (sc.hold_pb >= PILLBOXES || (sc.captured >> PILLBOXES)) { *why = "a pillbox the arena has not"; return false; }
 #ifndef FOREST
     bool owned = false;

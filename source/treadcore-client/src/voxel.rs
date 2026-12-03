@@ -795,6 +795,18 @@ pub fn deposit(left: f32) -> Model {
     m
 }
 
+/// A crate (game 13): what a destroyed tank carried, a wooden box with an orange band and a shell on top.
+pub fn crate_box() -> Model {
+    let mut m = Model::new(0.1);
+    let wood = Color::srgb(0.55, 0.38, 0.2);
+    let band = Color::srgb(0.95, 0.55, 0.15);
+    for z in 1..=3 {
+        m.slab(-2, -2, 1, 1, z, if z == 2 { band } else { wood });
+    }
+    m.cube(0, 0, 4, Color::srgb(0.85, 0.8, 0.6));
+    m
+}
+
 /// The oil's colour: a black that catches the light.
 const OIL: Color = Color::srgb(0.12, 0.1, 0.1);
 

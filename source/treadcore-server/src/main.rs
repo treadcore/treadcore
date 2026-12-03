@@ -705,6 +705,8 @@ fn narrate(world: &World, events: &[Event]) {
             Event::WorkerTaken { owner, kind, amount, by, .. } => log::warn!("[{:>6} {:>6.1}s] p{} WORKER TAKEN by p{} with {} {:?}", t, s, owner, by, amount, kind),
             Event::Bought { player, upgrade, at } => log::warn!("[{:>6} {:>6.1}s] p{} BUYS {} at #{}", t, s, player, upgrade.word(), at),
             Event::BaseAlarm { owner, at, level } => log::info!("[{:>6} {:>6.1}s] p{} BASE ALARM at ({:.0},{:.0}) level {}", t, s, owner, at.x, at.y, level),
+            Event::CrateDropped { from, at, shells, ore, .. } => log::info!("[{:>6} {:>6.1}s] p{} CRATE at ({:.0},{:.0}): {} shells, {} ore", t, s, from, at.x, at.y, shells, ore),
+            Event::CrateTaken { owner, shells, ore, .. } => log::info!("[{:>6} {:>6.1}s] p{} takes a crate: {} shells, {} ore", t, s, owner, shells, ore),
             Event::PillboxKill { pillbox, owner, tank, bounty } => log::info!("[{:>6} {:>6.1}s] pillbox #{} ({:?}) has the kill on #{}, bounty {}", t, s, pillbox, owner, tank, bounty),
             Event::MineLaid { owner, at, .. } => log::info!("[{:>6} {:>6.1}s] p{} lays a mine at ({:.0},{:.0})", t, s, owner, at.x, at.y),
             Event::MineExploded { owner, at, hits, .. } => log::warn!("[{:>6} {:>6.1}s] MINE (p{}) at ({:.0},{:.0}) hits {:?}", t, s, owner, at.x, at.y, hits),
