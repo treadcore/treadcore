@@ -10417,3 +10417,15 @@ Paul: "do 1, D4b for single placements". The rules brain's single placements are
 
 **Still open.** A census on the castle maps alone, 1800 s, to read whether the planner's sites help.
 
+**The castle census (r0363, boburner, 1800 s, the five castle maps; both sides on 70561c4's values).** +0.00 ± 0.00 over 55 seeds: no measurable effect, exercised in 1 seed (constanine). Castles are held in 134 of 165 games, but where their road pillboxes stand almost never changes a game. It stays on, doing no harm.
+
+## 162. Metal, the forge and the pillbox's mods (D1, game 10), 2 December
+
+Paul: "do both, census on the fleet and start D1". The first rule phase of the deployables plan (`LAB-REPORT-DEPLOYABLES.md` 4.2, 4.3; its section 13 has each choice and its cause).
+
+**What changed (game 10, `GAME_VERSION` 10).** A **forge** (`StructureKind::Forge`, 5 material) stands beside a deposit as the smelter does and takes the ore a tank unloads beside it: `FORGE_ORE` (2) for one **metal** every `FORGE_MAKES_EVERY` (3 s), into its owner's `Player::metal` (seen in `Observation::metal`). A pillbox carries `mods: PillboxMods`; `Command::Buy { upgrade: Upgrade::Pillbox(Mod), at: pillbox }` buys the next level, the tank within `MOD_REACH`, paid in supply and metal from the side (`Mod::price`; level 2 costs twice level 1). Calibre +1 range a level (2), plating +15 health a level (2), autoloader reload ×0.7, flak air reach ×2, magazine twice the shells. **Upkeep:** the gun's mods (calibre, autoloader, flak) work while the pillbox holds a shell, and each shot that uses them burns one shell a level. Lifting dismantles mods; towing and capture keep them. F7 (`buy-mod`) is the person's key; the HUD shows METAL beside SUPPLY; the forge has its voxel model. Radar waits for D3.
+
+**Proved.** Four new sim tests: `a_forge_turns_ore_into_metal`, `every_pillbox_mod_buys_and_works` (each level's price, each effect, a starved pillbox's mods dark), `a_mod_is_refused_far_short_or_not_ours`, `calibre_reaches_further_while_fed_and_burns_its_upkeep` (and a bare pillbox's shot is still free). The whole workspace passes: the sim's 72, the brain's 185 (17 ignored, as before), the client's and server's 52.
+
+**What it says.** Nothing a bot does changes: no bot builds a forge or buys a mod until D3, and a bare pillbox is today's number for number. The families on the D1 commit are the check that it is so; the census that measures mods is D3's.
+

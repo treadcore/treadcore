@@ -78,12 +78,14 @@ pub enum Action {
     SpreadOut,
     /// Game 7: buy the depot's stores with supply, at the depot of my side I am beside.
     BuyStores,
+    /// Game 10: buy the next mod for the pillbox of my side I am beside (supply and metal).
+    BuyMod,
 }
 
 use Action::*;
 
 impl Action {
-    pub const ALL: [Action; 46] = [ScrollUp, ScrollDown, ScrollLeft, ScrollRight, TankView, PillboxView, Alert, Events, Interceptor, Recon, Strike, Recall, Longshot, BubbleIn, BubbleOut, Stop, Goal, Coordinate, Tune, Autopilot, Respawn, Ping, Chain, Embark, Farm, Road, Wall, Pillbox, Mine, Works, WorksKind, Return, Propose, Accept, Decline, Leave, Mute, TankStyle, Speed, KeySetup, FormUp, HoldHere, ScreenAhead, GoHome, SpreadOut, BuyStores];
+    pub const ALL: [Action; 47] = [ScrollUp, ScrollDown, ScrollLeft, ScrollRight, TankView, PillboxView, Alert, Events, Interceptor, Recon, Strike, Recall, Longshot, BubbleIn, BubbleOut, Stop, Goal, Coordinate, Tune, Autopilot, Respawn, Ping, Chain, Embark, Farm, Road, Wall, Pillbox, Mine, Works, WorksKind, Return, Propose, Accept, Decline, Leave, Mute, TankStyle, Speed, KeySetup, FormUp, HoldHere, ScreenAhead, GoHome, SpreadOut, BuyStores, BuyMod];
 
     /// The word in the file and in Key Setup.
     pub fn word(self) -> &'static str {
@@ -134,6 +136,7 @@ impl Action {
             GoHome => "go-home",
             SpreadOut => "spread-out",
             BuyStores => "buy-stores",
+            BuyMod => "buy-mod",
         }
     }
 
@@ -198,6 +201,7 @@ impl Action {
             GoHome => KeyCode::F4,
             SpreadOut => KeyCode::F5,
             BuyStores => KeyCode::F6,
+            BuyMod => KeyCode::F7,
         }
     }
 

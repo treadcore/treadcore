@@ -864,10 +864,10 @@ fn top(view: &View) -> String {
         {
             let ours = |o: Option<treadcore_sim::PlayerId>| o.map(|o| o == obs.player || obs.allied(o)).unwrap_or(false);
             let shells: u32 = obs.depots.iter().filter(|d| ours(d.owner)).map(|d| d.stock.kinds[STOCK_SHELL] as u32).sum();
-            let ore: u32 = obs.structures.iter().filter(|x| x.kind == StructureKind::Smelter && ours(x.owner)).map(|x| (x.ore + x.shells) as u32).sum();
+            let ore: u32 = obs.structures.iter().filter(|x| matches!(x.kind, StructureKind::Smelter | StructureKind::Forge) && ours(x.owner)).map(|x| (x.ore + x.shells) as u32).sum();
             let oil: u32 = obs.structures.iter().filter(|x| x.kind == StructureKind::Refinery && ours(x.owner)).map(|x| x.oil as u32).sum();
             let workers = obs.carries.iter().filter(|c| ours(Some(c.owner))).count();
-            first.push_str(&format!("   SUPPLY {}  shells {} ore {} oil {} workers {}", obs.supply, shells, ore, oil, workers));
+            first.push_str(&format!("   SUPPLY {}  METAL {}  shells {} ore {} oil {} workers {}", obs.supply, obs.metal, shells, ore, oil, workers));
         }
         // Under a goal (step 11a), what the tank is doing for it.
         if !view.goal.is_empty() {

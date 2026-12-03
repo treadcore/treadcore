@@ -283,6 +283,21 @@ fn orders(
             orders.0.push(Command::Buy { upgrade: treadcore_sim::Upgrade::DepotStores, at: d.id });
         }
     }
+    // F7 (game 10): the next mod for the pillbox of my side beside me, the first of calibre,
+    // plating, autoloader, magazine, flak not at its top that the side can pay for.
+    if pressed(bind.key(A::BuyMod)) {
+        use treadcore_sim::{Mod, Upgrade, MOD_REACH};
+        if let Some(p) = obs.pillboxes.iter().filter(|p| p.alive() && p.owner.map(|o| o == me.owner || obs.allied(o)).unwrap_or(false) && p.pos.dist(me.pos) <= MOD_REACH).min_by(|a, b| a.pos.dist(me.pos).total_cmp(&b.pos.dist(me.pos))) {
+            let next = [Mod::Calibre, Mod::Plating, Mod::Autoloader, Mod::Magazine, Mod::Flak].into_iter().find(|m| {
+                let l = p.mods.level(*m);
+                let (s, mt) = m.price(l + 1);
+                l < m.max() && obs.supply >= s && obs.metal >= mt
+            });
+            if let Some(m) = next {
+                orders.0.push(Command::Buy { upgrade: Upgrade::Pillbox(m), at: p.id });
+            }
+        }
+    }
     // E: on the shore, a boat on the water beside the tank and the tank
     // on it (five material from the squad aboard).
     if pressed(bind.key(A::Embark)) {

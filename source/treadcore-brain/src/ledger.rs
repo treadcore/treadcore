@@ -855,7 +855,7 @@ mod tests {
         let base = V2::new(30.5, 30.5);
         w.depots[0].owner = Some(0);
         w.depots[0].pos = base;
-        let mk = |owner: PlayerId, at: V2, id: EntityId, shells: u16| Pillbox { id, pos: at, owner: Some(owner), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells };
+        let mk = |owner: PlayerId, at: V2, id: EntityId, shells: u16| Pillbox { id, pos: at, owner: Some(owner), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells, mods: Default::default() };
         // Team 0's two guns at the base, one stocked and one dry; team 1's one far off.
         w.pillboxes = vec![mk(0, base + V2::new(3.0, 0.0), 91_001, 5), mk(2, base + V2::new(5.0, 0.0), 91_002, 0), mk(1, V2::new(90.5, 90.5), 91_003, 5)];
         let mut t = Tally::new(&w);
@@ -902,7 +902,7 @@ mod tests {
         assert_ne!(w.team_of(0), w.team_of(1));
         let tank = |w: &World, p: PlayerId| w.tanks.iter().find(|t| t.owner == p).unwrap().id;
         // Two pillboxes only: one neutral, one seat 1's.
-        let mk = |owner: Option<PlayerId>, at: V2, id: EntityId| Pillbox { id, pos: at, owner, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS };
+        let mk = |owner: Option<PlayerId>, at: V2, id: EntityId| Pillbox { id, pos: at, owner, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() };
         w.pillboxes = vec![mk(None, V2::new(10.5, 10.5), 90_001), mk(Some(1), V2::new(40.5, 40.5), 90_002)];
         let mut t = Tally::new(&w);
         let (t1, t2) = (tank(&w, 1), tank(&w, 2));

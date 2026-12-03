@@ -3,8 +3,9 @@
 Opened 2 December 2026 (LR 159 in `LAB-REPORT-BRAIN.md` points here).
 Author: Paul Richeson, with Claude Code.
 
-**Status:** phase D0 (this plan) is written. No code has been changed. The
-next step is **D1**, and it starts only when Paul says go. Each phase
+**Status (2 December):** D0, D4a, D4b and D1 are done (LR 159 to 162).
+D1 (metal, the forge, five pillbox mods, game 10) waits for its families
+on the fleet. Next: D2 (kill credit and the bounty). Each phase
 below is one step in the PROCESS.md sense: it gets its own LR section, a
 backlog line, a CHANGELOG line, a journal entry and a check-in. This file
 is the subject's running record. After every phase, add a dated entry to
@@ -822,3 +823,60 @@ git push                                 # only when Paul asks
   that the planner's road sites *help*: the census seldom reaches them.
   The sharper read, for Paul: a census on the castle maps alone
   (constanine, flame-war-modified, fortressisles2 and x, proving), 1800 s.
+- **2 Dec 2026, the castle census: the rule before the run.** Paul: "do
+  both, census on the fleet and start D1". One machine; 70561c4;
+  `place_scored = 0` against today's defaults, `adopt=no`;
+  MAP = constanine, flame-war-modified, fortressisles2, fortressislesx,
+  proving (`maps/prior-art/*.map`, `maps/proving.map`); 1800 s; 55 seeds
+  × 3 games (11 a map). The planner's road sites **help** if the margin
+  (the trial less the defaults) is below minus two standard errors;
+  **hurt** if above plus two; otherwise no measurable effect, and
+  `place_scored` stays on as a feature that does no harm. Also read: in
+  how many seeds the games differ at all (D4b's census: 2 of 55).
+- **2 Dec 2026, the castle census (r0363, boburner, 1800 s; the line was
+  57829c9, carrying auto's promotion r0362, so both sides carried
+  70561c4's values for its four weights, `dodge_clear`, `focus_cap`,
+  `site_poor` and `w_pos_expand`: the games are 70561c4's).** Margin
+  +0.00 ± 0.00 over 55 seeds: **no measurable effect**, by the rule.
+  Exercised in 1 of 55 seeds (constanine 15df386495, where the old siting
+  on team 0 won 89 s later; constanine +0.02 ± 0.02, the other maps
+  0.00). The trial team held a castle in 134 of 165 games, so castles are
+  built and held, but where their road pillboxes stand almost never
+  changes a game within 1800 s. `place_scored` stays on as a feature that
+  does no harm. Correction to r0361: three seeds differ there, not two
+  (island 8d9a568c0 differs in one stat, no score).
+- **2 Dec 2026, D1 built: metal, the forge, the pillbox's mods (game
+  10).** Paul: "do both, census on the fleet and start D1". As 4.2 and
+  4.3, with these changes to the plan, each for its cause:
+  - **Metal is the seat's, like supply** (`Player::metal`; a side spends
+    from its seats, the spender's first: `metal_of_side`, `spend_metal`),
+    not `World::metal[side]`: it is how supply already works.
+  - **The forge pays its metal straight into its owner's store**, with no
+    worker to carry it. Carriers are D5's.
+  - **Install is at once, by the buying tank's squad, within
+    `MOD_REACH`** (as a depot's stores are bought beside the depot). A
+    quad's remote delivery is D5's; `PillboyTask::Install` is not built.
+  - **Upkeep works the gun's mods only** (calibre, autoloader, flak). They
+    work while the pillbox holds a shell, and each shot that uses them
+    burns one a level. Plating and magazine are passive. A pillbox's shot
+    was free before game 10 and a bare one's still is, so no game a bot
+    plays changes. A hit empties a pillbox (game 5), so a modded gun under
+    fire falls back to its bare numbers until its depot's worker brings
+    more. Watch this in D9: it may make calibre weak under fire.
+  - **Radar waits for D3**, where the base's alarm gives it something to do.
+  - **Lifting dismantles; towing keeps; capture keeps.** A lifted pillbox
+    is set down bare; a towed one is the same entity; a captured one keeps
+    its mods for its new owner (a forward upgrade is a risk).
+  - **The person's key: F7** (`buy-mod`) buys the next mod for the side's
+    pillbox beside the tank: calibre, plating, autoloader, magazine, flak,
+    the first not at its top that the side can pay for. The works tab and
+    the click on a pillbox wait for the HUD pass.
+  - **No scenario switch.** Neither a forge nor a mod comes into a game
+    unless someone builds or buys one, and no bot does until D3, so the
+    old files play as they did without one.
+  The rule before the run: the sim's tests for the forge and each mod
+  pass; the workspace's tests pass; and since game 10 changes nothing a
+  bot does, the families on the D1 commit hold. The census's bar
+  ("within 2 SE") is met by construction while no bot buys; the census
+  that measures mods is D3's.
+

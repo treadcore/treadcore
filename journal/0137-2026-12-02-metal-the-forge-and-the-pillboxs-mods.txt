@@ -1,0 +1,42 @@
+Newsgroups: treadcore.dev
+From: Paul Richeson <paul@treadcore.org>
+Date: Wed, 02 Dec 2026 22:30:00 +0000
+Subject: [JOURNAL 0137] Metal, the forge and the pillbox's mods
+Message-ID: <0137.20261202@treadcore.org>
+In-Reply-To: <0136.20261202@treadcore.org>
+Organization: treadcore.org
+Keywords: metal, forge, mods, upkeep, game 10, D1, castle census
+X-Session: athabasca with a Claude Code session on the Mac driving orrery
+X-Commits: {COMMIT}
+
+## Abstract
+
+Two things at once, as Paul asked. On the fleet, the castle census for
+D4b: no measurable effect, the road pillboxes' siting changed one game
+in 55. Here, D1: a forge turns ore into metal, and a pillbox of your
+side takes five mods bought with supply and metal (F7). The gun's mods
+burn a shell a shot and go dark when the pillbox runs dry, so a modded
+fortress needs a supply line. Game 10.
+
+## What happened
+
+The Mac session queued the census as r0363. Auto mode had just put a
+promotion (r0362) on the line, so it carried 70561c4's values for the
+four moved weights on both sides rather than change the queue's config.
+95 s on boburner: +0.00 ± 0.00.
+
+D1 followed the plan with six changes, each in the deployables report:
+metal is the seat's like supply; the forge pays straight into the store;
+install is at once by the buying tank's squad; upkeep is the gun's mods
+only, and only while fed; radar waits for D3; lifting dismantles.
+
+## The thing learned
+
+A pillbox's shot was free before. Making upkeep "a shell a shot a level"
+on a free shot would have changed every bot game; gating only the mods
+on shells left a bare pillbox exactly as it was, so the rule phase
+changes no game a bot plays until a bot buys.
+
+## Next
+
+The families on the D1 commit, then D2.

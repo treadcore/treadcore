@@ -390,16 +390,20 @@ pub enum StructureKind {
     /// Game 6: a harvest near it yields six, and the tree grows back in
     /// a minute. Stands beside the wood, on open ground.
     Harvester,
+    /// Game 10: turns the ore brought to it into metal, `FORGE_ORE` for one every
+    /// `FORGE_MAKES_EVERY`. Stands beside its deposit, as the smelter does.
+    Forge,
 }
 
 impl StructureKind {
-    pub const ALL: [StructureKind; 7] = [StructureKind::Power, StructureKind::Refinery, StructureKind::DataCentre, StructureKind::Workshop, StructureKind::Jammer, StructureKind::Smelter, StructureKind::Harvester];
+    pub const ALL: [StructureKind; 8] = [StructureKind::Power, StructureKind::Refinery, StructureKind::DataCentre, StructureKind::Workshop, StructureKind::Jammer, StructureKind::Smelter, StructureKind::Harvester, StructureKind::Forge];
     pub fn cost(self) -> u8 {
         match self {
             StructureKind::Power | StructureKind::Refinery | StructureKind::Smelter => 4,
             StructureKind::DataCentre => 6,
             StructureKind::Workshop | StructureKind::Harvester => 3,
             StructureKind::Jammer => 5,
+            StructureKind::Forge => FORGE_COST,
         }
     }
     /// Its word in a map file and on the newswire.
@@ -412,6 +416,7 @@ impl StructureKind {
             StructureKind::Jammer => "jammer",
             StructureKind::Smelter => "smelter",
             StructureKind::Harvester => "harvester",
+            StructureKind::Forge => "forge",
         }
     }
     pub fn from_word(w: &str) -> Option<StructureKind> {
@@ -420,12 +425,12 @@ impl StructureKind {
     /// The power plant runs itself, and so do the works at a resource
     /// (their own crew, not the grid); everything else wants a plant in reach.
     pub fn needs_power(self) -> bool {
-        !matches!(self, StructureKind::Power | StructureKind::Smelter | StructureKind::Harvester)
+        !matches!(self, StructureKind::Power | StructureKind::Smelter | StructureKind::Harvester | StructureKind::Forge)
     }
     /// Sited by its resource (a deposit, the wood) on open ground rather
     /// than on a pad (game 6).
     pub fn at_resource(self) -> bool {
-        matches!(self, StructureKind::Smelter | StructureKind::Harvester)
+        matches!(self, StructureKind::Smelter | StructureKind::Harvester | StructureKind::Forge)
     }
 }
 
@@ -505,18 +510,116 @@ pub struct Carry {
 pub enum Upgrade {
     /// The depot holds `STORES_STOCK_MAX` of each kind and makes twice a second.
     DepotStores,
+    /// Game 10: the next level of a mod, at a pillbox of the side (`at` is the pillbox).
+    Pillbox(Mod),
 }
 
 impl Upgrade {
+    /// Its price in supply. A pillbox's mod is priced by the level it buys: `Mod::price`.
     pub fn cost(self) -> u32 {
         match self {
             Upgrade::DepotStores => STORES_COST,
+            Upgrade::Pillbox(m) => m.price(1).0,
         }
     }
     pub fn word(self) -> &'static str {
         match self {
             Upgrade::DepotStores => "depot stores",
+            Upgrade::Pillbox(m) => m.word(),
         }
+    }
+}
+
+/// A pillbox's mod (game 10; LAB-REPORT-DEPLOYABLES 4.3). Radar waits for the base's alarm (D3).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum Mod {
+    /// Range, `MOD_CALIBRE_RANGE` a level. Upkeep.
+    Calibre,
+    /// Health, `MOD_PLATING_HEALTH` a level. Passive.
+    Plating,
+    /// Reload times `MOD_AUTOLOADER_RELOAD`. Upkeep.
+    Autoloader,
+    /// The anti-drone reach times `MOD_FLAK_REACH`. Upkeep.
+    Flak,
+    /// Holds `MOD_MAGAZINE_SHELLS` times the shells. Passive.
+    Magazine,
+}
+
+impl Mod {
+    pub const ALL: [Mod; 5] = [Mod::Calibre, Mod::Plating, Mod::Autoloader, Mod::Flak, Mod::Magazine];
+    /// The most levels it takes.
+    pub fn max(self) -> u8 {
+        match self {
+            Mod::Calibre | Mod::Plating => 2,
+            Mod::Autoloader | Mod::Flak | Mod::Magazine => 1,
+        }
+    }
+    /// What level `level` (1 or 2) costs: (supply, metal). The second level twice the first.
+    pub fn price(self, level: u8) -> (u32, u32) {
+        let (s, m) = match self {
+            Mod::Calibre => (60, 2),
+            Mod::Plating => (60, 3),
+            Mod::Autoloader => (80, 3),
+            Mod::Flak => (80, 2),
+            Mod::Magazine => (40, 2),
+        };
+        let k = level.max(1) as u32;
+        (s * k, m * k)
+    }
+    /// Works the gun, so it costs upkeep (`MOD_UPKEEP_PER_LEVEL`) and goes dark with no shells.
+    pub fn upkeep(self) -> bool {
+        matches!(self, Mod::Calibre | Mod::Autoloader | Mod::Flak)
+    }
+    pub fn word(self) -> &'static str {
+        match self {
+            Mod::Calibre => "calibre",
+            Mod::Plating => "plating",
+            Mod::Autoloader => "autoloader",
+            Mod::Flak => "flak",
+            Mod::Magazine => "magazine",
+        }
+    }
+    pub fn from_word(w: &str) -> Option<Mod> {
+        Mod::ALL.iter().copied().find(|m| m.word() == w.to_ascii_lowercase())
+    }
+}
+
+/// The levels a pillbox carries, one for each `Mod` (game 10). All nought is today's pillbox.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub struct PillboxMods {
+    pub calibre: u8,
+    pub plating: u8,
+    pub autoloader: u8,
+    pub flak: u8,
+    pub magazine: u8,
+}
+
+impl PillboxMods {
+    pub fn level(&self, m: Mod) -> u8 {
+        match m {
+            Mod::Calibre => self.calibre,
+            Mod::Plating => self.plating,
+            Mod::Autoloader => self.autoloader,
+            Mod::Flak => self.flak,
+            Mod::Magazine => self.magazine,
+        }
+    }
+    fn level_mut(&mut self, m: Mod) -> &mut u8 {
+        match m {
+            Mod::Calibre => &mut self.calibre,
+            Mod::Plating => &mut self.plating,
+            Mod::Autoloader => &mut self.autoloader,
+            Mod::Flak => &mut self.flak,
+            Mod::Magazine => &mut self.magazine,
+        }
+    }
+    /// Every level it carries.
+    pub fn levels(&self) -> u8 {
+        Mod::ALL.iter().map(|m| self.level(*m)).sum()
+    }
+    /// The shells a shot that uses the gun's mods burns.
+    pub fn upkeep(&self) -> u16 {
+        Mod::ALL.iter().filter(|m| m.upkeep()).map(|m| self.level(*m) as u16).sum::<u16>() * MOD_UPKEEP_PER_LEVEL
     }
 }
 
@@ -649,13 +752,43 @@ pub struct Pillbox {
     /// Capture progress and whose squad is making it.
     pub capture: u16,
     pub capturer: Option<PlayerId>,
-    /// Shells it holds for its owner's tank; regrow slowly.
+    /// Shells it holds for its owner's tank; regrow slowly. Since game 10 they also feed its mods.
     pub shells: u16,
+    /// Game 10: the mods bought for it.
+    #[serde(default)]
+    pub mods: PillboxMods,
 }
 
 impl Pillbox {
     pub fn alive(&self) -> bool {
         self.health > 0.0
+    }
+    /// The gun's mods work: it holds a shell to feed them (game 10, upkeep).
+    pub fn fed(&self) -> bool {
+        self.shells > 0
+    }
+    fn gun_level(&self, m: Mod) -> f32 {
+        if self.fed() { self.mods.level(m) as f32 } else { 0.0 }
+    }
+    /// How far it reaches a tank: `PILLBOX_RANGE`, more with calibre while fed.
+    pub fn range(&self) -> f32 {
+        PILLBOX_RANGE + MOD_CALIBRE_RANGE * self.gun_level(Mod::Calibre)
+    }
+    /// How far it reaches a drone: `PILLBOX_AIR_RANGE`, more with flak while fed.
+    pub fn air_range(&self) -> f32 {
+        if self.gun_level(Mod::Flak) > 0.0 { PILLBOX_AIR_RANGE * MOD_FLAK_REACH } else { PILLBOX_AIR_RANGE }
+    }
+    /// Its reload times this: the autoloader's while fed.
+    pub fn reload_scale(&self) -> f32 {
+        if self.gun_level(Mod::Autoloader) > 0.0 { MOD_AUTOLOADER_RELOAD } else { 1.0 }
+    }
+    /// Its full health: `PILLBOX_HEALTH`, more with plating.
+    pub fn max_health(&self) -> f32 {
+        PILLBOX_HEALTH + MOD_PLATING_HEALTH * self.mods.plating as f32
+    }
+    /// The shells it holds at most: `PILLBOX_SHELLS`, more with a magazine.
+    pub fn shell_cap(&self) -> u16 {
+        PILLBOX_SHELLS * if self.mods.magazine > 0 { MOD_MAGAZINE_SHELLS } else { 1 }
     }
     /// Whose shots these are, for damage credit and intercept events.
     pub fn shooter(&self) -> PlayerId {
@@ -818,6 +951,10 @@ pub struct Player {
     /// upgrades, moved by trade. The seat's own; an alliance pools nothing.
     #[serde(default)]
     pub supply: u32,
+    /// Metal (game 10): made from ore by a forge, spent with supply on a pillbox's mods. The seat's
+    /// own; a side spends from its seats as it does supply.
+    #[serde(default)]
+    pub metal: u32,
     /// The tick of this player's last ping.
     #[serde(default)]
     pub last_ping: Option<Tick>,
@@ -1084,6 +1221,8 @@ pub enum Event {
     OreUnloaded { tank: EntityId, owner: PlayerId, structure: EntityId, ore: u8 },
     /// Game 6: a smelter made a shell (game 7: into its own store, for a worker to carry).
     Smelted { structure: EntityId, owner: PlayerId, depot: EntityId },
+    /// Game 10: a forge made a metal, into its owner's store.
+    Forged { structure: EntityId, owner: PlayerId },
     /// Game 7: the squad pumped a well; a tank unloaded its oil into a refinery of its side.
     Pumped { owner: PlayerId, at: V2, oil: u8, left: u16 },
     OilUnloaded { tank: EntityId, owner: PlayerId, structure: EntityId, oil: u8 },
@@ -1447,7 +1586,7 @@ impl World {
             let id = w.alloc();
             // An owner the scenario does not seat is neutral.
             let owner = p.owner.filter(|o| (*o as usize) < scenario.players.len().min(MAX_PLAYERS).min(w.map.starts.len()));
-            w.pillboxes.push(Pillbox { id, pos: p.pos, owner, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS });
+            w.pillboxes.push(Pillbox { id, pos: p.pos, owner, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
         }
         for st in w.map.structures.clone() {
             let id = w.alloc();
@@ -1499,6 +1638,7 @@ impl World {
                 respawned: 0,
                 last_ping: None,
                 supply: 0,
+                metal: 0,
             });
 
         }
@@ -1562,6 +1702,25 @@ impl World {
             }
         }
     }
+    /// Game 10: a side's metal, every seat's (as `supply_of_side`).
+    pub fn metal_of_side(&self, p: PlayerId) -> u32 {
+        self.players.iter().filter(|x| self.allied(x.id, p)).map(|x| x.metal).sum()
+    }
+    /// Spend metal from the side, the spender's own first (as `spend_supply`).
+    fn spend_metal(&mut self, p: PlayerId, mut n: u32) {
+        let mut order: Vec<PlayerId> = self.players.iter().filter(|x| self.allied(x.id, p)).map(|x| x.id).collect();
+        order.sort_by_key(|id| (*id != p, *id));
+        for id in order {
+            if n == 0 {
+                break;
+            }
+            if let Some(pl) = self.players.iter_mut().find(|x| x.id == id) {
+                let take = pl.metal.min(n);
+                pl.metal -= take;
+                n -= take;
+            }
+        }
+    }
     fn pay_supply(&mut self, p: PlayerId, n: u32) {
         if let Some(pl) = self.players.iter_mut().find(|x| x.id == p) {
             pl.supply += n;
@@ -1580,6 +1739,7 @@ impl World {
         }
         match kind {
             StructureKind::Smelter if !self.deposits.iter().any(|d| d.pos.dist(at) <= SMELTER_SITE) => Some("a smelter stands beside its ore"),
+            StructureKind::Forge if !self.deposits.iter().any(|d| d.pos.dist(at) <= SMELTER_SITE) => Some("a forge stands beside its ore"),
             StructureKind::Harvester if self.map.forest_near(at, HARVESTER_SITE, 1).is_empty() => Some("a harvester stands beside the wood"),
             _ => None,
         }
@@ -2249,7 +2409,7 @@ impl World {
                     // BLD-05, BLD-06).
                     PillboyTask::Repair { target } => match self.pillbox(*target) {
                         None => return self.reject(o, "no such pillbox"),
-                        Some(p) if p.health >= PILLBOX_HEALTH => return self.reject(o, "pillbox needs no repair"),
+                        Some(p) if p.health >= p.max_health() => return self.reject(o, "pillbox needs no repair"),
                         Some(_) if material < PILLBOX_REPAIR_COST => return self.reject(o, "no material"),
                         Some(_) => {}
                     },
@@ -2605,6 +2765,9 @@ impl World {
     fn buy(&mut self, o: &Order, tid: EntityId, upgrade: Upgrade, at: EntityId) {
         let Some(t) = self.tank(tid).filter(|t| t.alive) else { return self.reject(o, "tank destroyed") };
         let pos = t.pos;
+        if let Upgrade::Pillbox(m) = upgrade {
+            return self.buy_mod(o, pos, m, at);
+        }
         let Some(d) = self.depots.iter().find(|d| d.id == at) else { return self.reject(o, "no such depot") };
         if !self.allied_opt(d.owner, o.player) {
             return self.reject(o, "that depot is not your side's");
@@ -2623,6 +2786,41 @@ impl World {
             d.stores = true;
         }
         self.events.push(Event::Bought { player: o.player, upgrade, at });
+    }
+
+    /// Game 10: the next level of a mod for a pillbox of the buyer's side, the buyer within
+    /// `MOD_REACH` of it, paid in supply and metal from the side; the tank's squad installs it at once.
+    fn buy_mod(&mut self, o: &Order, pos: V2, m: Mod, at: EntityId) {
+        let Some(p) = self.pillbox(at) else { return self.reject(o, "no such pillbox") };
+        if !self.allied_opt(p.owner, o.player) {
+            return self.reject(o, "that pillbox is not your side's");
+        }
+        if !p.alive() {
+            return self.reject(o, "that pillbox is down");
+        }
+        if p.pos.dist(pos) > MOD_REACH {
+            return self.reject(o, "too far from the pillbox");
+        }
+        let level = p.mods.level(m);
+        if level >= m.max() {
+            return self.reject(o, "already at the top level");
+        }
+        let (supply, metal) = m.price(level + 1);
+        if self.supply_of_side(o.player) < supply {
+            return self.reject(o, "supply short");
+        }
+        if self.metal_of_side(o.player) < metal {
+            return self.reject(o, "metal short");
+        }
+        self.spend_supply(o.player, supply);
+        self.spend_metal(o.player, metal);
+        if let Some(p) = self.pillbox_mut(at) {
+            *p.mods.level_mut(m) += 1;
+            if m == Mod::Plating {
+                p.health = (p.health + MOD_PLATING_HEALTH).min(p.max_health());
+            }
+        }
+        self.events.push(Event::Bought { player: o.player, upgrade: Upgrade::Pillbox(m), at });
     }
 
     fn apply_alliance(&mut self, o: &Order, cmd: AllianceCmd) {
@@ -2907,7 +3105,7 @@ impl World {
                 }
                 PillboyTask::Repair { target } => {
                     let p = pillboxes.iter().find(|p| p.id == *target).unwrap();
-                    if p.health >= PILLBOX_HEALTH {
+                    if p.health >= p.max_health() {
                         done.push((t.id, t.owner, Done::Abandon("pillbox needs no repair")));
                     } else if s.material < PILLBOX_REPAIR_COST {
                         done.push((t.id, t.owner, Done::Abandon("no material")));
@@ -3114,7 +3312,7 @@ impl World {
                 }
                 Done::Repaired(pid) => {
                     if let Some(p) = self.pillbox_mut(pid) {
-                        p.health = PILLBOX_HEALTH;
+                        p.health = p.max_health();
                     }
                     if let Some(t) = self.tank_mut(tid) {
                         t.pillboys.material -= PILLBOX_REPAIR_COST;
@@ -3133,7 +3331,7 @@ impl World {
                     match what {
                         BuildKind::Pillbox => {
                             let id = self.alloc();
-                            self.pillboxes.push(Pillbox { id, pos: at, owner: Some(owner), health: carried.unwrap_or(PILLBOX_HEALTH), reload: PILLBOX_RELOAD_TICKS, capture: 0, capturer: None, shells: PILLBOX_SHELLS });
+                            self.pillboxes.push(Pillbox { id, pos: at, owner: Some(owner), health: carried.unwrap_or(PILLBOX_HEALTH), reload: PILLBOX_RELOAD_TICKS, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
                             self.events.push(Event::PillboxBuilt { pillbox: id, by: owner, at });
                         }
                         BuildKind::Wall => self.set_terrain(at, Terrain::Wall),
@@ -3270,7 +3468,7 @@ impl World {
             self.tank_mut(tid).unwrap().pillboys.carrying = None;
             let at = Map::tile_centre(at);
             let id = self.alloc();
-            self.pillboxes.push(Pillbox { id, pos: at, owner: Some(owner), health: 0.0, reload: PILLBOX_RELOAD_TICKS, capture: 0, capturer: None, shells: PILLBOX_SHELLS });
+            self.pillboxes.push(Pillbox { id, pos: at, owner: Some(owner), health: 0.0, reload: PILLBOX_RELOAD_TICKS, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
             self.events.push(Event::PillboxDropped { pillbox: id, owner, at });
         }
     }
@@ -3327,7 +3525,7 @@ impl World {
     fn step_pillboxes(&mut self) {
         // Shells regrow; the owner's tank draws on them like a depot.
         if self.tick % PILLBOX_SHELL_REGEN_TICKS == 0 {
-            for p in self.pillboxes.iter_mut().filter(|p| p.alive() && p.shells < PILLBOX_SHELLS) {
+            for p in self.pillboxes.iter_mut().filter(|p| p.alive() && p.shells < p.shell_cap()) {
                 p.shells += 1;
             }
         }
@@ -3337,9 +3535,9 @@ impl World {
         // makes its own alone.
         if self.tick % WORKER_EVERY == 0 {
             let mut sends: Vec<(EntityId, V2, PlayerId, EntityId, V2, u16)> = Vec::new();
-            for p in self.pillboxes.iter().filter(|p| p.alive() && p.owner.is_some() && p.shells < PILLBOX_SHELLS) {
+            for p in self.pillboxes.iter().filter(|p| p.alive() && p.owner.is_some() && p.shells < p.shell_cap()) {
                 let coming: u16 = self.carries.iter().filter(|c| c.to == p.id).map(|c| c.amount).sum();
-                let need = (PILLBOX_SHELLS - p.shells).saturating_sub(coming);
+                let need = (p.shell_cap() - p.shells).saturating_sub(coming);
                 if need == 0 {
                     continue;
                 }
@@ -3396,7 +3594,7 @@ impl World {
         // Each gun's reload, read once: slower the more share its castle.
         let reloads: Vec<u16> = self.pillboxes.iter().map(|p| {
             let near = self.pillboxes.iter().filter(|o| o.alive() && o.owner.is_some() && p.owner.is_some() && o.pos.dist(p.pos) <= TURRET_CROWD_R && p.owner.is_some_and(|po| allied_with(o.owner, po))).count();
-            (PILLBOX_RELOAD_TICKS as f32 * (1.0 + TURRET_CROWD_SLOW * near.saturating_sub(TURRETS_FREE) as f32)) as u16
+            (PILLBOX_RELOAD_TICKS as f32 * (1.0 + TURRET_CROWD_SLOW * near.saturating_sub(TURRETS_FREE) as f32) * p.reload_scale()) as u16
         }).collect();
         for (pi, p) in self.pillboxes.iter_mut().enumerate() {
             if chained.contains(&p.id) {
@@ -3413,16 +3611,20 @@ impl World {
             // (PIL-07).
             let tank = tanks
                 .iter()
-                .filter(|(_, o, pos, hidden)| !allied_with(p.owner, *o) && pos.dist(p.pos) <= PILLBOX_RANGE && self.map.line_clear(p.pos, *pos) && (!hidden || pos.dist(p.pos) <= CONCEAL_RANGE))
+                .filter(|(_, o, pos, hidden)| !allied_with(p.owner, *o) && pos.dist(p.pos) <= p.range() && self.map.line_clear(p.pos, *pos) && (!hidden || pos.dist(p.pos) <= CONCEAL_RANGE))
                 .min_by(|a, b| a.2.dist(p.pos).total_cmp(&b.2.dist(p.pos)).then(a.0.cmp(&b.0)));
             if let Some((tid, _, _, _)) = tank {
                 shots.push((p.id, shooter, *tid, PILLBOX_DAMAGE));
                 p.reload = reloads[pi];
+                // Game 10: the shot burns the upkeep of the gun's mods while they work.
+                if p.fed() {
+                    p.shells -= p.mods.upkeep().min(p.shells);
+                }
                 continue;
             }
             let drone = drones
                 .iter()
-                .filter(|(_, o, pos)| !allied_with(p.owner, *o) && pos.dist(p.pos) <= PILLBOX_AIR_RANGE)
+                .filter(|(_, o, pos)| !allied_with(p.owner, *o) && pos.dist(p.pos) <= p.air_range())
                 .min_by(|a, b| a.2.dist(p.pos).total_cmp(&b.2.dist(p.pos)).then(a.0.cmp(&b.0)));
             if let Some((did, _, _)) = drone {
                 // The owner tank's radar, if it is within link range.
@@ -3433,6 +3635,9 @@ impl World {
                     .unwrap_or(0.0);
                 air.push((p.id, shooter, *did, link));
                 p.reload = reloads[pi];
+                if p.fed() {
+                    p.shells -= p.mods.upkeep().min(p.shells);
+                }
             }
         }
         for (pid, shooter, tid, dmg) in shots {
@@ -4117,10 +4322,10 @@ impl World {
         }
         // A workshop mends what stands near it.
         let mend = WORKSHOP_MEND_PER_SECOND * DT;
-        for p in self.pillboxes.iter_mut().filter(|p| p.alive() && p.health < PILLBOX_HEALTH) {
+        for p in self.pillboxes.iter_mut().filter(|p| p.alive() && p.health < p.max_health()) {
             if let Some(o) = p.owner {
                 if serves(StructureKind::Workshop, o, p.pos, WORKSHOP_MEND_RANGE) {
-                    p.health = (p.health + mend).min(PILLBOX_HEALTH);
+                    p.health = (p.health + mend).min(p.max_health());
                 }
             }
         }
@@ -4136,7 +4341,7 @@ impl World {
         if ore_game {
             let mut unloads: Vec<(EntityId, PlayerId, EntityId, u8)> = Vec::new();
             for t in self.tanks.iter().filter(|t| t.alive && t.pillboys.ore > 0) {
-                if let Some(x) = self.structures.iter().filter(|x| x.kind == StructureKind::Smelter && x.working() && same_side(x.owner, Some(t.owner)) && x.pos.dist(t.pos) <= SMELTER_RANGE).min_by(|a, b| a.pos.dist(t.pos).total_cmp(&b.pos.dist(t.pos))) {
+                if let Some(x) = self.structures.iter().filter(|x| matches!(x.kind, StructureKind::Smelter | StructureKind::Forge) && x.working() && same_side(x.owner, Some(t.owner)) && x.pos.dist(t.pos) <= SMELTER_RANGE).min_by(|a, b| a.pos.dist(t.pos).total_cmp(&b.pos.dist(t.pos))) {
                     unloads.push((t.id, t.owner, x.id, t.pillboys.ore));
                 }
             }
@@ -4163,6 +4368,23 @@ impl World {
                         x.shells += 1;
                     }
                     self.events.push(Event::Smelted { structure: sid, owner, depot: sid });
+                }
+            }
+            // Game 10: a forge's ore into its owner's metal, `FORGE_ORE` for one.
+            if tick % FORGE_MAKES_EVERY == 0 {
+                let mut makes: Vec<(EntityId, PlayerId)> = Vec::new();
+                for x in self.structures.iter().filter(|x| x.kind == StructureKind::Forge && x.working() && x.ore >= FORGE_ORE) {
+                    let Some(owner) = x.owner else { continue };
+                    makes.push((x.id, owner));
+                }
+                for (sid, owner) in makes {
+                    if let Some(x) = self.structure_mut(sid) {
+                        x.ore -= FORGE_ORE;
+                    }
+                    if let Some(pl) = self.players.iter_mut().find(|p| p.id == owner) {
+                        pl.metal += 1;
+                    }
+                    self.events.push(Event::Forged { structure: sid, owner });
                 }
             }
             // Game 7: every `WORKER_EVERY`, a worker leaves each smelter with shells for the nearest
@@ -4265,7 +4487,7 @@ impl World {
                     if let Some(d) = self.depots.iter_mut().find(|d| d.id == c.to) {
                         d.stock.kinds[STOCK_SHELL] = (d.stock.kinds[STOCK_SHELL] as u16 + c.amount).min(d.cap() as u16) as u8;
                     } else if let Some(p) = self.pillboxes.iter_mut().find(|p| p.id == c.to) {
-                        p.shells = (p.shells + c.amount).min(PILLBOX_SHELLS);
+                        p.shells = (p.shells + c.amount).min(p.shell_cap());
                     }
                 }
                 CarryKind::Supply => self.trade_arrives(&c),
@@ -4721,6 +4943,7 @@ impl World {
             wells: self.wells.clone(),
             carries: self.carries.iter().filter(|c| self.allied(c.owner, p) || self.seen_by(&eyes, c.pos)).cloned().collect(),
             supply: self.supply_of_side(p),
+            metal: self.metal_of_side(p),
             forest,
             pads,
             boats,
@@ -5054,6 +5277,9 @@ pub struct Observation {
     pub carries: Vec<Carry>,
     #[serde(default)]
     pub supply: u32,
+    /// Game 10: the side's metal.
+    #[serde(default)]
+    pub metal: u32,
     /// The nearest pad tiles to the tank with nothing built on them:
     /// where a Brain with no map can build a structure.
     #[serde(default)]
@@ -5848,7 +6074,7 @@ mod tests {
         w.map.set(at + V2::new(1.0, 0.0), Terrain::Grass);
         for n in 0..4 {
             let id = 90_000 + n;
-            w.pillboxes.push(Pillbox { id, pos: at + V2::new(0.0, n as f32 * 2.0), owner: Some(me), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0 });
+            w.pillboxes.push(Pillbox { id, pos: at + V2::new(0.0, n as f32 * 2.0), owner: Some(me), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default() });
         }
         let _ = foe;
         w.step(&[]);
@@ -5943,7 +6169,7 @@ mod tests {
         let home = w.tanks[0].pos;
         let at = (0..32).map(|i| Map::tile_centre(home + V2::from_heading(i as f32 * 0.8).scale(3.0))).find(|p| w.map.at(*p).passable() && w.map.at(*p) != Terrain::Forest && !w.depots.iter().any(|d| d.pos.dist(*p) <= DEPOT_RADIUS)).unwrap();
         let id = w.alloc();
-        w.pillboxes.push(Pillbox { id, pos: at, owner: None, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS });
+        w.pillboxes.push(Pillbox { id, pos: at, owner: None, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
         let mate = w.tanks[1].id;
         w.tank_mut(mate).unwrap().pos = home + (home - at).norm().scale(1.0);
         w.step(&[Order { player: 0, cmd: Command::Deploy { task: PillboyTask::Capture { pillbox: id } } }]);
@@ -5974,10 +6200,10 @@ mod tests {
         let spot = |w: &World, from: V2| (0..32).map(|i| { let a = i as f32 * 0.6; Map::tile_centre(from + V2::new(a.cos(), a.sin()).scale(3.0 + (i / 8) as f32)) }).find(|p| free(w, *p)).expect("no free tile");
         let at = spot(&w, home);
         let mine = w.alloc();
-        w.pillboxes.push(Pillbox { id: mine, pos: at, owner: Some(0), health: 40.0, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS });
+        w.pillboxes.push(Pillbox { id: mine, pos: at, owner: Some(0), health: 40.0, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
         let far = spot(&w, home + V2::new(0.0, 12.0));
         let theirs = w.alloc();
-        w.pillboxes.push(Pillbox { id: theirs, pos: far, owner: Some(1), health: 0.0, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS });
+        w.pillboxes.push(Pillbox { id: theirs, pos: far, owner: Some(1), health: 0.0, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
         w.step(&[Order { player: 0, cmd: Command::Deploy { task: PillboyTask::Lift { pillbox: theirs } } }]);
         assert!(w.events.iter().any(|e| matches!(e, Event::Rejected { .. })), "lifted theirs: {:?}", w.events);
         w.step(&[Order { player: 0, cmd: Command::Deploy { task: PillboyTask::Lift { pillbox: mine } } }]);
@@ -6567,7 +6793,7 @@ mod tests {
         }
         let at = Map::tile_centre(at);
         let id = w.alloc();
-        w.pillboxes.push(Pillbox { id, pos: at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0 });
+        w.pillboxes.push(Pillbox { id, pos: at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default() });
         for (i, off) in [(0usize, -1.0f32), (2, 1.0)] {
             let t = w.tanks.iter_mut().find(|t| t.owner == i as PlayerId).unwrap();
             t.pos = at + V2::new(-1.0, off * 0.8);
@@ -7049,7 +7275,7 @@ mod tests {
             w.map.set(c + V2::new(0.0, dy as f32 + 2.0), Terrain::Grass);
         }
         let pid = w.alloc();
-        w.pillboxes.push(Pillbox { id: pid, pos: c + V2::new(0.0, 6.0), owner: None, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0 });
+        w.pillboxes.push(Pillbox { id: pid, pos: c + V2::new(0.0, 6.0), owner: None, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default() });
         assert!(!w.spotted_by(0, c), "spotted through the trees");
         assert!(!w.observe(0).tanks.iter().any(|t| t.owner == 1), "seen through the trees");
         w.step(&[]);
@@ -7137,8 +7363,8 @@ mod tests {
     fn a_hit_pillbox_loses_its_stock_and_its_depot_sends_more() {
         let mut w = World::new(Scenario::bots(2));
         let at = w.map.center();
-        w.pillboxes.push(Pillbox { id: 9001, pos: at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS });
-        w.pillboxes.push(Pillbox { id: 9002, pos: at + V2::new(40.0, 0.0), owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0 });
+        w.pillboxes.push(Pillbox { id: 9001, pos: at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
+        w.pillboxes.push(Pillbox { id: 9002, pos: at + V2::new(40.0, 0.0), owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default() });
         w.depots.push(Depot { id: 9003, pos: at + V2::new(4.0, 0.0), owner: Some(0), capture: 0, capturer: None, stores: false, stock: DepotStock { kinds: [10, 0, 0, 0, 0, 0], turn: 0 } });
         w.damage_pillbox(9001, 10.0, Some(1));
         assert_eq!(w.pillbox(9001).unwrap().shells, 0, "the stock went up with the hit");
@@ -7412,7 +7638,7 @@ mod tests {
         let depot = w.depots.iter().find(|d| d.owner == Some(0)).unwrap().clone();
         // A pillbox of ours nine tiles from the depot, empty, and the depot stocked: a worker leaves.
         let pb_at = open_near(&w, depot.pos + V2::new(9.0, 0.0));
-        w.pillboxes.push(Pillbox { id: 9401, pos: pb_at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0 });
+        w.pillboxes.push(Pillbox { id: 9401, pos: pb_at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default() });
         w.depots.iter_mut().find(|d| d.id == depot.id).unwrap().stock.kinds[STOCK_SHELL] = 10;
         w.tank_mut(me).unwrap().pos = home + V2::new(0.0, 30.0);
         let mut carry = None;
@@ -7490,5 +7716,161 @@ mod tests {
         let d = w.depots.iter().find(|d| d.id == depot.id).unwrap();
         let made: u16 = d.stock.kinds.iter().map(|k| *k as u16).sum::<u16>();
         assert!(made >= 18, "with stores the depot made {} things in ten seconds (trees were {})", made, trees0);
+    }
+
+    /// Game 10: ore unloaded beside a forge of the side becomes the owner's metal, `FORGE_ORE` for
+    /// one every `FORGE_MAKES_EVERY`; a forge stands only by its ore.
+    #[test]
+    fn a_forge_turns_ore_into_metal() {
+        let mut w = World::new(Scenario::bots(2));
+        let me = w.players[0].tank;
+        let home = w.tank(me).unwrap().pos;
+        let ore_at = open_near(&w, home + V2::new(3.0, 0.0));
+        w.deposits.push(Deposit { id: 9101, pos: ore_at, stock: 10 });
+        let far = open_near(&w, ore_at + V2::new(20.0, 20.0));
+        assert_eq!(w.works_site_refused(StructureKind::Forge, far), Some("a forge stands beside its ore"));
+        let forge_at = open_near(&w, ore_at + V2::new(2.0, 2.0));
+        w.structures.push(Structure { id: 9102, kind: StructureKind::Forge, pos: forge_at, owner: Some(0), health: STRUCTURE_HEALTH, capture: 0, capturer: None, powered: false, ore: 0, shells: 0, oil: 0 });
+        w.step(&[]);
+        assert!(w.structure(9102).unwrap().working(), "a forge runs on its own crew, no plant needed");
+        {
+            let t = w.tank_mut(me).unwrap();
+            t.pos = forge_at + V2::new(1.0, 0.0);
+            t.pillboys.ore = 5;
+        }
+        let mut forged = 0;
+        for _ in 0..(10 * TICK_HZ) {
+            w.step(&[]);
+            forged += w.events.iter().filter(|e| matches!(e, Event::Forged { structure: 9102, owner: 0 })).count();
+        }
+        assert_eq!(w.tank(me).unwrap().pillboys.ore, 0, "unloaded into the forge");
+        assert_eq!((forged, w.players[0].metal), (2, 2), "five ore make two metal; one waits");
+        assert_eq!(w.structure(9102).unwrap().ore, 1);
+        assert_eq!(w.observe(0).metal, 2, "the side sees its metal");
+    }
+
+    /// A pillbox of ours at open ground near home with the tank beside it, supply and metal to spend.
+    fn modded(w: &mut World) -> (EntityId, V2) {
+        w.pillboxes.clear();
+        let me = w.players[0].tank;
+        let home = w.tank(me).unwrap().pos;
+        let at = open_near(w, home + V2::new(4.0, 0.0));
+        w.pillboxes.push(Pillbox { id: 9601, pos: at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
+        w.tank_mut(me).unwrap().pos = at + V2::new(1.0, 0.0);
+        w.players[0].supply = 1000;
+        w.players[0].metal = 100;
+        (9601, at)
+    }
+
+    fn buy(w: &mut World, m: Mod, at: EntityId) -> Option<String> {
+        w.step(&[Order { player: 0, cmd: Command::Buy { upgrade: Upgrade::Pillbox(m), at } }]);
+        w.events.iter().find_map(|e| match e {
+            Event::Rejected { why, .. } => Some(why.clone()),
+            _ => None,
+        })
+    }
+
+    /// Game 10: each mod is bought at a pillbox of the side, level by level, for supply and metal,
+    /// and does what its sentence says.
+    #[test]
+    fn every_pillbox_mod_buys_and_works() {
+        let mut w = World::new(Scenario::bots(2));
+        let (pid, _) = modded(&mut w);
+        let bare = w.pillbox(pid).unwrap().clone();
+        assert_eq!((bare.range(), bare.air_range(), bare.reload_scale(), bare.max_health(), bare.shell_cap()), (PILLBOX_RANGE, PILLBOX_AIR_RANGE, 1.0, PILLBOX_HEALTH, PILLBOX_SHELLS), "a bare pillbox is today's");
+        for m in Mod::ALL {
+            for level in 1..=m.max() {
+                let (s0, m0) = (w.players[0].supply, w.players[0].metal);
+                assert_eq!(buy(&mut w, m, pid), None, "{} level {}", m.word(), level);
+                assert!(w.events.iter().any(|e| matches!(e, Event::Bought { upgrade: Upgrade::Pillbox(x), at, .. } if *x == m && *at == pid)));
+                let (ps, pm) = m.price(level);
+                assert_eq!((s0 - w.players[0].supply, m0 - w.players[0].metal), (ps, pm), "{} level {} price", m.word(), level);
+                assert_eq!(w.pillbox(pid).unwrap().mods.level(m), level);
+            }
+            assert_eq!(buy(&mut w, m, pid).as_deref(), Some("already at the top level"), "{}", m.word());
+        }
+        let p = w.pillbox(pid).unwrap().clone();
+        assert!(p.fed());
+        assert_eq!(p.range(), PILLBOX_RANGE + 2.0);
+        assert_eq!(p.air_range(), PILLBOX_AIR_RANGE * MOD_FLAK_REACH);
+        assert_eq!(p.reload_scale(), MOD_AUTOLOADER_RELOAD);
+        assert_eq!(p.max_health(), PILLBOX_HEALTH + 30.0);
+        assert_eq!(p.health, PILLBOX_HEALTH + 30.0, "plating comes installed at full");
+        assert_eq!(p.shell_cap(), PILLBOX_SHELLS * 2);
+        assert_eq!(p.mods.upkeep(), 4, "calibre 2, autoloader 1, flak 1");
+        // Starved, the gun's mods go dark; plating and magazine stay.
+        let mut dry = p.clone();
+        dry.shells = 0;
+        assert_eq!((dry.range(), dry.air_range(), dry.reload_scale(), dry.max_health(), dry.shell_cap()), (PILLBOX_RANGE, PILLBOX_AIR_RANGE, 1.0, PILLBOX_HEALTH + 30.0, PILLBOX_SHELLS * 2));
+    }
+
+    /// Game 10: what refuses a mod: distance, the price, a pillbox not the side's, a dead one.
+    #[test]
+    fn a_mod_is_refused_far_short_or_not_ours() {
+        let mut w = World::new(Scenario::bots(2));
+        let (pid, at) = modded(&mut w);
+        let me = w.players[0].tank;
+        w.players[0].metal = 1;
+        assert_eq!(buy(&mut w, Mod::Calibre, pid).as_deref(), Some("metal short"));
+        w.players[0].metal = 100;
+        w.players[0].supply = 10;
+        assert_eq!(buy(&mut w, Mod::Calibre, pid).as_deref(), Some("supply short"));
+        w.players[0].supply = 1000;
+        w.tank_mut(me).unwrap().pos = at + V2::new(MOD_REACH + 2.0, 0.0);
+        assert_eq!(buy(&mut w, Mod::Calibre, pid).as_deref(), Some("too far from the pillbox"));
+        w.tank_mut(me).unwrap().pos = at + V2::new(1.0, 0.0);
+        w.pillbox_mut(pid).unwrap().owner = Some(1);
+        assert_eq!(buy(&mut w, Mod::Calibre, pid).as_deref(), Some("that pillbox is not your side's"));
+        w.pillbox_mut(pid).unwrap().owner = Some(0);
+        w.pillbox_mut(pid).unwrap().health = 0.0;
+        assert_eq!(buy(&mut w, Mod::Calibre, pid).as_deref(), Some("that pillbox is down"));
+        assert_eq!((w.players[0].supply, w.players[0].metal), (1000, 100), "nothing refused was paid for");
+    }
+
+    /// Game 10, upkeep: a calibre pillbox reaches a tank at nine tiles and burns a shell a shot; with
+    /// no shells it does not reach. A bare pillbox's shot burns nothing, as before.
+    #[test]
+    fn calibre_reaches_further_while_fed_and_burns_its_upkeep() {
+        let mut w = World::new(Scenario::bots(2));
+        let (pid, at) = modded(&mut w);
+        let them = w.players[1].tank;
+        // Somewhere the line is clear for nine tiles.
+        let dirs = (0..16).map(|k| { let a = k as f32 * std::f32::consts::TAU / 16.0; V2::new(a.cos(), a.sin()) });
+        let dir = dirs.into_iter().find(|d| w.map.line_clear(at, at + d.scale(9.0))).expect("a clear line");
+        let shot_at = |w: &mut World, ticks: u32| -> bool {
+            for _ in 0..ticks {
+                w.tank_mut(them).unwrap().pos = at + dir.scale(9.0);
+                w.step(&[]);
+                if w.events.iter().any(|e| matches!(e, Event::PillboxFired { pillbox, .. } if *pillbox == pid)) {
+                    return true;
+                }
+            }
+            false
+        };
+        assert!(!shot_at(&mut w, 3 * TICK_HZ), "a bare pillbox does not reach nine tiles");
+        assert_eq!(buy(&mut w, Mod::Calibre, pid), None);
+        let before = w.pillbox(pid).unwrap().shells;
+        w.pillbox_mut(pid).unwrap().reload = 0;
+        assert!(shot_at(&mut w, 3 * TICK_HZ), "calibre 1 reaches nine tiles");
+        assert_eq!(w.pillbox(pid).unwrap().shells, before - MOD_UPKEEP_PER_LEVEL, "the shot burned its upkeep");
+        w.pillbox_mut(pid).unwrap().shells = 0;
+        w.pillbox_mut(pid).unwrap().reload = 0;
+        assert!(!shot_at(&mut w, TICK_HZ), "starved, it falls back to eight tiles");
+        // A bare pillbox at its own range spends nothing.
+        w.pillbox_mut(pid).unwrap().mods = PillboxMods::default();
+        w.pillbox_mut(pid).unwrap().shells = PILLBOX_SHELLS;
+        w.pillbox_mut(pid).unwrap().reload = 0;
+        w.tank_mut(them).unwrap().pos = at + dir.scale(6.0);
+        let mut fired = false;
+        for _ in 0..TICK_HZ {
+            w.tank_mut(them).unwrap().pos = at + dir.scale(6.0);
+            w.step(&[]);
+            fired |= w.events.iter().any(|e| matches!(e, Event::PillboxFired { pillbox, .. } if *pillbox == pid));
+            if fired {
+                break;
+            }
+        }
+        assert!(fired);
+        assert_eq!(w.pillbox(pid).unwrap().shells, PILLBOX_SHELLS, "a bare pillbox's shot is free");
     }
 }

@@ -877,7 +877,7 @@ fn describe(e: &Event, me: PlayerId, view: &View) -> Option<String> {
         Event::Landed { owner, .. } => format!("{} landed", who(owner)),
         Event::Mined { owner, ore, left, .. } => format!("{} mined {} ore; {} left in the deposit", who(owner), ore, left),
         Event::OreUnloaded { owner, ore, .. } => format!("{} unloaded {} ore at the smelter", who(owner), ore),
-        Event::Smelted { .. } => return None,
+        Event::Smelted { .. } | Event::Forged { .. } => return None,
         Event::Pumped { owner, oil, left, .. } => format!("{} pumped {} oil; {} left in the well", who(owner), oil, left),
         Event::OilUnloaded { owner, oil, .. } => format!("{} unloaded {} oil at the refinery", who(owner), oil),
         Event::WorkerLeft { .. } | Event::WorkerArrived { .. } => return None,

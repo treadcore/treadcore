@@ -58,6 +58,7 @@ pub fn name(k: StructureKind) -> &'static str {
         StructureKind::Jammer => "jammer",
         StructureKind::Smelter => "smelter",
         StructureKind::Harvester => "harvester",
+        StructureKind::Forge => "forge",
     }
 }
 

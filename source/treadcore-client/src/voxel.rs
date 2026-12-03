@@ -732,6 +732,25 @@ pub fn structure(kind: treadcore_sim::StructureKind, owner: Option<Color>, healt
             }
             m.cube(-1, -2, 3, lamp);
         }
+        K::Forge => {
+            // A low hall, an anvil block glowing at its door, two short stacks, and ingots stacked
+            // beside the ore heap (game 10).
+            m.slab(-5, -4, 0, 1, 1, STEEL.darker(0.3));
+            m.slab(-5, -4, 0, 1, 2, STEEL.darker(0.2));
+            for (cx, cy) in [(-4, 3), (-1, 3)] {
+                for z in 1..=5 {
+                    m.cube(cx, cy, z, CONCRETE.darker(0.15));
+                }
+            }
+            m.cube(1, -1, 1, if powered { GUN } else { lamp });
+            for (x, y, z) in [(3, -3, 1), (4, -3, 1), (3, -2, 1), (4, -2, 1), (3, -3, 2)] {
+                m.cube(x, y, z, ORE);
+            }
+            for (x, y, z) in [(3, 1, 1), (4, 1, 1), (3, 2, 1), (4, 2, 1), (3, 1, 2), (4, 2, 2)] {
+                m.cube(x, y, z, STEEL.lighter(0.2));
+            }
+            m.cube(-2, -2, 3, lamp);
+        }
         K::Harvester => {
             // A sawmill shed, a log pile and the saw's wheel (game 6).
             m.slab(-5, -4, 0, 2, 1, TAN_DARK);

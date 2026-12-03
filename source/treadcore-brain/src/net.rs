@@ -569,7 +569,7 @@ mod tests {
         let me = w.tanks[0].pos;
         w.tanks[1].pos = me + V2::new(0.0, 40.0);
         let at = me + V2::new(9.0, 0.0);
-        let pb = |owner: Option<PlayerId>, health: f32, pos: V2| Pillbox { id: 70_001, pos, owner, health, reload: 0, capture: 0, capturer: None, shells: 0 };
+        let pb = |owner: Option<PlayerId>, health: f32, pos: V2| Pillbox { id: 70_001, pos, owner, health, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default() };
         let me_t = w.tanks[0].clone();
         for (owner, health, pos, want) in [(Some(1), 60.0, at, true), (None, 60.0, at, false), (Some(1), 0.0, at, false), (Some(1), 60.0, me + V2::new(14.0, 0.0), false)] {
             w.pillboxes = vec![pb(owner, health, pos)];
@@ -634,7 +634,7 @@ mod tests {
         w.tanks[1].pos = me + V2::new(0.0, 40.0);
         let ore_at = Map::tile_centre(me + V2::new(4.0, 0.0));
         w.deposits.push(Deposit { id: 9101, pos: ore_at, stock: 10 });
-        w.pillboxes.push(Pillbox { id: 9102, pos: me + V2::new(0.0, 5.0), owner: Some(1), health: 0.0, reload: 0, capture: 0, capturer: None, shells: 0 });
+        w.pillboxes.push(Pillbox { id: 9102, pos: me + V2::new(0.0, 5.0), owner: Some(1), health: 0.0, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default() });
         let obs = w.observe(0);
         let t = w.tanks[0].clone();
         assert_eq!(NetBrain::squad(&obs, &t, None, 5), Some(Command::Deploy { task: PillboyTask::Harvest { at: ore_at } }));

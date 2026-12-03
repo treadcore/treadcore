@@ -690,7 +690,7 @@ mod tests {
             for d in w.depots.iter_mut() {
                 d.owner = None;
             }
-            w.pillboxes.push(Pillbox { id: 9_001, pos: V2::new(90.0, 64.0), owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0 });
+            w.pillboxes.push(Pillbox { id: 9_001, pos: V2::new(90.0, 64.0), owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default() });
             for (p, pos) in [(0, base), (2, base + V2::new(0.0, 3.0)), (1, hostile), (3, V2::new(10.0, 120.0))] {
                 w.tanks.iter_mut().find(|t| t.owner == p).unwrap().pos = pos;
             }

@@ -357,6 +357,36 @@ pub const HARVESTER_RANGE: f32 = 8.0;
 pub const HARVESTER_MATERIAL: u8 = 6;
 pub const HARVESTER_REGROW_TICKS: u64 = 60 * TICK_HZ as u64;
 
+// ---- game 10: metal, the forge, the pillbox's mods (LAB-REPORT-DEPLOYABLES 4.2, 4.3; D1) --------
+/// GAME 10 (Paul, 2 December: "pillbox upgrades bought with resources and currency"; "weapons can
+/// stack, but you need logistics to support them"). Metal is a side's material for upgrades, as supply
+/// is its currency: made from ore by a forge, a works sited at a deposit like the smelter. Ore goes to
+/// whichever of the two a tank unloads beside, so a side chooses shells or metal by where it builds.
+/// A forge takes `FORGE_ORE` ore for one metal every `FORGE_MAKES_EVERY`, into its owner's store
+/// (the seat's own, as supply is; a side spends from its seats, the spender's first).
+pub const FORGE_COST: u8 = 5;
+pub const FORGE_ORE: u16 = 2;
+pub const FORGE_MAKES_EVERY: u64 = 3 * TICK_HZ as u64;
+/// A pillbox's mod is bought by a tank of its side within this of it (the tank's squad installs it,
+/// as a depot's stores are bought beside the depot). A lifted pillbox leaves its mods behind; a towed
+/// one keeps them; a captured one keeps them for its new owner.
+pub const MOD_REACH: f32 = DEPOT_RADIUS + 6.0;
+/// Calibre: `MOD_CALIBRE_RANGE` more range a level (8, 9, 10 tiles).
+pub const MOD_CALIBRE_RANGE: f32 = 1.0;
+/// Plating: `MOD_PLATING_HEALTH` more health a level (60, 75, 90); installed at full.
+pub const MOD_PLATING_HEALTH: f32 = 15.0;
+/// Autoloader: the reload times this.
+pub const MOD_AUTOLOADER_RELOAD: f32 = 0.7;
+/// Flak: the anti-drone gun's reach times this.
+pub const MOD_FLAK_REACH: f32 = 2.0;
+/// Magazine: holds this many times `PILLBOX_SHELLS`.
+pub const MOD_MAGAZINE_SHELLS: u16 = 2;
+/// UPKEEP keeps turtling honest. The gun's mods (calibre, autoloader, flak) work only while the
+/// pillbox holds a shell, and each shot that uses them burns one shell for each of their levels. A hit
+/// empties a pillbox (game 5), so a modded gun under fire falls back to its bare numbers until its
+/// depot's worker brings more: a fortress needs a supply line. Plating and magazine are passive.
+pub const MOD_UPKEEP_PER_LEVEL: u16 = 1;
+
 // ---- game 7: oil, the workers, supply --------------------------------------
 /// GAME 7, THE LOGISTICS OF A BASE (the plan's chapter 13, stage 3). Wells of oil as deposits of ore:
 /// a map object with a finite stock, pumped by the squad as ore is mined, carried to a refinery of

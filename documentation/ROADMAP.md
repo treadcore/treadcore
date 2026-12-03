@@ -1515,8 +1515,13 @@ cause, goal and step, hypothesis, proof (with the seeds a census needs,
 101. The castle's road pillboxes by the planner, D4b. (2 December; LR 161,
     CI-108.) `place_scored`, on. Census −0.01 ± 0.02 and the nine
     families hold: confirmed, but the census seldom reaches the road
-    pillboxes (53 of 55 seeds identical). Next: a census on the castle
-    maps at 1800 s.
+    pillboxes (53 of 55 seeds identical). The castle census (r0363,
+    1800 s): +0.00 ± 0.00, exercised in 1 of 55 seeds; stays on.
+102. Metal, the forge and the pillbox's mods, D1, game 10. (2 December;
+    LR 162, CI-109.) Forge, `Player::metal`, `Upgrade::Pillbox(Mod)`:
+    calibre, plating, autoloader, flak, magazine, with upkeep in shells;
+    F7 buys. No bot buys yet. Next: the families on the D1 commit, then
+    D2 (kill credit, the bounty).
 
 ## Sequencing
 

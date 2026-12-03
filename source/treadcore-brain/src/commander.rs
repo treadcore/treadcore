@@ -3724,7 +3724,7 @@ mod tests {
         w.depots.iter_mut().find(|d| d.id == second.id).unwrap().owner = Some(0);
         for (n, r) in [16.0, 22.0, 28.0].into_iter().enumerate() {
             let at = free_near(&w, depot.pos, r);
-            w.pillboxes.push(Pillbox { id: 70_040 + n as EntityId, pos: at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS });
+            w.pillboxes.push(Pillbox { id: 70_040 + n as EntityId, pos: at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
         }
         let far = free_near(&w, depot.pos, 60.0);
         w.tanks.iter_mut().find(|t| t.owner == 1).unwrap().pos = far;
@@ -3783,7 +3783,7 @@ mod tests {
         w.depots.iter_mut().find(|d| d.id == depot.id).unwrap().owner = Some(0);
         for (n, r) in [26.0, 30.0].into_iter().enumerate() {
             let at = free_near(&w, depot.pos, r);
-            w.pillboxes.push(Pillbox { id: 70_050 + n as EntityId, pos: at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS });
+            w.pillboxes.push(Pillbox { id: 70_050 + n as EntityId, pos: at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
         }
         // The enemy far off; the wingman (seat 2, seat 0's team) far too.
         let far = free_near(&w, depot.pos, 60.0);
@@ -4167,7 +4167,7 @@ mod tests {
         let at = w.tanks[0].pos;
         let id = 91_000;
         w.pillboxes.clear();
-        w.pillboxes.push(Pillbox { id, pos: at + V2::new(1.0, 0.0), owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0 });
+        w.pillboxes.push(Pillbox { id, pos: at + V2::new(1.0, 0.0), owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default() });
         let mut s = Settings::pinned();
         s.w[W::AdvancePlan] = 1.0;
         let mut c = Commander::pinned(1, "forward");
@@ -4316,7 +4316,7 @@ mod tests {
             at = Map::tile_centre(at + toward);
         }
         let id = 70_001;
-        w.pillboxes.push(Pillbox { id, pos: at, owner, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS });
+        w.pillboxes.push(Pillbox { id, pos: at, owner, health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
         (w, id)
     }
 
@@ -4483,8 +4483,8 @@ mod tests {
         };
         let near = place(&w, lp, toward, 13.0);
         let far = place(&w, lp, side, 40.0);
-        w.pillboxes.push(Pillbox { id: 70_010, pos: near, owner: Some(2), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS });
-        w.pillboxes.push(Pillbox { id: 70_011, pos: far, owner: Some(2), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS });
+        w.pillboxes.push(Pillbox { id: 70_010, pos: near, owner: Some(2), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
+        w.pillboxes.push(Pillbox { id: 70_011, pos: far, owner: Some(2), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
         let mut c = Commander::pinned_wingman(4, "wing", 0);
         c.social = false;
         let mut hurt = 0.0;
@@ -4509,8 +4509,8 @@ mod tests {
     fn a_wingman_leaves_only_at_one_hundred_percent() {
         let mut w = a_pair();
         let lp = w.tanks[0].pos;
-        w.pillboxes.push(Pillbox { id: 70_020, pos: lp + V2::new(2.0, 0.0), owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS });
-        w.pillboxes.push(Pillbox { id: 70_021, pos: lp + V2::new(-2.0, 0.0), owner: None, health: 0.0, reload: 0, capture: 0, capturer: None, shells: 0 });
+        w.pillboxes.push(Pillbox { id: 70_020, pos: lp + V2::new(2.0, 0.0), owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
+        w.pillboxes.push(Pillbox { id: 70_021, pos: lp + V2::new(-2.0, 0.0), owner: None, health: 0.0, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default() });
         for d in w.depots.iter_mut() {
             d.owner = Some(0);
         }
@@ -4647,7 +4647,7 @@ mod tests {
         w.depots.iter_mut().find(|d| d.id == depot.id).unwrap().owner = Some(0);
         let at = free_near(&w, depot.pos, 4.0);
         let guard = 70_020;
-        w.pillboxes.push(Pillbox { id: guard, pos: at, owner: Some(0), health: 20.0, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS });
+        w.pillboxes.push(Pillbox { id: guard, pos: at, owner: Some(0), health: 20.0, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
         let mut c = Commander::pinned(12, "commander");
         c.set_goal(Goal::DefendBase);
         let mut warned = false;
@@ -4757,7 +4757,7 @@ mod tests {
         }
         let id = w.next_id;
         w.next_id += 1;
-        w.pillboxes.push(Pillbox { id, pos: at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0 });
+        w.pillboxes.push(Pillbox { id, pos: at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default() });
         // The person beside it; the bot a few tiles off; the foes far.
         w.tanks[0].pos = at - toward.scale(1.0);
         let near = free_near(&w, at, 8.0);
@@ -4846,7 +4846,7 @@ mod tests {
         let to = Map::tile_centre(at + toward.scale(6.0));
         let id = w.next_id;
         w.next_id += 1;
-        w.pillboxes.push(Pillbox { id, pos: at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0 });
+        w.pillboxes.push(Pillbox { id, pos: at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: 0, mods: Default::default() });
         // Seats 2 and 4 are seat 0's team: the crews, a few tiles off.
         w.tanks[2].pos = free_near(&w, at, 6.0);
         w.tanks[4].pos = free_near(&w, at - toward.scale(2.0), 6.0);
@@ -4898,7 +4898,7 @@ mod tests {
         for (n, r) in [16.0, 22.0].into_iter().enumerate() {
             let at = free_near(&w, depot.pos, r);
             let id = 70_030 + n as EntityId;
-            w.pillboxes.push(Pillbox { id, pos: at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS });
+            w.pillboxes.push(Pillbox { id, pos: at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default() });
             out.push(id);
         }
         // The other seat is out of the way until it is wanted.
