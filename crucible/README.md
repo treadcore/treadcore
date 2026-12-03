@@ -163,6 +163,33 @@ dormant pillbox), `hold_pays` (its own pillboxes pay the game's hold), `vest
 even point, where holding pays at least what trading would), and the stage
 goals `deliver` (ore) and `arm` (shells), which the route steers to.
 
+**Ammo, and taking the house** (3 December 2026; Paul: "can the tanks have
+some way to get resources and ammo . such that they could possibly take out the
+inner pillbox, and base"). `[[ammo]] offset shells = N` is a crate (6 shells,
+at most 8 crates), taken within 1.2 tiles while the gun has room for it;
+`ammo_pay = P` pays P for every shell gained, from a crate or a depot, so a
+full load from empty (24) pays 24P (0.72 at 0.03, under one stage's 1);
+`smelt` turns the ore delivered into the learner's depot's stock, one ore a
+shell, and a depot with stock rearms a second shell a second (two a second, not
+one). `GUARD_FIRST` (on; `R_GUARD_FIRST=0` as before): with a pillbox for its
+goal, a tank that sees a live enemy within the gun's reach in a clear line
+fights it first. `ANTI_SPIN` (on; `R_ANTI_SPIN=0` as before) is the gate's
+watchdog: once the tank has driven 2 tiles since it was set down, when the rules want
+way made (speed past 0.3) and their own turn would not pivot (0.6 or less), but
+the net's correction turns past 0.6 while the tank makes under 1 tile a second,
+for 1.5 seconds (half again a turn right round at 3 rad/s), the gate is held
+shut for 2 seconds and the rules drive the tank out. Without the first
+condition it broke T3 (take the ground and hold it, 256 of 256 to 0): there the
+nets turn on their spawn and never fire, and their own pillbox kills the raider;
+held shut, the rules fired at the raider 25 tiles off and the shells, dying at
+10 tiles, felled their own pillbox. A tank that has not set out is not stalled;
+and armed by speed alone, a half tile's roll at the start woke it (T3's run 5).
+On orrery's trial maps (twelve generations of the maze home, 8 runs each, 180 s):
+on the empty gun, where most generations armed and then spun on one spot, every
+generation now passes three of its four stages in every run; on the siege,
+seven generations take the house in 15 runs, where one took it in two. Every
+gauntlet file holds main's share (0.844 against 0.844), T3 included.
+
 **The hull's route** (`CLEARANCE`, on; `R_CLEARANCE=0` is the old route).
 The maze's waypoint is one the whole hull can drive to straight: within the
 gun's reach a line of no width to the goal, as before; then the goal, the

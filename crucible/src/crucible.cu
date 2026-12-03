@@ -340,6 +340,8 @@ struct Tank {
     // The route's waypoint (x, y), its length, walled, and the three arcs' free shares: worked out every
     // NAV_SENSE steps and kept, the bearing to the waypoint taken fresh each step (it moves with the hull).
     float navc[8];
+    float spin_t, spin_hold;       // ANTI_SPIN: how long the gate has spun the tank on the spot, and how long it is held shut
+    float went;                    // ANTI_SPIN: the tiles the tank has driven since it was set down
 #if NEAR_IN
     float nearc[NEAR_IN];          // the whiskers and the bend (NEAR), worked out with the route
 #endif
@@ -1032,6 +1034,15 @@ __device__ void scripted(const Tank& me, const Tank& en, Skill k, const Arena& w
 #ifndef GUARD_FIRST
 #define GUARD_FIRST 1
 #endif
+#ifndef ANTI_SPIN
+#define ANTI_SPIN 1
+#endif
+#define SPIN_TURN 0.6f                 // a turn past 0.6 (1.88 rad of heading error): the driver near its pivot (TURN_PIVOT 2 rad), crawling or still
+#define SPIN_V 1.0f                    // tiles a second: no way made
+#define SPIN_S 1.5f                    // seconds of it before the gate is held shut
+#define SPIN_HOLD_S 2.0f               // seconds it is held shut
+#define SPIN_GO 0.3f                   // the rules' speed above which they want way made
+#define SPIN_WENT 2.0f                 // tiles driven since it was set down before the watchdog wakes: a journey, not a nudge
 __device__ void errand(const Tank& me, const Tank& en, const Arena& w, const Nav& nv, float* r) {
     float wb = wrap(atan2f(me.navc[1] - me.y, me.navc[0] - me.x) - me.a);
     float gx = nv.gx - me.x, gy = nv.gy - me.y, gd = sqrtf(gx * gx + gy * gy);
@@ -1127,6 +1138,25 @@ __device__ int decide(const float* __restrict__ wt, Tank& me, const Tank& en, co
     in[32] = rules[0]; in[33] = rules[1]; in[34] = rules[2];
     think(wt, in, out);
     bool open = out[3] > 0.0f;
+#if defined(NAV) && ANTI_SPIN
+    // THE GATE'S WATCHDOG (Paul, 3 December 2026: "yes continue. build the anti-spin"). On the pac-maze's empty gun
+    // M0083 opened its gate and asked a full turn every step for 150 s: the driver pivots past TURN_PIVOT, the error
+    // never closes, and the tank spun on one spot (and the same in treadcore's game). A gate open on a turn past
+    // SPIN_TURN (by the driver's pivot) while the tank makes under SPIN_V tiles a second, for SPIN_S seconds, is held shut
+    // SPIN_HOLD_S: the rules drive the tank out, then the net has its say again. ANTI_SPIN=0: as before.
+    // ONLY THE NET'S SPIN: the rules want way made (speed past SPIN_GO) and their own turn would not pivot. And ONLY A
+    // JOURNEY STOPPED: the tank has driven SPIN_WENT tiles since it was set down (not half a tile's roll at the start). The first watchdog counted every hard turn standing
+    // still, and T3 (take the ground and hold it) fell from 256 of 256 to 0. There the nets turn on their spawn and never
+    // fire: their own pillbox kills the raider. Held shut at 1.5 s, the rules fired at the raider 25 tiles off, the
+    // shells died at 10 tiles in their own pillbox, and it fell. A tank that has not set out is not stalled.
+    if (me.went < SPIN_WENT) me.went += me.v * DT;
+    if (me.spin_hold > 0.0f) { me.spin_hold -= DT; open = false; }
+    else if (open && me.went >= SPIN_WENT && rules[1] > SPIN_GO && fabsf(rules[0]) <= SPIN_TURN
+             && fabsf(fmaxf(-1.0f, fminf(1.0f, rules[0] + out[0]))) > SPIN_TURN && me.v < SPIN_V) {
+        me.spin_t += DT;
+        if (me.spin_t >= SPIN_S - 1e-4f) { me.spin_hold = SPIN_HOLD_S; me.spin_t = 0.0f; open = false; }
+    } else me.spin_t = 0.0f;
+#endif
 #pragma unroll
     for (int i = 0; i < 3; i++) out[i] = open ? fmaxf(-1.0f, fminf(1.0f, rules[i] + out[i])) : rules[i];
 #ifdef NAV
@@ -1387,6 +1417,7 @@ __device__ void place(Tank& t, Rng& r, float x0, float x1, const Arena& w) {
 #ifdef NAV
     for (int m = 0; m < MEM; m++) t.mem[m] = 0.0f;
     for (int k = 0; k < 8; k++) t.navc[k] = 0.0f;
+    t.spin_t = t.spin_hold = t.went = 0.0f;
 #if NEAR_IN
     for (int k = 0; k < NEAR_IN; k++) t.nearc[k] = 0.0f;
 #endif
@@ -1707,6 +1738,7 @@ __device__ void scen_setup(const Scen& sc, Rng& r, Arena& w, Tank* T, ScenRun& r
     for (int i = 0; i < 2; i++) {
         for (int m = 0; m < MEM; m++) T[i].mem[m] = 0.0f;
         for (int k = 0; k < 8; k++) T[i].navc[k] = 0.0f;
+        T[i].spin_t = T[i].spin_hold = T[i].went = 0.0f;
 #if NEAR_IN
         for (int k = 0; k < NEAR_IN; k++) T[i].nearc[k] = 0.0f;
 #endif
