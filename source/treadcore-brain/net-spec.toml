@@ -1,0 +1,155 @@
+# THE ONE NET'S SPEC (orrery docs/one-net-plan.md, phase U0; Paul, 3 December 2026: "consolidate the features
+# between treadcore and the crucibles net ... use the same data ... the same net. and coefficients").
+#
+# Three parts. [crucible] and [treadcore] are the two nets' inputs and outputs as they stand today, block by block,
+# each with where it starts, how many, and how it is measured, so a test can hold either target to them. [one] is
+# the union, every idea named once, with the measure both targets will compute: phase U2 builds it in both and holds
+# them to it with fixtures from treadcore-sim (to 1e-5). Version 1 of the file is the two as they are and the union
+# proposed; a sense is added only at the end of a block's list, so an older net widens with zeros and plays as it
+# did (LR 97's rule; crucible's widen).
+
+[spec]
+version = 1
+# The one measure of a thing at a distance, both targets: treadcore's, which needs no map size. 1 at the tank, 1/2
+# at HALF tiles, falling to 0 far off; crucible's 1 - d/RANGE (RANGE 40) is mapped to it in U2.
+near = "1 / (1 + d / 8)"
+# The decision step, both targets: crucible's, the faster.
+step_s = 0.1
+# The net: two hidden layers, tanh throughout (crucible's), the outputs a hybrid's corrections to the rules' own
+# answer behind a gate, so a fresh net plays the rules from its first step (crucible, and treadcore's Algorhythm).
+hidden = [48, 48]
+activation = "tanh"
+hybrid = true
+
+# ---- crucible's net today: 64 inputs (WORLD, FOREST, NAV, HYBRID), 71 with NEAR; 6 outputs ----------------------
+[crucible]
+inputs = 64
+outputs = 6
+[[crucible.block]]
+name = "rays"
+at = 0
+count = 24
+measure = "12 rays every 30 degrees clockwise from ahead; per ray 2: the nearest obstacle or tank 1 - d/40, and the enemy alone 1 - d/40 (0 when none)"
+[[crucible.block]]
+name = "scalars"
+at = 24
+count = 8
+measure = "own speed/VMAX, own armour/HP, gun ready (1/0), the enemy's armour/HP, the enemy's bearing sin and cos, an enemy shell within 10 (1 - d/10), a constant 1"
+[[crucible.block]]
+name = "rules"
+at = 32
+count = 3
+measure = "the scripted tank's own turn, speed and fire for this step (HYBRID): what the net corrects"
+[[crucible.block]]
+name = "world"
+at = 35
+count = 20
+measure = "12 pillbox rays (1 - d/40, a live pillbox not ours); the nearest such pillbox: bearing sin, cos, nearness 1 - d/40, its reload share, its health share, whether it has us; own shells/24, own reload share"
+[[crucible.block]]
+name = "maze"
+at = 55
+count = 9
+measure = "the route's waypoint bearing sin, cos; the route's length/40; walled (1/0); three arcs' free shares of 1.5 s (left, straight, right); two memory cells the net wrote last step"
+[[crucible.block]]
+name = "near"
+at = 64
+count = 7
+measure = "NEAR only: five whiskers over the front half (-90, -45, 0, 45, 90 degrees), each the free share of 4 tiles; the route's next bend (turn/pi) and the waypoint's distance/40"
+[[crucible.output]]
+names = ["turn", "speed", "fire", "gate", "memory", "memory"]
+measure = "tanh: turn is the heading error asked (-1..1 = -pi..pi), speed 0..1 of VMAX, fire > 0, the gate open > 0 (the corrections reach the tank), the memory read back next step"
+
+# ---- treadcore's learned tank today (senses.rs, net.rs): 160 inputs, 64 > 64, ReLU, discrete heads --------------
+[treadcore]
+inputs = 160
+[[treadcore.block]]
+name = "compass"
+at = 0
+count = 88
+measure = "8 sectors clockwise from ahead x 11 channels: hostile tank, allied tank, hostile pillbox, neutral pillbox, our pillbox, depot to take, our depot, shell coming, ground (1 at once, 0 at 16 tiles), cover, a call; each the strongest of its kind there, 1/(1 + d/8)"
+[[treadcore.block]]
+name = "body"
+at = 88
+count = 12
+[[treadcore.block]]
+name = "instruments"
+at = 100
+count = 6
+measure = "where on the map (east, south shares), which way it faces, the nearest edge, a hit just taken"
+[[treadcore.block]]
+name = "periscope"
+at = 106
+count = 18
+measure = "the nearest enemy (bearing sin, cos, strength, closing speed, which way it points), the thing to take and our depot (3 each), a friend's call (6)"
+[[treadcore.block]]
+name = "hints"
+at = 124
+count = 9
+measure = "the scripted brain's conclusions"
+[[treadcore.block]]
+name = "shell"
+at = 133
+count = 5
+[[treadcore.block]]
+name = "air"
+at = 138
+count = 5
+[[treadcore.block]]
+name = "economy"
+at = 143
+count = 17
+measure = "nearest deposit with ore (sin, cos, nearness, stock/120), nearest well the same, our smelter and refinery (sin, cos, nearness each), ore and oil aboard /8, the side's supply /200"
+[[treadcore.output]]
+names = ["drive", "gun", "lead", "mortar", "signal", "drone", "squad"]
+measure = "a head each, masked, the highest allowed score taken: drive holds or moves 6 tiles into one of 8 sectors, gun shoots into a sector, ..."
+
+# ---- the one net: the union, each idea once (built in U2) -------------------------------------------------------
+# A direction is one of 12 (every 30 degrees clockwise from ahead): crucible's rays are finer than the compass's 8,
+# and the compass's channels are read along them. Each block is listed in the order the inputs will take.
+[one]
+directions = 12
+inputs = 186
+# THE GPU'S BUDGET. crucible keeps two nets in a block's shared memory (the learner and a net opponent), 48 KB on
+# every card it has (Pascal's per-block limit): at H=48 that is 71 inputs at most, and NEAR stops there. The one
+# net, 186 > 48 > 48 > 6, is 11,622 weights, 46,488 bytes: it fits only with ONE net in shared memory, the
+# learner's, a net opponent read from global memory (the L2 caches it) or the opponent scripted. U2 decides which,
+# measured: a generation's time on boburner with each.
+shared_bytes_per_net = 46488
+[[one.block]]
+name = "seen"
+count = 132
+measure = "12 directions x 11 channels: obstacle (the ray's free distance, as ground), hostile tank, allied tank, hostile pillbox, neutral pillbox, our pillbox, depot to take, our depot, shell coming, cover, call; each 1/(1 + d/8) of the nearest of its kind on that ray (from crucible's rays and the compass's channels)"
+from = ["crucible.rays", "crucible.world (pillbox rays)", "treadcore.compass"]
+[[one.block]]
+name = "self"
+count = 8
+measure = "speed/VMAX, armour, gun ready, reload share, shells/24, a hit just taken, ore aboard /8, a constant 1"
+from = ["crucible.scalars", "crucible.world (gun)", "treadcore.body", "treadcore.economy (aboard)"]
+[[one.block]]
+name = "contacts"
+count = 18
+measure = "the nearest enemy (bearing sin, cos, nearness, armour, closing speed, an enemy shell near); the nearest pillbox not ours (sin, cos, nearness, reload, health, has us); our depot and the thing to take (sin, cos, nearness each)"
+from = ["crucible.scalars", "crucible.world (nearest pillbox)", "treadcore.periscope"]
+[[one.block]]
+name = "route"
+count = 14
+measure = "the route's waypoint (sin, cos, length/40, walled); three arcs (left, straight, right); five front whiskers of 4 tiles; the bend (turn/pi, distance/40)"
+from = ["crucible.maze", "crucible.near", "treadcore.instruments"]
+[[one.block]]
+name = "rules"
+count = 3
+measure = "the scripted tank's own turn, speed and fire this step (the hybrid's)"
+from = ["crucible.rules", "treadcore.hints"]
+[[one.block]]
+name = "economy"
+count = 9
+measure = "nearest deposit with ore (sin, cos, nearness, stock/120), our smelter or depot (sin, cos, nearness), the side's supply /200, metal /50"
+from = ["treadcore.economy", "crucible-pac's economy"]
+[[one.block]]
+name = "memory"
+count = 2
+measure = "what the net wrote last step"
+from = ["crucible.maze (memory)"]
+[[one.output]]
+names = ["turn", "speed", "fire", "gate", "memory", "memory"]
+measure = "crucible's six, the driver both targets share; treadcore's heads beyond the driver (squad, signal, drone, build) are added after them, masked to hold until taught, as the Squad head was (LR 131)"

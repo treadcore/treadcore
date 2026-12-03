@@ -19,13 +19,13 @@ use std::io::{Read, Write};
 
 pub const MAGIC: &[u8; 8] = b"TCNET2\0\0";
 pub const FIXTURE_MAGIC: &[u8; 8] = b"TCPAR1\0\0";
-/// The spec's version a `TCNET2` file names: 1 is crucible's layout as it stands (64 in with NAV and HYBRID, 74 with
+/// The spec's version a `TCNET2` file names: 1 is crucible's layout as it stands (64 in with NAV and HYBRID, 71 with
 /// NEAR), before the shared spec of phase U2 renames anything.
 pub const SPEC: u32 = 1;
 
 /// crucible's kinds of net by inputs and outputs (`dims_of`): plain, hybrid, world, world hybrid, maze, maze
 /// hybrid, maze hybrid with NEAR.
-pub const KINDS: [(usize, usize); 7] = [(32, 3), (35, 4), (52, 3), (55, 4), (61, 5), (64, 6), (74, 6)];
+pub const KINDS: [(usize, usize); 7] = [(32, 3), (35, 4), (52, 3), (55, 4), (61, 5), (64, 6), (71, 6)];
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct OneNet {
