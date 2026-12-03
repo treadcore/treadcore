@@ -1029,6 +1029,9 @@ __device__ void scripted(const Tank& me, const Tank& en, Skill k, const Arena& w
 #ifndef ERRAND
 #define ERRAND 1
 #endif
+#ifndef GUARD_FIRST
+#define GUARD_FIRST 1
+#endif
 __device__ void errand(const Tank& me, const Tank& en, const Arena& w, const Nav& nv, float* r) {
     float wb = wrap(atan2f(me.navc[1] - me.y, me.navc[0] - me.x) - me.a);
     float gx = nv.gx - me.x, gy = nv.gy - me.y, gd = sqrtf(gx * gx + gy * gy);
@@ -1041,6 +1044,17 @@ __device__ void errand(const Tank& me, const Tank& en, const Arena& w, const Nav
     int q = -1;
     for (int k = 0; k < PILLBOXES; k++)
         if (fabsf(w.bx[k] - nv.gx) < 0.01f && fabsf(w.by[k] - nv.gy) < 0.01f) q = k;
+#if GUARD_FIRST
+    // THE GUARD FIRST (Paul, 3 December 2026: "such that they could possibly take out the inner pillbox, and base"):
+    // on the pac-maze every generation came to the house's gate and shelled the pillbox while the castle tank beside
+    // it shot back, and the castle took the shells; none took the house. A live enemy seen within the gun's reach, in
+    // a clear line, is fought before the goal's pillbox: the script's answer (turn to it, stand off, fire when aimed)
+    // stands. GUARD_FIRST=0: as before.
+    if (q >= 0 && w.bhp[q] > 0.0f && w.bown[q] != me.side && en.hp > 0.0f) {
+        float ex = en.x - me.x, ey = en.y - me.y, ed = sqrtf(ex * ex + ey * ey);
+        if (ed < GUN_RANGE && !hidden_from(en.x, en.y, ed, w) && line_clear(me.x, me.y, en.x, en.y, w)) return;
+    }
+#endif
     if (q >= 0 && w.bhp[q] > 0.0f && w.bown[q] != me.side) {
         if (straight && gd < GUN_RANGE) {
             float pb = wrap(atan2f(gy, gx) - me.a);
@@ -1475,6 +1489,13 @@ __device__ inline void lay_out(Arena& w, Tank& A, Tank& B, Rng& r) {
 #define ORE_HARVEST 4.0f
 #define ORE_MAX 8.0f
 #define PEL_R 1.0f
+// AMMO (Paul, 3 December 2026: "can the tanks have some way to get resources and ammo . such that they could possibly
+// take out the inner pillbox, and base ... modify the rewards to also include ammo one at a time ... refilling faster,
+// using harvesting"): crates of shells in the maze, picked up within AMMO_R, each shell gained (from a crate or a
+// depot) paying `ammo_pay`; and with `smelt`, ore delivered becomes the depot's stock of shells, one ore one shell, as
+// treadcore's smelter makes one a second into the side's depot: a depot with stock rearms a second shell a second.
+#define G_AMMO 8
+#define AMMO_R 1.2f
 #define G_GROVES 4
 #define G_IDLE -2
 #define G_NET -1
@@ -1537,6 +1558,9 @@ struct Scen {
     // 2 a ten seconds for 125 s): from there, holding pays at least what trading it would. 0: as before.
     float vest;
     float dep_off[G_DEP][2], ore_off[G_ORE][2], ore_stock[G_ORE], pel_off[G_PEL][2], pel_pay, ore_pay, st_n[STAGES];
+    // Ammo (above): the crates (offsets from the centre, shells each), the pay a shell gained, the smelter.
+    int nammo, smelt;
+    float ammo_off[G_AMMO][2], ammo_n[G_AMMO], ammo_pay;
 };
 
 // A scenario played: what the judge reads at its end.
@@ -1553,7 +1577,8 @@ struct ScenRun {
     // The economy's: the pellets eaten (a bit each), each deposit's stock, the ore carried and delivered, the
     // time on a deposit, the depots' half-second clock and its count, the pillboxes the deliveries raised (a bit
     // each), and the time the learner's own pillboxes have stood.
-    unsigned int pel, raised, vested;
+    unsigned int pel, raised, vested, crates;
+    float dstock;                     // the learner's depot's shells from smelted ore
     int ticks;
     float own_t[PILLBOXES];
     float ostock[G_ORE], carry, delivered, at_ore, resup, held_own;
@@ -1692,7 +1717,7 @@ __device__ void scen_setup(const Scen& sc, Rng& r, Arena& w, Tank* T, ScenRun& r
     run.when = -1.0f; run.held = 0.0f; run.a0 = T[0].hp;
     run.stage = 0; run.st_at = 0.0f; run.camp = 0.0f;
     run.last = 0; run.lx = T[0].x; run.ly = T[0].y; run.la = T[0].a;
-    run.pel = run.raised = run.vested = 0; run.ticks = 0;
+    run.pel = run.raised = run.vested = run.crates = 0; run.ticks = 0; run.dstock = 0.0f;
     for (int q = 0; q < PILLBOXES; q++) run.own_t[q] = 0.0f;
     run.carry = run.delivered = run.at_ore = run.resup = run.held_own = 0.0f;
     for (int k = 0; k < G_ORE; k++) run.ostock[k] = k < sc.nore ? sc.ore_stock[k] : 0.0f;
@@ -1758,11 +1783,16 @@ __device__ void scen_economy(const Scen& sc, Arena& w, Tank* T, ScenRun& run) {
             float dd = (u.x - x) * (u.x - x) + (u.y - y) * (u.y - y);
             if (tick && dd <= DEPOT_R * DEPOT_R) {
                 u.hp = fminf(u.hp + REPAIR_HP, HP);
+                float before = u.shells;
                 if ((run.ticks & 1) == 0) u.shells = fminf(u.shells + 1.0f, SHELLS);
+                // The smelter's shells: a second a second while the learner's depot has stock.
+                if (i == 0 && sc.smelt && run.dstock >= 1.0f && (run.ticks & 1) == 1 && u.shells < SHELLS) { u.shells += 1.0f; run.dstock -= 1.0f; }
+                if (i == 0) run.camp += price * sc.ammo_pay * (u.shells - before);
             }
             if (i == 0 && run.carry > 0.0f && dd <= SMELT_R * SMELT_R) {
                 run.camp += price * sc.ore_pay * run.carry;
                 run.delivered += run.carry;
+                if (sc.smelt) run.dstock += run.carry;
                 run.carry = 0.0f;
                 // Rapid expansion: each `expand` ore delivered raises the next dormant pillbox of the learner's.
                 while (sc.expand > 0 && run.delivered >= (float)(sc.expand * (__popc(run.raised) + 1))) {
@@ -1792,6 +1822,17 @@ __device__ void scen_economy(const Scen& sc, Arena& w, Tank* T, ScenRun& run) {
             break;
         }
         if (!on) run.at_ore = 0.0f;
+        // The crates: each once, as the tank passes over it, its shells up to the gun's load, each one paid.
+        for (int k = 0; k < sc.nammo; k++) {
+            if (run.crates & (1u << k)) continue;
+            float x = c + sc.ammo_off[k][0], y = c + sc.ammo_off[k][1];
+            if ((A.x - x) * (A.x - x) + (A.y - y) * (A.y - y) > AMMO_R * AMMO_R) continue;
+            float got = fminf(sc.ammo_n[k], SHELLS - A.shells);
+            if (got <= 0.0f) continue;          // a full gun leaves the crate where it lies
+            run.crates |= 1u << k;
+            A.shells += got;
+            run.camp += price * sc.ammo_pay * got;
+        }
         // The pellets: each once, as the tank passes over it.
         for (int k = 0; k < sc.npel; k++) {
             if (run.pel & (1u << k)) continue;
@@ -1833,7 +1874,7 @@ __device__ int scen_step(const Scen& sc, const float* net, Arena& w, Tank* T, fl
 #ifdef FOREST
     run.took += takeover(w, A, B);
     if (sc.hold_pb >= 0 && w.bhp[sc.hold_pb] > 0.0f && w.bown[sc.hold_pb] == 0) run.held += DT;
-    if (sc.ndep || sc.nore || sc.npel || sc.hold_pays || sc.vest > 0.0f) scen_economy(sc, w, T, run);
+    if (sc.ndep || sc.nore || sc.npel || sc.nammo || sc.hold_pays || sc.vest > 0.0f) scen_economy(sc, w, T, run);
     if (sc.nst > 0 && run.stage < sc.nst) {
         int s = run.stage, q = sc.st_pb[s];
         bool done = sc.st_kind[s] == 0 ? (A.x - run.gx[s]) * (A.x - run.gx[s]) + (A.y - run.gy[s]) * (A.y - run.gy[s]) <= sc.st_r[s] * sc.st_r[s]
@@ -2767,6 +2808,8 @@ static bool gauntlet_file(const std::string& path, GFile& g, std::string* why) {
     sc.expand = top.count("expand") ? atoi(top["expand"].c_str()) : 0;
     sc.hold_pays = top.count("hold_pays") && unq(top["hold_pays"]) == "true";
     sc.vest = top.count("vest") ? (float)atof(top["vest"].c_str()) : 0.0f;
+    sc.ammo_pay = top.count("ammo_pay") ? (float)atof(top["ammo_pay"].c_str()) : 0.0f;
+    sc.smelt = top.count("smelt") && unq(top["smelt"]) == "true";
     if (top.count("needs") && unq(top["needs"]) == "forest") {
 #ifndef FOREST
         *why = "it needs the trees: a FOREST=1 build";
@@ -2878,7 +2921,7 @@ static bool gauntlet_file(const std::string& path, GFile& g, std::string* why) {
                 int k;
                 while (is >> k) sc.st_spawn[n] |= 1 << k;
             }
-        } else if (kind == "depot" || kind == "ore" || kind == "pellet" || kind == "pellets") {
+        } else if (kind == "depot" || kind == "ore" || kind == "pellet" || kind == "pellets" || kind == "ammo") {
             // The economy's places, each an offset from the centre: `[[depot]] offset = [x, y] owner = 0`,
             // `[[ore]] offset = [x, y] stock = 24`, `[[pellet]] offset = [x, y]`, or a row of them,
             // `[[pellets]] from = [x, y] to = [x, y] every = 3`.
@@ -2888,7 +2931,13 @@ static bool gauntlet_file(const std::string& path, GFile& g, std::string* why) {
             if (kv.count("near") && place_of(kv["near"]) != G_CENTRE) { *why = kind + ": an offset from the centre only"; return false; }
             float off[2] = {0, 0};
             if (kv.count("offset") && !pair_of(kv["offset"], off)) { *why = kind + ": offset not [x, y]"; return false; }
-            if (kind == "depot") {
+            if (kind == "ammo") {
+                // `[[ammo]] offset = [x, y] shells = 6`: a crate of shells.
+                if (sc.nammo >= G_AMMO) { *why = "more than 8 crates of ammo"; return false; }
+                int n = sc.nammo++;
+                sc.ammo_off[n][0] = off[0]; sc.ammo_off[n][1] = off[1];
+                sc.ammo_n[n] = kv.count("shells") ? (float)atof(kv["shells"].c_str()) : 6.0f;
+            } else if (kind == "depot") {
                 if (sc.ndep >= G_DEP) { *why = "more than 2 depots"; return false; }
                 int n = sc.ndep++;
                 sc.dep_off[n][0] = off[0]; sc.dep_off[n][1] = off[1];

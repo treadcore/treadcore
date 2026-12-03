@@ -122,7 +122,9 @@ impl OneNetBrain {
                 f.goal = goal.at();
             }
             self.nav.update(map, &me, self.field.as_ref().unwrap());
-            self.nav.errand(&me, goal, &mut rules);
+            // The guard first: an enemy seen within the gun's reach, in a clear shot, is fought before a pillbox.
+            let guard = nearest_enemy(obs, &me).filter(|e| e.pos.dist(me.pos) < DIRECT_RANGE && shot_clear(map, me.pos, e.pos)).map(|e| e.pos);
+            self.nav.errand_with(&me, goal, guard, &mut rules);
         }
         let mut x = crucible_senses(obs, map, rules)?;
         if self.maze() {
