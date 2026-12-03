@@ -363,6 +363,13 @@ fn sync_entities(
         let label = if d.stock > 0 { format!("oil {}", d.stock) } else { "well dry".to_string() };
         place(&mut commands, d.id, to_screen(d.pos), 0.0, model_key(13, c, bucket), &|| voxel::well(left), 1.0, Some((label, c)));
     }
+    // Crates (game 13): what a destroyed tank left, a box labelled with its shells and stores.
+    for k in &obs.crates {
+        let c = Color::srgb(0.95, 0.55, 0.15);
+        let stores = k.material as u16 + k.ore as u16 + k.oil as u16;
+        let label = if stores > 0 { format!("crate {} +{}", k.shells, stores) } else { format!("crate {}", k.shells) };
+        place(&mut commands, k.id, to_screen(k.pos), 0.0, model_key(15, c, 0), &voxel::crate_box, 0.8, Some((label, c)));
+    }
     // The workers on the road (game 7): a figure in its owner's colour, its load on its back.
     for w in &obs.carries {
         let c = player_color(w.owner);

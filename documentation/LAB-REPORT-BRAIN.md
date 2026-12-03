@@ -10449,3 +10449,15 @@ Paul: "more. continue. next". The deployables plan's D3, split: D3a is the alarm
 
 **Still to read.** The census `answer_base = 0` against the defaults, and the families on the D3a commit.
 
+## 165. Crates: what a destroyed tank carried, left where it fell (game 13); and crucible's endless files, 3 December
+
+Paul: "on the gaunlet and maze, when the pillbox is taken down, a second appears somewhere else. infinatly. and at the point, the tank should continue to try to take the pillboxes and colelct crates. also crates need to exsit in thetreadcore world. as in. when a tank is killed. its resources are dropped on the map like crates." From orrery's session, branch `crates-endless` (on `crucible-ammo`).
+
+**What changed (game 13, `GAME_VERSION` 13).** A tank destroyed on land leaves a `Crate` where it fell, with its shells and its squad's material, ore and oil (`Event::CrateDropped`); the wreck keeps nothing, so a tank revived from it comes back empty. Any living tank of any side within `CRATE_RADIUS` (1.2 tiles) takes what it has room for (`Event::CrateTaken`); a crate lies `CRATE_TICKS` (60 s). A tank sunk at sea leaves none. A player sees the crates its eyes see (`Observation::crates`). The Commander takes a crate in sight with something it has room for within `crate_reach` (a new weight, 10 tiles, range 0 to 30, pinned), when no hostile tank is within `FIGHT_NEAR`, before the road home; 0 never.
+
+**crucible** (switches, off in a file that names none of them): `endless` with `[[site]]` places and `take_pay`: once the camp's stages are done, the pillbox taken stays the learner's and pays, and a new one, the other side's, rises at the next site in turn, its guard beside it, risen if it fell; the learner rises at its depot whenever it falls, and under 40% armour mends there first. `drops`: a fallen tank leaves a crate of its shells (and the learner's ore). A trace's step is 40 floats (the pillboxes' places, the crates, the endless takes after the 22 of before).
+
+**Proved.** `a_destroyed_tank_leaves_a_crate_that_a_tank_takes`, `a_tank_sunk_at_sea_leaves_no_crate` (the sim's 76), `a_tank_short_of_shells_goes_for_a_crate_in_sight` (the brain's); the workspace passes. `crate_count` (8 seeds of naval, 16 tanks, 8 minutes): 28 to 39 kills a match, 18 to 29 crates, 97 to 278 shells moved by crates, most taken by the fallen tank's own side (an ally that revives a wreck stands on its crate). crucible: all 24 gauntlet files the same as main to the bit; the 24 gauntlet files read as main's to the bit (mean share 0.844 both, read twice, before and after the endless learner's rise); P4, which names none of the new switches, reads as before run for run; on P5 the endless siege (orrery trial 0022, twelve generations, 8 runs, 300 s) every run that took the house played on to the end and took up to four pillboxes (M0054, twice), 32 takes in all; before the rise and mend-first (trial 0021) no run took a second: the learner came out of the house at 10 armour and fell to the next guard.
+
+**Still to read.** The census `crate_reach = 0` against the defaults on game 13, and the families.
+

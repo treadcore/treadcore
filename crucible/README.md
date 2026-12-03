@@ -190,6 +190,19 @@ generation now passes three of its four stages in every run; on the siege,
 seven generations take the house in 15 runs, where one took it in two. Every
 gauntlet file holds main's share (0.844 against 0.844), T3 included.
 
+**Endless, and dropped crates** (3 December 2026; Paul: "when the pillbox is
+taken down, a second appears somewhere else. infinatly ... when a tank is
+killed. its resources are dropped on the map like crates"). `endless = true`
+with `[[site]] offset` places and `take_pay` (2): once the camp's stages are
+done, the pillbox taken stays the learner's and pays, and the next, the other
+side's, rises at the next site in turn with its guard beside it, risen whole if
+it fell; the run goes on to its time; the learner rises at its depot whenever
+it falls, and under 40% armour mends there before the next. `drops = true`: a
+tank that falls leaves a crate of its shells (and the learner's ore), taken as
+the crates are. treadcore's game 13 drops crates the same way. A trace's step is
+40 floats: the 22 of before, the pillboxes' places, three crates and the
+endless takes. Every gauntlet file reads as before.
+
 **The hull's route** (`CLEARANCE`, on; `R_CLEARANCE=0` is the old route).
 The maze's waypoint is one the whole hull can drive to straight: within the
 gun's reach a line of no width to the goal, as before; then the goal, the

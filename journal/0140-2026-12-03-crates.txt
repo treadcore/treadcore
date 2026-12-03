@@ -1,0 +1,37 @@
+Newsgroups: treadcore.dev
+From: Paul Richeson <paul@treadcore.org>
+Date: Thu, 03 Dec 2026 22:00:00 +0000
+Subject: [JOURNAL 0140] Crates
+Message-ID: <0140.20261203@treadcore.org>
+In-Reply-To: <0139.20261203@treadcore.org>
+Organization: treadcore.org
+Keywords: crates, game 13, crate_reach, endless, drops, crucible
+X-Session: the Mac, a Claude Code session driving orrery
+X-Commits: {COMMIT}
+
+## Abstract
+
+Game 13: a destroyed tank leaves a crate of what it carried, and any
+tank takes from it. crucible's files can now go on without end: a
+pillbox taken, the next rises elsewhere with its guard.
+
+## What happened
+
+The crate was simple to place; deciding what a revived tank keeps was
+not. The resources went into the crate, so the wreck keeps none, and an
+ally who revives it stands on the crate and takes it. In eight bot
+matches most crates went that way.
+
+In crucible the first endless trace stopped every run at the second
+pillbox. The tank won the house at 10 armour and drove straight at the
+next guard. Now an endless learner rises at its depot whenever it falls
+and mends there under 40% armour.
+
+## The thing learned
+
+An endless task needs an endless life. A run that ends at the first
+death measures the first fight, not the loop.
+
+## Next
+
+The census `crate_reach = 0` and the families on game 13, after the merge.
