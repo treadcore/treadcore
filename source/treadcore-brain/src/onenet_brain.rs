@@ -91,11 +91,29 @@ pub struct OneNetBrain {
     field: Option<Field>,
     /// What the brain did last, for its status line.
     last: String,
+    /// The gate's watchdog (crucible's ANTI_SPIN): how long the gate has spun the tank on the spot, and how long it is
+    /// held shut.
+    spin_t: f32,
+    spin_hold: f32,
+    /// The tiles driven since it was set down: the watchdog guards a journey stopped (SPIN_WENT), not a tank that has
+    /// not set out.
+    went: f32,
 }
+
+/// The watchdog's numbers, as crucible's: a turn past SPIN_TURN (of pi) with under SPIN_V tiles a second, for SPIN_S
+/// seconds, holds the gate shut SPIN_HOLD_S.
+pub const SPIN_TURN: f32 = 0.6;
+pub const SPIN_V: f32 = 1.0;
+pub const SPIN_S: f32 = 1.5;
+pub const SPIN_HOLD_S: f32 = 2.0;
+/// Only the net's spin: the rules want way made (their speed past SPIN_GO) and their own turn would not pivot.
+pub const SPIN_GO: f32 = 0.3;
+/// Tiles driven since it was set down before the watchdog wakes: a journey, not a nudge.
+pub const SPIN_WENT: f32 = 2.0;
 
 impl OneNetBrain {
     pub fn new(name: &str, net: OneNet) -> OneNetBrain {
-        OneNetBrain { name: name.to_string(), net, target: None, nav: NavState::default(), field: None, last: String::new() }
+        OneNetBrain { name: name.to_string(), net, target: None, nav: NavState::default(), field: None, last: String::new(), spin_t: 0.0, spin_hold: 0.0, went: 0.0 }
     }
 
     fn maze(&self) -> bool {
@@ -122,7 +140,9 @@ impl OneNetBrain {
                 f.goal = goal.at();
             }
             self.nav.update(map, &me, self.field.as_ref().unwrap());
-            self.nav.errand(&me, goal, &mut rules);
+            // The guard first: an enemy seen within the gun's reach, in a clear shot, is fought before a pillbox.
+            let guard = nearest_enemy(obs, &me).filter(|e| e.pos.dist(me.pos) < DIRECT_RANGE && shot_clear(map, me.pos, e.pos)).map(|e| e.pos);
+            self.nav.errand_with(&me, goal, guard, &mut rules);
         }
         let mut x = crucible_senses(obs, map, rules)?;
         if self.maze() {
@@ -133,7 +153,27 @@ impl OneNetBrain {
         if self.maze() && y.len() >= 6 {
             self.nav.mem = [y[4], y[5]];
         }
-        let open = y.len() > 3 && y[3] > 0.0;
+        let mut open = y.len() > 3 && y[3] > 0.0;
+        if self.maze() {
+            // The gate's watchdog (crucible's ANTI_SPIN), a step of 0.1 s.
+            let dt = 0.1;
+            if self.went < SPIN_WENT {
+                self.went += me.speed * dt;
+            }
+            if self.spin_hold > 0.0 {
+                self.spin_hold -= dt;
+                open = false;
+            } else if open && self.went >= SPIN_WENT && rules[1] > SPIN_GO && rules[0].abs() <= SPIN_TURN && (rules[0] + y[0]).clamp(-1.0, 1.0).abs() > SPIN_TURN && me.speed < SPIN_V {
+                self.spin_t += dt;
+                if self.spin_t >= SPIN_S - 1e-4 {
+                    self.spin_hold = SPIN_HOLD_S;
+                    self.spin_t = 0.0;
+                    open = false;
+                }
+            } else {
+                self.spin_t = 0.0;
+            }
+        }
         Some([0, 1, 2].map(|i| if open { (rules[i] + y[i]).clamp(-1.0, 1.0) } else { rules[i] }))
     }
 }
@@ -296,6 +336,46 @@ mod tests {
     }
 
     #[test]
+    fn a_net_that_spins_on_the_spot_has_its_gate_held_shut() {
+        // A maze net whose gate is open and whose turn is a full turn, always: after 1.5 s of no way made the rules
+        // drive for 2 s.
+        let (nin, h, nout) = (64, 48, 6);
+        let mut wts = vec![0.0f32; nw_of(nin, h, nout)];
+        let b3 = nin * h + h + h * h + h + h * nout;
+        wts[b3] = 5.0;
+        wts[b3 + 3] = 5.0;
+        let mut b = OneNetBrain::new("spinner", OneNet::new(nin, h, nout, wts).unwrap());
+        let mut w = world();
+        let c = w.tanks[0].pos;
+        w.tanks[0].speed = 0.0;
+        w.tanks[0].heading = 0.0;
+        w.tanks[1].pos = c + V2::new(0.0, 20.0);
+        // Standing from the start, the watchdog sleeps: a tank that has not set out is not stalled.
+        let still: Vec<f32> = (0..30).map(|_| b.drive(&sighted(&w), &w.map).unwrap()[0]).collect();
+        assert!(still.iter().all(|t| (*t - 1.0).abs() < 1e-5), "a tank that has not set out spins as its net asks: {:?}", still);
+        // Half a tile's roll is a nudge, not a journey: still left alone.
+        w.tanks[0].speed = 1.0;
+        for _ in 0..5 {
+            b.drive(&sighted(&w), &w.map);
+        }
+        w.tanks[0].speed = 0.0;
+        let nudged: Vec<f32> = (0..20).map(|_| b.drive(&sighted(&w), &w.map).unwrap()[0]).collect();
+        assert!(nudged.iter().all(|t| (*t - 1.0).abs() < 1e-5), "after a nudge, still its net's: {:?}", nudged);
+        // Once it has driven two tiles, a spin on the spot is a journey stopped.
+        w.tanks[0].speed = 2.0;
+        for _ in 0..8 {
+            b.drive(&sighted(&w), &w.map);
+        }
+        w.tanks[0].speed = 0.0;
+        let obs = sighted(&w);
+        // The rules ask a quarter turn (the enemy due south); the net's correction pushes it to a full turn.
+        let turns: Vec<f32> = (0..40).map(|_| b.drive(&obs, &w.map).unwrap()[0]).collect();
+        assert!(turns[..14].iter().all(|t| (*t - 1.0).abs() < 1e-5), "the net's full turn first: {:?}", &turns[..14]);
+        assert!(turns[15..34].iter().all(|t| (*t - 0.5).abs() < 1e-5), "then the rules' quarter turn, the gate held shut: {:?}", &turns[14..36]);
+        assert!(turns[36..].iter().all(|t| (*t - 1.0).abs() < 1e-5), "then the net's again: {:?}", &turns[34..]);
+    }
+
+    #[test]
     fn a_maze_net_plays_with_its_route_sensed() {
         let mut w = world();
         let c = w.tanks[0].pos;
@@ -324,5 +404,34 @@ mod heading_check {
         assert!((t.pos.x - p0.x - 8.0).abs() < 0.5 && (t.pos.y - p0.y).abs() < 0.5, "moved {:?}", t.pos - p0);
         assert!(t.heading.abs() < 0.1, "heading {}", t.heading);
         assert!((V2::from_heading(0.0).x - 1.0).abs() < 1e-6);
+    }
+}
+
+#[cfg(test)]
+mod champion_log {
+    use super::*;
+    /// A champion's game, logged every 2 s (a diagnosis, --ignored): ONENET_CHAMPION.
+    #[test]
+    #[ignore]
+    fn onenet_champion_log() {
+        let path = std::env::var("ONENET_CHAMPION").expect("ONENET_CHAMPION");
+        let mut b = OneNetBrain::new("champion", OneNet::load(&path).unwrap());
+        let mut w = World::new(Scenario { swarm_interval: 0, time_limit: 0, ..Scenario::bots(2) });
+        let mut rule: Box<dyn Brain> = Box::new(crate::RuleBot::new(7, "rulebot"));
+        for k in 0..(TICK_HZ * 60) {
+            let obs0 = w.observe(0);
+            let obs1 = w.observe(1);
+            let mut orders: Vec<Order> = b.think_on(&obs0, Some(&w.map)).into_iter().map(|cmd| Order { player: 0, cmd }).collect();
+            orders.extend(rule.think_on(&obs1, Some(&w.map)).into_iter().map(|cmd| Order { player: 1, cmd }));
+            if k % (TICK_HZ * 2) == 0 {
+                let me = obs0.me.clone().unwrap();
+                let goal = crate::onenet_route::goal_of(&obs0, &me);
+                let rules = rules_of(&obs0, &w.map);
+                println!("t {:3}s pos ({:5.1},{:5.1}) head {:5.2} goal {:?} wp ({:5.1},{:5.1}) straight {} rules {:?} orders {:?} enemy seen {}",
+                         k / TICK_HZ, me.pos.x, me.pos.y, me.heading, goal, b.nav.waypoint.x, b.nav.waypoint.y, b.nav.straight, rules,
+                         orders.iter().filter(|o| o.player == 0).map(|o| format!("{:?}", o.cmd)).collect::<Vec<_>>(), obs0.tanks.iter().any(|t| t.owner != me.owner && t.alive));
+            }
+            w.step(&orders);
+        }
     }
 }

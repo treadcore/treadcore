@@ -356,6 +356,15 @@ impl NavState {
     /// not the hull's (the gun stays the script's); toward a pillbox not ours, by the route until it is in the
     /// gun's reach in a straight line, then face it and shell it; onto a point, to stand on it.
     pub fn errand(&self, me: &Tank, goal: Goal, rules: &mut [f32; 3]) {
+        self.errand_with(me, goal, None, rules)
+    }
+
+    /// The errand with the guard first (crucible's GUARD_FIRST): `guard`, a live enemy seen within the gun's reach in
+    /// a clear line, is fought before a goal's pillbox -- the script's answer stands.
+    pub fn errand_with(&self, me: &Tank, goal: Goal, guard: Option<V2>, rules: &mut [f32; 3]) {
+        if let (Goal::Pillbox(_), Some(_)) = (goal, guard) {
+            return;
+        }
         let wb = wrap((self.waypoint.y - me.pos.y).atan2(self.waypoint.x - me.pos.x) - me.heading);
         let to_wp = (wb / std::f32::consts::PI).clamp(-1.0, 1.0);
         match goal {
