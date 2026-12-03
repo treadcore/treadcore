@@ -129,6 +129,7 @@ forest_need 0 64
 site_area 16 16384  # 128 squared
 connect_tiles 1 16
 castle_road 0 6
+place_scored 0 1  # D4b: beside the road, or the placement planner
 posts_max 0 20  # there are twenty neutral pillboxes
 strikes_max 0 4  # the bay holds 3 and a fourth cannot launch: a decree candidate
 w_breach 0 4  # LR 153: a way round this many times the straight line; 0 never breaches by choice

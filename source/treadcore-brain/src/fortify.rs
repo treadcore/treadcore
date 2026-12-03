@@ -124,6 +124,12 @@ pub struct Plan {
     pub cap: Option<(usize, usize)>,
     /// Road posts added (`add_posts`).
     pub posts: usize,
+    /// Where the castle faces from: the threat it was planned against.
+    pub threat: V2,
+    /// The capped castle's road pillboxes where siting.rs's planner puts them, one at a time with
+    /// the castle's pillboxes standing (`score_road_sites`, LAB-REPORT-DEPLOYABLES D4b); None, beside
+    /// the road every four tiles as before.
+    pub road_sites: Option<Vec<V2>>,
 }
 
 impl Plan {
@@ -191,7 +197,7 @@ impl Plan {
             k += 1.0;
         }
         let castle_len = items.len();
-        Plan { centre: c, facing, items, gate_tiles, felled: Vec::new(), felling: None, castle_len, skip: Vec::new(), post: c - facing.scale(1.5), post_fitted: false, preview: std::sync::OnceLock::new(), cap: None, posts: 0 }
+        Plan { centre: c, facing, items, gate_tiles, felled: Vec::new(), felling: None, castle_len, skip: Vec::new(), post: c - facing.scale(1.5), post_fitted: false, preview: std::sync::OnceLock::new(), cap: None, posts: 0, threat, road_sites: None }
     }
 
     /// A capped castle (Paul, 18 October: "we also stop filling the
@@ -236,6 +242,35 @@ impl Plan {
         }
     }
 
+    /// The capped castle's road pillboxes placed by siting.rs's planner (D4b; Paul, 2 December:
+    /// "do 1, D4b for single placements"): each the planner's best single site given the castle's
+    /// pillboxes and those placed before it, against the plan's threat, outside the wall and off every
+    /// tile the plan builds on. Once; before the turrets are added. Where the planner finds none, the
+    /// slot beside the road stands.
+    pub fn score_road_sites(&mut self, map: &Map) {
+        let Some((_, road)) = self.cap else { return };
+        if self.road_sites.is_some() || self.items.len() > self.castle_len {
+            return;
+        }
+        let w = crate::siting::SiteWeights::DEFAULT;
+        let g = crate::siting::Ground::read(map, self.centre, &[self.threat], &w);
+        let mut ours: Vec<V2> = self.items.iter().filter(|i| i.what == BuildKind::Pillbox).map(|i| i.at).collect();
+        // The road the turrets will lay, out past the gate.
+        let far = ROAD_TO + 1.0 + 4.0 * road as f32;
+        let road_tiles: Vec<(i32, i32)> = (0..=far.ceil() as i32).map(|k| Map::tile_centre(self.centre + self.facing.scale(k as f32)).tile()).collect();
+        let mut sites = Vec::new();
+        for _ in 0..road {
+            let pick = crate::siting::ranked(map, &g, &ours, &w)
+                .into_iter()
+                .map(|r| r.0)
+                .find(|p| p.dist(self.centre) > WALL_R + 0.5 && !self.items.iter().any(|i| i.at.tile() == p.tile()) && !road_tiles.contains(&p.tile()));
+            let Some(p) = pick else { break };
+            ours.push(p);
+            sites.push(p);
+        }
+        self.road_sites = Some(sites);
+    }
+
     /// The turrets' slots and their walls, once.
     pub fn add_turrets(&mut self) {
         if self.items.len() > self.castle_len {
@@ -257,7 +292,8 @@ impl Plan {
             }
             for n in 0..road {
                 let side = if n % 2 == 0 { 1.0 } else { -1.0 };
-                let at = Map::tile_centre(self.centre + self.facing.scale(ROAD_TO + 1.0 + 4.0 * n as f32) + across.scale(side));
+                let beside = Map::tile_centre(self.centre + self.facing.scale(ROAD_TO + 1.0 + 4.0 * n as f32) + across.scale(side));
+                let at = self.road_sites.as_ref().and_then(|s| s.get(n).copied()).unwrap_or(beside);
                 if !self.items.iter().any(|i| i.at.tile() == at.tile()) {
                     self.items.push(Item { what: BuildKind::Pillbox, at, state: State::Pending, lifted: true });
                 }
@@ -675,5 +711,33 @@ mod tests {
         assert!(ring.iter().any(|w| w.x < c.x - 4.0), "no wall behind the point");
         let roads = plan.items.iter().filter(|i| i.what == BuildKind::Road && i.at.dist(c) < 4.0).count();
         assert!(roads >= 10, "{} yard road tiles", roads);
+    }
+
+    /// D4b: the planner's road sites stand outside the wall, off every tile the plan builds on, one
+    /// for each road slot, the same every time, and are where the turrets put the road pillboxes.
+    #[test]
+    fn the_road_pillboxes_go_where_the_planner_says() {
+        let mut m = Map::generate(3);
+        for y in 0..m.h as i32 {
+            for x in 0..m.w as i32 {
+                m.set(V2::new(x as f32 + 0.5, y as f32 + 0.5), Terrain::Grass);
+            }
+        }
+        let centre = V2::new(64.5, 64.5);
+        let mut p = Plan::castle_capped(centre, V2::new(64.5, 30.5), 2, 2);
+        p.score_road_sites(&m);
+        let sites = p.road_sites.clone().expect("scored");
+        assert_eq!(sites.len(), 2);
+        let mut q = Plan::castle_capped(centre, V2::new(64.5, 30.5), 2, 2);
+        q.score_road_sites(&m);
+        assert_eq!(q.road_sites, p.road_sites, "the same every time");
+        for s in &sites {
+            assert!(s.dist(p.centre) > WALL_R + 0.5, "{:?} inside the wall", s);
+            assert!(!p.items.iter().any(|i| i.at.tile() == s.tile()), "{:?} on the plan's tiles", s);
+        }
+        p.add_turrets();
+        for s in &sites {
+            assert!(p.items.iter().any(|i| i.what == BuildKind::Pillbox && i.lifted && i.at == *s), "{:?} not a turret slot", s);
+        }
     }
 }

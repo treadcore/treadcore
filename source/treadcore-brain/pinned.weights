@@ -174,3 +174,4 @@ smooth_turret = 0  # smooth, split (LR 157; Paul, 13 November: "then the smooth"
 smooth_stance = 0  # smooth, split (LR 157): the stance's advance scalar by itself (choice: with_w_smooth | off | on)
 smooth_supply = 0  # smooth, split (LR 157): resupply by the doctrine alone, by itself (choice: with_w_smooth | off | on)
 smooth_rung = 0  # smooth, split (LR 157): the rung's confirmation by itself (choice: with_w_smooth | off | on)
+place_scored = 1  # castle: where its road pillboxes stand (choice: beside_road | planner): beside the road every four tiles out, as built; planner where siting.rs puts them one at a time, the castle's pillboxes standing (LAB-REPORT-DEPLOYABLES D4b, LR 161)

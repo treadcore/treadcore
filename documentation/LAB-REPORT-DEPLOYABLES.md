@@ -780,3 +780,24 @@ git push                                 # only when Paul asks
   planner as it is), with pairs left to the oracle's labels for the net
   (D8); or the oracle's tables as the net's teacher now; or D1, the
   economy, with D4 as it stands.
+- **2 Dec 2026, D4b begun: the rule before the run.** Paul: "do 1, D4b
+  for single placements". The rules brain's single placements are the
+  capped castle's road pillboxes. `castle_road` 2 by default; the two
+  inside are decreed (`castle_inside` 2 2) and untouched. Until now they
+  stood beside the road every four tiles out, 8 and 12 tiles from home,
+  forward and alone, the site the oracle measured worst. `place_scored`
+  (choice: beside_road | planner, default planner, range 0 to 1) has
+  `Plan::score_road_sites` put each where siting.rs's greedy planner puts
+  a single pillbox, given the castle's pillboxes and those before it,
+  against the plan's threat, outside the wall and off the plan's tiles.
+  No rule changes (no `GAME_VERSION` bump). *D4b is confirmed if:*
+  - on one machine's census, today's defaults (planner) are not worse
+    than `place_scored = 0` (beside the road) by more than two standard
+    errors;
+  - every family holds its floor (with LR 158's give);
+  - the brain's tests pass.
+
+  A census result better than two standard errors is a gain; within
+  them, the feature ships on, as features do since 20 October. Gauntlets
+  G34 to G36 wait: a castle's road pillboxes come minutes into a match,
+  too late for a gauntlet's minute.

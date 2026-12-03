@@ -2907,6 +2907,13 @@ impl Brain for Commander {
 
     fn think_on(&mut self, obs: &Observation, map: Option<&Map>) -> Vec<Command> {
         self.rung_now = None;
+        // D4b: a capped castle's road pillboxes where the placement planner puts them, scored once
+        // with the map in hand, before the turrets are added (`Plan::score_road_sites`).
+        if self.settings.choice(crate::weights::W::PlaceScored) > 0 {
+            if let (Some(plan), Some(m)) = (self.plan.as_mut(), map) {
+                plan.score_road_sites(m);
+            }
+        }
         self.think_released(obs, map)
     }
 }
