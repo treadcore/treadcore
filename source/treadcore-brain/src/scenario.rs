@@ -624,8 +624,10 @@ fn run_inner(doc: &Doc, seed: Option<u64>, net: Option<&crate::net::Net>, make: 
             let plan = joint.get_or_insert_with(|| crate::siting::plan(&w.map, home, &threats, &base, n_planned, &wts).into_iter().map(|p| p.0).collect()).clone();
             let j = sites.len();
             let mine = *plan.get(j).ok_or(format!("pillbox {}: the planner found no site", k))?;
-            // Every candidate for this one, with the plan's others standing (the oracle's list).
-            let ours: Vec<V2> = base.iter().copied().chain(plan.iter().enumerate().filter(|(i, _)| *i != j).map(|(_, q)| *q)).collect();
+            // Every candidate for this one as greedy chose it: with the plan's earlier ones standing,
+            // not the later (the oracle's list and the fit's terms; with the later ones in, the first
+            // of a pair was scored in a context greedy never chose in, f2874f9, 2 December).
+            let ours: Vec<V2> = base.iter().copied().chain(plan.iter().take(j).copied()).collect();
             let g = crate::siting::Ground::read(&w.map, home, &threats, &wts);
             let ranked = crate::siting::ranked(&w.map, &g, &ours, &wts);
             let terms = ranked.iter().map(|r| crate::siting::terms(&w.map, &g, r.0, &ours, &wts)).collect();

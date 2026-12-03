@@ -762,3 +762,21 @@ git push                                 # only when Paul asks
   (`plan_joint` is kept, marked unused); one change against f7e7fc6:
   cover saturates, `SiteWeights::cover_scale` 0.8, counted as
   c (1 − e^(−cover / c)). Same rule as restated.
+- **2 Dec 2026, D4a closed: not confirmed, and stopped by plan.** Saturating
+  cover (f2874f9; r0358 to r0360): P1 0.044 (top 3 within 2 se: yes),
+  P2 0.247 and **0.269**, P3 0.045 (no, no, no). P2's picks are
+  unchanged; the cover scale moved only P3's pick. The fit again holds
+  only where it was fitted. The runner had written the first of a pair's
+  terms with the second standing, a context greedy never chose in (the
+  Mac session found it). Mended: each with only the earlier standing.
+  **Where D4a ends.** The planner places a single pillbox within about 5%
+  of the best site the oracle finds (P1 0.044, P3 0.045), and fails on a
+  pair (P2 0.25 and 0.27): a pair does best clustered deep by home, and
+  no worth tried here sees it. Six terms and two ideas were tried
+  against four cases. More hand-made terms would fit these three maps,
+  not the game. The strong instrument is the oracle: it finds the best
+  site by playing it, on the fleet, in under a minute a single-pillbox
+  file. **Next, for Paul to choose:** D4b on single placements (the
+  planner as it is), with pairs left to the oracle's labels for the net
+  (D8); or the oracle's tables as the net's teacher now; or D1, the
+  economy, with D4 as it stands.

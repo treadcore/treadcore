@@ -1,0 +1,33 @@
+Newsgroups: treadcore.dev
+From: Paul Richeson <paul@treadcore.org>
+Date: Wed, 02 Dec 2026 19:30:00 +0000
+Subject: [JOURNAL 0135] The placement planner and its oracle
+Message-ID: <0135.20261202@treadcore.org>
+In-Reply-To: <0134.20261202@treadcore.org>
+Organization: treadcore.org
+Keywords: placement, pillbox, oracle, fleet, orrery, D4a
+X-Session: athabasca with a Claude Code session on the Mac driving orrery
+X-Commits: 184e26b dd7bfc4 7deb243 f7e7fc6 f16926d f2874f9 (orrery 53d2e3a)
+
+## Abstract
+
+D4a: a planner that places pillboxes as a tower-defense player places
+towers, and an oracle that plays one on every site to find the best. The
+oracle went to the fleet as orrery's `placement` kind, driven from the
+Mac by a second session over Remote Control, and a file took 40 s
+there against an hour here. The measure was wrong three times before it
+was right: the bait ended the match, a kill counted twice, and an unfed
+pillbox ran dry. One pillbox lands within 5% of the best; a pair does
+not. Not confirmed; stopped by plan.
+
+## Session
+
+Nine reads. exposure; feed as the game's rule; guard, then graded; fits
+refused by their own check; the pair planned together, refuted; cover
+saturated, no help to the pair. The Mac session read the tables as
+closely as this one and found a context bug in the runner.
+
+## Next
+
+Paul's choice: D4b on single placements, the oracle's labels for the
+net, or D1.

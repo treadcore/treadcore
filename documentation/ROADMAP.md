@@ -1507,6 +1507,11 @@ cause, goal and step, hypothesis, proof (with the seeds a census needs,
     placement scored against an oracle (G34 to G43), carriers, classes and
     the trailer, settlements and refugees, the net's DEPLOY senses and Build
     head. D0 done; D1 waits for Paul's go.
+100. The placement planner and its oracle, D4a. (2 December; LR 160,
+    CI-107.) One pillbox placed within about 5% of the best site the oracle
+    finds (P1 0.044, P3 0.045). A pair is not (P2 0.25 and 0.27); not
+    confirmed, stopped by plan. The oracle runs on the fleet as orrery's
+    `placement` kind. Next: Paul's choice, LAB-REPORT-DEPLOYABLES section 13.
 
 ## Sequencing
 

@@ -10395,3 +10395,13 @@ Paul asked for upgrades for pillboxes and the rewards for their kills, placement
 
 **Still open.** Two questions in its section 12 (classes in the census; the order of the phases), and the go for D1.
 
+## 160. The placement planner and its oracle (D4a): one pillbox within 5% of the best, a pair not, 2 December
+
+Paul: "yes census all-Line is fine. commit push, then start D4", then "continue. iimpliment. assume my agreement", "yes push to orrery too, option 2", "yes, do a and b". The record, read by read, is `LAB-REPORT-DEPLOYABLES.md` section 13; the check-in is CI-107.
+
+**What changed.** `siting.rs`: a greedy planner that places pillboxes by a site's worth over the attackers' routes (cover, saturating at 0.8; support; sight; fed within `PILLBOX_SUPPLY_REACH`; less exposure to a gun that outranges it; guard, whole within 6 tiles of home and nothing at 8). `plan_joint` was tried and set aside. `scenario.rs`: `[[pillbox]] exact` and `planner`, `SITE_OVERRIDE`, `pillbox_kills`, `worth` (damage over a tank's armour), `placed_worth`, `play_out`. `learn.rs`: `PLACEMENT=1`, the oracle: every candidate played, the optimum, regret, the planner's top three measured, every site with its terms to `placement-sites.tsv`; `PLACEMENT_FILES`. `scenarios/placement/` P1 to P3; `scripts/fit-siting.py`. orrery 53d2e3a: the harness kind `placement`. No rule and no default of any bot changed.
+
+**Proved.** On the fleet (20 seeds a site, a 2-tile grid; the tables match to the digit across machines): P1 regret 0.044, P3 0.045, P2 0.247 and 0.269. The rule, restated before the run it judged, asked ≤ 0.25 in all four cases and the planner's top three within two standard errors of the optimum on two files of three: not confirmed (0.269; one file of three). The measure was corrected three times on the way: the bait's death ended the match; a kill was counted twice; an unfed pillbox's 8 shells capped every site. The brain's tests pass, and the planner's six.
+
+**Still open.** A pair, which does best clustered deep by home. D4b, and whether the planner or the oracle's labels teach the brain.
+
