@@ -8,11 +8,15 @@
 //! back off inside it, fire when aimed and in the gun's reach; an enemy hidden in the trees is neither steered at
 //! nor shot at, and no shot through trees. The maze's errand (NAV) comes with the route's senses.
 //!
+//! A MAZE NET (64 inputs) gets its route too (onenet_route.rs): the route toward its goal, the arcs, the memory it
+//! wrote, and the rules' errand round walls, as crucible's NAV build gives them.
+//!
 //! THE BRAIN, every 0.1 s (two ticks): the senses, the net, and the hybrid's gate -- the net's corrections reach
 //! the tank only while its gate output is above 0, as in crucible's `decide` -- then the driver's three numbers
 //! as treadcore's commands: a Move toward a point DRIVE_STEP ahead along the heading error asked (a shorter step
 //! at a lower speed), Stop when the speed asked is nil, and a direct shot at the enemy when it fires.
 use crate::onenet::OneNet;
+use crate::onenet_route::{goal_of, Field, NavState, NAV_IN};
 use crate::onenet_senses::{self, crucible_senses, WORLD_HYBRID};
 use crate::Brain;
 use treadcore_sim::map::Map;
@@ -24,6 +28,8 @@ pub const AIM_TOL: f32 = 0.12;
 pub const STAND_OFF: f32 = 8.0;
 /// How far ahead a Move is laid at full speed, tiles.
 pub const DRIVE_STEP: f32 = 6.0;
+/// A turn on the spot is laid this far along the new heading, tiles.
+pub const TURN_STEP: f32 = 0.4;
 /// Ticks between decisions: crucible's step of 0.1 s.
 pub const DECIDE_TICKS: Tick = (TICK_HZ / 10) as Tick;
 
@@ -77,24 +83,56 @@ pub fn rules_of(obs: &Observation, map: &Map) -> [f32; 3] {
 pub struct OneNetBrain {
     name: String,
     net: OneNet,
+    /// What a shot this step is at: the enemy the script fires on, else the pillbox the errand shells.
+    target: Option<V2>,
+    /// A maze net's route: its state between steps, and the field toward its goal (made again when the goal
+    /// moves to another cell).
+    nav: NavState,
+    field: Option<Field>,
     /// What the brain did last, for its status line.
     last: String,
 }
 
 impl OneNetBrain {
     pub fn new(name: &str, net: OneNet) -> OneNetBrain {
-        OneNetBrain { name: name.to_string(), net, last: String::new() }
+        OneNetBrain { name: name.to_string(), net, target: None, nav: NavState::default(), field: None, last: String::new() }
     }
 
-    /// The driver's three numbers for this step: the rules, corrected by the net through its gate.
-    pub fn drive(&self, obs: &Observation, map: &Map) -> Option<[f32; 3]> {
-        let rules = rules_of(obs, map);
+    fn maze(&self) -> bool {
+        self.net.nin >= WORLD_HYBRID + NAV_IN
+    }
+
+    /// The driver's three numbers for this step: the rules (with the maze's errand, for a maze net), corrected by
+    /// the net through its gate; a maze net's memory kept for the next step.
+    pub fn drive(&mut self, obs: &Observation, map: &Map) -> Option<[f32; 3]> {
+        let me = obs.me.as_ref().filter(|t| t.alive)?.clone();
+        let mut rules = rules_of(obs, map);
+        self.target = nearest_enemy(obs, &me).map(|e| e.pos);
+        if self.maze() {
+            let goal = goal_of(obs, &me);
+            if let crate::onenet_route::Goal::Pillbox(p) = goal {
+                self.target = Some(p);
+            }
+            let stale = self.field.as_ref().map(|f| f.cell_of(f.goal) != f.cell_of(goal.at())).unwrap_or(true);
+            if stale {
+                self.field = Some(Field::new(map, goal.at()));
+                self.nav.tick = 0;
+            }
+            if let Some(f) = self.field.as_mut() {
+                f.goal = goal.at();
+            }
+            self.nav.update(map, &me, self.field.as_ref().unwrap());
+            self.nav.errand(&me, goal, &mut rules);
+        }
         let mut x = crucible_senses(obs, map, rules)?;
-        // A maze net (64 inputs) reads its route's nine after the world's; until the route is sensed here (U2b)
-        // they are zero, as a net read them before NAV was built.
-        x.resize(self.net.nin.max(WORLD_HYBRID), 0.0);
-        x.truncate(self.net.nin);
+        if self.maze() {
+            x.extend_from_slice(&self.nav.senses(&me));
+        }
+        x.resize(self.net.nin, 0.0);
         let y = self.net.think(&x);
+        if self.maze() && y.len() >= 6 {
+            self.nav.mem = [y[4], y[5]];
+        }
         let open = y.len() > 3 && y[3] > 0.0;
         Some([0, 1, 2].map(|i| if open { (rules[i] + y[i]).clamp(-1.0, 1.0) } else { rules[i] }))
     }
@@ -117,15 +155,19 @@ impl Brain for OneNetBrain {
         let (Some(map), Some(me)) = (map, obs.me.as_ref().filter(|t| t.alive)) else { return Vec::new() };
         let Some([turn, speed, fire]) = self.drive(obs, map) else { return Vec::new() };
         let mut cmds = Vec::new();
+        let ahead = V2::from_heading(me.heading + turn * std::f32::consts::PI);
         if speed > 0.05 {
-            let to = me.pos + V2::from_heading(me.heading + turn * std::f32::consts::PI).scale(DRIVE_STEP * speed.max(0.25));
-            cmds.push(Command::Move { to });
+            cmds.push(Command::Move { to: me.pos + ahead.scale(DRIVE_STEP * speed.max(0.25)) });
+        } else if turn.abs() > 0.02 {
+            // Crucible's tank turns where it stands toward the heading error it is asked; treadcore's Stop does not
+            // turn, so the turn is a Move a few tenths of a tile along the new heading.
+            cmds.push(Command::Move { to: me.pos + ahead.scale(TURN_STEP) });
         } else {
             cmds.push(Command::Stop);
         }
         if fire > 0.0 {
-            if let Some(en) = nearest_enemy(obs, me) {
-                cmds.push(Command::FireDirect { at: en.pos });
+            if let Some(at) = self.target {
+                cmds.push(Command::FireDirect { at });
             }
         }
         self.last = format!("turn {:+.2} speed {:.2}{}", turn, speed, if fire > 0.0 { " fire" } else { "" });
@@ -134,7 +176,7 @@ impl Brain for OneNetBrain {
 
     fn status(&self) -> String {
         format!("{} ({}-{}-{}-{}){}{}", self.name, self.net.nin, self.net.h, self.net.h, self.net.nout,
-                if self.net.nin > WORLD_HYBRID { ", route senses at zero until U2b" } else { "" },
+                if self.net.nin > WORLD_HYBRID + NAV_IN { ", NEAR's senses at zero" } else { "" },
                 if self.last.is_empty() { String::new() } else { format!(": {}", self.last) })
     }
 }
@@ -213,7 +255,7 @@ mod tests {
         let b3 = nin * h + h + h * h + h + h * nout;
         wts[b3 + 1] = (-0.5f32).atanh();
         wts[b3 + 3] = 1.0;
-        let b = OneNetBrain::new("open", OneNet::new(nin, h, nout, wts).unwrap());
+        let mut b = OneNetBrain::new("open", OneNet::new(nin, h, nout, wts).unwrap());
         let mut w = world();
         let c = w.tanks[0].pos;
         w.tanks[0].heading = 0.0;
@@ -223,14 +265,64 @@ mod tests {
         assert!((speed - 0.5).abs() < 1e-4, "the rules' 1, corrected by -0.5: {}", speed);
     }
 
+    /// A GPU champion plays the game (U2's end to end): ONENET_CHAMPION names a crucible champion's file (bare
+    /// weights, or TCNET2); it takes seat 0 against treadcore's rule bot for two minutes of a generated map.
+    /// `ONENET_CHAMPION=M0083.bin cargo test -p treadcore-brain onenet_champion -- --ignored --nocapture`
     #[test]
-    fn a_maze_net_plays_with_its_route_at_zero() {
+    #[ignore]
+    fn onenet_champion_plays_a_game() {
+        let path = std::env::var("ONENET_CHAMPION").expect("ONENET_CHAMPION: a crucible champion's file");
+        let net = OneNet::load(&path).unwrap();
+        let (nin, h, nout) = (net.nin, net.h, net.nout);
+        let mut w = World::new(Scenario { swarm_interval: 0, time_limit: 0, ..Scenario::bots(2) });
+        let mut bots: Vec<(PlayerId, Box<dyn Brain>)> = vec![
+            (0, Box::new(OneNetBrain::new("champion", net))),
+            (1, Box::new(crate::RuleBot::new(7, "rulebot"))),
+        ];
+        let start = w.tanks[0].pos;
+        let (mut far, mut shots, mut moves) = (0.0f32, 0usize, 0usize);
+        let mut status = String::new();
+        for _ in 0..(TICK_HZ * 120) {
+            let orders = crate::run_bots(&w, &mut bots);
+            shots += orders.iter().filter(|o| o.player == 0 && matches!(o.cmd, Command::FireDirect { .. })).count();
+            moves += orders.iter().filter(|o| o.player == 0 && matches!(o.cmd, Command::Move { .. })).count();
+            w.step(&orders);
+            far = far.max(w.tanks[0].pos.dist(start));
+            status = bots[0].1.status();
+        }
+        println!("onenet: {} ({}-{}-{}-{}) played 120 s against the rule bot: {} moves, {} shots, {:.1} tiles from its start at most, alive {}, armour {:.0}, pillboxes it holds {}; last: {}",
+                 path, nin, h, h, nout, moves, shots, far, w.tanks[0].alive, w.tanks[0].armor, w.pillboxes.iter().filter(|p| p.owner == Some(0)).count(), status);
+        assert!(moves > 0, "the champion never moved");
+    }
+
+    #[test]
+    fn a_maze_net_plays_with_its_route_sensed() {
         let mut w = world();
         let c = w.tanks[0].pos;
         w.tanks[1].pos = c + V2::new(0.0, 20.0);
         let obs = w.observe(0);
-        let b = zero_brain(64);
+        let mut b = zero_brain(64);
         assert!(b.drive(&obs, &w.map).is_some());
         assert!(b.status().contains("64-48-48-6"));
+        assert!(!b.status().contains("at zero"), "a maze net's route is sensed: {}", b.status());
+    }
+}
+
+#[cfg(test)]
+mod heading_check {
+    use super::*;
+    /// The two games turn the same way: a treadcore tank sent east faces heading 0, as crucible's does, and
+    /// V2::from_heading(0) points east (the brain lays its Moves along me.heading + turn * pi).
+    #[test]
+    fn a_tank_sent_east_faces_heading_zero() {
+        let mut w = World::new(Scenario { swarm_interval: 0, time_limit: 0, ..Scenario::bots(2) });
+        let p0 = w.tanks[0].pos;
+        for _ in 0..60 {
+            w.step(&[Order { player: 0, cmd: Command::Move { to: p0 + V2::new(8.0, 0.0) } }]);
+        }
+        let t = &w.tanks[0];
+        assert!((t.pos.x - p0.x - 8.0).abs() < 0.5 && (t.pos.y - p0.y).abs() < 0.5, "moved {:?}", t.pos - p0);
+        assert!(t.heading.abs() < 0.1, "heading {}", t.heading);
+        assert!((V2::from_heading(0.0).x - 1.0).abs() < 1e-6);
     }
 }
