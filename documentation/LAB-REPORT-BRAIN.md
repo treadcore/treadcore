@@ -10459,5 +10459,9 @@ Paul: "on the gaunlet and maze, when the pillbox is taken down, a second appears
 
 **Proved.** `a_destroyed_tank_leaves_a_crate_that_a_tank_takes`, `a_tank_sunk_at_sea_leaves_no_crate` (the sim's 76), `a_tank_short_of_shells_goes_for_a_crate_in_sight` (the brain's); the workspace passes. `crate_count` (8 seeds of naval, 16 tanks, 8 minutes): 28 to 39 kills a match, 18 to 29 crates, 97 to 278 shells moved by crates, most taken by the fallen tank's own side (an ally that revives a wreck stands on its crate). crucible: all 24 gauntlet files the same as main to the bit; the 24 gauntlet files read as main's to the bit (mean share 0.844 both, read twice, before and after the endless learner's rise); P4, which names none of the new switches, reads as before run for run; on P5 the endless siege (orrery trial 0022, twelve generations, 8 runs, 300 s) every run that took the house played on to the end and took up to four pillboxes (M0054, twice), 32 takes in all; before the rise and mend-first (trial 0021) no run took a second: the learner came out of the house at 10 armour and fell to the next guard.
 
-**Still to read.** The census `crate_reach = 0` against the defaults on game 13, and the families.
+**Decided (Paul, 3 December: "first to the wreck gets it.").** The crate goes to the first tank to reach the wreck, of any side, the reviver included; the revived tank keeps nothing. As built.
+
+**Read: the census `crate_reach = 0` (orrery run r0365, 3 December).** 55 seeds, 900 s, every map, three respawns, against game 13's defaults at ba13ccf on whitewolf. Turning the detour off read **+2.71 ± 1.73**, inside the noise, so it shows no gain from `crate_reach` at 10. Six maps read outside the noise, each over only three or four seeds: five of them for 0 (europe +14.0, fortressislesx +14.2, fortressisles2 +10.5, proving +9.4, generated +4.5), and atlantic for 10 (−9.4). The weight stays 10 until Paul decides; the read is the evidence for that choice.
+
+**Still to read.** The families (`defaults@ba13ccf`).
 
