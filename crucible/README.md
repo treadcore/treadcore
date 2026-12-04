@@ -227,6 +227,24 @@ time: the castle traded down, the learner mended and rearmed, the castle
 not. A file with no depot of the learner's plays as before, so every
 gauntlet file reads as main's to the bit.
 
+**The route's cost** (`ROUTE_NEAR_ONLY`, on; `R_ROUTE_NEAR_ONLY=0` as before;
+3 December 2026; Paul: "fix the speed"). Since crucible-pac's merge the GPU
+islands' generations played 55 to 85 s, against 14 to 15 before: the hull's
+route (`CLEARANCE`) asked 694 million hull tests a generation, 20.9 billion
+samples, each sample against every wall, pillar and grove. The hull's test now
+asks each of them only at the samples along its own stretch of the line (its
+box grown by the most room any sample asks; a circle's chord), and the arena's
+edge at the first and last sample only (the inside of a box along a line is one
+stretch); the arcs and NEAR's whiskers ask only the walls and pillars within
+their reach; the tank's own room is worked out once for the straight test and
+the route; and NEAR's bend is worked out again only when its waypoint, goal or
+field changes. The same samples and the same tests: every gauntlet file and
+the pac-maze's traces are main's byte for byte, and one generation of the
+islands' own run plays in 44% less time (boburner 194.3 s to 108.1 s;
+whitewolf 160.3 s to 90.5 s). A route kept between NAV_SENSE steps was tried
+and dropped: the tanks drove to a waypoint that no longer moved ahead of them,
+and slowed through the pac-maze's turns (3.00 tiles a second to 1.50).
+
 **The hull's route** (`CLEARANCE`, on; `R_CLEARANCE=0` is the old route).
 The maze's waypoint is one the whole hull can drive to straight: within the
 gun's reach a line of no width to the goal, as before; then the goal, the

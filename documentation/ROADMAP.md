@@ -1546,6 +1546,11 @@ cause, goal and step, hypothesis, proof (with the seeds a census needs,
     generation's cost (30.9 s to 90.8 s), NEAR a third more. Next: the
     route worked out again only on a new cell (Paul's word); P1 to P5
     into training.
+107. The route's cost. (3 December; LR 167, CI-114.) crucible
+    `ROUTE_NEAR_ONLY` (on): the hull's test asks each obstacle only along
+    its own stretch of the line; the bend kept until it can change. Same
+    answers to the bit; a GPU generation 44% faster (boburner 194 s to
+    108 s). A kept route was tried and dropped (slower through turns).
 
 ## Sequencing
 
