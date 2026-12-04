@@ -10559,5 +10559,5 @@ Paul, deciding *Where the Tank Looks* ("lets impliment"; D5 "boburner (Recommend
 
 The forward pass had already been held to attend.py off the card (random genes within 2.05e-6; M0083 expanded over 300 recorded steps, bit for bit today's `think`). This branch is rebased onto the census's: with `CENSUS=0` the source preprocesses to the one tested, but for the host's `--champions` parsing.
 
-**Not decided here.** The heads' starting temperature `ATTEND_T0` is 4.0 until Paul sets the temperatures' range (D4); they are genes and mutate as every gene does. No island trains ATTEND until Paul's word: orrery's planner holds the trial's island (A7) off until `crucible.attend` is set.
+**Decided the same afternoon** (Paul, 4 December, D4: "1 to 16, start 4 (Recommended)"; T1: "Start now (Recommended)"). The heads' temperatures start at 4 (`ATTEND_T0`) and breeding holds them to 1..16 (`ATTEND_T_MIN`, `ATTEND_T_MAX`): at 1 a head attends almost evenly, at 16 almost only to its best token. The trial's island is boburner, set in orrery's planner (`crucible.attend`, A7); calber and whitewolf go on with NEAR.
 

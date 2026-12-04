@@ -197,6 +197,12 @@
 #define AT_T (AT_A0 + HEADS * DC)
 #define AT_IN (NIN + HEADS * DC)
 #define AT_W1 (AT_T + HEADS)
+#ifndef ATTEND_T_MIN
+#define ATTEND_T_MIN 1.0f                // the heads' temperatures held to 1..16 in breeding (Paul, 4 December, D4)
+#endif
+#ifndef ATTEND_T_MAX
+#define ATTEND_T_MAX 16.0f
+#endif
 #define AT_B1 (AT_W1 + H * AT_IN)
 #define AT_W2 (AT_B1 + H)
 #define AT_B2 (AT_W2 + H * H)
@@ -3216,6 +3222,12 @@ __global__ void breed(const float* __restrict__ pop, const int* parent, int n, i
     int c = (int)(i / NW), j = (int)(i % NW);
     float v = pop[(size_t)parent[c] * NW + j];
     if (c >= elite) v += sigma * gauss(mix(mix(mix(seed, gen), c), j));
+#if ATTEND
+    // THE HEADS' TEMPERATURES IN PAUL'S RANGE (D4, 4 December: "1 to 16, start 4"). A head's scores are its
+    // temperature times a cosine: at 1 it attends almost evenly, at 16 almost only to its best token. Mutation moves
+    // the gene as it moves every gene; the range holds it.
+    if (j >= AT_T && j < AT_T + HEADS) v = fminf(fmaxf(v, ATTEND_T_MIN), ATTEND_T_MAX);
+#endif
     next[i] = v;
 }
 
@@ -3368,7 +3380,7 @@ static const char* widen_mlp(const float* src, Dims s, float* dst) {
 
 #if ATTEND
 #ifndef ATTEND_T0
-#define ATTEND_T0 4.0f                   // the heads' temperature at the start, until Paul sets its range (D4)
+#define ATTEND_T0 4.0f                   // the heads' temperature at the start (Paul, 4 December, D4: start 4)
 #endif
 // Today's net (NW_MLP, this build's shape) as an ATTEND-plus: its first layer kept whole, the heads' columns zero, the
 // rest copied; the attention's genes zero but the temperatures. With the heads' columns at zero the tail never reads
