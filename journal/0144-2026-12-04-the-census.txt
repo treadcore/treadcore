@@ -1,0 +1,38 @@
+Newsgroups: treadcore.dev
+From: Paul Richeson <paul@treadcore.org>
+Date: Fri, 04 Dec 2026 21:45:00 +0000
+Subject: [JOURNAL 0144] The census: a net's senses taken away, paired
+Message-ID: <0144.20261204@treadcore.org>
+In-Reply-To: <0143.20261204@treadcore.org>
+Organization: treadcore.org
+Keywords: census, SENSES-71, anchor, compass, gauntlet, bench
+X-Session: the Mac, a Claude Code session driving orrery
+X-Commits: the commit that adds this entry (branch census-switches)
+
+## Abstract
+
+crucible can now take a net's senses away and say what each was
+worth. A census build plays the net through the gauntlet with a
+group of senses zeroed, held, scaled, noisy, late, masked by sight,
+turned or mirrored, paired run for run against the net as it is.
+With no switch it answers as the training build does, 24 files of 24
+on boburner. The anchor's first census: the body group 0.34 of the
+mean share, the memories 0.18, the rays 0.15.
+
+## What happened
+
+Paul: "so. continue. improvements. look at back log. continue
+coding." The switches went in under `#if CENSUS`, applied after the
+rules have read the true senses. orrery's bench sent the census build
+to boburner as one job between two segments; it built the training
+and census builds from one source, checked them alike, then took
+each of twelve groups away from M0083. The whiskers and the route's
+bend cost nothing, as a net widened from 64 senses must. T3, build a
+base, fell in 255 of 256 runs with almost any group gone. Masking the
+enemy's compass by sight cost nearly as much as zeroing it.
+
+## What is next
+
+The challenger's census, to see which of NEAR's senses it leans on;
+the turned, mirrored, shuffled and stale senses (E3); the body group
+split from its compass and its constant; E2 when Paul sets the ranges.

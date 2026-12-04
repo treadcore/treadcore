@@ -1558,6 +1558,12 @@ cause, goal and step, hypothesis, proof (with the seeds a census needs,
     `TCNET2` by orrery. Next: brain-3 pins crucible's source (L3); the
     sense census and the compass's test (E1, E4).
 
+109. The census's switches, and the anchor's first census. (4 December;
+    LR 169, CI-116.) A census build (`R_CENSUS=1`) plays a net with its
+    senses altered and pairs it against itself; acceptance proved on
+    boburner. M0083: body 0.34, memory 0.18, rays 0.15; T3 rests on the
+    compass. Next: the challenger's census, E3, E2 (Paul's ranges).
+
 ## Sequencing
 
 ```

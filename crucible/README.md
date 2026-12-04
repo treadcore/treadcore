@@ -267,3 +267,11 @@ on a fixture from `treadcore-brain`'s `onenet.rs`, which computes the same net
 on the CPU (equal to 2.83e-7 over 1,000 inputs).
 
 Paul Richeson, 2026. MIT.
+
+**The census** (orrery's *Where the Tank Looks*, M1; LR 169). Built with `R_CENSUS=1` (never a training build),
+`--gauntlet DIR --champions A.bin,A.bin@rays:zero+compass:sight,... --gauntlet-seed S` plays each champion through
+the gauntlet on the same runs, its senses altered by the switches after `@` (GROUP:OP[=V] joined by `+`; groups rays,
+prays, body, compass, rules, slot, route, arcs, memory, near, whiskers, world, nav, or "a-b"; ops zero, hold=V,
+scale=A, offset=B, noise=S, stale=K, compass:sight, rays:turn=K, rays:shuffle=SEED, rays:mirror), and writes each
+against the first, paired (`PAIRED` and `PAIRED-ITEM` rows). With no switch it plays as a training build does.
+
