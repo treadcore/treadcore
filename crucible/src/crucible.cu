@@ -136,8 +136,10 @@
 #if defined(NEAR) && defined(NAV)
 #define NEAR_IN 7
 #define NEAR_RANGE 4.0f
+#define NEAR_RANGE_OR_0 NEAR_RANGE
 #else
 #define NEAR_IN 0
+#define NEAR_RANGE_OR_0 0.0f
 #endif
 #ifdef HYBRID
 #define RULES_IN 3
@@ -487,7 +489,12 @@ struct Grid { unsigned int shut[GRID * GRID / 32]; };
 // The route's field toward a goal, kept LAZILY: the caller sets the goal and the step each step; the field is
 // made only when a tank's straight line to the goal is shut (a duel in the open never needs one), and made
 // again when the goal has left the cell it was made for and NAV_EVERY steps have passed, or a wall fell.
-struct Nav { unsigned char d[GRID * GRID]; float gx, gy; int gc, at, now, stage; const struct Grid* g; };
+// `ver` counts the fields made and the grids rebuilt. NEAR's bend is kept here (each navigating tank has its own Nav):
+// the waypoint, goal and field it was worked out for, and the next waypoint it found.
+struct Nav {
+    unsigned char d[GRID * GRID]; float gx, gy; int gc, at, now, stage, ver; const struct Grid* g;
+    float bk_wx, bk_wy, bk_gx, bk_gy, bk_w2x, bk_w2y; int bk_ver;
+};
 
 __device__ inline int cell_of(float x, float y) {
     int cx = min(max((int)(x / CELL), 0), GRID - 1), cy = min(max((int)(y / CELL), 0), GRID - 1);
@@ -517,7 +524,7 @@ __device__ void nav_field(const Grid& g, float gx, float gy, Nav& nv) {
     for (int c = 0; c < GRID * GRID; c++) nv.d[c] = 255;
     nv.gx = gx; nv.gy = gy;
     int s0 = cell_of(gx, gy), head = 0, tail = 0;
-    nv.gc = s0; nv.at = nv.now;
+    nv.gc = s0; nv.at = nv.now; nv.ver++;
     nv.d[s0] = 0;
     q[tail++] = (unsigned short)s0;
     while (head < tail) {
@@ -541,8 +548,8 @@ __device__ inline void nav_need(Nav& nv) {
 // A new arena, or a wall fell: the grid again, and every field made on the old one forgotten.
 __device__ inline void nav_reset(const Arena& w, Grid& g, Nav& a, Nav* b) {
     grid_build(w, g);
-    a.gc = -1; a.g = &g; a.at = 0; a.stage = 0;
-    if (b) { b->gc = -1; b->g = &g; b->at = 0; b->stage = 0; }
+    a.gc = -1; a.g = &g; a.at = 0; a.stage = 0; a.ver++; a.bk_ver = -1;
+    if (b) { b->gc = -1; b->g = &g; b->at = 0; b->stage = 0; b->ver++; b->bk_ver = -1; }
 }
 
 // THE WHOLE HULL'S WAY (Paul, 3 December 2026, watching the generations in the pac-maze: "we are still getting
@@ -559,6 +566,17 @@ __device__ inline void nav_reset(const Arena& w, Grid& g, Nav& a, Nav* b) {
 #define CLEAR_MARGIN 0.4f
 #define CLEAR_AHEAD 12
 #define SIGHT_CELLS 4                // how far round the tank, in cells, the route looks for the hull's best cell
+// THE ROUTE'S COST (Paul, 3 December 2026: "fix the speed"). The hull's way is dear: on calber one generation of the
+// islands' own run played 30.9 s before CLEARANCE and 90.8 s with it, 118.9 s with NEAR's bend (a second route from
+// the waypoint). One generation asked 694 million hull tests, 20.9 billion samples. Two changes give the same answers
+// at less cost: the hull's test asks each wall, pillar and grove only at the samples along its own stretch of the line
+// (ROUTE_NEAR_ONLY, below; the arcs and NEAR's whiskers likewise ask only those within their reach), and NEAR's bend is
+// worked out again only when its waypoint, goal or field has changed. Kept routes were tried and dropped: a waypoint
+// kept even 1.5 s made the tanks slower through the pac-maze's turns (3.00 tiles a second to 1.50, its fitness 1.51 to
+// 0.90) and F3 0.41 to 0.28.
+#ifndef ROUTE_NEAR_ONLY
+#define ROUTE_NEAR_ONLY 1
+#endif
 // The room round a point: its distance to the nearest standing wall's face, pillar's rim or the arena's edge.
 __device__ inline float clearance(const Arena& w, float x, float y) {
     float best = fminf(fminf(x, y), fminf(ARENA - x, ARENA - y));
@@ -584,11 +602,92 @@ __device__ inline float clearance(const Arena& w, float x, float y) {
 // TIGHT (> 0): the hull alone, that much room and no margin, for a passage only as wide as the tank: the gauntlet's
 // S and 5 mazes and the trees, where nothing keeps a margin (asked one everywhere, the route turned the tanks away
 // from every gap: M1 2 of 32 and M2 0 against main's 64 of 64, 3 December).
-__device__ inline bool hull_clear(const Arena& w, float ax, float ay, float bx, float by, float tight = -1.0f) {
+// D0: the start's room when the caller has it (route_from asks every test from one place), else worked out here.
+__device__ inline bool hull_clear(const Arena& w, float ax, float ay, float bx, float by, float tight = -1.0f, float d0 = -1e30f) {
     float dx = bx - ax, dy = by - ay, d = sqrtf(dx * dx + dy * dy);
     if (d < 1e-3f) return true;
-    float d0 = clearance(w, ax, ay);
+    if (d0 < -1e29f) d0 = clearance(w, ax, ay);
     int n = (int)(d * 2.0f) + 1;
+#if ROUTE_NEAR_ONLY
+    // ONLY WHAT IS NEAR THE LINE (Paul, 3 December 2026: "fix the speed"). One generation of the islands' run asked
+    // 694 million of these tests, 20.9 billion samples, nearly all far from every wall, pillar and grove. The answer is
+    // whether any sample is too near any of them (or off the arena), so it may be asked obstacle by obstacle, each only
+    // at the samples along its own stretch of the line: the line within its box grown by the most room any sample asks
+    // (RMAX), a circle's chord. The same samples, the same points, the same test: the same answer, at less cost. The
+    // arena's edge: the inside of a box along a line is one stretch, so the first sample and the last are enough.
+    // ROUTE_NEAR_ONLY=0: every sample against every one, as before.
+    const float rmax = tight > 0.0f ? tight : TANK_R + CLEAR_MARGIN;
+    auto room = [&](float s_) {
+        float r = TANK_R + fminf(CLEAR_MARGIN, 0.2f * s_);
+        if (tight > 0.0f) r = tight;
+        else if (d0 < r) r = fminf(r, fmaxf(d0 - 0.05f, 0.0f) + 0.3f * s_);
+        return r;
+    };
+    auto off = [&](int i) {
+        float s_ = fminf(i * 0.5f, d), x = ax + dx * s_ / d, y = ay + dy * s_ / d;
+        return x < TANK_R || y < TANK_R || x > ARENA - TANK_R || y > ARENA - TANK_R;
+    };
+    if (off(1) || off(n)) return false;
+    const float ux = dx / d, uy = dy / d;
+    // The samples (1..n, each at min(i/2, d)) whose distance along the line lies in [lo, hi], a sample to spare each end.
+    auto span = [&](float lo, float hi, int& i0, int& i1) {
+        i0 = max(1, (int)floorf(lo * 2.0f) - 1);
+        i1 = min(n, (int)ceilf(hi * 2.0f) + 1);
+    };
+    // Along the line, the stretch inside a box [bx0, bx1] x [by0, by1] (slabs), or none.
+    auto in_box = [&](float bx0, float bx1, float by0, float by1, float& lo, float& hi) {
+        lo = 0.0f; hi = d;
+        if (fabsf(ux) < 1e-7f) { if (ax < bx0 || ax > bx1) return false; }
+        else { float t1 = (bx0 - ax) / ux, t2 = (bx1 - ax) / ux; lo = fmaxf(lo, fminf(t1, t2)); hi = fminf(hi, fmaxf(t1, t2)); }
+        if (fabsf(uy) < 1e-7f) { if (ay < by0 || ay > by1) return false; }
+        else { float t1 = (by0 - ay) / uy, t2 = (by1 - ay) / uy; lo = fmaxf(lo, fminf(t1, t2)); hi = fminf(hi, fmaxf(t1, t2)); }
+        return lo <= hi + 1e-3f;
+    };
+    // Along the line, a circle's chord (centre, radius), or none.
+    auto in_disc = [&](float cx, float cy, float rr, float& lo, float& hi) {
+        float px = cx - ax, py = cy - ay, t0 = px * ux + py * uy, q = px * px + py * py - t0 * t0, h2 = rr * rr - q;
+        if (h2 < -1e-3f) return false;
+        float h = sqrtf(fmaxf(h2, 0.0f));
+        lo = t0 - h; hi = t0 + h;
+        return hi >= -1e-3f && lo <= d + 1e-3f;
+    };
+    float lo, hi;
+    int i0, i1;
+#ifdef FOREST
+    for (int b = 0; b < w.nwall; b++) {
+        if (w.wx0[b] > w.wx1[b]) continue;                  // fallen
+        if (!in_box(w.wx0[b] - rmax - 1e-3f, w.wx1[b] + rmax + 1e-3f, w.wy0[b] - rmax - 1e-3f, w.wy1[b] + rmax + 1e-3f, lo, hi)) continue;
+        span(lo, hi, i0, i1);
+        for (int i = i0; i <= i1; i++) {
+            float s_ = fminf(i * 0.5f, d), x = ax + dx * s_ / d, y = ay + dy * s_ / d, r = room(s_);
+            float ex = fmaxf(fmaxf(w.wx0[b] - x, x - w.wx1[b]), 0.0f), ey = fmaxf(fmaxf(w.wy0[b] - y, y - w.wy1[b]), 0.0f);
+            if (ex * ex + ey * ey < r * r) return false;
+        }
+    }
+#endif
+    for (int p = 0; p < PILLARS; p++) {
+        if (!in_disc(w.px[p], w.py[p], w.pr[p] + rmax + 1e-3f, lo, hi)) continue;
+        span(lo, hi, i0, i1);
+        for (int i = i0; i <= i1; i++) {
+            float s_ = fminf(i * 0.5f, d), x = ax + dx * s_ / d, y = ay + dy * s_ / d, r = room(s_);
+            float px = x - w.px[p], py = y - w.py[p], m = w.pr[p] + r;
+            if (px * px + py * py < m * m) return false;
+        }
+    }
+#ifdef FOREST
+    for (int g = 0; g < GROVES; g++) {
+        float gr = w.gr[g] - GROVE_EDGE;
+        if (gr <= 0.0f || !in_disc(w.gx[g], w.gy[g], gr + 1e-3f, lo, hi)) continue;
+        span(lo, hi, i0, i1);
+        for (int i = i0; i <= i1; i++) {
+            float s_ = fminf(i * 0.5f, d), x = ax + dx * s_ / d, y = ay + dy * s_ / d;
+            float gx = x - w.gx[g], gy = y - w.gy[g];
+            if (gx * gx + gy * gy < gr * gr) return false;
+        }
+    }
+#endif
+    return true;
+#else
     for (int i = 1; i <= n; i++) {
         float s_ = fminf(i * 0.5f, d), x = ax + dx * s_ / d, y = ay + dy * s_ / d;
         float r = TANK_R + fminf(CLEAR_MARGIN, 0.2f * s_);
@@ -618,6 +717,7 @@ __device__ inline bool hull_clear(const Arena& w, float ax, float ay, float bx, 
 #endif
     }
     return true;
+#endif
 }
 
 __device__ inline int best_d_or(const Nav& nv, int c) { return nv.d[c] < 255 ? nv.d[c] : 0; }
@@ -625,7 +725,7 @@ __device__ inline int best_d_or(const Nav& nv, int c) { return nv.d[c] < 255 ? n
 // The route from a place: the bearing to the next waypoint (the neighbouring cell nearest the goal, or the
 // goal itself when the line to it is clear; with CLEARANCE, the hull's way above), the route's length in tiles,
 // and whether there is no way.
-__device__ void route_from(const Nav& nv, const Arena& w, float x, float y, float* wx, float* wy, float* len, bool* walled) {
+__device__ void route_from(const Nav& nv, const Arena& w, float x, float y, float* wx, float* wy, float* len, bool* walled, float d0 = -1e30f) {
     int c = cell_of(x, y), cx = c % GRID, cy = c / GRID, best = nv.d[c], bc = -1;
     for (int dy = -1; dy <= 1; dy++)
         for (int dx = -1; dx <= 1; dx++) {
@@ -644,10 +744,11 @@ __device__ void route_from(const Nav& nv, const Arena& w, float x, float y, floa
         return;
     }
     if (!*walled) {
+      if (d0 < -1e29f) d0 = clearance(w, x, y);
       // Two tiers: the hull with its margin, then (a passage only as wide as the tank) the hull alone.
       for (int tier = 0; tier < 2; tier++) {
         float tight = tier ? TANK_R - 0.1f : -1.0f;
-        if (hull_clear(w, x, y, nv.gx, nv.gy, tight)) {
+        if (hull_clear(w, x, y, nv.gx, nv.gy, tight, d0)) {
             float dx = nv.gx - x, dy = nv.gy - y;
             *wx = nv.gx; *wy = nv.gy; *len = sqrtf(dx * dx + dy * dy);
             return;
@@ -672,7 +773,7 @@ __device__ void route_from(const Nav& nv, const Arena& w, float x, float y, floa
             }
             for (int i = np - 1; i >= 0; i--) {
                 float px = (path[i] % GRID + 0.5f) * CELL, py = (path[i] / GRID + 0.5f) * CELL;
-                if (hull_clear(w, x, y, px, py, tight)) {
+                if (hull_clear(w, x, y, px, py, tight, d0)) {
                     *wx = px; *wy = py;
                     *len = (nv.d[path[i]] + 1) * CELL + sqrtf((px - x) * (px - x) + (py - y) * (py - y));
                     return;
@@ -696,7 +797,7 @@ __device__ void route_from(const Nav& nv, const Arena& w, float x, float y, floa
                 float px = (ax + 0.5f) * CELL, py = (ay + 0.5f) * CELL;
                 float dd = (px - x) * (px - x) + (py - y) * (py - y);
                 if (dn == bd && dd <= bdist) continue;
-                if (!hull_clear(w, x, y, px, py, tight)) continue;
+                if (!hull_clear(w, x, y, px, py, tight, d0)) continue;
                 bd = dn; bn = n; bdist = dd;
             }
         if (bn >= 0) {
@@ -748,16 +849,45 @@ __device__ inline bool no_room(const Arena& w, float x, float y) {
     }
     return false;
 }
+// The same, asking only the walls and pillars in masks WM and PM (ROUTE_NEAR_ONLY: those near enough to matter).
+__device__ inline bool no_room_of(const Arena& w, float x, float y, unsigned int wm, unsigned int pm) {
+    if (x < TANK_R || y < TANK_R || x > ARENA - TANK_R || y > ARENA - TANK_R) return true;
+    for (unsigned int m_ = wm; m_; m_ &= m_ - 1u) {
+        int b = __ffs(m_) - 1;
+        if (x > w.wx0[b] - TANK_R && x < w.wx1[b] + TANK_R && y > w.wy0[b] - TANK_R && y < w.wy1[b] + TANK_R) return true;
+    }
+    for (unsigned int m_ = pm; m_; m_ &= m_ - 1u) {
+        int p = __ffs(m_) - 1;
+        float dx = x - w.px[p], dy = y - w.py[p];
+        if (dx * dx + dy * dy < (w.pr[p] + TANK_R) * (w.pr[p] + TANK_R)) return true;
+    }
+    return false;
+}
+// The walls and pillars a point within REACH of (x, y) could meet (ROUTE_NEAR_ONLY): the rest are farther than a
+// tank's radius from every such point, so no_room_of with these masks answers as no_room does.
+__device__ inline void near_masks(const Arena& w, float x, float y, float reach, unsigned int& wm, unsigned int& pm) {
+    wm = pm = 0u;
+    for (int b = 0; b < w.nwall; b++)
+        if (w.wx0[b] - TANK_R <= x + reach && w.wx1[b] + TANK_R >= x - reach && w.wy0[b] - TANK_R <= y + reach && w.wy1[b] + TANK_R >= y - reach) wm |= 1u << b;
+    for (int p = 0; p < PILLARS; p++) {
+        float m = w.pr[p] + TANK_R;
+        if (w.px[p] - m <= x + reach && w.px[p] + m >= x - reach && w.py[p] - m <= y + reach && w.py[p] + m >= y - reach) pm |= 1u << p;
+    }
+}
 
 // ITS OWN FUTURE, PROJECTED (the dynamic window's arcs, cheaply): the share of 1.5 s the tank could drive
 // along an arc turning at k of half its turn rate before it meets a wall, a pillar or the arena's edge.
-__device__ float arc_free(const Tank& me, const Arena& w, float k) {
+__device__ float arc_free(const Tank& me, const Arena& w, float k, unsigned int wm = ~0u, unsigned int pm = ~0u) {
     float v = fmaxf(me.v, 0.5f * VMAX), om = k * 0.5f * TURN, x = me.x, y = me.y, a = me.a;
     for (int i = 1; i <= 6; i++) {
         a += om * 0.25f;
         x += __cosf(a) * v * 0.25f;
         y += __sinf(a) * v * 0.25f;
+#if ROUTE_NEAR_ONLY
+        if (no_room_of(w, x, y, wm & ((1u << w.nwall) - 1u), pm & ((1u << PILLARS) - 1u))) return (i - 1) / 6.0f;
+#else
         if (no_room(w, x, y)) return (i - 1) / 6.0f;
+#endif
     }
     return 1.0f;
 }
@@ -1088,8 +1218,11 @@ __device__ void errand(const Tank& me, const Tank& en, const Arena& w, const Nav
 __device__ int decide(const float* __restrict__ wt, Tank& me, const Tank& en, const Arena& w, float* in, float* out, Nav* nv = nullptr) {
 #ifdef NAV
     if (me.tick++ % NAV_SENSE == 0) {
+        float d0 = -1e30f;
 #if CLEARANCE
-        if (nv && hull_clear(w, me.x, me.y, nv->gx, nv->gy)) {
+        // The tank's own room, asked once: the straight test and the route ask every test from here.
+        if (nv) d0 = clearance(w, me.x, me.y);
+        if (nv && hull_clear(w, me.x, me.y, nv->gx, nv->gy, -1.0f, d0)) {
 #else
         if (nv && line_clear(me.x, me.y, nv->gx, nv->gy, w)) {
 #endif
@@ -1100,17 +1233,28 @@ __device__ int decide(const float* __restrict__ wt, Tank& me, const Tank& en, co
             float wx, wy, len;
             bool walled;
             nav_need(*nv);
-            route_from(*nv, w, me.x, me.y, &wx, &wy, &len, &walled);
+            route_from(*nv, w, me.x, me.y, &wx, &wy, &len, &walled, d0);
             me.navc[0] = wx; me.navc[1] = wy; me.navc[2] = len; me.navc[3] = walled ? 1.0f : 0.0f;
             me.navc[7] = (wx == nv->gx && wy == nv->gy) ? 1.0f : 0.0f;
         }
+#if ROUTE_NEAR_ONLY
+        // The arcs (1.5 s at their speed) and the whiskers (NEAR_RANGE) reach no farther than this from the tank.
+        unsigned int nwm, npm;
+        near_masks(w, me.x, me.y, fmaxf(1.5f * fmaxf(me.v, 0.5f * VMAX), NEAR_RANGE_OR_0) + 0.01f, nwm, npm);
+        me.navc[4] = arc_free(me, w, -1.0f, nwm, npm); me.navc[5] = arc_free(me, w, 0.0f, nwm, npm); me.navc[6] = arc_free(me, w, 1.0f, nwm, npm);
+#else
         me.navc[4] = arc_free(me, w, -1.0f); me.navc[5] = arc_free(me, w, 0.0f); me.navc[6] = arc_free(me, w, 1.0f);
+#endif
 #if NEAR_IN
         for (int k = 0; k < 5; k++) {
             float a = me.a + (k - 2) * 0.78539816f, f = 1.0f;
             for (int i = 1; i <= (int)(NEAR_RANGE * 2.0f); i++) {
                 float s_ = i * 0.5f;
+#if ROUTE_NEAR_ONLY
+                if (no_room_of(w, me.x + __cosf(a) * s_, me.y + __sinf(a) * s_, nwm, npm)) { f = (s_ - 0.5f) / NEAR_RANGE; break; }
+#else
                 if (no_room(w, me.x + __cosf(a) * s_, me.y + __sinf(a) * s_)) { f = (s_ - 0.5f) / NEAR_RANGE; break; }
+#endif
             }
             me.nearc[k] = f;
         }
@@ -1121,7 +1265,13 @@ __device__ int decide(const float* __restrict__ wt, Tank& me, const Tank& en, co
             // The bend: the route again from the waypoint, and the turn between the two legs.
             float w2x, w2y, l2;
             bool wl2;
-            route_from(*nv, w, me.navc[0], me.navc[1], &w2x, &w2y, &l2, &wl2);
+            if (nv->bk_ver == nv->ver && nv->bk_wx == me.navc[0] && nv->bk_wy == me.navc[1] && nv->bk_gx == nv->gx && nv->bk_gy == nv->gy) {
+                w2x = nv->bk_w2x; w2y = nv->bk_w2y;
+            } else {
+                route_from(*nv, w, me.navc[0], me.navc[1], &w2x, &w2y, &l2, &wl2);
+                nv->bk_ver = nv->ver; nv->bk_wx = me.navc[0]; nv->bk_wy = me.navc[1]; nv->bk_gx = nv->gx; nv->bk_gy = nv->gy;
+                nv->bk_w2x = w2x; nv->bk_w2y = w2y;
+            }
             float b1 = atan2f(wpy, wpx), b2 = atan2f(w2y - me.navc[1], w2x - me.navc[0]);
             me.nearc[5] = wrap(b2 - b1) / 3.14159265f;
         }
@@ -2346,6 +2496,7 @@ __global__ void __launch_bounds__(256, MINB) play(const float* __restrict__ pop,
 #ifdef NAV
     Grid grid;
     Nav navA, navB;
+    navA.ver = navB.ver = 0;
 #endif
     for (; t < steps; t++) {
         if (A.hp <= 0.0f || B.hp <= 0.0f) break;
@@ -2531,6 +2682,7 @@ __global__ void __launch_bounds__(256, 1) trace_play(const float* __restrict__ c
 #ifdef NAV
     Grid grid;
     Nav navA, navB;
+    navA.ver = navB.ver = 0;
 #endif
     for (; t < steps; t++) {
         if (A.hp <= 0.0f || B.hp <= 0.0f) break;
@@ -2619,6 +2771,7 @@ __global__ void __launch_bounds__(256, 1) trace_scen_play(const float* __restric
 #ifdef NAV
     Grid g;
     Nav nv;
+    nv.ver = 0;
 #endif
     for (; t < st && T[0].hp > 0.0f; t++) {
 #ifdef NAV

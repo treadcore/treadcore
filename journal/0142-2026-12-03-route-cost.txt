@@ -1,0 +1,44 @@
+Newsgroups: treadcore.dev
+From: Paul Richeson <paul@treadcore.org>
+Date: Fri, 04 Dec 2026 11:00:00 +0000
+Subject: [JOURNAL 0142] The route's cost
+Message-ID: <0142.20261203@treadcore.org>
+In-Reply-To: <0141.20261203@treadcore.org>
+Organization: treadcore.org
+Keywords: crucible, CLEARANCE, hull_clear, speed, GPU, NEAR
+X-Session: the Mac, a Claude Code session driving orrery
+X-Commits: {COMMIT}
+
+## Abstract
+
+The hull's route made a GPU generation three times dearer. It now
+asks each wall, pillar and grove only along its own stretch of the
+line, with the same answers to the bit, and a generation takes 44%
+less time.
+
+## What happened
+
+The first cuts were guesses: cache the bend, compute the start's room
+once. They won 10%, and a cache placed in the tank's own struct cost
+30% with the same answers. Counting settled it. One generation asked
+694 million hull tests and 20.9 billion samples, each sample checked
+against every obstacle on the map. Asking each obstacle only where the
+line passes near it cut the time from 160 s to 90 s on whitewolf.
+
+A kept route went further, to 81 s, but the tanks slowed through the
+pac-maze's turns: a waypoint that stops moving ahead is braked for.
+It was dropped.
+
+On the way two islands' NVIDIA drivers were upgraded by
+unattended-upgrades and wait for a reboot; the fleet restarts them
+after their segments in hand, on Paul's word.
+
+## The thing learned
+
+Measure what the code does before choosing what to cut. And a cheaper
+answer has to be the same answer: the fast route that drove differently
+was not a fix.
+
+## Next
+
+The rest of the route's cost; Paul's merge of #3, #4 and #5.

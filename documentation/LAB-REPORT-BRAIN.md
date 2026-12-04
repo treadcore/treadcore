@@ -10489,3 +10489,17 @@ With `R_READY=0` the trials replay the earlier ones run for run (0023 as 0018, 0
 
 **Still open.** P1 to P5 into training is Paul's word; the castle in the trial maps does not mend, so the lesson is attrition, which a mending guard would not allow; the route's cost.
 
+## 167. The route's cost: the same answers in 44% less time, 3 December
+
+Paul, on LR 166's finding (the hull's route triples a GPU generation's play): "yes continue. fix the speed". From orrery's session, branch `crucible-speed` (on `crucible-ready`).
+
+**Where the time went.** A counting build of one generation of the islands' own run (whitewolf: the maze home's population, its ladder and 24 tasks, eps 256): 57.3 million route readings, 36.5 million routes worked out and 16.6 million bends; 694 million hull tests, 20.9 billion samples. The path down the field tested about five cells from its far end before one cleared; 18.2 million times none did and the cells in sight were tried, half of them finding none after trying every one. Each sample asked every wall, pillar and grove.
+
+**What changed (crucible `ROUTE_NEAR_ONLY`, on; `R_ROUTE_NEAR_ONLY=0` as before).** The hull's test asks each wall, pillar and grove only at the samples along its own stretch of the line: the line within its box grown by `TANK_R + CLEAR_MARGIN` (the most room a sample asks), a circle's chord. The arena's edge is asked at the first and last sample only: the inside of a box along a line is one stretch. The arcs and NEAR's whiskers ask only the walls and pillars within their reach. The tank's own room (the start's clearance) is worked out once for the straight test and the route. NEAR's bend (the route from the waypoint) is worked out again only when its waypoint, goal or field (`Nav.ver`) has changed. Each is the same test of the same points.
+
+**Proved.** The 24 gauntlet files in the islands' build (NEAR, M0083 widened, 256 runs each): byte for byte main's (boburner; and whitewolf, with the keep below off). Orrery's trial of the pac-maze and the fast lap (twelve generations, 8 runs, 120 s): main's traces and the branch's byte for byte (trials 0034, 0035). One generation of the islands' own run: boburner 194.3 s to 108.1 s, whitewolf 160.3 s to 90.5 s, the same scores; with `CLEARANCE` off whitewolf's is 49.6 s.
+
+**Tried and dropped: the route kept.** A waypoint kept between readings while the hull still reached it (at most 1.5 s) brought whitewolf's generation to 81.3 s, but the tanks drove to a waypoint that no longer moved ahead of them: on the pac-maze 3.00 tiles a second through turns fell to 1.50 and its fitness 1.51 to 0.90 (0.6 s against 9.0 on walls); worked out again within 4 or 6 tiles of the waypoint, 1.30 and 1.36; and F2 1.00 to 0.98, F3 0.41 to 0.28. Not kept: every change here answers as main does.
+
+**Still open.** The rest of the hull route's cost (90.5 s against 49.6 without it on whitewolf): the path's far cells and the cells in sight that do not clear. `OneNetBrain` needs nothing: nothing it computes changed.
+
