@@ -1528,8 +1528,25 @@ __device__ inline void lay_out(Arena& w, Tank& A, Tank& B, Rng& r) {
 #define G_AMMO 8
 #define G_SITE 8                        // ENDLESS: the places a new pillbox may rise
 #define G_DROP 3                        // DROPS: the crates a fallen tank left, lying at once
-#define MEND_LOW 0.4f                   // ENDLESS: under this share of its armour, a learner with a depot mends first,
+#define MEND_LOW 0.4f                   // ENDLESS (READY=0): under this share of its armour, a learner with a depot mends first,
 #define MEND_FULL 0.9f                  // until this share
+// READY (Paul, 3 December 2026, the empty gun's fourth stage): every generation on P3 delivered its ore, went for the
+// house with 40 armour, and fell to the castle's first shell (DAMAGE 45) before it fired; risen on its last chance
+// with the file's load, none, it drove back to the gate with an empty gun and fell again. treadcore's Commander goes
+// home first (needs_home: shells at or under LOW_SHELLS 4, or armour low, until the gun is full and the armour 95%).
+// Here: in a stage that fights a pillbox (take, destroy) or an endless file's next one, with a depot of its own, the
+// learner whose armour the living guard's one shell would end (at or under DAMAGE), or whose shells are READY_SHELLS
+// or fewer, goes home to its depot by the route, and goes on with MEND_FULL of its armour and a full gun (SHELLS).
+// It goes out of a fight, never from one: in its first form it turned for home at the castle's first shell, before it
+// fired back, and on P4 the siege the house was taken in no run of 96 (15 without it); the house falls to the castle
+// worn down, a life at a time, and the castle does not mend. In its second it went home from the rubble it had made,
+// with 4 shells, before driving onto it, and fell on the way (three runs of P4's 15): a pillbox felled is not a fight.
+// The route alone goes home: the run's progress is still measured toward the pillbox. A file with no depot plays as
+// before. READY=0: as before.
+#ifndef READY
+#define READY 1
+#endif
+#define READY_SHELLS 4.0f               // treadcore's LOW_SHELLS
 #define AMMO_R 1.2f
 #define G_GROVES 4
 #define G_IDLE -2
@@ -1668,12 +1685,19 @@ __device__ inline void econ_goal(const Scen& sc, const Tank* T, const ScenRun& r
 }
 
 // The goal a task is measured toward: its first pillbox when the file is about pillboxes, else the enemy.
-__device__ inline void scen_goal(const Scen& sc, const Arena& w, const Tank* T, float& gx, float& gy, const ScenRun* run = nullptr) {
+// `route`: the goal the route leads to, which READY may send home first; the goal progress is measured to, which
+// it does not.
+__device__ inline void scen_goal(const Scen& sc, const Arena& w, const Tank* T, float& gx, float& gy, const ScenRun* run = nullptr,
+                                 bool route = false) {
     if (sc.endless && run && (sc.nst == 0 || run->stage >= sc.nst) && run->target >= 0) {
 #ifdef WORLD
         // MEND FIRST: an endless learner low on armour goes to its depot (4 armour every half second there)
         // before the next pillbox, as treadcore's Commander goes home to resupply.
+#if READY
+        if (route && run->mending && sc.ndep) { econ_depot(sc, T[0].x, T[0].y, gx, gy); return; }
+#else
         if (run->mending && sc.ndep) { econ_depot(sc, T[0].x, T[0].y, gx, gy); return; }
+#endif
 #endif
         gx = w.bx[run->target]; gy = w.by[run->target];
         return;
@@ -1682,6 +1706,9 @@ __device__ inline void scen_goal(const Scen& sc, const Arena& w, const Tank* T, 
         int s = min(run->stage, sc.nst - 1);
         if (sc.st_kind[s] == 0) { gx = run->gx[s]; gy = run->gy[s]; }
         else if (sc.st_kind[s] >= 3) econ_goal(sc, T, *run, s, gx, gy);
+#if defined(WORLD) && READY
+        else if (route && run->mending && sc.ndep) econ_depot(sc, T[0].x, T[0].y, gx, gy);
+#endif
         else { gx = w.bx[sc.st_pb[s]]; gy = w.by[sc.st_pb[s]]; }
         return;
     }
@@ -1809,13 +1836,17 @@ __device__ void scen_setup(const Scen& sc, Rng& r, Arena& w, Tank* T, ScenRun& r
 // goal may be a tank that moves) or when a wall has fallen.
 __device__ void scen_nav(const Scen& sc, Arena& w, const Tank* T, Grid& g, Nav& nv, int t, const ScenRun& run) {
     if (t == 0 || w.changed) { nav_reset(w, g, nv, nullptr); w.changed = 0; }
-    scen_goal(sc, w, T, nv.gx, nv.gy, &run);
+    scen_goal(sc, w, T, nv.gx, nv.gy, &run, true);
     if (nv.stage != run.stage) { nv.gc = -1; nv.stage = run.stage; }
     // An "arm" or "deliver" stage's goal changes within the stage (a deposit, then home): the field follows it.
     // Every other goal stands still for its stage, or is a tank, whose field the reset above keeps as it was.
     if (sc.nst > 0 && run.stage < sc.nst && sc.st_kind[run.stage] >= 3 && nv.gc >= 0 && nv.gc != cell_of(nv.gx, nv.gy)) nv.gc = -1;
     // ENDLESS: the target moves (a new pillbox, or the depot to mend): the field follows it.
     if (sc.endless && nv.gc >= 0 && nv.gc != cell_of(nv.gx, nv.gy)) nv.gc = -1;
+#if defined(WORLD) && READY
+    // READY: home to the depot and back to the pillbox: the field follows.
+    if (sc.ndep && nv.gc >= 0 && nv.gc != cell_of(nv.gx, nv.gy)) nv.gc = -1;
+#endif
     nv.now = t;
     // A task's goal mostly stands still (a pillbox, a point), so its field is made once a run; the run's
     // progress along the route (run.g0, g1) reads it at the start and the end.
@@ -2014,8 +2045,10 @@ __device__ int scen_step(const Scen& sc, const float* net, Arena& w, Tank* T, fl
             A.hp = run.a0; A.x = gx; A.y = gy; A.v = 0.0f;
             A.reload = sc.reload[0]; A.slife = 0.0f; A.sx = A.sy = -100.0f; A.sdx = A.sdy = 0.0f; A.shells = sc.shells[0];
         }
+#if !READY
         if (A.hp < MEND_LOW * run.a0) run.mending = 1;
         else if (A.hp >= MEND_FULL * run.a0) run.mending = 0;
+#endif
     }
     // ENDLESS: the target taken (the stages done), a new one rises at the next site, the other side's, its guard beside it.
     if (sc.endless && sc.nsite > 0 && (sc.nst == 0 || run.stage >= sc.nst) && A.hp > 0.0f) {
@@ -2045,6 +2078,27 @@ __device__ int scen_step(const Scen& sc, const float* net, Arena& w, Tank* T, fl
             }
         }
     }
+#if defined(WORLD) && READY
+    // READY: going for a pillbox that stands, home first -- out of the fight, never from it -- when the living guard's
+    // one shell would end the learner or its gun is near empty; on with MEND_FULL of its armour (while the guard lives)
+    // and a full gun. A guard is fought where GUARD_FIRST fights it: alive, in the gun's reach, seen, in a clear line.
+    // A pillbox felled is taken by driving onto it, which needs no shells.
+    if (sc.ndep && A.hp > 0.0f) {
+        const Tank& G = T[1];
+        bool staged = sc.nst > 0 && run.stage < sc.nst;
+        int q = staged ? sc.st_pb[run.stage] : run.target;
+        bool fight = (staged ? sc.st_kind[run.stage] == 1 || sc.st_kind[run.stage] == 2 : sc.endless && sc.nsite > 0)
+                     && q >= 0 && q < PILLBOXES && w.bhp[q] > 0.0f && w.bown[q] != 0;
+        bool guard = G.hp > 0.0f;
+        float ex = G.x - A.x, ey = G.y - A.y, ed = sqrtf(ex * ex + ey * ey);
+        bool engaged = guard && ed < GUN_RANGE && !hidden_from(G.x, G.y, ed, w) && line_clear(A.x, A.y, G.x, G.y, w);
+        bool low = (guard && A.hp <= DAMAGE) || A.shells <= READY_SHELLS;
+        bool ready = (!guard || A.hp >= MEND_FULL * run.a0) && A.shells >= SHELLS;
+        if (!fight) run.mending = 0;
+        else if (low && !engaged) run.mending = 1;
+        else if (ready) run.mending = 0;
+    }
+#endif
 #endif
     // What the shells and the pillboxes did this step, for a trace: A's shell, B's, pillbox shots on A.
     return fa | (fb << 2) | (min(pa, 3) << 4);

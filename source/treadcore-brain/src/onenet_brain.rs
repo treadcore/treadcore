@@ -16,7 +16,7 @@
 //! as treadcore's commands: a Move toward a point DRIVE_STEP ahead along the heading error asked (a shorter step
 //! at a lower speed), Stop when the speed asked is nil, and a direct shot at the enemy when it fires.
 use crate::onenet::OneNet;
-use crate::onenet_route::{goal_of, Field, NavState, NAV_IN};
+use crate::onenet_route::{goal_of, Field, Goal, NavState, NAV_IN};
 use crate::onenet_senses::{self, crucible_senses, WORLD_HYBRID};
 use crate::Brain;
 use treadcore_sim::map::Map;
@@ -98,6 +98,8 @@ pub struct OneNetBrain {
     /// The tiles driven since it was set down: the watchdog guards a journey stopped (SPIN_WENT), not a tank that has
     /// not set out.
     went: f32,
+    /// Going home to its depot before a pillbox (crucible's READY), held until it is ready.
+    ready: bool,
 }
 
 /// The watchdog's numbers, as crucible's: a turn past SPIN_TURN (of pi) with under SPIN_V tiles a second, for SPIN_S
@@ -110,14 +112,48 @@ pub const SPIN_HOLD_S: f32 = 2.0;
 pub const SPIN_GO: f32 = 0.3;
 /// Tiles driven since it was set down before the watchdog wakes: a journey, not a nudge.
 pub const SPIN_WENT: f32 = 2.0;
+/// READY, as crucible's: before a pillbox, home first at READY_SHELLS shells or fewer (the Commander's LOW_SHELLS) or
+/// armour one shell would end (DIRECT_DAMAGE); on with MEND_FULL of its armour and a full gun.
+pub const READY_SHELLS: u16 = crate::commander::LOW_SHELLS;
+pub const MEND_FULL: f32 = 0.9;
 
 impl OneNetBrain {
     pub fn new(name: &str, net: OneNet) -> OneNetBrain {
-        OneNetBrain { name: name.to_string(), net, target: None, nav: NavState::default(), field: None, last: String::new(), spin_t: 0.0, spin_hold: 0.0, went: 0.0 }
+        OneNetBrain { name: name.to_string(), net, target: None, nav: NavState::default(), field: None, last: String::new(), spin_t: 0.0, spin_hold: 0.0, went: 0.0, ready: false }
     }
 
     fn maze(&self) -> bool {
         self.net.nin >= WORLD_HYBRID + NAV_IN
+    }
+
+    /// READY (crucible's): a pillbox is gone for ready -- with a depot of its own, a tank that a living enemy tank's one
+    /// shell would end, or with READY_SHELLS or fewer, goes home to it first (its goal the depot, a point to stand on),
+    /// and on with MEND_FULL of its armour (while an enemy tank lives) and a full gun. It goes out of a fight, never
+    /// from one: `engaged`, a guard in the gun's reach in a clear shot, holds it where it is. An enemy tank is fought as
+    /// before; with no pillbox to go for, nothing is held.
+    pub fn ready_goal(&mut self, obs: &Observation, me: &Tank, goal: Goal, engaged: bool) -> Goal {
+        let home = obs.depots.iter().filter(|d| d.owner == Some(me.owner)).map(|d| d.pos).min_by(|a, b| a.dist(me.pos).total_cmp(&b.dist(me.pos)));
+        let guard = obs.tanks.iter().any(|t| t.alive && t.owner != me.owner);
+        match (goal, home) {
+            (Goal::Pillbox(_), Some(home)) => {
+                let low = (guard && me.armor <= DIRECT_DAMAGE) || me.shells <= READY_SHELLS;
+                if low && !engaged {
+                    self.ready = true;
+                } else if (!guard || me.armor >= MEND_FULL * TANK_ARMOR) && me.shells >= TANK_SHELLS {
+                    self.ready = false;
+                }
+                if self.ready {
+                    Goal::Point(home)
+                } else {
+                    goal
+                }
+            }
+            (Goal::Enemy(_), _) => goal,
+            _ => {
+                self.ready = false;
+                goal
+            }
+        }
     }
 
     /// The driver's three numbers for this step: the rules (with the maze's errand, for a maze net), corrected by
@@ -127,7 +163,9 @@ impl OneNetBrain {
         let mut rules = rules_of(obs, map);
         self.target = nearest_enemy(obs, &me).map(|e| e.pos);
         if self.maze() {
-            let goal = goal_of(obs, &me);
+            // The guard first: an enemy seen within the gun's reach, in a clear shot, is fought before a pillbox.
+            let guard = nearest_enemy(obs, &me).filter(|e| e.pos.dist(me.pos) < DIRECT_RANGE && shot_clear(map, me.pos, e.pos)).map(|e| e.pos);
+            let goal = self.ready_goal(obs, &me, goal_of(obs, &me), guard.is_some());
             if let crate::onenet_route::Goal::Pillbox(p) = goal {
                 self.target = Some(p);
             }
@@ -140,8 +178,6 @@ impl OneNetBrain {
                 f.goal = goal.at();
             }
             self.nav.update(map, &me, self.field.as_ref().unwrap());
-            // The guard first: an enemy seen within the gun's reach, in a clear shot, is fought before a pillbox.
-            let guard = nearest_enemy(obs, &me).filter(|e| e.pos.dist(me.pos) < DIRECT_RANGE && shot_clear(map, me.pos, e.pos)).map(|e| e.pos);
             self.nav.errand_with(&me, goal, guard, &mut rules);
         }
         let mut x = crucible_senses(obs, map, rules)?;
@@ -373,6 +409,42 @@ mod tests {
         assert!(turns[..14].iter().all(|t| (*t - 1.0).abs() < 1e-5), "the net's full turn first: {:?}", &turns[..14]);
         assert!(turns[15..34].iter().all(|t| (*t - 0.5).abs() < 1e-5), "then the rules' quarter turn, the gate held shut: {:?}", &turns[14..36]);
         assert!(turns[36..].iter().all(|t| (*t - 1.0).abs() < 1e-5), "then the net's again: {:?}", &turns[34..]);
+    }
+
+    #[test]
+    fn a_maze_net_short_of_armour_or_shells_goes_home_before_a_pillbox() {
+        let mut w = world();
+        let c = w.tanks[0].pos;
+        w.tanks[1].pos = c + V2::new(0.0, 20.0);
+        let mut obs = sighted(&w);
+        let mut me = obs.me.clone().unwrap();
+        let home = me.pos + V2::new(-5.0, 0.0);
+        obs.depots.push(Depot { id: 9901, pos: home, owner: Some(me.owner), capture: 0, capturer: None, stores: false, stock: DepotStock::default() });
+        let pb = Goal::Pillbox(me.pos + V2::new(15.0, 0.0));
+        let mut b = zero_brain(64);
+        me.armor = TANK_ARMOR;
+        me.shells = TANK_SHELLS;
+        assert_eq!(b.ready_goal(&obs, &me, pb, false), pb, "whole and full: to the pillbox");
+        me.armor = DIRECT_DAMAGE;
+        assert_eq!(b.ready_goal(&obs, &me, pb, true), pb, "in a fight: it stays in it");
+        assert_eq!(b.ready_goal(&obs, &me, pb, false), Goal::Point(home), "out of it, one shell would end it: home");
+        me.armor = 0.85 * TANK_ARMOR;
+        assert_eq!(b.ready_goal(&obs, &me, pb, true), Goal::Point(home), "mended part way: still home");
+        me.armor = TANK_ARMOR;
+        me.shells = READY_SHELLS;
+        assert_eq!(b.ready_goal(&obs, &me, pb, false), Goal::Point(home), "a near-empty gun: home");
+        me.shells = TANK_SHELLS;
+        assert_eq!(b.ready_goal(&obs, &me, pb, false), pb, "ready: on to the pillbox");
+        let e = Goal::Enemy(me.pos + V2::new(5.0, 0.0));
+        me.shells = 0;
+        assert_eq!(b.ready_goal(&obs, &me, e, false), e, "an enemy tank is fought as before");
+        me.shells = TANK_SHELLS;
+        obs.tanks.retain(|t| t.owner == me.owner);
+        me.armor = DIRECT_DAMAGE;
+        assert_eq!(b.ready_goal(&obs, &me, pb, false), pb, "no enemy tank alive: a pillbox's shot does not end it");
+        me.shells = 0;
+        obs.depots.clear();
+        assert_eq!(b.ready_goal(&obs, &me, pb, false), pb, "no depot of its own: as before");
     }
 
     #[test]
