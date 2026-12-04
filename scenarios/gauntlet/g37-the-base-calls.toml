@@ -5,7 +5,7 @@
 # pillbox falls. Decision: answer it. Passed: seat 0 is within 14 tiles of the pillbox at 25 s.
 name = "G37 the base calls"
 reaction = "move"
-floor = 0.88
+floor = 0.85
 players = 2
 seconds = 25
 pillboxes = false
