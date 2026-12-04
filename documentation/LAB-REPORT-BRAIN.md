@@ -10465,3 +10465,25 @@ Paul: "on the gaunlet and maze, when the pillbox is taken down, a second appears
 
 **Still to read.** The families (`defaults@ba13ccf`).
 
+## 166. Ready before the fight: the empty gun's house taken, 3 December
+
+Paul, after the backlog was read to him ("Say go and I'll start on P3"): "ok. right seems they are computing." The backlog's first item: on orrery's P3, the empty gun, every generation armed, fetched the refugees and delivered its ore, and none took the house. From orrery's session, branch `crucible-ready`.
+
+**Why none took it.** A trace of every run from the delivery to the end (orrery trial 0018): the learner delivered its ore from 2.9 tiles, inside the smelter's 3 and outside the depot's 2, so it never mended; it drove to the gate with 40 armour, and the castle's first shell (45) ended it before it fired. Its last chance rose with the file's load, no shells; the rules went for the house all the same and parked at the gate's east corner with an empty gun, and the castle shot it three times.
+
+**What changed (crucible `READY`, on; `R_READY=0` as before).** Going for a pillbox that stands, in a file with a depot of the learner's, the route goes home first when the living guard's one shell would end the learner (armour at or under `DAMAGE`, 45) or it has `READY_SHELLS` (4, the Commander's `LOW_SHELLS`) or fewer, and on when it has `MEND_FULL` (90%) of its armour, while the guard lives, and a full gun. Out of a fight, never from one: a guard alive, in the gun's reach, seen and in a clear line holds it. The progress a run is paid for is still measured to the pillbox. In an endless file it replaces the mend under 40% armour. In `treadcore-brain`, `OneNetBrain::ready_goal` (onenet_brain.rs) mirrors it for a pillbox goal; treadcore's Commander already goes home this way (`needs_home`). No game rule changed.
+
+**Two forms that failed.** Turning for home whenever low, the learner arriving at 85 armour took the castle's first shell, turned before it fired back, and the castle stood at 100 every trip: P4's house fell in no run of 96 (15 before, trial 0024). Out of a fight only, it went home from the rubble it had just made, with 4 shells, before driving onto it, and fell on the way: P4 12 runs (trial 0027). A pillbox felled is not a fight.
+
+**Proved (orrery trials, twelve generations of the maze home M0020 to M0083, 8 runs each).**
+
+| Map | READY off | READY |
+|---|---|---|
+| P3 the empty gun (180 s): runs that took the house | 0 of 96 (0023) | 80 (0028), by 11 generations, 7 or 8 of 8 each but M0020 (3) and M0054 (0) |
+| P4 the siege (180 s): runs that took the house | 15 (0023) | 15, the same runs, stage for stage (0028) |
+| P5 the endless siege (300 s): pillboxes taken | 32 (0025) | 68 (0029); the house in the same 15 runs |
+
+With `R_READY=0` the trials replay the earlier ones run for run (0023 as 0018, 0025 as 0022). The house falls a life at a time: the learner and the castle trade down to 10 armour each, the learner falls, rises, rearms at home and returns, and the castle, which does not mend, falls to one shell. M0054 delivers at 138 s and is rearming for its second trip when the 180 s end. The 24 gauntlet files read as main's to the bit (256 runs each, M0083, mean share 0.843 both, the first form and as built), as they must: none has a depot. `a_maze_net_short_of_armour_or_shells_goes_home_before_a_pillbox`; the workspace passes (the brain's 204, the sim's 76, the client's 34).
+
+**Still open.** P1 to P5 into training is Paul's word; the castle in the trial maps does not mend, so the lesson is attrition, which a mending guard would not allow.
+

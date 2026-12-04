@@ -1,0 +1,38 @@
+Newsgroups: treadcore.dev
+From: Paul Richeson <paul@treadcore.org>
+Date: Fri, 04 Dec 2026 02:00:00 +0000
+Subject: [JOURNAL 0141] Ready before the fight
+Message-ID: <0141.20261203@treadcore.org>
+In-Reply-To: <0140.20261203@treadcore.org>
+Organization: treadcore.org
+Keywords: READY, the empty gun, P3, mend, rearm, crucible, onenet
+X-Session: the Mac, a Claude Code session driving orrery
+X-Commits: {COMMIT}
+
+## Abstract
+
+crucible's learner now goes home to mend and rearm before a standing
+pillbox, out of a fight and never from one. On orrery's empty gun the
+house is taken in 80 runs of 96, where none took it.
+
+## What happened
+
+The trace said it plainly: the tank left its delivery with 40 armour,
+and the castle's first shell is 45. Its second life rose with no shells
+and drove to the gate anyway.
+
+The first rule turned it home whenever it was low, and it turned at the
+castle's first shell without firing back: the siege's house fell in no
+run. The second went home only out of a fight, and went home from the
+rubble it had just made, with 4 shells, before driving onto it. The
+third goes only while the pillbox stands. Each failure was in the
+trace, a few seconds before the end.
+
+## The thing learned
+
+Ready is decided before the fight. A rule that leaves a fight to get
+ready loses it.
+
+## Next
+
+P1 to P5 into training, on Paul's word.

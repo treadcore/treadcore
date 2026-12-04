@@ -203,6 +203,30 @@ the crates are. treadcore's game 13 drops crates the same way. A trace's step is
 40 floats: the 22 of before, the pillboxes' places, three crates and the
 endless takes. Every gauntlet file reads as before.
 
+**Ready before the fight** (`READY`, on; `R_READY=0` as before; 3 December
+2026, the empty gun's fourth stage). On orrery's P3 every generation armed,
+fetched the refugees and delivered its ore, and none took the house: it left
+the delivery with 40 armour, the castle's first shell (45) ended it before it
+fired, and its last chance rose with the file's load, no shells, and drove
+back to the gate with an empty gun. Now, going for a pillbox that stands
+(a `take` or `destroy` stage, or an endless file's next one) in a file with
+a depot of its own, the learner goes home first when the living guard's one
+shell would end it (armour at or under 45) or it has 4 shells or fewer
+(treadcore's Commander's `LOW_SHELLS`), and goes on with 90% of its armour
+and a full gun. It goes out of a fight, never from one: a guard alive, in the
+gun's reach, seen and in a clear line (where `GUARD_FIRST` fights it) holds
+it where it is. Only the route goes home; the run's progress is still measured
+to the pillbox. Two forms failed first: turning home at the castle's first
+shell, it never fired back, and P4's house fell in no run (15 before); going
+home from rubble it had made with 4 shells, it fell on the way (three of
+P4's 15). As built, on orrery's trial maps (twelve generations of the maze
+home, 8 runs each): the empty gun's house is taken in 80 runs of 96, by
+eleven generations (none before); the siege's in the same 15 runs as before;
+the endless siege's pillboxes 68 times (32). The house falls a life at a
+time: the castle traded down, the learner mended and rearmed, the castle
+not. A file with no depot of the learner's plays as before, so every
+gauntlet file reads as main's to the bit.
+
 **The hull's route** (`CLEARANCE`, on; `R_CLEARANCE=0` is the old route).
 The maze's waypoint is one the whole hull can drive to straight: within the
 gun's reach a line of no width to the goal, as before; then the goal, the
