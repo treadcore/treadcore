@@ -1542,7 +1542,10 @@ cause, goal and step, hypothesis, proof (with the seeds a census needs,
     crucible `READY` (on): home to mend and rearm before a standing
     pillbox, out of a fight, never from one; `ready_goal` in the
     one-net brain. Orrery's P3 house 0 to 80 runs of 96; P4 15, the
-    same runs; P5 pillboxes 32 to 68. Next: P1 to P5 into training.
+    same runs; P5 pillboxes 32 to 68. Found: `CLEARANCE` triples a GPU
+    generation's cost (30.9 s to 90.8 s), NEAR a third more. Next: the
+    route worked out again only on a new cell (Paul's word); P1 to P5
+    into training.
 
 ## Sequencing
 
