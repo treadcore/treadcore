@@ -353,6 +353,11 @@ struct Tank {
     float cpast[11][NIN];          // CENSUS: the true inputs of the last 11 steps, for a sense held stale
     unsigned int cstep, cseed;     // CENSUS: steps read, and the run's own noise key (from where the tank was set down)
 #endif
+#if ATTEND
+    float aring[8][8];             // ATTEND: the cache of moments, a latent of 8 each, newest at ahead
+    int an, ahead;                 // ATTEND: how many moments are kept, and where the newest is
+    unsigned int astep;            // ATTEND: steps thought, a moment kept each 5
+#endif
 };
 
 struct Arena {
@@ -1037,6 +1042,188 @@ __device__ void think(const float* __restrict__ w, const float* in, float* out) 
     }
 }
 
+#if ATTEND
+// ---- ATTEND: THE TANK'S ATTENTION (A2 of orrery's *Where the Tank Looks*; Paul, 4 December: "lets impliment") -------
+// orrery's tools/report/attend.py is the answer key; this is its port, and the two are held equal by a fixture
+// (attend.py fixture; --parity-attend). The same 71 senses, read as tokens: 12 rays, 5 whiskers, 3 arcs, the enemy, the
+// nearest pillbox, the waypoint, each projected by one matrix a kind to a latent of 8 and turned by its bearing (pair k
+// by k+1 times it, by the angle-sum rule); and the tank's recent past, 8 moments kept one each 5 steps, each the heads'
+// mean read plus a projection of the decision taken then, turned by its age. Four heads, each a query from the tank's
+// own 11 values made unit length, score every token's unit latent at a temperature of their own, and read the latents
+// by an online softmax: each token is made, scored and folded in, and none is stored. The tail is today's net reading
+// all 71 inputs and the heads' 32 numbers (ATTEND-plus): with the heads' columns at zero it is M0083 to the bit,
+// because each sum runs over the same inputs in the same order and then adds exact zeros.
+#if !defined(NAV) || NEAR_IN != 7 || !defined(HYBRID)
+#error "ATTEND reads NEAR's 71 senses: build with HYBRID=1 WORLD=1 FOREST=1 NAV=1 R_NEAR=1"
+#endif
+#define DC 8
+#define HEADS 4
+#define MEMT 8
+#define AEVERY 5
+#define NSELF 11
+// The genes, in attend.py's order (Form(plus=True, decisions=True)).
+#define AT_P_RAY 0
+#define AT_P_WHISKER (AT_P_RAY + DC * 3)
+#define AT_P_ARC (AT_P_WHISKER + DC)
+#define AT_P_ENEMY (AT_P_ARC + DC)
+#define AT_P_PILLBOX (AT_P_ENEMY + DC * 4)
+#define AT_P_WAYPOINT (AT_P_PILLBOX + DC * 6)
+#define AT_E (AT_P_WAYPOINT + DC * 6)
+#define AT_E_MEM (AT_E + 6 * DC)
+#define AT_P_ACT (AT_E_MEM + DC)
+#define AT_A (AT_P_ACT + DC * NOUT)
+#define AT_A0 (AT_A + HEADS * DC * NSELF)
+#define AT_T (AT_A0 + HEADS * DC)
+#define AT_IN (NIN + HEADS * DC)
+#define AT_W1 (AT_T + HEADS)
+#define AT_B1 (AT_W1 + H * AT_IN)
+#define AT_W2 (AT_B1 + H)
+#define AT_B2 (AT_W2 + H * H)
+#define AT_W3 (AT_B2 + H)
+#define AT_B3 (AT_W3 + H * NOUT)
+#define NW_ATT (AT_B3 + NOUT)
+#ifndef ATTEND_COMPASS
+#define ATTEND_COMPASS 1                 // the enemy's token at any range (SENSES-71 as locked); 0: only when a ray sees it
+#endif
+__constant__ float at_ray_c[RAYS] = {1.000000000f, 0.866025404f, 0.500000000f, 0.000000000f, -0.500000000f, -0.866025404f, -1.000000000f, -0.866025404f, -0.500000000f, -0.000000000f, 0.500000000f, 0.866025404f};
+__constant__ float at_ray_s[RAYS] = {0.000000000f, 0.500000000f, 0.866025404f, 1.000000000f, 0.866025404f, 0.500000000f, 0.000000000f, -0.500000000f, -0.866025404f, -1.000000000f, -0.866025404f, -0.500000000f};
+__constant__ float at_wh_c[5] = {0.000000000f, 0.707106781f, 1.000000000f, 0.707106781f, 0.000000000f};
+__constant__ float at_wh_s[5] = {-1.000000000f, -0.707106781f, 0.000000000f, 0.707106781f, 1.000000000f};
+__constant__ float at_arc_c[3] = {0.707106781f, 1.000000000f, 0.707106781f};
+__constant__ float at_arc_s[3] = {-0.707106781f, 0.000000000f, 0.707106781f};
+__constant__ float at_age_c[MEMT] = {1.000000000f, 0.707106781f, 0.000000000f, -0.707106781f, -1.000000000f, -0.707106781f, -0.000000000f, 0.707106781f};
+__constant__ float at_age_s[MEMT] = {0.000000000f, 0.707106781f, 1.000000000f, 0.707106781f, 0.000000000f, -0.707106781f, -1.000000000f, -0.707106781f};
+
+__device__ inline void at_latent(const float* __restrict__ w, int po, int nf, int eo, const float* f, float* c) {
+    for (int d = 0; d < DC; d++) {
+        float s = w[eo + d];
+        for (int i = 0; i < nf; i++) s = fmaf(w[po + d * nf + i], f[i], s);
+        c[d] = s;
+    }
+}
+
+__device__ inline void at_turn(float* c, float co, float si) {
+    float cn = co, sn = si;
+#pragma unroll
+    for (int p = 0; p < DC / 2; p++) {
+        float a = c[2 * p], b = c[2 * p + 1];
+        c[2 * p] = a * cn - b * sn;
+        c[2 * p + 1] = a * sn + b * cn;
+        float t = cn * co - sn * si;
+        sn = sn * co + cn * si;
+        cn = t;
+    }
+}
+
+__device__ inline void at_fold(float q[HEADS][DC], const float* __restrict__ T, const float* c, float* mx, float* den, float z[HEADS][DC]) {
+    float nn = 0.0f;
+#pragma unroll
+    for (int d = 0; d < DC; d++) nn = fmaf(c[d], c[d], nn);
+    float inv = nn > 1e-24f ? rsqrtf(nn) : 0.0f;
+#pragma unroll
+    for (int h = 0; h < HEADS; h++) {
+        float sc = 0.0f;
+#pragma unroll
+        for (int d = 0; d < DC; d++) sc = fmaf(q[h][d], c[d], sc);
+        sc *= T[h] * inv;
+        float nm = fmaxf(mx[h], sc);
+        float ra = mx[h] == -INFINITY ? 0.0f : expf(mx[h] - nm), rb = expf(sc - nm);
+        den[h] = den[h] * ra + rb;
+#pragma unroll
+        for (int d = 0; d < DC; d++) z[h][d] = z[h][d] * ra + rb * c[d];
+        mx[h] = nm;
+    }
+}
+
+__device__ void think_attend(const float* __restrict__ w, const float* in, float* out, Tank& me) {
+    const int SELFI[NSELF] = {24, 25, 26, 31, 32, 33, 34, AT_WORLD + 18, AT_WORLD + 19, AT_NAV + 7, AT_NAV + 8};
+    float q[HEADS][DC];
+#pragma unroll
+    for (int h = 0; h < HEADS; h++) {
+        float nn = 0.0f;
+        for (int d = 0; d < DC; d++) {
+            float v = w[AT_A0 + h * DC + d];
+            for (int i = 0; i < NSELF; i++) v = fmaf(w[AT_A + (h * DC + d) * NSELF + i], in[SELFI[i]], v);
+            q[h][d] = v;
+            nn = fmaf(v, v, nn);
+        }
+        float inv = nn > 1e-24f ? rsqrtf(nn) : 0.0f;
+        for (int d = 0; d < DC; d++) q[h][d] *= inv;
+    }
+    const float* T = w + AT_T;
+    float mx[HEADS], den[HEADS], z[HEADS][DC];
+    for (int h = 0; h < HEADS; h++) {
+        mx[h] = -INFINITY; den[h] = 0.0f;
+        for (int d = 0; d < DC; d++) z[h][d] = 0.0f;
+    }
+    float f[6], c[DC];
+    for (int r = 0; r < RAYS; r++) {
+        f[0] = in[2 * r]; f[1] = in[2 * r + 1]; f[2] = in[AT_WORLD + r];
+        at_latent(w, AT_P_RAY, 3, AT_E + 0 * DC, f, c); at_turn(c, at_ray_c[r], at_ray_s[r]); at_fold(q, T, c, mx, den, z);
+    }
+    for (int k = 0; k < 5; k++) {
+        f[0] = in[AT_NEAR + k];
+        at_latent(w, AT_P_WHISKER, 1, AT_E + 1 * DC, f, c); at_turn(c, at_wh_c[k], at_wh_s[k]); at_fold(q, T, c, mx, den, z);
+    }
+    for (int k = 0; k < 3; k++) {
+        f[0] = in[AT_NAV + 4 + k];
+        at_latent(w, AT_P_ARC, 1, AT_E + 2 * DC, f, c); at_turn(c, at_arc_c[k], at_arc_s[k]); at_fold(q, T, c, mx, den, z);
+    }
+    bool seen = ATTEND_COMPASS;
+    for (int r = 0; r < RAYS; r++) seen |= in[2 * r + 1] > 0.0f;
+    if (in[27] > 0.0f && seen) {
+        for (int i = 0; i < 4; i++) f[i] = in[27 + i];
+        at_latent(w, AT_P_ENEMY, 4, AT_E + 3 * DC, f, c); at_turn(c, in[29], in[28]); at_fold(q, T, c, mx, den, z);
+    }
+    if (fabsf(in[AT_WORLD + 12]) + fabsf(in[AT_WORLD + 13]) > 1e-6f) {
+        for (int i = 0; i < 6; i++) f[i] = in[AT_WORLD + 12 + i];
+        at_latent(w, AT_P_PILLBOX, 6, AT_E + 4 * DC, f, c); at_turn(c, in[AT_WORLD + 13], in[AT_WORLD + 12]); at_fold(q, T, c, mx, den, z);
+    }
+    if (fabsf(in[AT_NAV]) + fabsf(in[AT_NAV + 1]) > 1e-6f) {
+        f[0] = in[AT_NAV]; f[1] = in[AT_NAV + 1]; f[2] = in[AT_NAV + 2]; f[3] = in[AT_NAV + 3]; f[4] = in[AT_NEAR + 5]; f[5] = in[AT_NEAR + 6];
+        at_latent(w, AT_P_WAYPOINT, 6, AT_E + 5 * DC, f, c); at_turn(c, in[AT_NAV + 1], in[AT_NAV]); at_fold(q, T, c, mx, den, z);
+    }
+    for (int a = 0; a < me.an; a++) {
+        const float* m = me.aring[(me.ahead - a + MEMT) % MEMT];
+        for (int d = 0; d < DC; d++) c[d] = m[d] + w[AT_E_MEM + d];
+        at_turn(c, at_age_c[a], at_age_s[a]); at_fold(q, T, c, mx, den, z);
+    }
+    for (int h = 0; h < HEADS; h++)
+        for (int d = 0; d < DC; d++) z[h][d] = den[h] > 0.0f ? z[h][d] / den[h] : 0.0f;
+    // The tail, today's think() on [in; z]: the same sums in the same order, then the heads' columns.
+    float h1[H], h2[H];
+    for (int j = 0; j < H; j++) {
+        float s = w[AT_B1 + j];
+        for (int i = 0; i < NIN; i++) s = fmaf(w[AT_W1 + j * AT_IN + i], in[i], s);
+        for (int h = 0; h < HEADS; h++)
+            for (int d = 0; d < DC; d++) s = fmaf(w[AT_W1 + j * AT_IN + NIN + h * DC + d], z[h][d], s);
+        h1[j] = tanhf(s);
+    }
+    for (int j = 0; j < H; j++) {
+        float s = w[AT_B2 + j];
+        for (int i = 0; i < H; i++) s = fmaf(w[AT_W2 + j * H + i], h1[i], s);
+        h2[j] = tanhf(s);
+    }
+    for (int k = 0; k < NOUT; k++) {
+        float s = w[AT_B3 + k];
+        for (int i = 0; i < H; i++) s = fmaf(w[AT_W3 + k * H + i], h2[i], s);
+        out[k] = tanhf(s);
+    }
+    // The moment, into the cache: the heads' mean read, and the decision just made (the net's own outputs).
+    if (me.astep % AEVERY == 0) {
+        me.ahead = (me.ahead + 1) % MEMT;
+        float* m = me.aring[me.ahead];
+        for (int d = 0; d < DC; d++) {
+            float v = (z[0][d] + z[1][d] + z[2][d] + z[3][d]) / HEADS;
+            for (int i = 0; i < NOUT; i++) v = fmaf(w[AT_P_ACT + d * NOUT + i], out[i], v);
+            m[d] = v;
+        }
+        if (me.an < MEMT) me.an++;
+    }
+    me.astep++;
+}
+#endif
+
 // A scripted tank: turn to the enemy, close to its range, fire when aimed
 // within `tol` radians. The yardstick is (0.12, 11); a sparring partner
 // draws both per block, so the learner meets bots good and bad.
@@ -1661,6 +1848,9 @@ __device__ void place(Tank& t, Rng& r, float x0, float x1, const Arena& w) {
 #if CENSUS
     t.cstep = 0;
 #endif
+#if ATTEND
+    t.an = 0; t.ahead = 0; t.astep = 0;
+#endif
 }
 
 // A duel's arena and both tanks' places, drawn from r: training's and the
@@ -2040,6 +2230,9 @@ __device__ void scen_setup(const Scen& sc, Rng& r, Arena& w, Tank* T, ScenRun& r
         T[i].tick = 0;
 #if CENSUS
         T[i].cstep = 0;
+#endif
+#if ATTEND
+        T[i].an = 0; T[i].ahead = 0; T[i].astep = 0;
 #endif
     }
 #endif
