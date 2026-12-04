@@ -10542,3 +10542,22 @@ The body group (24-31) holds the enemy's compass (27-29) and the constant 1 (31)
 
 **Still open.** The challenger's census (N1, which of NEAR's senses cost C7 and T3); E3 (turns, mirror, shuffle) and stale senses; E2 waits for Paul's ranges (D4).
 
+## 170. ATTEND on the card: the anchor expanded plays as itself, 1.37 times the cost, 4 December
+
+Paul, deciding *Where the Tank Looks* ("lets impliment"; D5 "boburner (Recommended)") and then "so. continue. improvements. look at back log. continue coding." The plan's A2 to A6, from orrery's reference `tools/report/attend.py`.
+
+**What changed (crucible, `R_ATTEND=1` builds only; with NAV and NEAR).** `think_attend`: the 71 senses as 23 tokens with their bearings (12 rays, 5 whiskers, 3 arcs, the enemy, the pillbox, the waypoint); one latent of 8 a token, by one matrix a kind; turned by the bearing through the angle-sum rule; four heads, each with a query from the tank's own 11 values, normalised, at a temperature of its own (a gene); an online softmax over the tokens and a cache of 8 moments (the heads' mean read plus the decision, one each 5 steps, turned by age); the tail on all 71 inputs and the heads' 32, so 71+32-48-48-6. ATTEND-plus, 8,298 genes (32.4 KB). Every net such a build reads (a milestone, an import, a migrant, a NEAR state) is expanded as it is read: today's weights where they were, the heads' columns zero, so it answers exactly as before. The learner sits in shared memory (33,192 bytes), its opponent is read from global memory. `--parity-attend FIXTURE OUT` plays orrery's fixture through the card.
+
+**Proved on boburner** (GTX 1070 Ti, through orrery's bench, one job between two segments):
+
+| Test | Result |
+|---|---|
+| A5: M0083 expanded through the gauntlet, against the training build | 24 of 24 files the same passes, 256 runs each (mean share 0.838) |
+| A4: the card's `think_attend` against attend.py | 60 recorded steps, worst difference 1.92e-6 |
+| A6: two generations from boburner's own state (pop 2048, eps 256) | play 85.4 s a generation against 62.4 s: 1.37 times |
+| Registers (the play kernel) | 128 a thread as before; 2 blocks of 256 an SM (occupancy 25%, as before); spills 2,192 B stored against 1,596; stack 11.9 KB against 9.8 KB |
+
+The forward pass had already been held to attend.py off the card (random genes within 2.05e-6; M0083 expanded over 300 recorded steps, bit for bit today's `think`). This branch is rebased onto the census's: with `CENSUS=0` the source preprocesses to the one tested, but for the host's `--champions` parsing.
+
+**Not decided here.** The heads' starting temperature `ATTEND_T0` is 4.0 until Paul sets the temperatures' range (D4); they are genes and mutate as every gene does. No island trains ATTEND until Paul's word: orrery's planner holds the trial's island (A7) off until `crucible.attend` is set.
+
