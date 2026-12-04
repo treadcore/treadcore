@@ -1534,8 +1534,10 @@ cause, goal and step, hypothesis, proof (with the seeds a census needs,
     `Crate`, `Event::CrateDropped`/`CrateTaken`, `crate_reach` (10).
     crucible: `endless`, `[[site]]`, `take_pay`, `drops`; trace v4 (40
     floats). Merged 3 December (42ba12d). Paul: "first to the wreck gets
-    it" (the reviver too; the revived tank keeps nothing). Next: census
-    r0365 (`crate_reach = 0`), the families.
+    it" (the reviver too; the revived tank keeps nothing). Census r0365
+    (`crate_reach = 0`): +2.71 +/- 1.73 over 55 seeds, inside the noise;
+    no gain shown from the detour, the weight Paul's to set. Next: the
+    families.
 
 ## Sequencing
 

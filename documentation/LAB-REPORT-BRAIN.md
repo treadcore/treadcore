@@ -10461,5 +10461,7 @@ Paul: "on the gaunlet and maze, when the pillbox is taken down, a second appears
 
 **Decided (Paul, 3 December: "first to the wreck gets it.").** The crate goes to the first tank to reach the wreck, of any side, the reviver included; the revived tank keeps nothing. As built.
 
-**Still to read.** The census `crate_reach = 0` against the defaults on game 13 (orrery run r0365), and the families (`defaults@ba13ccf`).
+**Read: the census `crate_reach = 0` (orrery run r0365, 3 December).** 55 seeds, 900 s, every map, three respawns, against game 13's defaults at ba13ccf on whitewolf. Turning the detour off read **+2.71 ± 1.73**, inside the noise, so it shows no gain from `crate_reach` at 10. Six maps read outside the noise, each over only three or four seeds: five of them for 0 (europe +14.0, fortressislesx +14.2, fortressisles2 +10.5, proving +9.4, generated +4.5), and atlantic for 10 (−9.4). The weight stays 10 until Paul decides; the read is the evidence for that choice.
+
+**Still to read.** The families (`defaults@ba13ccf`).
 
