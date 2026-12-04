@@ -1,0 +1,41 @@
+Newsgroups: treadcore.dev
+From: Paul Richeson <paul@treadcore.org>
+Date: Fri, 04 Dec 2026 12:40:00 +0000
+Subject: [JOURNAL 0143] The lock: SENSES-71, the anchor and the challenger
+Message-ID: <0143.20261204@treadcore.org>
+In-Reply-To: <0142.20261203@treadcore.org>
+Organization: treadcore.org
+Keywords: brain version 2, SENSES-71, TCNET2, anchor, challenger, attention
+X-Session: the Mac, a Claude Code session driving orrery
+X-Commits: the commit that adds this entry (branch senses-71)
+
+## Abstract
+
+The GPU line has been locked in practice since 30 November: the
+ladder has held M0083 against 282 elections, and the 71 senses fill
+the shared memory two nets may use. Paul decided to write the lock
+down. SPEC-BRAIN-2 now carries SENSES-71, the 71 senses by index and
+how each is measured; M0083 is the anchor and calber's segment 4348
+the challenger, kept by orrery as TCNET2 with the islands' weights to
+the byte. No code, rule or game version changed.
+
+## What happened
+
+orrery's lab report *Where the Tank Looks* (three editions on 4
+December) asked five questions of Paul. His answers: M0083 the anchor
+and calber 4348 the challenger; the senses locked as they are, the
+enemy's compass (inputs 27 to 29, given through walls at any range)
+tested before it changes; brain-3 to pin crucible's source; boburner
+for the attention trial. This entry is the plan's L1 and L2. In
+orrery, `tools/nets.py` learned crucible's milestones and TCNET2, and
+the two nets went into the vault with their roles; here, the spec
+gained the table.
+
+## What is next
+
+brain-3 (L3): the planner ships the live crucible.cu with every
+segment, so the meanings of the senses are locked only by convention
+until the source is pinned. Then the census build's input switches
+(M1), the sense census (E1) and the compass's test (E4), and the
+port of orrery's reference ATTEND (`tools/report/attend.py`) to
+crucible.
