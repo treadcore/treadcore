@@ -116,7 +116,7 @@ weights! {
     PressOdds "press_odds" 1.33767, "odds: above these, close in";
     ComingR "coming_r" 221.036, "odds: teammates this near are coming, tiles";
     MassFor "mass_for" 12.0, "odds: seconds to hold off for them";
-    AnswerCap "answer_cap" 1.5176, "pings: this many nearer teammates answer instead (rounded)";
+    AnswerCap "answer_cap" 1.07631, "pings: this many nearer teammates answer instead (rounded)";
     CrewReach "crew_reach" 40.0, "pings: a crew on a job answers only this near, tiles";
     Exposure "w_exposure" 0.605073, "stand: cost per gun covering a firing point";
     Flank "w_flank" 0.3, "stand: cost of leaving the flank's bearing";

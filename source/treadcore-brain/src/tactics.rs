@@ -177,7 +177,7 @@ impl Default for Tactics {
             press_odds: 1.33767,
             coming_r: 221.036,
             mass_for: 12.0,
-            answer_cap: 2,
+            answer_cap: 1,
             crew_reach: 40.0,
             w_exposure: 0.605073,
             w_flank: 0.3,
