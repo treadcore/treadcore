@@ -10513,3 +10513,64 @@ Paul, deciding the questions of orrery's *Where the Tank Looks* (third edition, 
 
 **Still open.** brain-3 (L3): each segment ships the live `crucible.cu`, so the lock of the senses' meanings holds only by convention until the source is pinned. E1 and E4 (the census and the compass) need a census build's switches (M1).
 
+## 169. The census's switches, and the anchor's first census, 4 December
+
+Paul, after the lock ("so. continue. improvements. look at back log. continue coding."). The plan's M1 and E1's first read (orrery's *Where the Tank Looks*, Section XIII).
+
+**What changed (crucible, `R_CENSUS=1` builds only).** `--champions A.bin@GROUP:OP+...` plays a net with its senses altered: zero, hold, scale, offset, noise, stale (up to 10 steps), the compass masked by sight, the ray slots turned, shuffled or mirrored (the net's turn mirrored back). The groups are SENSES-71's blocks or index ranges. The gauntlet already pairs every champion against the first, run for run, so a variant's loss comes with its standard error and the files it is lost on. A training build compiles none of it.
+
+**Proved.** On boburner, through orrery's bench (a job between two segments, its own directory): the census build with no switch passes the anchor exactly as the training build does, 24 files of 24, 256 runs each (the acceptance test). The switches' logic was first checked off the card: the same code compiled natively on the Mac and every switch driven by hand.
+
+**The anchor's first census** (M0083, every group taken away in turn, 24 files x 256 runs, paired):
+
+| Taken away | Loss (mean share) | se | z | Files most (runs lost) |
+|---|---|---|---|---|
+| body:zero | +0.3372 | 0.0061 | 55 | C2 256, C7 238, K2 228 |
+| memory:zero | +0.1833 | 0.0050 | 37 | T3 238, T2 233, M3 226 |
+| rays:zero | +0.1530 | 0.0047 | 33 | T3 255, C7 216, M1 194 |
+| arcs:zero | +0.1017 | 0.0039 | 26 | C7 238, T3 176, T1 121 |
+| rules:zero | +0.0999 | 0.0039 | 26 | T3 255, C7 239, M0 62 |
+| route:zero | +0.0975 | 0.0039 | 25 | T3 255, C7 181, T1 138 |
+| compass:zero | +0.0931 | 0.0039 | 24 | T3 255, C1 99, N1 76 |
+| slot:zero | +0.0882 | 0.0038 | 23 | T3 255, C7 203, K3 46 |
+| compass:sight | +0.0830 | 0.0037 | 22 | T3 255, N1 76, C1 64 |
+| prays:zero | +0.0257 | 0.0022 | 12 | C7 137, T3 26, C8 2 |
+| whiskers:zero | +0.0000 | 0.0000 | 0 | - |
+| 69-70:zero | +0.0000 | 0.0000 | 0 | - |
+
+The body group (24-31) holds the enemy's compass (27-29) and the constant 1 (31), which is the first layer's other bias and not a sense; the second census takes 24-26 and 30 apart. Whiskers and 69-70 cost nothing, as they must: M0083 was made at 64 senses and widened with zeros, the census's own control. T3, build a base, falls with almost anything taken away: 255 runs of 256 for seven of the groups, the compass masked by sight among them. The anchor's base-building is brittle, not bound to one sense. Masking the compass by sight costs 0.083, nearly all of zeroing it (0.093): M0083 uses the bearing mostly when the enemy is out of sight.
+
+**The second census and the challenger's, the same afternoon** (boburner; both acceptances 24 of 24 again).
+
+| On M0083 (E3, and the body split) | Loss | se |
+|---|---|---|
+| own speed, armour, gun zeroed (24-26) | 0.216 | 0.005 |
+| rays turned 90 deg (turn=3) | 0.104 | 0.004 |
+| rays shuffled | 0.075 | 0.004 |
+| rays turned 30 deg (turn=1) | 0.064 | 0.003 |
+| mirrored (every left-right sense, the turn flipped back) | 0.044 | 0.003 |
+| rays 1 s late (stale=10) | 0.038 | 0.003 |
+| route 1 s late | 0.030 | 0.002 |
+| the enemy shell's nearness zeroed (30) | 0 | 0 |
+
+The prediction written in orrery's report before the test held: the MLP fails a turn and a shuffle (each slot has weights of its own). The mirror is nearly passed: all its lost runs are on B1 (256), so elsewhere M0083 has learned left as right.
+
+| Taken away | M0083 | calber 4348 (NEAR) |
+|---|---|---|
+| own speed, armour, gun | 0.216 | 0.061 |
+| rays | 0.153 | 0.064 |
+| memory | 0.183 | 0.042 |
+| arcs | 0.102 | 0.124 |
+| rules | 0.100 | 0.051 |
+| route | 0.098 | 0.064 |
+| compass | 0.093 | 0.051 |
+| slot | 0.088 | 0.051 |
+| compass by sight | 0.083 | 0.044 |
+| pillbox rays | 0.026 | 0.027 |
+| whiskers | 0 | 0.002 (C7 29 runs) |
+| bend, waypoint distance (69-70) | 0 | 0.005 |
+
+N1's answer: the challenger holds C7 in 0.37 of its runs and T3 in 0.79, against M0083's 0.93 and 1.00, and taking NEAR's senses away loses it more C7 runs, not fewer. NEAR's senses are not what costs the floors; N2 should win them back by task weights or a curriculum.
+
+**Still open.** E2 (Paul's moderate ranges, D4: noise sd 0.05-0.3, scale 0.5-1.5, offset +-0.2, a delay of 1-10 steps), asked on calber and whitewolf; sight and NEAR's range need a build flag the bench does not yet vary.
+

@@ -349,6 +349,10 @@ struct Tank {
 #endif
     int tick;
 #endif
+#if CENSUS
+    float cpast[11][NIN];          // CENSUS: the true inputs of the last 11 steps, for a sense held stale
+    unsigned int cstep, cseed;     // CENSUS: steps read, and the run's own noise key (from where the tank was set down)
+#endif
 };
 
 struct Arena {
@@ -1214,6 +1218,81 @@ __device__ void errand(const Tank& me, const Tank& en, const Arena& w, const Nav
 }
 #endif
 
+#if CENSUS
+// ---- THE CENSUS'S SWITCHES (M1 of orrery's *Where the Tank Looks*; Paul, 4 December: "lets impliment") ----------
+// A census build (make ... R_CENSUS=1, never a training build) can play a net with its senses altered, to measure what
+// each is worth by taking it away (E1), how wrong it may be (E2), and whether the ray slots mean directions or places
+// (E3). `--champions A.bin,A.bin@rays:zero+compass:sight,...`: each champion after `@` carries switches joined by `+`,
+// GROUP:OP[=V]. The gauntlet plays every champion on the same seed and writes each against the first, paired, file by
+// file (run_gauntlet's PAIRED rows), so a variant's loss is read run for run with its standard error.
+//   groups  rays 0-23, prays 35-46, body 24-31, compass 27-29, rules 32-34, slot 47-54, route 55-58, arcs 59-61,
+//           memory 62-63, near 64-70, whiskers 64-68, world 35-54, nav 55-63, an index or a range "40-44"
+//   ops     zero; hold=V; scale=A; offset=B; noise=S (Gaussian, the run's own key); stale=K (K steps old, at most 10);
+//           compass:sight (27-29 zero unless a ray sees the enemy: the game's player's view);
+//           rays:turn=K (slot r reads ray r - K), rays:shuffle=SEED, rays:mirror (left for right in every sense that
+//           has a side; the net's turn is mirrored back, so a net that learned symmetry plays as it did)
+// The switches act on the 71 numbers after the rules' three are in, before the net reads them. With none, a census
+// build plays a net exactly as a training build does (the acceptance test: the anchor's gauntlet to the seed).
+#define CMAX 16
+#define CSTALE 11
+enum { C_ZERO = 1, C_HOLD, C_SCALE, C_OFFSET, C_NOISE, C_STALE, C_SIGHT, C_PERM, C_MIRROR };
+struct CSwitch { int op, lo, hi; float v; };
+__constant__ CSwitch c_sw[CMAX];
+__constant__ int c_n;
+__constant__ int c_perm[RAYS];
+
+__device__ void census_in(float* in, Tank& me) {
+    if (c_n == 0) return;
+    unsigned int step = me.cstep++;
+    if (step == 0) me.cseed = mix(__float_as_uint(me.x), __float_as_uint(me.y));
+    int now = step % CSTALE;
+    for (int i = 0; i < NIN; i++) me.cpast[now][i] = in[i];
+    for (int s = 0; s < c_n; s++) {
+        CSwitch q = c_sw[s];
+        if (q.op == C_PERM) {
+            float t[3 * RAYS];
+            for (int r = 0; r < RAYS; r++) { t[3 * r] = in[2 * r]; t[3 * r + 1] = in[2 * r + 1]; t[3 * r + 2] = in[AT_WORLD + r]; }
+            for (int r = 0; r < RAYS; r++) { int k = c_perm[r]; in[2 * r] = t[3 * k]; in[2 * r + 1] = t[3 * k + 1]; in[AT_WORLD + r] = t[3 * k + 2]; }
+        } else if (q.op == C_MIRROR) {
+            float t[3 * RAYS];
+            for (int r = 0; r < RAYS; r++) { t[3 * r] = in[2 * r]; t[3 * r + 1] = in[2 * r + 1]; t[3 * r + 2] = in[AT_WORLD + r]; }
+            for (int r = 0; r < RAYS; r++) { int k = (RAYS - r) % RAYS; in[2 * r] = t[3 * k]; in[2 * r + 1] = t[3 * k + 1]; in[AT_WORLD + r] = t[3 * k + 2]; }
+            in[28] = -in[28];                                   // the enemy's bearing, its sine
+            in[32] = -in[32];                                   // the rules' turn
+            in[AT_WORLD + 12] = -in[AT_WORLD + 12];             // the pillbox's bearing, its sine
+#ifdef NAV
+            in[AT_NAV] = -in[AT_NAV];                           // the waypoint's bearing, its sine
+            float a = in[AT_NAV + 4]; in[AT_NAV + 4] = in[AT_NAV + 6]; in[AT_NAV + 6] = a;   // the arcs
+#endif
+#if NEAR_IN
+            for (int k = 0; k < 2; k++) { float b = in[AT_NEAR + k]; in[AT_NEAR + k] = in[AT_NEAR + 4 - k]; in[AT_NEAR + 4 - k] = b; }
+            in[AT_NEAR + 5] = -in[AT_NEAR + 5];                 // the bend
+#endif
+        } else if (q.op == C_SIGHT) {
+            bool seen = false;
+            for (int r = 0; r < RAYS; r++) seen |= in[2 * r + 1] > 0.0f;
+            if (!seen) in[27] = in[28] = in[29] = 0.0f;
+        } else {
+            for (int i = q.lo; i <= q.hi && i < NIN; i++) {
+                float x = in[i];
+                if (q.op == C_ZERO) x = 0.0f;
+                else if (q.op == C_HOLD) x = q.v;
+                else if (q.op == C_SCALE) x *= q.v;
+                else if (q.op == C_OFFSET) x += q.v;
+                else if (q.op == C_NOISE) x += q.v * gauss(mix(mix(me.cseed, step), (unsigned int)i));
+                else if (q.op == C_STALE) { int k = min((int)q.v, min((int)step, CSTALE - 1)); x = me.cpast[(step - k) % CSTALE][i]; }
+                in[i] = x;
+            }
+        }
+    }
+}
+
+__device__ inline void census_out(float* out) {
+    for (int s = 0; s < c_n; s++)
+        if (c_sw[s].op == C_MIRROR) out[0] = -out[0];           // the net's turn, back into the world as it is
+}
+#endif
+
 // What a net-driven tank does. Returns 1 when the net's own say reached the tank.
 __device__ int decide(const float* __restrict__ wt, Tank& me, const Tank& en, const Arena& w, float* in, float* out, Nav* nv = nullptr) {
 #ifdef NAV
@@ -1286,7 +1365,13 @@ __device__ int decide(const float* __restrict__ wt, Tank& me, const Tank& en, co
     if (nv) errand(me, en, w, *nv, rules);
 #endif
     in[32] = rules[0]; in[33] = rules[1]; in[34] = rules[2];
+#if CENSUS
+    census_in(in, me);
+#endif
     think(wt, in, out);
+#if CENSUS
+    census_out(out);
+#endif
     bool open = out[3] > 0.0f;
 #if defined(NAV) && ANTI_SPIN
     // THE GATE'S WATCHDOG (Paul, 3 December 2026: "yes continue. build the anti-spin"). On the pac-maze's empty gun
@@ -1572,6 +1657,9 @@ __device__ void place(Tank& t, Rng& r, float x0, float x1, const Arena& w) {
     for (int k = 0; k < NEAR_IN; k++) t.nearc[k] = 0.0f;
 #endif
     t.tick = 0;
+#endif
+#if CENSUS
+    t.cstep = 0;
 #endif
 }
 
@@ -1950,6 +2038,9 @@ __device__ void scen_setup(const Scen& sc, Rng& r, Arena& w, Tank* T, ScenRun& r
         for (int k = 0; k < NEAR_IN; k++) T[i].nearc[k] = 0.0f;
 #endif
         T[i].tick = 0;
+#if CENSUS
+        T[i].cstep = 0;
+#endif
     }
 #endif
     run.hits = run.hits_on = run.pb_on = run.took = 0;
@@ -3419,6 +3510,67 @@ static std::vector<GFile> gauntlet_files(const std::string& dir) {
 // (item, brain, passed, runs, share, se, reaction_median, reaction_n), with the file's floor and whether
 // the share holds it after. Against the first net, every other one's PAIRED difference over all files:
 // runs the first passed and the other failed, and the other way round (McNemar's discordant pairs).
+#if CENSUS
+// The census's switches, host side: each champion's spec (after `@`), parsed and put in constant memory before the
+// gauntlet plays it. A spec that does not parse ends the run, so a typo never plays as "no switch".
+static std::vector<std::string> census_specs;
+
+static bool census_range(const std::string& g, int& lo, int& hi) {
+    struct { const char* name; int lo, hi; } G[] = {{"rays", 0, 23}, {"prays", 35, 46}, {"body", 24, 31}, {"compass", 27, 29}, {"rules", 32, 34},
+        {"slot", 47, 54}, {"route", 55, 58}, {"arcs", 59, 61}, {"memory", 62, 63}, {"near", 64, 70}, {"whiskers", 64, 68},
+        {"world", 35, 54}, {"nav", 55, 63}};
+    for (auto& x : G) if (g == x.name) { lo = x.lo; hi = x.hi; return hi < NIN; }
+    char* e = nullptr;
+    lo = (int)strtol(g.c_str(), &e, 10);
+    if (e == g.c_str()) return false;
+    hi = (*e == '-') ? (int)strtol(e + 1, &e, 10) : lo;
+    return *e == 0 && 0 <= lo && lo <= hi && hi < NIN;
+}
+
+static void census_set(const std::string& spec) {
+    CSwitch sw[CMAX] = {};
+    int n = 0, perm[RAYS];
+    for (int r = 0; r < RAYS; r++) perm[r] = r;
+    size_t at = 0;
+    while (at <= spec.size() && !spec.empty()) {
+        size_t e = spec.find('+', at);
+        std::string item = spec.substr(at, e == std::string::npos ? std::string::npos : e - at);
+        at = e == std::string::npos ? spec.size() + 1 : e + 1;
+        if (item.empty()) continue;
+        size_t c = item.find(':');
+        std::string g = item.substr(0, c), op = c == std::string::npos ? "" : item.substr(c + 1), val;
+        size_t q = op.find('=');
+        if (q != std::string::npos) { val = op.substr(q + 1); op = op.substr(0, q); }
+        float v = val.empty() ? 0.0f : (float)atof(val.c_str());
+        CSwitch w = {0, 0, 0, v};
+        if (n >= CMAX) { fprintf(stderr, "census: more than %d switches in %s\n", CMAX, spec.c_str()); exit(2); }
+        if (g == "rays" && (op == "turn" || op == "shuffle")) {
+            int p[RAYS];
+            for (int r = 0; r < RAYS; r++) p[r] = perm[r];
+            if (op == "turn") { int k = ((int)v % RAYS + RAYS) % RAYS; for (int r = 0; r < RAYS; r++) perm[r] = p[(r - k + RAYS) % RAYS]; }
+            else { uint32_t h = (uint32_t)v + 1u; for (int r = RAYS - 1; r > 0; r--) { h = hash32(h); int j = (int)(h % (uint32_t)(r + 1)); int t = p[r]; p[r] = p[j]; p[j] = t; } for (int r = 0; r < RAYS; r++) perm[r] = p[r]; }
+            w.op = C_PERM;
+        } else if (g == "rays" && op == "mirror") w.op = C_MIRROR;
+        else if (g == "compass" && op == "sight") w.op = C_SIGHT;
+        else {
+            if (!census_range(g, w.lo, w.hi)) { fprintf(stderr, "census: no such senses '%s' in %s\n", g.c_str(), spec.c_str()); exit(2); }
+            if (op == "zero") w.op = C_ZERO;
+            else if (op == "hold" && !val.empty()) w.op = C_HOLD;
+            else if (op == "scale" && !val.empty()) w.op = C_SCALE;
+            else if (op == "offset" && !val.empty()) w.op = C_OFFSET;
+            else if (op == "noise" && !val.empty()) w.op = C_NOISE;
+            else if (op == "stale" && !val.empty() && v >= 1 && v <= CSTALE - 1) w.op = C_STALE;
+            else { fprintf(stderr, "census: no such switch '%s' in %s\n", item.c_str(), spec.c_str()); exit(2); }
+        }
+        sw[n++] = w;
+    }
+    CK(cudaMemcpyToSymbol(c_sw, sw, sizeof(sw)));
+    CK(cudaMemcpyToSymbol(c_n, &n, sizeof(int)));
+    CK(cudaMemcpyToSymbol(c_perm, perm, sizeof(perm)));
+    if (n) printf("# census: %s, %d switch%s\n", spec.c_str(), n, n == 1 ? "" : "es");
+}
+#endif
+
 static int run_gauntlet(const std::vector<GFile>& gs, const std::vector<std::pair<std::string, std::vector<float>>>& nets, int runs, uint32_t seed,
                         const std::string& out_path) {
     if (gs.empty()) { printf("# gauntlet: no file to play\n"); return 1; }
@@ -3442,6 +3594,9 @@ static int run_gauntlet(const std::vector<GFile>& gs, const std::vector<std::pai
     for (size_t k = 0; k < nets.size(); k++) {
         CK(cudaMemcpy(d_net, nets[k].second.data(), NW * sizeof(float), cudaMemcpyHostToDevice));
         CK(cudaMemset(d_pass, 0, n * sizeof(unsigned int)));
+#if CENSUS
+        census_set(k < census_specs.size() ? census_specs[k] : std::string());
+#endif
         gauntlet_play<<<n, std::min(runs, 256), NW * sizeof(float)>>>(d_net, d_sc, runs, seed, d_pass, d_rt, d_po);
         CK(cudaGetLastError());
         CK(cudaDeviceSynchronize());
@@ -3678,10 +3833,17 @@ int main(int argc, char** argv) {
 #ifdef WORLD
     if (!o.gauntlet.empty() && !o.champs.empty()) {
         std::vector<std::pair<std::string, std::vector<float>>> nets;
-        for (auto& path : split(o.champs)) {
+        for (auto& entry : split(o.champs)) {
+            // A census build reads A.bin@SWITCHES: the same net, its senses altered (census_set).
+            std::string path = entry, spec;
+#if CENSUS
+            size_t at = entry.find('@');
+            if (at != std::string::npos) { path = entry.substr(0, at); spec = entry.substr(at + 1); }
+            census_specs.push_back(spec);
+#endif
             std::vector<float> w; std::string note;
             if (!read_champion(path, w, &note)) { fprintf(stderr, "%s: not a champion of this net\n", path.c_str()); return 1; }
-            nets.push_back({base_of(path), w});
+            nets.push_back({base_of(path) + (spec.empty() && entry.find('@') == std::string::npos ? "" : "@" + spec), w});
         }
         return run_gauntlet(gauntlet_files(o.gauntlet), nets, o.gauntlet_runs, o.gauntlet_seed, o.gauntlet_out);
     }
