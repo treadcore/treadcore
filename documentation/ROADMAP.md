@@ -1564,6 +1564,12 @@ cause, goal and step, hypothesis, proof (with the seeds a census needs,
     boburner. M0083: body 0.34, memory 0.18, rays 0.15; T3 rests on the
     compass. Next: the challenger's census, E3, E2 (Paul's ranges).
 
+110. ATTEND on the card. (4 December; LR 170, CI-117.) `R_ATTEND=1`:
+    latent attention over the senses, ATTEND-plus 8,298 genes, every MLP
+    expanded as read. On boburner: M0083 expanded plays as itself (24 of
+    24), parity 1.92e-6, 1.37 times a generation. Next: Paul's range for
+    the temperatures (D4), then the two-week trial on boburner (T1).
+
 ## Sequencing
 
 ```

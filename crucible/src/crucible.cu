@@ -97,6 +97,10 @@
 #ifndef HID
 #define HID 32
 #endif
+// ATTEND=1 (make ... R_ATTEND=1): the tank's attention, ATTEND-plus (think_attend). 0, as every build before it.
+#ifndef ATTEND
+#define ATTEND 0
+#endif
 #define H HID
 // Blocks of 256 that each SM must hold at once: the compiler limits each
 // thread's registers to fit (1: no limit; 2: 128; 4: 64, spilling).
@@ -166,11 +170,59 @@
 #define AT_NAV (AT_WORLD + WORLD_IN)
 #define AT_NEAR (AT_NAV + NAV_IN)
 #define NIN (32 + RULES_IN + WORLD_IN + NAV_IN + NEAR_IN)
-#define NW (NIN * H + H + H * H + H + H * NOUT + NOUT)
+#define NW_MLP (NIN * H + H + H * H + H + H * NOUT + NOUT)
+#if ATTEND
+// ATTEND (see its forward pass, think_attend): every net of an ATTEND build is an ATTEND-plus, today's net kept whole
+// with the heads' columns beside it; a net of today's kind is expanded into one as it is read (widen), exactly.
+#if !defined(NAV) || NEAR_IN != 7 || !defined(HYBRID)
+#error "ATTEND reads NEAR's 71 senses: build with HYBRID=1 WORLD=1 FOREST=1 NAV=1 R_NEAR=1"
+#endif
+#define DC 8
+#define HEADS 4
+#define MEMT 8
+#define AEVERY 5
+#define NSELF 11
+// The genes, in attend.py's order (Form(plus=True, decisions=True)).
+#define AT_P_RAY 0
+#define AT_P_WHISKER (AT_P_RAY + DC * 3)
+#define AT_P_ARC (AT_P_WHISKER + DC)
+#define AT_P_ENEMY (AT_P_ARC + DC)
+#define AT_P_PILLBOX (AT_P_ENEMY + DC * 4)
+#define AT_P_WAYPOINT (AT_P_PILLBOX + DC * 6)
+#define AT_E (AT_P_WAYPOINT + DC * 6)
+#define AT_E_MEM (AT_E + 6 * DC)
+#define AT_P_ACT (AT_E_MEM + DC)
+#define AT_A (AT_P_ACT + DC * NOUT)
+#define AT_A0 (AT_A + HEADS * DC * NSELF)
+#define AT_T (AT_A0 + HEADS * DC)
+#define AT_IN (NIN + HEADS * DC)
+#define AT_W1 (AT_T + HEADS)
+#ifndef ATTEND_T_MIN
+#define ATTEND_T_MIN 1.0f                // the heads' temperatures held to 1..16 in breeding (Paul, 4 December, D4)
+#endif
+#ifndef ATTEND_T_MAX
+#define ATTEND_T_MAX 16.0f
+#endif
+#define AT_B1 (AT_W1 + H * AT_IN)
+#define AT_W2 (AT_B1 + H)
+#define AT_B2 (AT_W2 + H * H)
+#define AT_W3 (AT_B2 + H)
+#define AT_B3 (AT_W3 + H * NOUT)
+#define NW_ATT (AT_B3 + NOUT)
+#ifndef ATTEND_COMPASS
+#define ATTEND_COMPASS 1                 // the enemy's token at any range (SENSES-71 as locked); 0: only when a ray sees it
+#endif
+#define NW NW_ATT
+// The learner alone sits in shared memory (33,192 bytes); its opponent is read from global memory through the
+// read-only cache (two ATTEND-plus nets would be 66,384 bytes, over a Pascal block's 48 KB).
+static_assert(NW * sizeof(float) <= 49152, "ATTEND: the learner must fit 48 KB of shared memory");
+#else
+#define NW NW_MLP
 // Two nets sit in a block's shared memory, and a Pascal card gives a block
 // 48 KB: H=48 with WORLD and HYBRID (55 in, 4 out) is 41,888 bytes; H=64
 // would be 64,032, and the launch would fail at run time, so it fails here.
 static_assert(2 * NW * sizeof(float) <= 49152, "two nets must fit 48 KB of shared memory: build with a smaller H");
+#endif
 #define RAYS 12
 #define PILLARS 6
 #define ARENA 64.0f
@@ -352,6 +404,11 @@ struct Tank {
 #if CENSUS
     float cpast[11][NIN];          // CENSUS: the true inputs of the last 11 steps, for a sense held stale
     unsigned int cstep, cseed;     // CENSUS: steps read, and the run's own noise key (from where the tank was set down)
+#endif
+#if ATTEND
+    float aring[8][8];             // ATTEND: the cache of moments, a latent of 8 each, newest at ahead
+    int an, ahead;                 // ATTEND: how many moments are kept, and where the newest is
+    unsigned int astep;            // ATTEND: steps thought, a moment kept each 5
 #endif
 };
 
@@ -1037,6 +1094,156 @@ __device__ void think(const float* __restrict__ w, const float* in, float* out) 
     }
 }
 
+#if ATTEND
+// ---- ATTEND: THE TANK'S ATTENTION (A2 of orrery's *Where the Tank Looks*; Paul, 4 December: "lets impliment") -------
+// orrery's tools/report/attend.py is the answer key; this is its port, and the two are held equal by a fixture
+// (attend.py fixture; --parity-attend). The same 71 senses, read as tokens: 12 rays, 5 whiskers, 3 arcs, the enemy, the
+// nearest pillbox, the waypoint, each projected by one matrix a kind to a latent of 8 and turned by its bearing (pair k
+// by k+1 times it, by the angle-sum rule); and the tank's recent past, 8 moments kept one each 5 steps, each the heads'
+// mean read plus a projection of the decision taken then, turned by its age. Four heads, each a query from the tank's
+// own 11 values made unit length, score every token's unit latent at a temperature of their own, and read the latents
+// by an online softmax: each token is made, scored and folded in, and none is stored. The tail is today's net reading
+// all 71 inputs and the heads' 32 numbers (ATTEND-plus): with the heads' columns at zero it is M0083 to the bit,
+// because each sum runs over the same inputs in the same order and then adds exact zeros.
+__constant__ float at_ray_c[RAYS] = {1.000000000f, 0.866025404f, 0.500000000f, 0.000000000f, -0.500000000f, -0.866025404f, -1.000000000f, -0.866025404f, -0.500000000f, -0.000000000f, 0.500000000f, 0.866025404f};
+__constant__ float at_ray_s[RAYS] = {0.000000000f, 0.500000000f, 0.866025404f, 1.000000000f, 0.866025404f, 0.500000000f, 0.000000000f, -0.500000000f, -0.866025404f, -1.000000000f, -0.866025404f, -0.500000000f};
+__constant__ float at_wh_c[5] = {0.000000000f, 0.707106781f, 1.000000000f, 0.707106781f, 0.000000000f};
+__constant__ float at_wh_s[5] = {-1.000000000f, -0.707106781f, 0.000000000f, 0.707106781f, 1.000000000f};
+__constant__ float at_arc_c[3] = {0.707106781f, 1.000000000f, 0.707106781f};
+__constant__ float at_arc_s[3] = {-0.707106781f, 0.000000000f, 0.707106781f};
+__constant__ float at_age_c[MEMT] = {1.000000000f, 0.707106781f, 0.000000000f, -0.707106781f, -1.000000000f, -0.707106781f, -0.000000000f, 0.707106781f};
+__constant__ float at_age_s[MEMT] = {0.000000000f, 0.707106781f, 1.000000000f, 0.707106781f, 0.000000000f, -0.707106781f, -1.000000000f, -0.707106781f};
+
+__device__ inline void at_latent(const float* __restrict__ w, int po, int nf, int eo, const float* f, float* c) {
+    for (int d = 0; d < DC; d++) {
+        float s = w[eo + d];
+        for (int i = 0; i < nf; i++) s = fmaf(w[po + d * nf + i], f[i], s);
+        c[d] = s;
+    }
+}
+
+__device__ inline void at_turn(float* c, float co, float si) {
+    float cn = co, sn = si;
+#pragma unroll
+    for (int p = 0; p < DC / 2; p++) {
+        float a = c[2 * p], b = c[2 * p + 1];
+        c[2 * p] = a * cn - b * sn;
+        c[2 * p + 1] = a * sn + b * cn;
+        float t = cn * co - sn * si;
+        sn = sn * co + cn * si;
+        cn = t;
+    }
+}
+
+__device__ inline void at_fold(float q[HEADS][DC], const float* __restrict__ T, const float* c, float* mx, float* den, float z[HEADS][DC]) {
+    float nn = 0.0f;
+#pragma unroll
+    for (int d = 0; d < DC; d++) nn = fmaf(c[d], c[d], nn);
+    float inv = nn > 1e-24f ? rsqrtf(nn) : 0.0f;
+#pragma unroll
+    for (int h = 0; h < HEADS; h++) {
+        float sc = 0.0f;
+#pragma unroll
+        for (int d = 0; d < DC; d++) sc = fmaf(q[h][d], c[d], sc);
+        sc *= T[h] * inv;
+        float nm = fmaxf(mx[h], sc);
+        float ra = mx[h] == -INFINITY ? 0.0f : expf(mx[h] - nm), rb = expf(sc - nm);
+        den[h] = den[h] * ra + rb;
+#pragma unroll
+        for (int d = 0; d < DC; d++) z[h][d] = z[h][d] * ra + rb * c[d];
+        mx[h] = nm;
+    }
+}
+
+__device__ void think_attend(const float* __restrict__ w, const float* in, float* out, Tank& me) {
+    const int SELFI[NSELF] = {24, 25, 26, 31, 32, 33, 34, AT_WORLD + 18, AT_WORLD + 19, AT_NAV + 7, AT_NAV + 8};
+    float q[HEADS][DC];
+#pragma unroll
+    for (int h = 0; h < HEADS; h++) {
+        float nn = 0.0f;
+        for (int d = 0; d < DC; d++) {
+            float v = w[AT_A0 + h * DC + d];
+            for (int i = 0; i < NSELF; i++) v = fmaf(w[AT_A + (h * DC + d) * NSELF + i], in[SELFI[i]], v);
+            q[h][d] = v;
+            nn = fmaf(v, v, nn);
+        }
+        float inv = nn > 1e-24f ? rsqrtf(nn) : 0.0f;
+        for (int d = 0; d < DC; d++) q[h][d] *= inv;
+    }
+    const float* T = w + AT_T;
+    float mx[HEADS], den[HEADS], z[HEADS][DC];
+    for (int h = 0; h < HEADS; h++) {
+        mx[h] = -INFINITY; den[h] = 0.0f;
+        for (int d = 0; d < DC; d++) z[h][d] = 0.0f;
+    }
+    float f[6], c[DC];
+    for (int r = 0; r < RAYS; r++) {
+        f[0] = in[2 * r]; f[1] = in[2 * r + 1]; f[2] = in[AT_WORLD + r];
+        at_latent(w, AT_P_RAY, 3, AT_E + 0 * DC, f, c); at_turn(c, at_ray_c[r], at_ray_s[r]); at_fold(q, T, c, mx, den, z);
+    }
+    for (int k = 0; k < 5; k++) {
+        f[0] = in[AT_NEAR + k];
+        at_latent(w, AT_P_WHISKER, 1, AT_E + 1 * DC, f, c); at_turn(c, at_wh_c[k], at_wh_s[k]); at_fold(q, T, c, mx, den, z);
+    }
+    for (int k = 0; k < 3; k++) {
+        f[0] = in[AT_NAV + 4 + k];
+        at_latent(w, AT_P_ARC, 1, AT_E + 2 * DC, f, c); at_turn(c, at_arc_c[k], at_arc_s[k]); at_fold(q, T, c, mx, den, z);
+    }
+    bool seen = ATTEND_COMPASS;
+    for (int r = 0; r < RAYS; r++) seen |= in[2 * r + 1] > 0.0f;
+    if (in[27] > 0.0f && seen) {
+        for (int i = 0; i < 4; i++) f[i] = in[27 + i];
+        at_latent(w, AT_P_ENEMY, 4, AT_E + 3 * DC, f, c); at_turn(c, in[29], in[28]); at_fold(q, T, c, mx, den, z);
+    }
+    if (fabsf(in[AT_WORLD + 12]) + fabsf(in[AT_WORLD + 13]) > 1e-6f) {
+        for (int i = 0; i < 6; i++) f[i] = in[AT_WORLD + 12 + i];
+        at_latent(w, AT_P_PILLBOX, 6, AT_E + 4 * DC, f, c); at_turn(c, in[AT_WORLD + 13], in[AT_WORLD + 12]); at_fold(q, T, c, mx, den, z);
+    }
+    if (fabsf(in[AT_NAV]) + fabsf(in[AT_NAV + 1]) > 1e-6f) {
+        f[0] = in[AT_NAV]; f[1] = in[AT_NAV + 1]; f[2] = in[AT_NAV + 2]; f[3] = in[AT_NAV + 3]; f[4] = in[AT_NEAR + 5]; f[5] = in[AT_NEAR + 6];
+        at_latent(w, AT_P_WAYPOINT, 6, AT_E + 5 * DC, f, c); at_turn(c, in[AT_NAV + 1], in[AT_NAV]); at_fold(q, T, c, mx, den, z);
+    }
+    for (int a = 0; a < me.an; a++) {
+        const float* m = me.aring[(me.ahead - a + MEMT) % MEMT];
+        for (int d = 0; d < DC; d++) c[d] = m[d] + w[AT_E_MEM + d];
+        at_turn(c, at_age_c[a], at_age_s[a]); at_fold(q, T, c, mx, den, z);
+    }
+    for (int h = 0; h < HEADS; h++)
+        for (int d = 0; d < DC; d++) z[h][d] = den[h] > 0.0f ? z[h][d] / den[h] : 0.0f;
+    // The tail, today's think() on [in; z]: the same sums in the same order, then the heads' columns.
+    float h1[H], h2[H];
+    for (int j = 0; j < H; j++) {
+        float s = w[AT_B1 + j];
+        for (int i = 0; i < NIN; i++) s = fmaf(w[AT_W1 + j * AT_IN + i], in[i], s);
+        for (int h = 0; h < HEADS; h++)
+            for (int d = 0; d < DC; d++) s = fmaf(w[AT_W1 + j * AT_IN + NIN + h * DC + d], z[h][d], s);
+        h1[j] = tanhf(s);
+    }
+    for (int j = 0; j < H; j++) {
+        float s = w[AT_B2 + j];
+        for (int i = 0; i < H; i++) s = fmaf(w[AT_W2 + j * H + i], h1[i], s);
+        h2[j] = tanhf(s);
+    }
+    for (int k = 0; k < NOUT; k++) {
+        float s = w[AT_B3 + k];
+        for (int i = 0; i < H; i++) s = fmaf(w[AT_W3 + k * H + i], h2[i], s);
+        out[k] = tanhf(s);
+    }
+    // The moment, into the cache: the heads' mean read, and the decision just made (the net's own outputs).
+    if (me.astep % AEVERY == 0) {
+        me.ahead = (me.ahead + 1) % MEMT;
+        float* m = me.aring[me.ahead];
+        for (int d = 0; d < DC; d++) {
+            float v = (z[0][d] + z[1][d] + z[2][d] + z[3][d]) / HEADS;
+            for (int i = 0; i < NOUT; i++) v = fmaf(w[AT_P_ACT + d * NOUT + i], out[i], v);
+            m[d] = v;
+        }
+        if (me.an < MEMT) me.an++;
+    }
+    me.astep++;
+}
+#endif
+
 // A scripted tank: turn to the enemy, close to its range, fire when aimed
 // within `tol` radians. The yardstick is (0.12, 11); a sparring partner
 // draws both per block, so the learner meets bots good and bad.
@@ -1368,7 +1575,11 @@ __device__ int decide(const float* __restrict__ wt, Tank& me, const Tank& en, co
 #if CENSUS
     census_in(in, me);
 #endif
+#if ATTEND
+    think_attend(wt, in, out, me);
+#else
     think(wt, in, out);
+#endif
 #if CENSUS
     census_out(out);
 #endif
@@ -1660,6 +1871,9 @@ __device__ void place(Tank& t, Rng& r, float x0, float x1, const Arena& w) {
 #endif
 #if CENSUS
     t.cstep = 0;
+#endif
+#if ATTEND
+    t.an = 0; t.ahead = 0; t.astep = 0;
 #endif
 }
 
@@ -2040,6 +2254,9 @@ __device__ void scen_setup(const Scen& sc, Rng& r, Arena& w, Tank* T, ScenRun& r
         T[i].tick = 0;
 #if CENSUS
         T[i].cstep = 0;
+#endif
+#if ATTEND
+        T[i].an = 0; T[i].ahead = 0; T[i].astep = 0;
 #endif
     }
 #endif
@@ -2423,6 +2640,55 @@ __global__ void parity_think(const float* __restrict__ w, const float* __restric
     for (int j = 0; j < NOUT; j++) ys[(size_t)k * NOUT + j] = out[j];
 }
 
+#if ATTEND
+// ATTEND'S PARITY ON THE CARD (A4): orrery's attend.py writes a fixture (ATPAR1: magic, u32 version, NIN, NOUT, genes,
+// steps, MLP genes; then the genes, the inputs, attend.py's outputs as f32); this build's think_attend plays its inputs
+// one step after another on one thread, the cache of moments running on, and writes its outputs, NOUT floats a step, for
+// attend_port.py to hold to attend.py's.
+__global__ void parity_attend(const float* __restrict__ w, const float* __restrict__ xs, float* ys, int steps) {
+    Tank me;
+    me.an = 0; me.ahead = 0; me.astep = 0;
+    for (int t = 0; t < steps; t++) {
+        float in[NIN], out[NOUT];
+        for (int i = 0; i < NIN; i++) in[i] = xs[(size_t)t * NIN + i];
+        think_attend(w, in, out, me);
+        for (int k = 0; k < NOUT; k++) ys[(size_t)t * NOUT + k] = out[k];
+    }
+}
+
+static int run_parity_attend(const std::string& fx, const std::string& outp) {
+    FILE* f = fopen(fx.c_str(), "rb");
+    if (!f) { perror(fx.c_str()); return 1; }
+    char mg[8];
+    uint32_t hd[6];
+    if (fread(mg, 1, 8, f) != 8 || fread(hd, 4, 6, f) != 6 || memcmp(mg, "ATPAR1\0\0", 8) != 0 || hd[1] != NIN || hd[2] != NOUT || hd[3] != (uint32_t)NW) {
+        fprintf(stderr, "%s: not an ATTEND fixture of this build (genes %d)\n", fx.c_str(), NW);
+        fclose(f);
+        return 1;
+    }
+    int steps = (int)hd[4];
+    std::vector<float> g(NW), xs((size_t)steps * NIN), ys((size_t)steps * NOUT);
+    bool ok = fread(g.data(), 4, g.size(), f) == g.size() && fread(xs.data(), 4, xs.size(), f) == xs.size();
+    fclose(f);
+    if (!ok) { fprintf(stderr, "%s: short\n", fx.c_str()); return 1; }
+    float *d_w, *d_x, *d_y;
+    CK(cudaMalloc(&d_w, g.size() * 4)); CK(cudaMalloc(&d_x, xs.size() * 4)); CK(cudaMalloc(&d_y, ys.size() * 4));
+    CK(cudaMemcpy(d_w, g.data(), g.size() * 4, cudaMemcpyHostToDevice));
+    CK(cudaMemcpy(d_x, xs.data(), xs.size() * 4, cudaMemcpyHostToDevice));
+    parity_attend<<<1, 1>>>(d_w, d_x, d_y, steps);
+    CK(cudaGetLastError());
+    CK(cudaDeviceSynchronize());
+    CK(cudaMemcpy(ys.data(), d_y, ys.size() * 4, cudaMemcpyDeviceToHost));
+    FILE* o = fopen(outp.c_str(), "wb");
+    if (!o) { perror(outp.c_str()); return 1; }
+    fwrite(ys.data(), 4, ys.size(), o);
+    fclose(o);
+    printf("# parity-attend: %d steps of %s through think_attend -> %s\n", steps, fx.c_str(), outp.c_str());
+    cudaFree(d_w); cudaFree(d_x); cudaFree(d_y);
+    return 0;
+}
+#endif
+
 static int run_parity(const std::string& fx, const std::string& outp) {
     FILE* f = fopen(fx.c_str(), "rb");
     if (!f) { perror(fx.c_str()); return 1; }
@@ -2484,7 +2750,11 @@ __global__ void __launch_bounds__(256, MINB) play(const float* __restrict__ pop,
                      const Scen* __restrict__ tasks, int ntasks, float task_p) {
     extern __shared__ float sm[];
     float* wA = sm;
+#if ATTEND
+    const float* wB = nullptr;                 // the opponent, read where it lies (global memory, the read-only cache)
+#else
     float* wB = sm + NW;
+#endif
     __shared__ float score;
     __shared__ unsigned int sw, sl, sd;
 #ifdef WORLD
@@ -2510,10 +2780,15 @@ __global__ void __launch_bounds__(256, MINB) play(const float* __restrict__ pop,
         }
     } else if (opp_mode == 2) opp = ladder + (size_t)rung * NW;
     bool net_opp = opp != nullptr;
+#if ATTEND
+    wB = opp;
+    for (int i = threadIdx.x; i < NW; i += blockDim.x) wA[i] = pop[(size_t)ind * NW + i];
+#else
     for (int i = threadIdx.x; i < NW; i += blockDim.x) {
         wA[i] = pop[(size_t)ind * NW + i];
         if (net_opp) wB[i] = opp[i];
     }
+#endif
     if (threadIdx.x == 0) { score = 0; sw = sl = sd = 0; }
 #ifdef WORLD
     if (threadIdx.x == 0) { s_ps = s_pk = s_sh = s_hi = 0; }
@@ -2947,6 +3222,12 @@ __global__ void breed(const float* __restrict__ pop, const int* parent, int n, i
     int c = (int)(i / NW), j = (int)(i % NW);
     float v = pop[(size_t)parent[c] * NW + j];
     if (c >= elite) v += sigma * gauss(mix(mix(mix(seed, gen), c), j));
+#if ATTEND
+    // THE HEADS' TEMPERATURES IN PAUL'S RANGE (D4, 4 December: "1 to 16, start 4"). A head's scores are its
+    // temperature times a cosine: at 1 it attends almost evenly, at 16 almost only to its best token. Mutation moves
+    // the gene as it moves every gene; the range holds it.
+    if (j >= AT_T && j < AT_T + HEADS) v = fminf(fmaxf(v, ATTEND_T_MIN), ATTEND_T_MAX);
+#endif
     next[i] = v;
 }
 
@@ -2977,6 +3258,7 @@ struct Opt {
     bool trace_yard = false;          // --trace-yardstick: every trace duel against the yardstick (orrery's gen_trial.py films)
     std::string gauntlet = "", gauntlet_out = "", gauntlet_ref = "", trace_scen = "";
     std::string parity_fx = "", parity_out = "";   // --parity-net FIXTURE OUT (one-net plan, U1)
+    std::string parity_at = "", parity_at_out = ""; // --parity-attend FIXTURE OUT (ATTEND builds: orrery's attend.py)
     int gauntlet_runs = 256;
     std::string tasks = "";
     float task_p = 0.25f;
@@ -3072,13 +3354,13 @@ static int input_to(int i, Dims s) {
 // starts at 0, except a hybrid's confidence, which starts shut (-0.5, as
 // seed_pop's): a plain net brought into a hybrid begins at the rules.
 // Returns a sentence when it cannot be done, else null.
-static const char* widen(const float* src, Dims s, float* dst) {
+static const char* widen_mlp(const float* src, Dims s, float* dst) {
     if (s.nin > NIN || s.h > H || s.nout > NOUT) return "a larger net never shrinks into a smaller one: its weights would be lost";
     for (int i = 0; i < s.nin; i++)
         if (input_to(i, s) < 0) return "its inputs have no place in this net (a hybrid's rules, or the world's senses, would be dropped)";
     const float *sW1 = src, *sb1 = sW1 + s.nin * s.h, *sW2 = sb1 + s.h, *sb2 = sW2 + s.h * s.h, *sW3 = sb2 + s.h, *sb3 = sW3 + s.h * s.nout;
     float *W1 = dst, *b1 = W1 + NIN * H, *W2 = b1 + H, *b2 = W2 + H * H, *W3 = b2 + H, *b3 = W3 + H * NOUT;
-    std::fill(dst, dst + NW, 0.0f);
+    std::fill(dst, dst + NW_MLP, 0.0f);
     for (int j = 0; j < s.h; j++) {
         for (int i = 0; i < s.nin; i++) W1[j * NIN + input_to(i, s)] = sW1[j * s.nin + i];
         b1[j] = sb1[j];
@@ -3094,6 +3376,40 @@ static const char* widen(const float* src, Dims s, float* dst) {
     if (s.nout < 4) b3[3] = -0.5f;
 #endif
     return nullptr;
+}
+
+#if ATTEND
+#ifndef ATTEND_T0
+#define ATTEND_T0 4.0f                   // the heads' temperature at the start (Paul, 4 December, D4: start 4)
+#endif
+// Today's net (NW_MLP, this build's shape) as an ATTEND-plus: its first layer kept whole, the heads' columns zero, the
+// rest copied; the attention's genes zero but the temperatures. With the heads' columns at zero the tail never reads
+// the heads, so the net answers as it did, to the bit (orrery's attend_port.py; on the card, A5).
+static void expand_att(const float* m, float* w) {
+    std::fill(w, w + NW, 0.0f);
+    for (int h = 0; h < HEADS; h++) w[AT_T + h] = ATTEND_T0;
+    const float *mW1 = m, *mb1 = mW1 + NIN * H, *mW2 = mb1 + H, *mb2 = mW2 + H * H, *mW3 = mb2 + H, *mb3 = mW3 + H * NOUT;
+    for (int j = 0; j < H; j++) {
+        for (int i = 0; i < NIN; i++) w[AT_W1 + j * AT_IN + i] = mW1[j * NIN + i];
+        w[AT_B1 + j] = mb1[j];
+    }
+    std::copy(mW2, mW2 + H * H, w + AT_W2);
+    std::copy(mb2, mb2 + H, w + AT_B2);
+    std::copy(mW3, mW3 + H * NOUT, w + AT_W3);
+    std::copy(mb3, mb3 + NOUT, w + AT_B3);
+}
+#endif
+
+// Any older net into this build's layout: widened (and, in an ATTEND build, expanded).
+static const char* widen(const float* src, Dims s, float* dst) {
+#if ATTEND
+    std::vector<float> m(NW_MLP);
+    if (const char* why = widen_mlp(src, s, m.data())) return why;
+    expand_att(m.data(), dst);
+    return nullptr;
+#else
+    return widen_mlp(src, s, dst);
+#endif
 }
 
 // A champion's file (raw floats, no header), widened when it is of a
@@ -3116,6 +3432,15 @@ static bool read_champion(const std::string& path, std::vector<float>& w, std::s
             uint32_t sp, ni, hh, no;
             memcpy(&sp, hd + 8, 4); memcpy(&ni, hd + 12, 4); memcpy(&hh, hd + 16, 4); memcpy(&no, hd + 20, 4);
             Dims t = {(int)ni, (int)hh, (int)no};
+#if ATTEND
+            if (sp == 2 && (long)NW * 4 == bytes - 24 && same(t, HERE)) {
+                std::vector<float> raw(NW);
+                bool ok = fread(raw.data(), 4, NW, f) == (size_t)NW;
+                fclose(f);
+                if (ok) { w = raw; *note = "an ATTEND TCNET2 file"; }
+                return ok;
+            }
+#endif
             if (nw_of(t) * 4 != bytes - 24) { fclose(f); return false; }
             skip = 24;
             s = t;
@@ -3123,6 +3448,14 @@ static bool read_champion(const std::string& path, std::vector<float>& w, std::s
         fseek(f, skip, SEEK_SET);
     }
     bytes -= skip;
+#if ATTEND
+    if (!skip && bytes == (long)NW * 4) {
+        w.assign(NW, 0.0f);
+        bool ok = fread(w.data(), 4, NW, f) == (size_t)NW;
+        fclose(f);
+        return ok;
+    }
+#endif
     if (bytes <= 0 || bytes % 4 || (!skip && !dims_of(bytes / 4, &s))) { fclose(f); return false; }
     std::vector<float> raw(bytes / 4);
     bool ok = fread(raw.data(), 4, raw.size(), f) == raw.size();
@@ -3130,7 +3463,7 @@ static bool read_champion(const std::string& path, std::vector<float>& w, std::s
     if (!ok) return false;
     if (skip) *note = "a TCNET2 file";
     w.assign(NW, 0.0f);
-    if (same(s, HERE)) { w = raw; return true; }
+    if (same(s, HERE) && raw.size() == (size_t)NW) { w = raw; return true; }
     if (widen(raw.data(), s, w.data())) return false;
     *note = "widened from " + shape(s) + " to " + shape(HERE);
     return true;
@@ -3800,6 +4133,7 @@ int main(int argc, char** argv) {
         else if (a == "--tasks") o.tasks = val();
         else if (a == "--trace-scen") o.trace_scen = val();
         else if (a == "--parity-net") { o.parity_fx = val(); o.parity_out = val(); }
+        else if (a == "--parity-attend") { o.parity_at = val(); o.parity_at_out = val(); }
         else if (a == "--task-p") o.task_p = (float)atof(val());
         else usage();
     }
@@ -3808,7 +4142,7 @@ int main(int argc, char** argv) {
     CK(cudaGetDeviceProperties(&dp, 0));
     cudaFuncAttributes fa;
     CK(cudaFuncGetAttributes(&fa, play));
-    size_t shm = 2 * NW * sizeof(float);
+    size_t shm = (ATTEND ? 1 : 2) * NW * sizeof(float);
     int per_sm = 0;
     CK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&per_sm, play, o.eps, shm));
     size_t free_b, total_b;
@@ -3829,6 +4163,9 @@ int main(int argc, char** argv) {
            VMAX, ACCEL, BRAKE, TURN, HP, SHELLS, GUN_RANGE, SSPEED, DAMAGE, RELOAD, HIT_R, VISION, PB_RANGE, PB_DAMAGE, PB_RELOAD, PB_HEALTH);
 #endif
     if (!o.parity_fx.empty()) return run_parity(o.parity_fx, o.parity_out);
+#if ATTEND
+    if (!o.parity_at.empty()) return run_parity_attend(o.parity_at, o.parity_at_out);
+#endif
     if (!o.trace.empty()) return run_trace(o);
 #ifdef WORLD
     if (!o.gauntlet.empty() && !o.champs.empty()) {
@@ -3878,7 +4215,7 @@ int main(int argc, char** argv) {
         if (ok && hdr[0] == 0x63727533) {
             ok = fread(hdr + 7, sizeof(int), 4, f) == 4;
             s = Dims{hdr[7], hdr[8], hdr[9]};
-            ok = ok && nw_of(s) == hdr[1];
+            ok = ok && (nw_of(s) == hdr[1] || (ATTEND && hdr[10] == 3 && hdr[1] == NW && same(s, HERE)));
         } else if (ok && hdr[0] == 0x63727532) {
             ok = dims_of(hdr[1], &s);
         } else {
@@ -3894,7 +4231,7 @@ int main(int argc, char** argv) {
         const char* why = nullptr;
         auto block = [&](float* dev, size_t n) -> bool {
             std::vector<float> h(n * NW);
-            if (same(s, HERE)) {
+            if (same(s, HERE) && hdr[1] == NW) {
                 if (fread(h.data(), 4, h.size(), f) != h.size()) return false;
             } else {
                 std::vector<float> one(hdr[1]);
@@ -3911,7 +4248,7 @@ int main(int argc, char** argv) {
             return 1;
         }
         fclose(f);
-        if (!same(s, HERE)) printf("# widened from %s to %s: every new weight zero, the old net's answers unchanged\n", shape(s).c_str(), shape(HERE).c_str());
+        if (!same(s, HERE) || hdr[1] != NW) printf("# widened from %s to %s%s: every new weight zero, the old net's answers unchanged\n", shape(s).c_str(), shape(HERE).c_str(), ATTEND ? ", as ATTEND-plus" : "");
         printf("# resumed %s at generation %d, %d in the hall of fame\n", o.load.c_str(), gen0, hall_n);
     } else {
         seed_pop<<<(unsigned)(((size_t)o.pop * NW + 255) / 256), 256>>>(pop, (size_t)o.pop * NW, o.seed);
@@ -4206,7 +4543,7 @@ int main(int argc, char** argv) {
         // step back loses no island's generations. Their shape is still found
         // from the size alone.
 #ifdef WORLD
-        int hdr[11] = {0x63727533, NW, o.pop, o.cap, gen0 + o.gens, hall_n, hall_next, NIN, H, NOUT, 1};
+        int hdr[11] = {0x63727533, NW, o.pop, o.cap, gen0 + o.gens, hall_n, hall_next, NIN, H, NOUT, ATTEND ? 3 : 1};
         fwrite(hdr, sizeof(int), 11, f);
 #else
         int hdr[7] = {0x63727532, NW, o.pop, o.cap, gen0 + o.gens, hall_n, hall_next};

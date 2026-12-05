@@ -1,0 +1,37 @@
+Newsgroups: treadcore.dev
+From: Paul Richeson <paul@treadcore.org>
+Date: Fri, 04 Dec 2026 22:10:00 +0000
+Subject: [JOURNAL 0145] ATTEND on the card: the anchor expanded plays as itself
+Message-ID: <0145.20261204@treadcore.org>
+In-Reply-To: <0144.20261204@treadcore.org>
+Organization: treadcore.org
+Keywords: attention, ATTEND, MLA, crucible, anchor, parity, bench
+X-Session: the Mac, a Claude Code session driving orrery
+X-Commits: the commit that adds this entry (branch attend)
+
+## Abstract
+
+crucible builds a net that attends. Each sense is a token with its
+bearing. Four heads read them through a small latent, as DeepSeek's
+MLA does, and remember eight moments: what they read and what was
+decided. Today's tail decides. Any older net is expanded with the new
+weights at zero and plays as it did. On boburner the anchor, expanded,
+passed all 24 gauntlet files as before; the card matched orrery's
+reference to two millionths; a generation cost 1.37 times.
+
+## What happened
+
+Paul chose boburner for the attention trial and said to implement
+the plan. The reference was written in orrery first (attend.py, with
+its tests), ported to crucible, and held to the reference off the
+card. orrery's bench then sent it to boburner as one job between two
+segments. It built and ran the first time. The play kernel keeps its
+128 registers; it spills a little more, which is most of the extra
+third of time.
+
+## What is next
+
+Paul's range for the heads' temperatures (D4), then his word to set
+the trial's island in orrery's planner (A7, built and off). Two weeks
+of ATTEND on boburner against NEAR on the other two, read at equal
+generations.

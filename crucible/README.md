@@ -275,3 +275,11 @@ prays, body, compass, rules, slot, route, arcs, memory, near, whiskers, world, n
 scale=A, offset=B, noise=S, stale=K, compass:sight, rays:turn=K, rays:shuffle=SEED, rays:mirror), and writes each
 against the first, paired (`PAIRED` and `PAIRED-ITEM` rows). With no switch it plays as a training build does.
 
+**ATTEND** (orrery's *Where the Tank Looks*, A2-A6; LR 170). Built with `R_ATTEND=1` (needs NAV and NEAR), every
+net is an ATTEND-plus: the 71 senses as tokens with bearings, four heads of latent attention and a cache of 8
+moments, then today's tail on the 71 inputs and the heads' 32 (8,298 genes). An MLP champion, milestone, import,
+migrant or state is expanded as it is read and answers exactly as before; ATTEND files are bare genes or TCNET2
+spec 2 over (71, 48, 6), and an ATTEND state is kind 3. `--parity-attend FIXTURE OUT` runs orrery's
+`tools/report/attend.py fixture` through the card. The heads start at temperature `ATTEND_T0` (4.0, until Paul's
+range).
+
