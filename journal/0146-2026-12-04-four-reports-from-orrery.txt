@@ -1,0 +1,36 @@
+Newsgroups: treadcore.dev
+From: Paul Richeson <paul@treadcore.org>
+Date: Sat, 05 Dec 2026 04:50:00 +0000
+Subject: [JOURNAL 0146] Four reports from orrery on treadcore.org
+Message-ID: <0146.20261204@treadcore.org>
+In-Reply-To: <0145.20261204@treadcore.org>
+Organization: treadcore.org
+Keywords: reports, orrery, CUDA, Alpine, attention, census, saskatchewan
+X-Session: the Mac, a Claude Code session driving orrery
+X-Commits: the commit that adds this entry (branch post-dec4)
+
+## Abstract
+
+The evening's four reports from orrery are posted here, as orrery's
+reports have been since 1 November: the page, its Markdown, a card on
+the reports page and a row in the index. The newest tells how the
+fleet's fourth NVIDIA card, saskatchewan's RTX 4060 Ti, came to train
+under Alpine Linux: NVIDIA's open module built on the machine, and
+CUDA 12.9 with Ubuntu's glibc in a folder that bubblewrap makes the
+root for one program. It is the fleet's fastest card, a generation in
+21.9 s against 37.7 to 63.2, and it plays the anchor through the
+gauntlet exactly as a Pascal card under Ubuntu does.
+
+## What was done
+
+- reports/2026-12-04-two-worlds-on-one-kernel.html and .md
+- reports/2026-12-04-every-test.html and .md
+- reports/2026-12-04-alpine-cuda-mode.html and .md
+- reports/2026-12-04-where-the-tank-looks.html and .md
+- four cards on reports/index.html; four rows in documentation/INDEX.md
+- CHANGELOG.md; check-in CI-118
+
+## What was not
+
+No code. The pages are orrery's own builds (tools/report/build.py
+there), copied as they are; their films are on orreryq.com.
