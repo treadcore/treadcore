@@ -104,7 +104,7 @@ weights! {
     Overkill "w_overkill" 0.6, "target: off for each teammate past the cap";
     InRange "w_in_range" 1.4, "target: in direct range now";
     Threat "w_threat" 0.6, "target: menacing a teammate or the base";
-    BaseR "base_r" 4.48349, "target: the base's reach for w_threat, tiles";
+    BaseR "base_r" 2.24174, "target: the base's reach for w_threat, tiles";
     Stick "w_stick" 0.322391, "target: the one already chosen";
     Shooter "w_shooter" 1.29455, "target: the tank that last shot at this one, for ten seconds (LR 142, the gauntlet's G20)";
     FocusBlend "focus_blend" 0.25, "target (LR 117): 0 the near tank in range, 1 the wounded one a teammate is on; 0.5 both as before (each side's terms doubled toward its end)";
@@ -153,7 +153,7 @@ weights! {
     SiteSmall "w_site_small" 1.0, "island: a base site's cost of a small island";
     SiteArea "site_area" 400.0, "island: an island this large or larger is not small, tiles";
     SitePoor "site_poor" 0.509789, "island: island_site moves the base off the nearest depot only when that depot's site scores under this (`site_score`, -1 to 1); 2 (before LR 73) always, so on a map of continents a slightly better site an ocean away won";
-    SiteReach "site_reach" 30.0, "island: island_site's better site lies within this many tiles of the nearest depot; 1000 (before LR 73) anywhere, and on atlantic and europe the bases went 70 to 275 tiles off";
+    SiteReach "site_reach" 15.0, "island: island_site's better site lies within this many tiles of the nearest depot; 1000 (before LR 73) anywhere, and on atlantic and europe the bases went 70 to 275 tiles off";
     SiteBeach "w_site_beach" 40.0, "island: tiles of a boat's run a beach's island is worth per point of its site score (`site_score`, -1 a small bare islet to 1 a large forested island), while the side holds no depot (a naval start); 0 (before LR 62) the beach by its run and danger alone; needs island_site";
     // Formation (LR 6.3).
     ColumnGap "column_gap" 2.0, "column: tiles between tanks in file on a bridge";
@@ -166,7 +166,7 @@ weights! {
     Roles "roles" 0.0, "team: a bots' team of five after its leader (choice: as_built | no_guard | two_guards | three_guards): as built a guard, two rangers and a wing; no guard sends the guard out with the fleet; two and three guards keep more at the base (fleet::MIXES)";
     PingStyle "ping_style" 2.0, "pings: what a team calls and answers (choice: as_built | help | warn | defend | all): as built the switch `pings` decides and every call is help; help calls for help when outnumbered and comes when called; warn warns off and takes warnings and cautions; defend calls and comes only for a base under attack; all of them, and it says what it saw";
     PingHelpReach "ping_help_reach" 60.0, "pings: a call for help is answered this near, tiles";
-    PingDefendReach "ping_defend_reach" 99.2672, "pings: a call to defend is answered this near, tiles";
+    PingDefendReach "ping_defend_reach" 49.6336, "pings: a call to defend is answered this near, tiles";
     PingDefendHold "ping_defend_hold" 3.0, "pings: a defence is held this many times as long as a rally";
     AnswerBase "answer_base" 0.6, "the base's alarm (game 12): answered within this share of ping_defend_reach; 0 never";
     CrateReach "crate_reach" 2.5, "a crate in sight with what the tank has room for (game 13) is taken within this many tiles, no fight near; 0 never";
@@ -227,7 +227,7 @@ weights! {
     OreReach "ore_reach" 40.0, "ore (game 6): a deposit within this of the base is worth a smelter and a run, tiles";
     // GAME 7, THE LOGISTICS OF A BASE: oil runs when the refinery is short, the city the guard builds as
     // quartermaster, and the first thing supply buys.
-    OilLow "oil_low" 3.29985, "oil (game 7): a crew fetches oil when the side's refinery holds less than this; 0 never";
+    OilLow "oil_low" 6.5997, "oil (game 7): a crew fetches oil when the side's refinery holds less than this; 0 never";
     CityPlan "city_plan" 3.0, "city (game 7): how far the base's guard builds the city when quiet (choice: none | camp | town | works | city): a camp is the castle and the cycle; a town adds a harvester; the works the stores, the road to the smelter and a refinery; the city a data centre and a workshop";
     UpStores "w_up_stores" 1.0, "city (game 7): worth of the depot's stores at 60 supply; 0 never buys";
     Skill "skill" 1.0, "skill: how well a bot plays (PLAYABILITY item 9, LR 67), 1 in full, 0 a rookie's: the aim off by (1 - skill) of a rookie's scatter and the lead taken by skill; under 0.5 no dodge, kite or storm and one interceptor on station; drones held (1 - skill) of a rookie's 90 s; a plain RuleBot thinks every quarter to half second";

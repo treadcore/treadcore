@@ -166,7 +166,7 @@ impl Default for Tactics {
             w_overkill: 0.6,
             w_in_range: 1.4,
             w_threat: 0.6,
-            base_r: 4.48349,
+            base_r: 2.24174,
             w_stick: 0.322391,
             w_shooter: 1.29455,
             focus_blend: 0.25,
