@@ -10540,7 +10540,39 @@ Paul, after the lock ("so. continue. improvements. look at back log. continue co
 
 The body group (24-31) holds the enemy's compass (27-29) and the constant 1 (31), which is the first layer's other bias and not a sense; the second census takes 24-26 and 30 apart. Whiskers and 69-70 cost nothing, as they must: M0083 was made at 64 senses and widened with zeros, the census's own control. T3, build a base, falls with almost anything taken away: 255 runs of 256 for seven of the groups, the compass masked by sight among them. The anchor's base-building is brittle, not bound to one sense. Masking the compass by sight costs 0.083, nearly all of zeroing it (0.093): M0083 uses the bearing mostly when the enemy is out of sight.
 
-**Still open.** The challenger's census (N1, which of NEAR's senses cost C7 and T3); E3 (turns, mirror, shuffle) and stale senses; E2 waits for Paul's ranges (D4).
+**The second census and the challenger's, the same afternoon** (boburner; both acceptances 24 of 24 again).
+
+| On M0083 (E3, and the body split) | Loss | se |
+|---|---|---|
+| own speed, armour, gun zeroed (24-26) | 0.216 | 0.005 |
+| rays turned 90 deg (turn=3) | 0.104 | 0.004 |
+| rays shuffled | 0.075 | 0.004 |
+| rays turned 30 deg (turn=1) | 0.064 | 0.003 |
+| mirrored (every left-right sense, the turn flipped back) | 0.044 | 0.003 |
+| rays 1 s late (stale=10) | 0.038 | 0.003 |
+| route 1 s late | 0.030 | 0.002 |
+| the enemy shell's nearness zeroed (30) | 0 | 0 |
+
+The prediction written in orrery's report before the test held: the MLP fails a turn and a shuffle (each slot has weights of its own). The mirror is nearly passed: all its lost runs are on B1 (256), so elsewhere M0083 has learned left as right.
+
+| Taken away | M0083 | calber 4348 (NEAR) |
+|---|---|---|
+| own speed, armour, gun | 0.216 | 0.061 |
+| rays | 0.153 | 0.064 |
+| memory | 0.183 | 0.042 |
+| arcs | 0.102 | 0.124 |
+| rules | 0.100 | 0.051 |
+| route | 0.098 | 0.064 |
+| compass | 0.093 | 0.051 |
+| slot | 0.088 | 0.051 |
+| compass by sight | 0.083 | 0.044 |
+| pillbox rays | 0.026 | 0.027 |
+| whiskers | 0 | 0.002 (C7 29 runs) |
+| bend, waypoint distance (69-70) | 0 | 0.005 |
+
+N1's answer: the challenger holds C7 in 0.37 of its runs and T3 in 0.79, against M0083's 0.93 and 1.00, and taking NEAR's senses away loses it more C7 runs, not fewer. NEAR's senses are not what costs the floors; N2 should win them back by task weights or a curriculum.
+
+**Still open.** E2 (Paul's moderate ranges, D4: noise sd 0.05-0.3, scale 0.5-1.5, offset +-0.2, a delay of 1-10 steps), asked on calber and whitewolf; sight and NEAR's range need a build flag the bench does not yet vary.
 
 ## 170. ATTEND on the card: the anchor expanded plays as itself, 1.37 times the cost, 4 December
 
