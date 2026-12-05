@@ -10503,3 +10503,13 @@ Paul, on LR 166's finding (the hull's route triples a GPU generation's play): "y
 
 **Still open.** The rest of the hull route's cost (90.5 s against 49.6 without it on whitewolf): the path's far cells and the cells in sight that do not clear. `OneNetBrain` needs nothing: nothing it computes changed.
 
+## 168. The lock: SENSES-71, the anchor and the challenger, 4 December
+
+Paul, deciding the questions of orrery's *Where the Tank Looks* (third edition, Section XVII; "wow. looks like we should start a plan. lets impliment"): M0083 the anchor and calber 4348 the challenger; the 71 senses locked as they are, the enemy's compass tested before it changes; brain-3 to pin crucible's source; boburner for the attention trial. The plan's L1 and L2.
+
+**Why lock.** The world ladder has held M0083 against 282 elections since 30 November; the NEAR home's candidates beat it head to head by 27 to 33 standard errors and fall under C7 and T3. The 71 senses use 6,102 of the 6,144 weights two nets may have in 48 KB of shared memory, so none can be added. Locking writes down what already holds, so that improvement is measured from a fixed point.
+
+**What changed.** `SPEC-BRAIN-2.md` gains SENSES-71: the 71 inputs by index and how each is measured, and the flags that feed them (`CLEARANCE`, `NEAR_RANGE` 4, `READY`, `ROUTE_NEAR_ONLY`). In orrery, `tools/nets.py` registers crucible's milestones beside the CPU's nets and writes `TCNET2`; M0083 and calber 4348 are kept in the vault as `TCNET2` spec 1 with their roles, their weights byte for byte the islands' files (sha e51b1df9edd0 and be09dbdeca9a). No code in treadcore changed; no rule; GAME_VERSION stands.
+
+**Still open.** brain-3 (L3): each segment ships the live `crucible.cu`, so the lock of the senses' meanings holds only by convention until the source is pinned. E1 and E4 (the census and the compass) need a census build's switches (M1).
+

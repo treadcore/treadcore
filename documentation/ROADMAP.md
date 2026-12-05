@@ -1552,6 +1552,12 @@ cause, goal and step, hypothesis, proof (with the seeds a census needs,
     answers to the bit; a GPU generation 44% faster (boburner 194 s to
     108 s). A kept route was tried and dropped (slower through turns).
 
+108. The lock: SENSES-71, the anchor and the challenger. (4 December;
+    LR 168, CI-115.) `SPEC-BRAIN-2.md` locks the 71 senses and the flags
+    that feed them; M0083 the anchor, calber 4348 the challenger, kept as
+    `TCNET2` by orrery. Next: brain-3 pins crucible's source (L3); the
+    sense census and the compass's test (E1, E4).
+
 ## Sequencing
 
 ```
