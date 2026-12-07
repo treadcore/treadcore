@@ -132,9 +132,9 @@ weights! {
     SmoothShare "w_smooth" 0.7625, "smooth: how much the bot smooths, 0 to 1. The move's desire vector and the retreat thresholds blend by it; the rung's and the turret's confirmation, the stance's advance scalar and resupply by the doctrine alone act above 0.5 (yes or no). 0 is the capability off, 1 on";
     Alpha "alpha" 0.179532, "smooth: the move's desire vector, share of the new pull a think";
     Beta "beta" 0.326216, "smooth: the advance scalar, share of the new pull a think";
-    Margin "margin" 0.15, "smooth: a challenger must beat the intent by this share";
+    Margin "margin" 0.075, "smooth: a challenger must beat the intent by this share";
     Confirm "confirm" 1.0, "smooth: thinks in a row a challenger must win (rounded)";
-    ConfirmTurret "confirm_turret" 3.0, "smooth: picks in a row before the turret changes target (rounded)";
+    ConfirmTurret "confirm_turret" 1.5, "smooth: picks in a row before the turret changes target (rounded)";
     Commit "commit" 0.1, "smooth: the intent's commitment bonus";
     AdvanceBand "advance_band" 0.652128, "smooth: the advance scalar presses above this and falls back below minus this";
     Jitter "jitter" 2.81069, "smooth: a moving goal's shift under this is smoothed, over it taken at once, tiles";
@@ -193,7 +193,7 @@ weights! {
     PostureFortify "w_pos_fortify" 0.024941, "posture: worth of Fortify's score, the share of the castle not yet built";
     PostureConnect "w_pos_connect" 1.0, "posture: worth of Connect's score, the share of pillbox slots and road posts still empty";
     DefendGround "w_defend_ground" 3.0, "posture: hostile worth on our held ground (the board's territory of pillboxes and depots alone) beyond the base's alarm, counted toward Defend at this share, as the base's own threat is (LR 68); 0 the base alone (LR 24)";
-    ConnectIdle "connect_idle" 0.5, "posture: how much of Connect's score stands when this tank has no pillbox to bring in: 1 as built, 0 a score only for work that can be done";
+    ConnectIdle "connect_idle" 0.521386, "posture: how much of Connect's score stands when this tank has no pillbox to bring in: 1 as built, 0 a score only for work that can be done";
     PostureExpand "w_pos_expand" 0.386651, "posture: worth of Expand's score, the team's odds against what it sees, 1 at press_odds";
     // The dodge (lib.rs `Dodge`, LR 27): its numbers, once constants.
     DodgeHorizon "dodge_horizon" 1.08151, "dodge: seconds before a shell lands that the tank starts out from under it";
@@ -215,7 +215,7 @@ weights! {
     GiveItem "w_give_item" 1.0, "cycle: one plan item for the base on each fill";
     GiveUpgrade "w_give_upgrade" 1.0, "cycle: one improvement for the base on each fill";
     Connect "w_connect" 1.0, "cycle: road tiles toward the next friendly base or pillbox";
-    ConnectTiles "connect_tiles" 6.22535, "cycle: road tiles laid on one visit at most";
+    ConnectTiles "connect_tiles" 12.4507, "cycle: road tiles laid on one visit at most";
     // Paul's answers of 18 October as scalars (ROADMAP 12h, LR 10).
     Mend "w_mend" 0.5, "improvement: worth of mending the most hurt pillbox of the base";
     Mine "w_mine" 0.677616, "improvement: worth of a mine on the moat";
