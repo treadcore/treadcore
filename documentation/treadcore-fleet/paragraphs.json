@@ -1,0 +1,719 @@
+[
+ {
+  "after": "Pipes, ssh and time in the recording fleet",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Four subjects, one road",
+    "caption": "The report's subjects: the pipe commands, the ssh star, how the time was spent, and the road to an official net.",
+    "panels": [
+     {
+      "icon": "terminal",
+      "label": "The pipe commands"
+     },
+     {
+      "icon": "key",
+      "label": "Who holds the keys"
+     },
+     {
+      "icon": "clock",
+      "label": "Where time went"
+     },
+     {
+      "icon": "map",
+      "label": "The road to official"
+     }
+    ],
+    "kicker": "The masthead · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "Only the Mac holds keys to the others.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "No trust between hosts",
+    "caption": "Only the Mac holds keys: no machine logs into another, there is no ssh inside ssh, and a pipe joins two sessions.",
+    "panels": [
+     {
+      "icon": "key",
+      "label": "Only the Mac has keys"
+     },
+     {
+      "icon": "cross",
+      "label": "No host logs into another"
+     },
+     {
+      "icon": "cross",
+      "label": "No ssh inside ssh"
+     },
+     {
+      "icon": "terminal",
+      "label": "Two sessions, one pipe"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The bytes cross the network twice",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The price of no trust",
+    "caption": "The bytes cross the network twice, columbia to the Mac and the Mac to calber, and never touch the Mac's disk.",
+    "panels": [
+     {
+      "icon": "cpu",
+      "label": "columbia sends"
+     },
+     {
+      "icon": "laptop",
+      "label": "Through the Mac's pipe"
+     },
+     {
+      "icon": "gpu",
+      "label": "calber receives"
+     },
+     {
+      "icon": "disk",
+      "label": "Never on the Mac's disk"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Three alternatives",
+    "caption": "Three alternatives were not taken: a jump host, agent forwarding, and a key from each host to the store, which is Paul's to decide.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Jump host: more trust"
+     },
+     {
+      "icon": "cross",
+      "label": "Forwarding: keys exposed"
+     },
+     {
+      "icon": "key",
+      "label": "A key to the store"
+     },
+     {
+      "icon": "person",
+      "label": "Paul decides"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "At gigabit speeds the relay cost columbia",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "columbia's job, in seconds",
+    "caption": "At gigabit speeds the relay cost columbia 12 s a shard, beside 152 s of recording.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "recording",
+      "value": 152,
+      "note": "24 seeds"
+     },
+     {
+      "label": "moving, through the Mac",
+      "value": 12,
+      "note": "585 MB"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Every ssh call carries the same options.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Every ssh call's options",
+    "caption": "Every ssh call never asks for a password, gives up after 10 s, and checks a long link every 30 s.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "Never ask a password"
+     },
+     {
+      "icon": "clock",
+      "label": "Time out in 10 s"
+     },
+     {
+      "icon": "wave",
+      "label": "Alive check, 30 s"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Sending the command as base64 means",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Nothing read twice",
+    "caption": "Sent as base64, the command reaches bash exactly, quotes and all, on every one of the four hosts.",
+    "panels": [
+     {
+      "icon": "code",
+      "label": "Quotes, $( ), $HOME"
+     },
+     {
+      "icon": "lock",
+      "label": "Base64: nothing to read"
+     },
+     {
+      "icon": "terminal",
+      "label": "bash -c runs it"
+     },
+     {
+      "icon": "check",
+      "label": "Same on four hosts"
+     }
+    ],
+    "kicker": "Section III.2 · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "One ssh call, two lines back",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "One call, two lines",
+    "caption": "One ssh call gives two lines back: the 64-character hash, then the byte count.",
+    "panels": [
+     {
+      "icon": "terminal",
+      "label": "One ssh call"
+     },
+     {
+      "icon": "key",
+      "label": "The 64-character hash"
+     },
+     {
+      "icon": "list",
+      "label": "The byte count"
+     }
+    ],
+    "kicker": "Section III.4 · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "**What it means for the pipeline:**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Training data, not a measurement",
+    "caption": "A recording is training data: two machines' shards of one seed are two examples, and the manifest names the binary.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "A recording: training data"
+     },
+     {
+      "icon": "dice",
+      "label": "Two machines, two examples"
+     },
+     {
+      "icon": "list",
+      "label": "The binary is named"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "A census **is** a measurement",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A census is a measurement",
+    "caption": "A census is a measurement: one machine per census, never pooled across machines.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "A census: a measurement"
+     },
+     {
+      "icon": "computer",
+      "label": "One machine per census"
+     },
+     {
+      "icon": "cross",
+      "label": "Never pooled"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "1. **Record the next job while this one moves.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Four ways to use the time",
+    "caption": "In order of gain: record while moving, hash while streaming, size jobs by speed, and copy direct if the trust is granted.",
+    "panels": [
+     {
+      "icon": "loop",
+      "label": "Record while moving"
+     },
+     {
+      "icon": "search",
+      "label": "Hash while streaming"
+     },
+     {
+      "icon": "scale",
+      "label": "Jobs sized by speed"
+     },
+     {
+      "icon": "network",
+      "label": "Direct, if trusted"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The GPU's time is a separate matter",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The card's time",
+    "caption": "Training is a queue of one on calber, and the card's time is set by the batch size and by where the training set lives.",
+    "panels": [
+     {
+      "icon": "gpu",
+      "label": "A queue of one"
+     },
+     {
+      "icon": "chart",
+      "label": "The batch size"
+     },
+     {
+      "icon": "ram",
+      "label": "On the card, or streamed"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**A GPU fault found while streaming:**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Bytes a sample on the card",
+    "caption": "Each row of 143 senses was stored padded to 256 floats, 1,024 bytes a sample instead of 572.",
+    "unit": "bytes",
+    "bars": [
+     {
+      "label": "143 floats, flat",
+      "value": 572
+     },
+     {
+      "label": "padded to 256",
+      "value": 1024
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The fix",
+    "caption": "The senses are now uploaded flat and reshaped on the card, and no upload is above 2 million samples.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Rows padded to 256"
+     },
+     {
+      "icon": "wrench",
+      "label": "Upload flat"
+     },
+     {
+      "icon": "gear",
+      "label": "Reshape on the card"
+     },
+     {
+      "icon": "shield",
+      "label": "At most 2 million"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Next (LEARNING-DESIGN IX)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Next: a bus beside the files",
+    "caption": "Next, each lane publishes its events on the fleet's bus as well, for a live wall and an alert; the files stay the record.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Lane events"
+     },
+     {
+      "icon": "network",
+      "label": "The message bus"
+     },
+     {
+      "icon": "eye",
+      "label": "A live wall"
+     },
+     {
+      "icon": "lightning",
+      "label": "An alert when stopped"
+     },
+     {
+      "icon": "document",
+      "label": "Files stay the record"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "A net is a `TCNET1` file",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The learned tank's shape",
+    "caption": "A net for the learned tank's shape, 143 senses in, two layers of 64, 47 scores out.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "143 senses"
+     },
+     {
+      "icon": "brain",
+      "label": "64 units"
+     },
+     {
+      "icon": "brain",
+      "label": "64 units"
+     },
+     {
+      "icon": "target",
+      "label": "47 scores"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The 47 scores are the seven heads",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Choices in each head",
+    "caption": "The 47 scores are seven heads, from the drive's 10 choices to the signal's 4.",
+    "unit": "choices",
+    "bars": [
+     {
+      "label": "drive",
+      "value": 10
+     },
+     {
+      "label": "gun",
+      "value": 9
+     },
+     {
+      "label": "lead",
+      "value": 3
+     },
+     {
+      "label": "mortar",
+      "value": 9
+     },
+     {
+      "label": "drone",
+      "value": 5
+     },
+     {
+      "label": "squad",
+      "value": 7
+     },
+     {
+      "label": "signal",
+      "value": 4
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The scripted brain's own scalars are a different listing",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A different listing",
+    "caption": "The scripted brain's scalars are a named weight a line in weights.rs, tuned by make converge; this report is about the net.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "weights.rs"
+     },
+     {
+      "icon": "list",
+      "label": "A named weight a line"
+     },
+     {
+      "icon": "gear",
+      "label": "Tuned by make converge"
+     },
+     {
+      "icon": "brain",
+      "label": "This report: the net"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Every arrow is a file another machine can check.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three things before official",
+    "caption": "Nothing becomes official without the rule written first, a paired census outside two errors, and Paul's word.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "The rule, written first"
+     },
+     {
+      "icon": "scale",
+      "label": "Census outside two errors"
+     },
+     {
+      "icon": "person",
+      "label": "Paul's word"
+     },
+     {
+      "icon": "check",
+      "label": "The commit names the LR"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "- the rule (LR 108 B);",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Done",
+    "caption": "Done: the rule, the recording with every hash checked, and the trainer rewritten for twenty times the data.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "The rule"
+     },
+     {
+      "icon": "disk",
+      "label": "50 shards, checked"
+     },
+     {
+      "icon": "wrench",
+      "label": "The trainer, rewritten"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The road stops at the census against `map7`.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The road stops here",
+    "caption": "bc2 is level with the official net, so nothing is committed, Paul is not asked, and bc2 stays a candidate.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "Level with map7"
+     },
+     {
+      "icon": "cross",
+      "label": "Nothing committed"
+     },
+     {
+      "icon": "person",
+      "label": "Paul not asked"
+     },
+     {
+      "icon": "disk",
+      "label": "bc2 stays a candidate"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "A round, and where its time goes:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A round's time",
+    "caption": "A round records for about 20 to 30 minutes, trains for 2 to 3, and judges for 10 to 20.",
+    "panels": [
+     {
+      "icon": "cpu",
+      "label": "Record: 20 to 30 min"
+     },
+     {
+      "icon": "gpu",
+      "label": "Train: 2 to 3 min"
+     },
+     {
+      "icon": "scale",
+      "label": "Judge: 10 to 20 min"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The first rounds take matches already recorded",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The first rounds",
+    "caption": "The first rounds take matches already recorded, rec2400 in two halves, and skip recording.",
+    "panels": [
+     {
+      "icon": "disk",
+      "label": "rec2400, recorded"
+     },
+     {
+      "icon": "queue",
+      "label": "Two halves"
+     },
+     {
+      "icon": "gpu",
+      "label": "Straight to training"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Who decides what.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Who decides what",
+    "caption": "The judge keeps the loop's best past two errors; past map7 too, the round says so, and Paul decides.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "Candidate vs the best"
+     },
+     {
+      "icon": "trophy",
+      "label": "Two errors: new best"
+     },
+     {
+      "icon": "crown",
+      "label": "The best vs map7"
+     },
+     {
+      "icon": "person",
+      "label": "Paul decides"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "- **The terminal.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The terminal",
+    "caption": "In the terminal, a run's queue is drawn live, a line a machine, and the status lists the rounds and their verdicts.",
+    "panels": [
+     {
+      "icon": "terminal",
+      "label": "watch RUN"
+     },
+     {
+      "icon": "queue",
+      "label": "A bar of jobs done"
+     },
+     {
+      "icon": "cpu",
+      "label": "A line a machine"
+     },
+     {
+      "icon": "list",
+      "label": "status: the rounds"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The Jobs view",
+    "caption": "orrery's Jobs view shows the stages as lit chips, the queue as one bar, and every machine's pipe; it has no verbs.",
+    "panels": [
+     {
+      "icon": "chart",
+      "label": "Stages as lit chips"
+     },
+     {
+      "icon": "queue",
+      "label": "The queue, one bar"
+     },
+     {
+      "icon": "terminal",
+      "label": "Each lane's pipe"
+     },
+     {
+      "icon": "cross",
+      "label": "No verbs"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Every step reports to a file**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Every step to a file",
+    "caption": "The loop adds an event a line and a summary a round, and status --json makes them one document for the Jobs view.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "events.jsonl"
+     },
+     {
+      "icon": "document",
+      "label": "summary.txt"
+     },
+     {
+      "icon": "code",
+      "label": "fleet-jobs.py"
+     },
+     {
+      "icon": "eye",
+      "label": "One document"
+     }
+    ]
+   }
+  ]
+ }
+]
