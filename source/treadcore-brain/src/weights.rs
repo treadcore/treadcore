@@ -134,7 +134,7 @@ weights! {
     Beta "beta" 0.326216, "smooth: the advance scalar, share of the new pull a think";
     Margin "margin" 0.075, "smooth: a challenger must beat the intent by this share";
     Confirm "confirm" 1.0, "smooth: thinks in a row a challenger must win (rounded)";
-    ConfirmTurret "confirm_turret" 1.5, "smooth: picks in a row before the turret changes target (rounded)";
+    ConfirmTurret "confirm_turret" 1.1199, "smooth: picks in a row before the turret changes target (rounded)";
     Commit "commit" 0.1, "smooth: the intent's commitment bonus";
     AdvanceBand "advance_band" 0.652128, "smooth: the advance scalar presses above this and falls back below minus this";
     Jitter "jitter" 2.81069, "smooth: a moving goal's shift under this is smoothed, over it taken at once, tiles";
@@ -169,7 +169,7 @@ weights! {
     PingDefendReach "ping_defend_reach" 49.6336, "pings: a call to defend is answered this near, tiles";
     PingDefendHold "ping_defend_hold" 3.0, "pings: a defence is held this many times as long as a rally";
     AnswerBase "answer_base" 0.6, "the base's alarm (game 12): answered within this share of ping_defend_reach; 0 never";
-    CrateReach "crate_reach" 2.5, "a crate in sight with what the tank has room for (game 13) is taken within this many tiles, no fight near; 0 never";
+    CrateReach "crate_reach" 1.63045, "a crate in sight with what the tank has room for (game 13) is taken within this many tiles, no fight near; 0 never";
     PingWarnReach "ping_warn_reach" 6.25, "pings: a warning moves a tank this near it, tiles";
     PingWarnFlee "ping_warn_flee" 15.0, "pings: a warned tank moves this far away, tiles";
     PingCautionReach "ping_caution_reach" 20.0, "pings: a rally this near a caution is dropped, tiles";
@@ -215,7 +215,7 @@ weights! {
     GiveItem "w_give_item" 1.0, "cycle: one plan item for the base on each fill";
     GiveUpgrade "w_give_upgrade" 1.0, "cycle: one improvement for the base on each fill";
     Connect "w_connect" 1.0, "cycle: road tiles toward the next friendly base or pillbox";
-    ConnectTiles "connect_tiles" 12.4507, "cycle: road tiles laid on one visit at most";
+    ConnectTiles "connect_tiles" 6.22535, "cycle: road tiles laid on one visit at most";
     // Paul's answers of 18 October as scalars (ROADMAP 12h, LR 10).
     Mend "w_mend" 0.5, "improvement: worth of mending the most hurt pillbox of the base";
     Mine "w_mine" 0.677616, "improvement: worth of a mine on the moat";
@@ -277,7 +277,7 @@ weights! {
     EscortDistance "escort_distance" 4.0, "wingman: the station behind the leader, tiles";
     WingLeash "wing_leash" 5.0, "wingman: nothing takes it further than this from its leader, tiles";
     WingGreed "wing_greed" 31.8307, "wingman: a pillbox or depot this near the leader is worth taking, tiles";
-    WingThreat "wing_threat" 20.0, "wingman: anything hostile this near the leader is its first job, tiles";
+    WingThreat "wing_threat" 30.0, "wingman: anything hostile this near the leader is its first job, tiles";
     WingAhead "wing_ahead" 16.0, "wingman: it hits what is ahead of the leader within this, tiles";
     WingStance "wing_stance" 0.0, "wingman: where its station is (choice: shadow | flank | screen): shadow behind the leader as built; flank off its side, each wingman its own side; screen ahead of it";
     Breach "w_breach" 0.0, "intrusion (LR 153; Paul, 6 November: \"amend the brainz coding to consider intrusion given its weights (and maybe temperment of bio)\"): a tank storming a base whose way in is shut, or longer than this many times the straight line, shells the first wall on that line (a mortar's splash brings a wall down) and goes through; 0 never, the brain as it was; the press temper scales it, as it scales press_odds";
