@@ -1,0 +1,751 @@
+[
+ {
+  "after": "A walk through the code as it stands on",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Each section, four questions",
+    "caption": "Each section says what a part is, what it looks like, how it is used, and the Rust technique behind it.",
+    "panels": [
+     {
+      "icon": "book",
+      "label": "What it is"
+     },
+     {
+      "icon": "eye",
+      "label": "What it looks like"
+     },
+     {
+      "icon": "person",
+      "label": "How it is used"
+     },
+     {
+      "icon": "code",
+      "label": "The Rust technique"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The practical payoff is in the server's `run_local`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "One simulation, not two",
+    "caption": "The server and the window drive the same Host with no socket: one simulation for the game and for the tests.",
+    "panels": [
+     {
+      "icon": "server",
+      "label": "Server: a match in seconds"
+     },
+     {
+      "icon": "laptop",
+      "label": "Window: 20 ticks a second"
+     },
+     {
+      "icon": "gear",
+      "label": "The same Host"
+     },
+     {
+      "icon": "check",
+      "label": "One simulation"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The technique is deliberate plainness. No entity-component system",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "What a linear search covers",
+    "caption": "At four tanks, forty drones and thirty shells, a linear search is faster than a hash map.",
+    "unit": "entities",
+    "bars": [
+     {
+      "label": "tanks",
+      "value": 4
+     },
+     {
+      "label": "drones",
+      "value": 40
+     },
+     {
+      "label": "shells",
+      "value": 30
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Plain lists; events are output",
+    "caption": "Entities are lists of structs found by id; events are the output of a step, not part of the state.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Vecs of structs"
+     },
+     {
+      "icon": "search",
+      "label": "Found by id"
+     },
+     {
+      "icon": "film",
+      "label": "Events: a step's output"
+     },
+     {
+      "icon": "disk",
+      "label": "Snapshot: state only"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The random source is the world's own, seeded",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "One random source, one order",
+    "caption": "The world's own random source, seeded from the scenario and advanced only inside step; orders ticked in player order.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "Rng: xorshift64*"
+     },
+     {
+      "icon": "document",
+      "label": "Seeded by the scenario"
+     },
+     {
+      "icon": "gear",
+      "label": "Advanced only in step"
+     },
+     {
+      "icon": "people",
+      "label": "Orders sorted by player"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Determinism is what makes host-authority honest",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What determinism buys",
+    "caption": "Determinism makes the host's authority checkable, a trace replayable and a bot testable.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "Host authority, checkable"
+     },
+     {
+      "icon": "film",
+      "label": "A trace, replayable"
+     },
+     {
+      "icon": "robot",
+      "label": "A bot, testable"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Since the evening of day one the world calls",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The world routes every Move",
+    "caption": "Since day one's evening, a Move is routed by the world: waypoints on the tank, a crawl at corners, a new plan at water.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "A Move is routed"
+     },
+     {
+      "icon": "pin",
+      "label": "Waypoints on the tank"
+     },
+     {
+      "icon": "clock",
+      "label": "A crawl at corners"
+     },
+     {
+      "icon": "wave",
+      "label": "Water ahead: plan again"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "What the first trace showed",
+    "caption": "The first trace: a bot drove straight for the center, met the river a tile from the bridge, and sat there all match.",
+    "panels": [
+     {
+      "icon": "flag",
+      "label": "Straight for the center"
+     },
+     {
+      "icon": "wave",
+      "label": "The river, a tile off"
+     },
+     {
+      "icon": "cross",
+      "label": "Sat there all match"
+     },
+     {
+      "icon": "map",
+      "label": "So the world routes"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`u8` rather than `Vec<Terrain>` because the map",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "How the map is made",
+    "caption": "The map is sent once in the Welcome; forest is value noise, the river a wandering line, and the roads become bridges over water.",
+    "panels": [
+     {
+      "icon": "mail",
+      "label": "Sent once in Welcome"
+     },
+     {
+      "icon": "dice",
+      "label": "Forest: value noise"
+     },
+     {
+      "icon": "wave",
+      "label": "River: a wandering line"
+     },
+     {
+      "icon": "arrow",
+      "label": "Roads to the center"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The one bug found by test so far was here",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The one bug a test found",
+    "caption": "A road could lay a bridge joined only diagonally, which A star refused; a plus of tiles at each crossing fixed it.",
+    "panels": [
+     {
+      "icon": "wave",
+      "label": "A road crosses the river"
+     },
+     {
+      "icon": "cross",
+      "label": "Joined only diagonally"
+     },
+     {
+      "icon": "wrench",
+      "label": "A plus at each crossing"
+     },
+     {
+      "icon": "check",
+      "label": "The test stays"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Two small techniques. `Relay` carries its payload",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A relay does not decode",
+    "caption": "A relay carries bytes it does not decode, so a relay node on another minor version still helps.",
+    "panels": [
+     {
+      "icon": "mail",
+      "label": "Relay carries bytes"
+     },
+     {
+      "icon": "network",
+      "label": "Forwarded, not decoded"
+     },
+     {
+      "icon": "check",
+      "label": "Another version still helps"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Snapshots: newest wins",
+    "caption": "Snapshots split across datagrams are put back together by tick, only the newest kept, with no resending.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "Split across datagrams"
+     },
+     {
+      "icon": "list",
+      "label": "Reassembled by tick"
+     },
+     {
+      "icon": "cross",
+      "label": "Late: no resend"
+     },
+     {
+      "icon": "clock",
+      "label": "The next one is coming"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The Rust style here is the one the language",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The type is the wire format",
+    "caption": "A closed enum, serde deriving everything and bincode for bytes: the wire format is the type definition.",
+    "panels": [
+     {
+      "icon": "code",
+      "label": "A closed enum"
+     },
+     {
+      "icon": "gear",
+      "label": "serde derives it"
+     },
+     {
+      "icon": "box",
+      "label": "bincode for bytes"
+     },
+     {
+      "icon": "document",
+      "label": "No schema file"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Because it is pure, it has four tests",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The election's four tests",
+    "caption": "Four tests that take microseconds: a central peer hosts, a neighbor relays, a line picks its middle, and alone you host.",
+    "panels": [
+     {
+      "icon": "crown",
+      "label": "A central peer hosts"
+     },
+     {
+      "icon": "arrow",
+      "label": "Routed via a neighbor"
+     },
+     {
+      "icon": "list",
+      "label": "Line of four: the middle"
+     },
+     {
+      "icon": "person",
+      "label": "Alone, you host"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`BTreeMap` rather than `HashMap` everywhere in this file",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Why BTreeMap",
+    "caption": "Iteration order is part of the result, and a BTreeMap iterates the same way on every machine.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "BTreeMap: sorted"
+     },
+     {
+      "icon": "scale",
+      "label": "Ties: lowest id wins"
+     },
+     {
+      "icon": "globe",
+      "label": "Same on every machine"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`Hello` carrying the sender's known peers",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Hello carries who it knows",
+    "caption": "A Hello that names the peers its sender knows lets a lobby of four meet in one round, and lets a peer seed a lobby across a router.",
+    "panels": [
+     {
+      "icon": "mail",
+      "label": "Hello names known peers"
+     },
+     {
+      "icon": "people",
+      "label": "Four meet in one round"
+     },
+     {
+      "icon": "network",
+      "label": "--peer crosses a router"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "orders: per-client sequence, resend every 120 ms",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Reliability: three mechanisms",
+    "caption": "Orders resent every 120 ms until acked, events resent until acked, snapshots fired and forgotten.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Orders, resent\nevery 120 ms"
+     },
+     {
+      "icon": "mail",
+      "label": "Events: resent till acked"
+     },
+     {
+      "icon": "wave",
+      "label": "Snapshots: newest wins"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The `RouteTable` with `direct` and `via` maps",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Routes neither end sees",
+    "caption": "One route table at both ends: send wraps in a Relay when it must, and neither Host nor Client knows what was relayed.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "RouteTable: direct, via"
+     },
+     {
+      "icon": "mail",
+      "label": "send wraps in Relay"
+     },
+     {
+      "icon": "arrow",
+      "label": "Not for me: forward"
+     },
+     {
+      "icon": "eye",
+      "label": "Host, Client never know"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The `poll` method's first line",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Take it out, put it back",
+    "caption": "Taking the socket out of the struct lets poll change seats and routes while holding it, then puts it back, at no cost.",
+    "panels": [
+     {
+      "icon": "key",
+      "label": "Take the socket out"
+     },
+     {
+      "icon": "gear",
+      "label": "Change seats, routes"
+     },
+     {
+      "icon": "loop",
+      "label": "Put it back"
+     },
+     {
+      "icon": "check",
+      "label": "It costs nothing"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The lobby's side is three small additions",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The lobby's three additions",
+    "caption": "Candidates, heard and targets: a Hello to every target of every peer not yet heard, every 250 ms, until one answers.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "candidates: maybe here"
+     },
+     {
+      "icon": "eye",
+      "label": "heard: answered directly"
+     },
+     {
+      "icon": "target",
+      "label": "targets(id)"
+     },
+     {
+      "icon": "mail",
+      "label": "Punch every 250 ms"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Rejoin rides on the same pieces plus one number",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A rejoin, by session",
+    "caption": "A Join carries a session, random per process; a new session is a restart, and the seat starts its sequences over.",
+    "panels": [
+     {
+      "icon": "key",
+      "label": "Join { session }"
+     },
+     {
+      "icon": "loop",
+      "label": "New session: restart"
+     },
+     {
+      "icon": "list",
+      "label": "Sequences start over"
+     },
+     {
+      "icon": "person",
+      "label": "Same id, same player"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Why not reset on any Join",
+    "caption": "Resetting on any Join breaks under lag: two Joins from one process can be in flight, and the second would wipe used sequences.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Lag: two Joins in flight"
+     },
+     {
+      "icon": "cross",
+      "label": "Reset on any Join"
+     },
+     {
+      "icon": "bug",
+      "label": "Used sequences wiped"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`RuleBot` is a doctrine written as a function",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The rule bot's doctrine",
+    "caption": "The rule bot's doctrine: keep the bubble up and a recon out, shoot what the recon sees, move after firing, resupply when low.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "Keep the bubble up"
+     },
+     {
+      "icon": "eye",
+      "label": "Recon out, shoot seen"
+     },
+     {
+      "icon": "tank",
+      "label": "Move after firing"
+     },
+     {
+      "icon": "battery",
+      "label": "Resupply when low"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "How often a bot thinks",
+    "caption": "A rule bot thinks four times a second, by comparing ticks, against the host's twenty ticks a second.",
+    "unit": "a second",
+    "bars": [
+     {
+      "label": "host ticks",
+      "value": 20
+     },
+     {
+      "label": "rule bot thinks",
+      "value": 4
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`JsonBrain` is the same trait over a child process",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A bot in any language",
+    "caption": "A JSON brain is a child process: an observation per line in, an array of commands per line out, read by a thread.",
+    "panels": [
+     {
+      "icon": "terminal",
+      "label": "A child process"
+     },
+     {
+      "icon": "document",
+      "label": "A JSON line in"
+     },
+     {
+      "icon": "list",
+      "label": "Commands out"
+     },
+     {
+      "icon": "clock",
+      "label": "Never stalls the tick"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`Box<dyn Brain>` is the one trait object",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The one trait object",
+    "caption": "The one trait object stands where the set of controllers is open, and a seat does not care which it has.",
+    "panels": [
+     {
+      "icon": "plug",
+      "label": "Box<dyn Brain>"
+     },
+     {
+      "icon": "people",
+      "label": "An open set"
+     },
+     {
+      "icon": "person",
+      "label": "A seat doesn't care"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The same binary is the LAN host",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The lobby test, on one machine",
+    "caption": "One binary is both the LAN host and a bot seat, so the lobby test runs four and checks that exactly one is hosting.",
+    "panels": [
+     {
+      "icon": "server",
+      "label": "Four servers, one machine"
+     },
+     {
+      "icon": "crown",
+      "label": "Elected: the host"
+     },
+     {
+      "icon": "robot",
+      "label": "Not elected: bot seats"
+     },
+     {
+      "icon": "check",
+      "label": "Exactly one: hosting"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The overlay is the game's look",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The look is all gizmos",
+    "caption": "The overlay is all gizmos and no assets: a ring for the bubble, a colored line per drone, a disc for recon, an arc for each shell.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "Bubble: a ring"
+     },
+     {
+      "icon": "network",
+      "label": "Drone link: a line"
+     },
+     {
+      "icon": "eye",
+      "label": "Recon vision: a disc"
+     },
+     {
+      "icon": "target",
+      "label": "Shell: an arc, a circle"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Pinned to Bevy 0.17 on purpose",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Pinned to Bevy 0.17",
+    "caption": "Pinned to Bevy 0.17 on purpose: a fixed 20 Hz tick, the mouse scroll for zoom, and a 2D camera with an orthographic scale.",
+    "panels": [
+     {
+      "icon": "pin",
+      "label": "Bevy 0.17, pinned"
+     },
+     {
+      "icon": "clock",
+      "label": "Fixed at 20 Hz"
+     },
+     {
+      "icon": "search",
+      "label": "Mouse scroll: zoom"
+     },
+     {
+      "icon": "camera",
+      "label": "Camera2d, ortho scale"
+     }
+    ]
+   }
+  ]
+ }
+]
