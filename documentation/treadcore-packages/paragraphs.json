@@ -1,0 +1,833 @@
+[
+ {
+  "after": "A Cargo and Rust tutorial, written",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A tutorial from a real pipeline",
+    "caption": "A Cargo and Rust tutorial, written from treadcore's own release pipeline on 13 October 2026.",
+    "panels": [
+     {
+      "icon": "code",
+      "label": "Cargo and Rust"
+     },
+     {
+      "icon": "gear",
+      "label": "treadcore's own pipeline"
+     },
+     {
+      "icon": "flag",
+      "label": "From hook to release"
+     },
+     {
+      "icon": "clock",
+      "label": "13 October 2026"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Rust from rustup or the distribution, either",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Any toolchain from 1.85 up",
+    "caption": "Rust from rustup or the distribution: nothing pins a toolchain beyond rust-version in the workspace.",
+    "panels": [
+     {
+      "icon": "terminal",
+      "label": "From rustup"
+     },
+     {
+      "icon": "box",
+      "label": "Or the distribution"
+     },
+     {
+      "icon": "code",
+      "label": "rust-version 1.85"
+     },
+     {
+      "icon": "check",
+      "label": "Any newer builds it"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**`wayland` and `x11` are both on.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "One feature list, every platform",
+    "caption": "With wayland and x11 both on, the window runs on either; on Windows and macOS the two compile to nothing.",
+    "panels": [
+     {
+      "icon": "computer",
+      "label": "Native on Wayland"
+     },
+     {
+      "icon": "computer",
+      "label": "Under X11 alike"
+     },
+     {
+      "icon": "cross",
+      "label": "Nothing on Windows, macOS"
+     },
+     {
+      "icon": "check",
+      "label": "One list everywhere"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "No audio, no ALSA package",
+    "caption": "Without bevy_audio, no ALSA library is linked and no package requires one; the build still wants ALSA's headers on Linux.",
+    "panels": [
+     {
+      "icon": "speaker",
+      "label": "No bevy_audio"
+     },
+     {
+      "icon": "cross",
+      "label": "No ALSA linked"
+     },
+     {
+      "icon": "box",
+      "label": "No package needs it"
+     },
+     {
+      "icon": "wrench",
+      "label": "Headers: build only"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "codegen-units = 16",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Codegen units, by profile",
+    "caption": "The release profile keeps the link under a gigabyte on a 6 GB machine; dist, with thin LTO and one unit, is for a binary to hand to someone.",
+    "bars": [
+     {
+      "label": "release",
+      "value": 16,
+      "note": "link under 1 GB"
+     },
+     {
+      "label": "dist",
+      "value": 1,
+      "note": "thin LTO"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Native runners, not cross-compilation.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Native runners, not cross-compiling",
+    "caption": "A Bevy window links its target's system libraries, so each package is built on a free native runner of its own kind.",
+    "panels": [
+     {
+      "icon": "plug",
+      "label": "Links system libraries"
+     },
+     {
+      "icon": "cross",
+      "label": "Cross-compiling: fragile"
+     },
+     {
+      "icon": "server",
+      "label": "Free native runners"
+     },
+     {
+      "icon": "check",
+      "label": "Built where it runs"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "cargo deb -p treadcore-client --no-build",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The .deb job, one row",
+    "caption": "The .deb job: check out, install the system packages, build locked, and package with cargo-deb, on amd64 and arm64 runners.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "Check out"
+     },
+     {
+      "icon": "list",
+      "label": "System packages"
+     },
+     {
+      "icon": "gear",
+      "label": "Build, --locked"
+     },
+     {
+      "icon": "box",
+      "label": "cargo deb"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`--locked` builds what `Cargo.lock` says",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Tested code, one dependency list",
+    "caption": "--locked builds what Cargo.lock says, so the package is the tested code; the system packages come from one list, for people and CI alike.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "As Cargo.lock says"
+     },
+     {
+      "icon": "check",
+      "label": "The tested code"
+     },
+     {
+      "icon": "list",
+      "label": "make deps: one list"
+     },
+     {
+      "icon": "people",
+      "label": "People and CI alike"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "A package must install everything the program needs",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Everything needed, nothing more",
+    "caption": "A package installs what the program needs at run time and nothing else; Rust itself is never a dependency of a binary package.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "All it needs"
+     },
+     {
+      "icon": "cross",
+      "label": "Nothing it does not"
+     },
+     {
+      "icon": "code",
+      "label": "Rust: never a dependency"
+     },
+     {
+      "icon": "terminal",
+      "label": "Source: own toolchain"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`mesa-vulkan-drivers` carries **lavapipe**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "No GPU, still a window",
+    "caption": "mesa-vulkan-drivers carries lavapipe, Vulkan on the CPU, so a machine with no GPU still opens the window.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "mesa-vulkan-drivers"
+     },
+     {
+      "icon": "cpu",
+      "label": "lavapipe: Vulkan on CPU"
+     },
+     {
+      "icon": "check",
+      "label": "No GPU: a window"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "X11 libraries: recommended only",
+    "caption": "The X11 libraries are recommended, not required: they matter only in an X11 session.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "X11 libraries"
+     },
+     {
+      "icon": "star",
+      "label": "Recommended, not required"
+     },
+     {
+      "icon": "computer",
+      "label": "Only in X11 sessions"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "dotnet tool install --global wix",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A candidate's MSI version",
+    "caption": "An MSI version is three numbers, so a candidate installs as its release's number, and AllowSameVersionUpgrades lets the next one replace it.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "MSI: three numbers"
+     },
+     {
+      "icon": "box",
+      "label": "Installs as 0.1.0"
+     },
+     {
+      "icon": "arrow",
+      "label": "Next one replaces it"
+     },
+     {
+      "icon": "wrench",
+      "label": "Built with WiX 5"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The `UpgradeCode` never changes",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "One UpgradeCode, for good",
+    "caption": "The UpgradeCode never changes; it is a UUID derived from upgrade.treadcore.org, so it can be regenerated and checked.",
+    "panels": [
+     {
+      "icon": "key",
+      "label": "Never changes"
+     },
+     {
+      "icon": "arrow",
+      "label": "Newer replaces older"
+     },
+     {
+      "icon": "code",
+      "label": "uuid5 of the domain"
+     },
+     {
+      "icon": "check",
+      "label": "Regenerated, checked"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "wrapProgram",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Nix: from the lock file",
+    "caption": "Nix builds from Cargo.lock with no extra hashes and wraps the window with the libraries it loads, since NixOS has no global library path.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "From Cargo.lock"
+     },
+     {
+      "icon": "check",
+      "label": "No extra hashes"
+     },
+     {
+      "icon": "cross",
+      "label": "No global library path"
+     },
+     {
+      "icon": "box",
+      "label": "Wrapped with libraries"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The window cannot open without a display",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three stand-ins for a window",
+    "caption": "With no display on a runner, --help proves the binary loads, ldd that every linked library was brought, and a sixty-second bot match that the game runs.",
+    "panels": [
+     {
+      "icon": "terminal",
+      "label": "--help: it loads"
+     },
+     {
+      "icon": "list",
+      "label": "ldd: libraries there"
+     },
+     {
+      "icon": "tank",
+      "label": "60 s match: it plays"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**`if \"$@\"; then ... else rc=$?`.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "bash -e and the exit code",
+    "caption": "GitHub runs bash with -e, which exits before a plain rc=$? can record anything; the if form records it.",
+    "panels": [
+     {
+      "icon": "terminal",
+      "label": "GitHub runs bash -e"
+     },
+     {
+      "icon": "cross",
+      "label": "Exits at first failure"
+     },
+     {
+      "icon": "code",
+      "label": "if ... else rc=$?"
+     },
+     {
+      "icon": "check",
+      "label": "The code recorded"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Failures readable in public",
+    "caption": "A job's log needs a login to read; its annotations do not, so each failure is now published as one.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "Logs need a login"
+     },
+     {
+      "icon": "eye",
+      "label": "Annotations do not"
+     },
+     {
+      "icon": "cross",
+      "label": "Once: exit code 1"
+     },
+     {
+      "icon": "check",
+      "label": "Now it says why"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "status --porcelain",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The tag named rc.3's code",
+    "caption": "The check ran on the files on disk while the tag named a commit: rc.4's first tag named rc.3's code, so the hook now refuses a dirty tree.",
+    "panels": [
+     {
+      "icon": "disk",
+      "label": "Check reads the disk"
+     },
+     {
+      "icon": "flag",
+      "label": "Tag names a commit"
+     },
+     {
+      "icon": "cross",
+      "label": "Commit not made"
+     },
+     {
+      "icon": "bug",
+      "label": "Tag named rc.3's code"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "core.hooksPath",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Hooks are not cloned",
+    "caption": "Git does not clone hooks; each checkout turns them on with make hooks, which sets core.hooksPath.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Not cloned"
+     },
+     {
+      "icon": "wrench",
+      "label": "make hooks, each checkout"
+     },
+     {
+      "icon": "code",
+      "label": "core.hooksPath"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`git push --no-verify` skips a hook",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Skipping is deliberate",
+    "caption": "git push --no-verify skips the hook: skipping is deliberate and visible, not an accident.",
+    "panels": [
+     {
+      "icon": "terminal",
+      "label": "push --no-verify"
+     },
+     {
+      "icon": "eye",
+      "label": "Deliberate, visible"
+     },
+     {
+      "icon": "check",
+      "label": "Never an accident"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "shoot again",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The picture rule pays",
+    "caption": "The first candidate's gallery held three zero-byte frames for half a day; empty frames and frames older than the window's code now stop a release.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Three zero-byte frames"
+     },
+     {
+      "icon": "clock",
+      "label": "For half a day"
+     },
+     {
+      "icon": "camera",
+      "label": "Older than the code"
+     },
+     {
+      "icon": "lock",
+      "label": "Both stop a release"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "A check that a file exists is not a check",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Check what a picture shows",
+    "caption": "A check that a file exists is not a check of what it shows; that check can be cheap: one column of pixels.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "A file exists"
+     },
+     {
+      "icon": "eye",
+      "label": "Not what it shows"
+     },
+     {
+      "icon": "search",
+      "label": "One column of pixels"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "A feature is not done until the guide shows it",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Done when the guide shows it",
+    "caption": "A feature is done when its frame is in the shoot and the guide's section is written against it; the check then holds the two together.",
+    "panels": [
+     {
+      "icon": "camera",
+      "label": "Its frame in the shoot"
+     },
+     {
+      "icon": "book",
+      "label": "Guide written to it"
+     },
+     {
+      "icon": "lock",
+      "label": "The check holds both"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**GitHub's REST API allows 60",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "GitHub's API, requests an hour",
+    "caption": "GitHub's REST API allows 60 unauthenticated requests an hour per IP address, and 5,000 with a token.",
+    "unit": "an hour",
+    "bars": [
+     {
+      "label": "no token",
+      "value": 60,
+      "note": "per IP address"
+     },
+     {
+      "label": "with a token",
+      "value": 5000
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "A page spends its visitors' quota",
+    "caption": "A page that calls the API spends its visitors' quota, shared behind one office NAT; treadcore's download page no longer calls any API.",
+    "panels": [
+     {
+      "icon": "globe",
+      "label": "Page calls the API"
+     },
+     {
+      "icon": "person",
+      "label": "Visitor's quota spent"
+     },
+     {
+      "icon": "people",
+      "label": "One NAT shares it"
+     },
+     {
+      "icon": "check",
+      "label": "Now: no API calls"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The pages render their links and the build grid",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A visitor costs nothing",
+    "caption": "The pages render from the embedded block: a visitor costs no API request, and the data is as fresh as the last release.",
+    "panels": [
+     {
+      "icon": "person",
+      "label": "No API request"
+     },
+     {
+      "icon": "clock",
+      "label": "As fresh as the release"
+     },
+     {
+      "icon": "list",
+      "label": "Quota printed"
+     },
+     {
+      "icon": "key",
+      "label": "GITHUB_TOKEN honored"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The `.rpm` failed on both Fedoras",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Both Fedoras: the package's fault",
+    "caption": "Both Fedoras failed, so the package was at fault; rc.3 made the .rpm with RPM's own generator inside the Fedora container.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Fedora 41 and 42 fail"
+     },
+     {
+      "icon": "eye",
+      "label": "Public: exit code 1"
+     },
+     {
+      "icon": "search",
+      "label": "rpm -qp --requires"
+     },
+     {
+      "icon": "wrench",
+      "label": "rc.3: RPM's generator"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The Windows failure is the lesson of rc.2 again",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "rc.3: what passed",
+    "caption": "rc.3's run: all seven .deb systems and all three .rpm systems passed; the Windows build failed in the new MSI step.",
+    "unit": "passed",
+    "bars": [
+     {
+      "label": ".deb systems",
+      "value": 7,
+      "note": "all seven"
+     },
+     {
+      "label": ".rpm systems",
+      "value": 3,
+      "note": "all three"
+     },
+     {
+      "label": "Windows build",
+      "value": 0,
+      "note": "failed: the MSI step"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "WiX not yet on PATH",
+    "caption": "The likely cause: dotnet tool install puts wix in a folder that joins PATH only in the next step; rc.4 calls WiX by its path.",
+    "panels": [
+     {
+      "icon": "wrench",
+      "label": "dotnet tool install"
+     },
+     {
+      "icon": "cross",
+      "label": "On PATH next step"
+     },
+     {
+      "icon": "terminal",
+      "label": "rc.4: WiX by path"
+     },
+     {
+      "icon": "eye",
+      "label": "Build errors published"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "error WIX0367",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "rc.4 refused; rc.5 says why",
+    "caption": "rc.4 was refused by the version job; rc.5 carried its changes, and its Windows failure was published in WiX's own words.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "rc.4: wrong commit"
+     },
+     {
+      "icon": "box",
+      "label": "rc.5: its changes"
+     },
+     {
+      "icon": "check",
+      "label": "Linux, macOS, Nix pass"
+     },
+     {
+      "icon": "document",
+      "label": "WiX's own error"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The guide and the license had shared a component.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "One file, one component",
+    "caption": "The guide and the license shared a component with no versioned file, so WiX could not derive its id; one file a component fixed it.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "Guide, license: one"
+     },
+     {
+      "icon": "cross",
+      "label": "No version resource"
+     },
+     {
+      "icon": "bug",
+      "label": "No id derived"
+     },
+     {
+      "icon": "check",
+      "label": "One file each"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**0.1.0-rc.6**: every job passed, 21 of 21",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "rc.6: 21 of 21",
+    "caption": "rc.6: every job passed, 21 of 21: the .msi installed silently, the macOS signature was verified, and the draft release was made.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "21 of 21 jobs"
+     },
+     {
+      "icon": "computer",
+      "label": ".msi installed silently"
+     },
+     {
+      "icon": "seal",
+      "label": "macOS signature verified"
+     },
+     {
+      "icon": "document",
+      "label": "Draft with checksums"
+     }
+    ]
+   }
+  ]
+ }
+]
