@@ -1,0 +1,62 @@
+[
+ {"after": "13 October 2026. The first time the window opened", "diagrams": [
+  {"kind": "story", "title": "Three firsts, one day", "caption": "13 October: the window's first opening in its VM, the first match in it, and clients meeting through the introducer.", "panels": [{"icon": "laptop", "label": "The window opens"}, {"icon": "tank", "label": "The first match"}, {"icon": "people", "label": "Clients meet"}, {"icon": "camera", "label": "With pictures"}]}
+ ]},
+ {"after": "**The driver.** `mesa-vulkan-swrast`, lavapipe", "diagrams": [
+  {"kind": "story", "title": "The driver: Vulkan on the CPU", "caption": "Mesa's lavapipe, added to copal's full monty so the next machine gets it unasked; this one got it by hand.", "panels": [{"icon": "cpu", "label": "lavapipe: Vulkan, CPU"}, {"icon": "box", "label": "In the full monty"}, {"icon": "computer", "label": "Next machine: unasked"}, {"icon": "wrench", "label": "This one: by hand"}]}
+ ]},
+ {"after": "**The stack.** With the driver in, every binary", "diagrams": [
+  {"kind": "story", "title": "Why every Bevy binary crashed", "caption": "LLVM, compiling a shader on a thread lavapipe made, ran past musl's 128 KiB of stack, and the binary segfaulted.", "panels": [{"icon": "code", "label": "A shader to compile"}, {"icon": "cpu", "label": "LLVM on its thread"}, {"icon": "cross", "label": "musl: 128 KiB"}, {"icon": "bug", "label": "Segfault, no frame"}]},
+  {"kind": "bars", "title": "A thread's stack, in KiB", "caption": "The fix: bigstack.so makes a thread's default stack 8 MiB, glibc's, in place of musl's 128 KiB.", "unit": "KiB", "bars": [{"label": "musl", "value": 128}, {"label": "glibc, bigstack.so", "value": 8192, "note": "8 MiB"}]}
+ ]},
+ {"after": "The release window links in 21 s once the engine is warm.", "diagrams": [
+  {"kind": "story", "title": "Linked in 21 seconds", "caption": "Once the engine is warm, the release window links in 21 seconds.", "panels": [{"icon": "code", "label": "Release build"}, {"icon": "gear", "label": "Engine already warm"}, {"icon": "clock", "label": "Links in 21 s"}]}
+ ]},
+ {"after": "Seat 0 at the north start, tick 227.", "diagrams": [
+  {"kind": "story", "title": "The start, tick 227", "caption": "The first frame: telemetry on the left, the NET line and roster on the right, fog beyond five tiles.", "panels": [{"icon": "tank", "label": "Seat 0, north start"}, {"icon": "list", "label": "Telemetry, left"}, {"icon": "people", "label": "Roster, right"}, {"icon": "map", "label": "Ring road, spoke"}, {"icon": "eye", "label": "Fog past 5 tiles"}]}
+ ]},
+ {"after": "*Three interceptors on station, a recon out.*", "diagrams": [
+  {"kind": "story", "title": "Three interceptors, one recon", "caption": "The bubble is the blue ring at five tiles, three interceptors on it; the recon looks eight tiles south; amber is detection.", "panels": [{"icon": "shield", "label": "Bubble: 5 tiles"}, {"icon": "network", "label": "Three interceptors linked"}, {"icon": "eye", "label": "Recon 8 tiles south"}, {"icon": "target", "label": "Amber: detection"}]}
+ ]},
+ {"after": "*A round out, spotted.* Right-click 30 tiles down the spoke.", "diagrams": [
+  {"kind": "story", "title": "A round out, spotted", "caption": "A right-click 30 tiles down the spoke: the recon sees the impact point, and the gun reloads, 23 of 24.", "panels": [{"icon": "target", "label": "Right-click, 30 tiles"}, {"icon": "eye", "label": "Recon sees impact"}, {"icon": "graph", "label": "The arc, yellow"}, {"icon": "clock", "label": "Reloading: 23 of 24"}]},
+  {"kind": "bars", "title": "Where the shell lands", "caption": "Spotted, the shell lands inside 0.6 tiles rather than 4.", "unit": "tiles", "bars": [{"label": "spotted", "value": 0.6}, {"label": "not spotted", "value": 4}]}
+ ]},
+ {"after": "*Under fire.* Tick 664, 33 s in.", "diagrams": [
+  {"kind": "story", "title": "Under fire, 33 seconds in", "caption": "Tick 664: resupplying at the home depot, hit for 15 by the swarm and 15 by a pillbox, two interceptors left.", "panels": [{"icon": "house", "label": "Resupplying at depot"}, {"icon": "robot", "label": "Swarm hit: 15"}, {"icon": "target", "label": "Pillbox hit: 15"}, {"icon": "flame", "label": "UNDER FIRE"}, {"icon": "shield", "label": "Two interceptors left"}]}
+ ]},
+ {"after": "*Eighty seconds, tank destroyed.*", "diagrams": [
+  {"kind": "story", "title": "Eighty seconds, tank destroyed", "caption": "The first solo run: the tank stood at its start, and three bots' indirect fire found it by tick 1 615.", "panels": [{"icon": "tank", "label": "Stood at its start"}, {"icon": "robot", "label": "Three bots' fire"}, {"icon": "cross", "label": "Gone by tick 1 615"}, {"icon": "trophy", "label": "Bots score ground"}]}
+ ]},
+ {"after": "The simulation held 20 ticks a second throughout on the CPU", "diagrams": [
+  {"kind": "story", "title": "Twenty ticks a second, on CPU", "caption": "The simulation held 20 ticks a second on the CPU rasterizer: tick 664 at 33.2 s, tick 1 615 at 80.8 s.", "panels": [{"icon": "cpu", "label": "CPU rasterizer"}, {"icon": "clock", "label": "20 ticks a second"}, {"icon": "check", "label": "Tick 664: 33.2 s"}, {"icon": "check", "label": "Tick 1 615: 80.8 s"}]},
+  {"kind": "bars", "title": "The desktop's CPU meter", "caption": "With one window up, the desktop's CPU meter read 86 to 93 percent.", "unit": "%", "bars": [{"label": "lowest", "value": 86}, {"label": "highest", "value": 93}]}
+ ]},
+ {"after": "The lag on the two seats is what made the headless process the host:", "diagrams": [
+  {"kind": "story", "title": "Why the headless process hosted", "caption": "The two seats carry 30 ms of lag, so the lagless headless process has the best worst link and is elected.", "panels": [{"icon": "clock", "label": "Two seats lagged"}, {"icon": "server", "label": "Host: no lag"}, {"icon": "scale", "label": "Worst link, best"}, {"icon": "crown", "label": "Host: id 1"}]}
+ ]},
+ {"after": "*Playing as seat 1, tick 60.*", "diagrams": [
+  {"kind": "story", "title": "Seat 1, three seconds in", "caption": "Three seconds after the window opened: registered, introduced, probed, rows shared, the host agreed, and seat 1 playing.", "panels": [{"icon": "pin", "label": "Registered"}, {"icon": "people", "label": "Introduced to two"}, {"icon": "network", "label": "Probed, rows shared"}, {"icon": "crown", "label": "Agreed: host 1"}, {"icon": "tank", "label": "Playing seat 1"}]},
+  {"kind": "bars", "title": "The NET line at tick 60", "caption": "The NET line: rtt 50 ms, 73 packets out, 154 in, none dropped.", "unit": "packets", "bars": [{"label": "out", "value": 73}, {"label": "in", "value": 154}, {"label": "dropped", "value": 0}]}
+ ]},
+ {"after": "*Driving, predicted.* A left-click 8 tiles south", "diagrams": [
+  {"kind": "story", "title": "Driving, two ticks ahead", "caption": "The tank drawn is the client's prediction, two ticks ahead of the last snapshot: 174 checks, no mismatch.", "panels": [{"icon": "person", "label": "Left-click, 8 tiles"}, {"icon": "tank", "label": "The predicted tank"}, {"icon": "clock", "label": "Two ticks ahead"}, {"icon": "check", "label": "174 checks, 0 mismatches"}]}
+ ]},
+ {"after": "*Sixteen seats, twenty-five seconds in.*", "diagrams": [
+  {"kind": "story", "title": "Sixteen seats, 25 seconds in", "caption": "The third run at 25 seconds: two interceptors up, four bots dead, rtt 150 ms, 241 checks and no mismatch.", "panels": [{"icon": "people", "label": "Sixteen seats"}, {"icon": "shield", "label": "Two interceptors up"}, {"icon": "cross", "label": "Four bots dead"}, {"icon": "network", "label": "rtt 150 ms"}, {"icon": "check", "label": "241 checks, 0 mismatches"}]}
+ ]},
+ {"after": "*Back in seat 0.* The window was killed with SIGKILL", "diagrams": [
+  {"kind": "story", "title": "Back in its own seat", "caption": "Killed with no Leave and started with the same identity file, the window was given its own seat back at tick 561.", "panels": [{"icon": "cross", "label": "SIGKILL, no Leave"}, {"icon": "key", "label": "Same identity file"}, {"icon": "server", "label": "Host 1 hosting"}, {"icon": "loop", "label": "Seat given back"}, {"icon": "tank", "label": "Seat, score, name"}]}
+ ]},
+ {"after": "**Identity.** `--identity alice.id` reads sixteen hex digits", "diagrams": [
+  {"kind": "story", "title": "Steps 1 to 4: finding peers", "caption": "An id kept in a file, registration with the introducer, the punch at both addresses, and the matrix of round trips.", "panels": [{"icon": "key", "label": "Identity in a file"}, {"icon": "mail", "label": "Register every second"}, {"icon": "network", "label": "Punch both addresses"}, {"icon": "graph", "label": "Probe: median rtt"}]},
+  {"kind": "story", "title": "Steps 5 to 8: playing", "caption": "Every peer elects the same host, the window joins, the host steps at 20 Hz, and the window predicts its own tank.", "panels": [{"icon": "crown", "label": "Elect: pure function"}, {"icon": "mail", "label": "Join, Welcome"}, {"icon": "clock", "label": "Host steps, 20 Hz"}, {"icon": "tank", "label": "Window predicts"}]}
+ ]},
+ {"after": "And the way back: while hosting, the host keeps registering with", "diagrams": [
+  {"kind": "story", "title": "The way back, no election", "caption": "The restarted window finds a hosting peer, pings it, joins with a new session, and gets its seat back, sequences started over.", "panels": [{"icon": "loop", "label": "Restarted, registers"}, {"icon": "server", "label": "Introduced to host"}, {"icon": "target", "label": "Pings, not greets"}, {"icon": "mail", "label": "Join, new session"}, {"icon": "check", "label": "Seat given back"}]}
+ ]},
+ {"after": "**The segfault was the libc's, not the driver's.**", "diagrams": [
+  {"kind": "story", "title": "Findings 1 to 4", "caption": "The libc's segfault, an rtt that was heartbeat age, panels that overlap below about 700 px, and an overlay over the map.", "panels": [{"icon": "bug", "label": "Segfault: the libc's"}, {"icon": "clock", "label": "rtt: heartbeat age"}, {"icon": "eye", "label": "Panels overlap"}, {"icon": "document", "label": "Help covers map"}]},
+  {"kind": "story", "title": "Findings 5 to 9", "caption": "Tick 0 after a rejoin, a seam under Xwayland, a newcomer dead in thirty seconds, a harvest one tile off, the shoot's traps.", "panels": [{"icon": "list", "label": "Rejoin: tick 0"}, {"icon": "eye", "label": "A one-pixel seam"}, {"icon": "person", "label": "Standing still dies"}, {"icon": "map", "label": "Harvest one tile off"}, {"icon": "camera", "label": "The shoot's trap"}]}
+ ]}
+]

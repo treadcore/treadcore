@@ -1,0 +1,1341 @@
+{
+ "name": "treadcore-playtest",
+ "category": "the-game",
+ "series_title": "treadcore's First Playtest, Solo and Networked",
+ "one_line": "How treadcore's window first opened in the Alpine VM it is built in, a solo match held 20 ticks a second on the CPU, and three peers met through an introducer and played with prediction that never mismatched.",
+ "prereqs": [
+  "treadcore-lab"
+ ],
+ "keywords": [
+  "playtest",
+  "lavapipe",
+  "musl thread stack",
+  "Vulkan on the CPU",
+  "introducer",
+  "host election",
+  "client-side prediction",
+  "rejoin"
+ ],
+ "tldr": "treadcore's window opened in its Alpine VM for the first time once a twelve-line preload raised musl's 128 KiB thread stack to 8 MiB for lavapipe's shader compiler. A solo match then held 20 ticks a second on the CPU, and three peers met through an introducer and played, with 543 and 241 prediction checks and no mismatch.",
+ "question": "What did treadcore's first playtest build show, from the window opening in the VM it is developed in to three peers playing through an introducer?",
+ "summary": "On 13 October 2026, treadcore's window opened for the first time in the Alpine VM it is developed in (aarch64, UTM on a Mac, 4 cores, 8 GB, no GPU). Two things changed. Mesa's lavapipe (mesa-vulkan-swrast) gave the VM Vulkan on the CPU; and scripts/bigstack.c, twelve lines preloaded by make run and make lan, raised musl's default thread stack from 128 KiB to 8 MiB, because LLVM, compiling a shader on a thread lavapipe had made, overran it and every Bevy binary segfaulted before its first frame. A solo match of one human seat and seven RuleBots then held 20 ticks a second on the CPU rasterizer (tick 1,615 at 80.8 s), with the CPU meter at 86 to 93 percent. Three peers on one machine met through an introducer with no LAN broadcast, elected the lagless headless process as host, and reached \"playing\" in under 3 s. Prediction made 543 and 241 checks in the second and third runs with 0 mismatches, and a window killed with SIGKILL came back to its own seat in about 6 s. Nine findings followed, among them: the segfault was the libc's, not the driver's; the HUD's round trip was heartbeat age, 200 to 450 ms before the fix and 50 to 150 ms after; and a human who stands still dies in about thirty seconds.",
+ "passes": [
+  {
+   "text": "A game of little tanks was played on a computer for the first time, on the very computer the game is made on. At first the game's window would not open. That computer has no special drawing chip, so it had to draw with its ordinary brain, and the helper that does the drawing ran out of room to think and fell over. A tiny fix gave every helper more room, and the window opened. Then one person played against seven robot tanks, and the robots won. Then three copies of the game found each other through a go-between, the way children meet through a friend, chose which one would run the match, and played together. When one copy was switched off and on again, it got its own seat back.",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The first playtest, as a picture",
+     "caption": "The big picture: a computer with no drawing chip draws on its own brain, gets more room to think, and the game opens.",
+     "panels": [
+      {
+       "icon": "computer",
+       "label": "No drawing chip"
+      },
+      {
+       "icon": "cpu",
+       "label": "It draws on its brain"
+      },
+      {
+       "icon": "wrench",
+       "label": "More room to think"
+      },
+      {
+       "icon": "tank",
+       "label": "The game opens"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Alone, then together",
+     "caption": "A second picture: one person against seven robot tanks, then three copies meeting through a go-between and playing together.",
+     "panels": [
+      {
+       "icon": "person",
+       "label": "One person"
+      },
+      {
+       "icon": "robot",
+       "label": "Seven robot tanks"
+      },
+      {
+       "icon": "network",
+       "label": "A go-between introduces"
+      },
+      {
+       "icon": "crown",
+       "label": "One copy runs it"
+      },
+      {
+       "icon": "loop",
+       "label": "Back in its own seat"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "treadcore is a tank game written in Rust on the Bevy engine, developed inside an Alpine Linux virtual machine on a Mac; the VM has no GPU. To open its window it needed lavapipe, Mesa's Vulkan driver that draws on the CPU. With it installed, every Bevy program still crashed before its first frame: lavapipe compiles shaders with LLVM on a thread of its own, and Alpine's C library, musl, gives a thread far less stack than LLVM needs. A small library preloaded at start raises the default, with no root and no rebuild of Mesa. Then the playtest: a solo match against seven RuleBots, filmed frame by frame from a script, and networked runs in which a window, a headless host and a bot seat found each other through an introducer, elected a host and played, the window predicting its own tank. Nine findings came out, from the crash's real cause to a newcomer who dies standing still.",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who uses the first playtest build, and for what",
+     "caption": "UML use cases, the outside: the VM, the script, the RuleBots and three peers, and what each uses the build for.",
+     "system": "the first playtest build",
+     "actors": [
+      {
+       "id": "vm",
+       "label": "the Alpine VM",
+       "side": "left"
+      },
+      {
+       "id": "bots",
+       "label": "the RuleBots",
+       "side": "left"
+      },
+      {
+       "id": "script",
+       "label": "the script",
+       "side": "left"
+      },
+      {
+       "id": "peers",
+       "label": "three peers",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "open",
+       "label": "Open the window on lavapipe"
+      },
+      {
+       "id": "solo",
+       "label": "Play solo against seven"
+      },
+      {
+       "id": "shoot",
+       "label": "Shoot reproducible frames"
+      },
+      {
+       "id": "meet",
+       "label": "Meet through the introducer"
+      },
+      {
+       "id": "elect",
+       "label": "Elect a host, predict"
+      },
+      {
+       "id": "rejoin",
+       "label": "Rejoin the same seat"
+      }
+     ],
+     "links": [
+      [
+       "vm",
+       "open"
+      ],
+      [
+       "script",
+       "solo"
+      ],
+      [
+       "script",
+       "shoot"
+      ],
+      [
+       "bots",
+       "solo"
+      ],
+      [
+       "peers",
+       "meet"
+      ],
+      [
+       "peers",
+       "elect"
+      ],
+      [
+       "peers",
+       "rejoin"
+      ]
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "The day, from make run to nine findings",
+     "caption": "UML activity, one level in: the preload, the shaders, the window, then a solo or a networked match, played and filmed.",
+     "steps": [
+      {
+       "id": "run",
+       "label": "make run",
+       "kind": "start"
+      },
+      {
+       "id": "pre",
+       "label": "preload bigstack.so",
+       "kind": "action",
+       "sub": "8 MiB a thread"
+      },
+      {
+       "id": "jit",
+       "label": "lavapipe compiles shaders",
+       "kind": "action",
+       "sub": "LLVM, on the CPU"
+      },
+      {
+       "id": "win",
+       "label": "the window opens",
+       "kind": "action"
+      },
+      {
+       "id": "how",
+       "label": "solo or networked?",
+       "kind": "decision"
+      },
+      {
+       "id": "solo",
+       "label": "seven RuleBots",
+       "kind": "action",
+       "sub": "--solo --players 8"
+      },
+      {
+       "id": "net",
+       "label": "introduce, elect, join",
+       "kind": "action",
+       "sub": "three peers"
+      },
+      {
+       "id": "film",
+       "label": "play and film",
+       "kind": "action",
+       "sub": "xdotool"
+      },
+      {
+       "id": "end",
+       "label": "nine findings",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "run",
+       "to": "pre"
+      },
+      {
+       "from": "pre",
+       "to": "jit"
+      },
+      {
+       "from": "jit",
+       "to": "win"
+      },
+      {
+       "from": "win",
+       "to": "how"
+      },
+      {
+       "from": "how",
+       "to": "solo",
+       "label": "solo"
+      },
+      {
+       "from": "how",
+       "to": "net",
+       "label": "networked"
+      },
+      {
+       "from": "solo",
+       "to": "film"
+      },
+      {
+       "from": "net",
+       "to": "film"
+      },
+      {
+       "from": "film",
+       "to": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "lavapipe's compile thread had musl's default stack, 128 KiB; bigstack.so's constructor sets the default to glibc's 8 MiB, and 8 MiB ÷ 128 KiB = 64. The tick rate is f = n ÷ t, where n is the tick and t the seconds since the start: 1,615 ÷ 80.8 s = 20.0 Hz. The host is the candidate c with the least D(c) = max d(c, q), where q is every other peer and d(c, q) the shortest path by Dijkstra over the matrix of median round trips; ties go to the least total, then id. The HUD's round trip is r = (H − E) × 50 ms, where H is the host's tick and E the tick the client echoes: echoed from a heartbeat up to 500 ms old, r read 200 to 450 ms; from the newest snapshot, 50 to 150 ms. Prediction ran two ticks, 100 ms, ahead: 543 and 241 checks, 0 mismatches.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The parts on one machine, and what each hands on",
+     "caption": "UML components, two levels in: the preload, lavapipe and the window, then the introducer, the host and the bot seat.",
+     "system": "one machine: the Alpine guest",
+     "parts": [
+      {
+       "id": "big",
+       "label": "bigstack.so",
+       "sub": "8 MiB thread stack"
+      },
+      {
+       "id": "intro",
+       "label": "introducer",
+       "sub": "port 47300"
+      },
+      {
+       "id": "lp",
+       "label": "lavapipe",
+       "sub": "Vulkan on the CPU"
+      },
+      {
+       "id": "host",
+       "label": "headless host",
+       "sub": "id 1, no lag"
+      },
+      {
+       "id": "win",
+       "label": "the window",
+       "sub": "alice, --lan"
+      },
+      {
+       "id": "seat",
+       "label": "bot seat",
+       "sub": "30 ms of lag"
+      }
+     ],
+     "links": [
+      {
+       "from": "big",
+       "to": "lp",
+       "label": "stack for LLVM"
+      },
+      {
+       "from": "lp",
+       "to": "win",
+       "label": "frames"
+      },
+      {
+       "from": "intro",
+       "to": "host",
+       "label": "Introduce"
+      },
+      {
+       "from": "intro",
+       "to": "win",
+       "label": "Introduce"
+      },
+      {
+       "from": "host",
+       "to": "win",
+       "label": "Snapshot"
+      },
+      {
+       "from": "host",
+       "to": "seat",
+       "label": "Snapshot"
+      }
+     ],
+     "formulas": [
+      [
+       "8 MiB ÷ 128 KiB = 64",
+       "bigstack's thread stack against musl's default"
+      ],
+      [
+       "f = 1 615 ÷ 80.8 s = 20.0 Hz",
+       "the tick rate held on lavapipe"
+      ],
+      [
+       "D(c) = max d(c, q) over peers q",
+       "the host: the candidate c with the least D(c)"
+      ]
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "From Register to Welcome, in order",
+     "caption": "UML sequence, the innermost level: the window registers, is introduced, punches, probes, elects and joins, and the host welcomes it.",
+     "lifelines": [
+      {
+       "id": "win",
+       "label": "window (alice.id)"
+      },
+      {
+       "id": "intro",
+       "label": "introducer"
+      },
+      {
+       "id": "host",
+       "label": "host (id 1)"
+      }
+     ],
+     "messages": [
+      {
+       "from": "win",
+       "to": "intro",
+       "label": "Register, every second"
+      },
+      {
+       "from": "intro",
+       "to": "win",
+       "label": "Introduce",
+       "reply": true
+      },
+      {
+       "from": "win",
+       "to": "host",
+       "label": "Hello (punch)"
+      },
+      {
+       "from": "host",
+       "to": "win",
+       "label": "Hello",
+       "reply": true
+      },
+      {
+       "from": "win",
+       "to": "host",
+       "label": "Ping x15, 100 ms apart"
+      },
+      {
+       "from": "win",
+       "to": "host",
+       "label": "RttRow"
+      },
+      {
+       "from": "win",
+       "to": "host",
+       "label": "Elect {host 1}"
+      },
+      {
+       "from": "win",
+       "to": "host",
+       "label": "Join {peer, name, session}"
+      },
+      {
+       "from": "host",
+       "to": "win",
+       "label": "Welcome, in Chunks",
+       "reply": true
+      }
+     ],
+     "formulas": [
+      [
+       "15 = 10 a second × 1.5 s",
+       "the probe; a row is the median round trip"
+      ],
+      [
+       "r = (H − E) × 50 ms",
+       "the HUD's round trip from the echoed tick"
+      ],
+      [
+       "lead = 2 × 50 ms = 100 ms",
+       "predict +2 ticks; 0 mismatches"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "data": {
+  "text": "Every figure comes from one day, 13 October 2026, on one machine: an Alpine aarch64 guest under UTM on a Mac, 4 cores and 8 GB, drawing on the CPU with Mesa 26.1.6 and LLVM 22.1.3. The window was driven by xdotool from a script, so every frame is reproducible: fullscreen for the solo frames, a 1200 x 740 floating window for the networked ones. The tick rate is read from ticks against seconds in the solo run; the CPU from the desktop's meter with one window up; the round trip, the prediction checks and the mismatches from the window's NET line. One solo run of eight seats and three networked runs of sixteen seats were made, three peers each, through the introducer only.",
+  "table": {
+   "head": [
+    "measure",
+    "value"
+   ],
+   "rows": [
+    [
+     "window link, release, engine warm",
+     "21 s"
+    ],
+    [
+     "tick rate held, solo, 8 seats, lavapipe",
+     "20.0 Hz (tick 1 615 at 80.8 s)"
+    ],
+    [
+     "CPU with one window up (desktop meter)",
+     "86 to 93 %"
+    ],
+    [
+     "lobby to \"playing\", three peers through the introducer",
+     "under 3 s"
+    ],
+    [
+     "rtt on the HUD, 30 ms each way, before the fix",
+     "200 to 450 ms"
+    ],
+    [
+     "rtt on the HUD, after",
+     "50 to 150 ms"
+    ],
+    [
+     "prediction checks, second and third runs",
+     "543 and 241, 0 mismatches"
+    ],
+    [
+     "rejoin, kill to \"playing\" again",
+     "about 6 s (the window's start is most of it)"
+    ]
+   ]
+  },
+  "charts": [
+   {
+    "kind": "bars",
+    "title": "The HUD's round trip, before and after the fix",
+    "caption": "Test data: the round trip on the HUD read 200 to 450 milliseconds before the fix, and 50 to 150 after.",
+    "unit": "ms",
+    "bars": [
+     {
+      "label": "before, lowest",
+      "value": 200
+     },
+     {
+      "label": "before, highest",
+      "value": 450
+     },
+     {
+      "label": "after, lowest",
+      "value": 50
+     },
+     {
+      "label": "after, highest",
+      "value": 150
+     }
+    ]
+   },
+   {
+    "kind": "line",
+    "title": "The 20 Hz clock run forward, and two ticks",
+    "caption": "A simulation: the host's clock at twenty ticks a second, run forward, against the solo run's two measured ticks, which lie on it.",
+    "x_label": "seconds since the start",
+    "y_label": "tick",
+    "series": [
+     {
+      "label": "n = 20 t",
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        20,
+        400
+       ],
+       [
+        40,
+        800
+       ],
+       [
+        60,
+        1200
+       ],
+       [
+        80.8,
+        1616
+       ]
+      ]
+     },
+     {
+      "label": "measured, solo",
+      "points": [
+       [
+        33.2,
+        664
+       ],
+       [
+        80.8,
+        1615
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "simulation": "Fig. T1 is not a simulation: it is a replay of the measured round trips in the table above, from finding 2 of Section 5. Fig. T2 is a simulation in the plain sense: the host's clock run forward from the report's own rate, n = 20 t, where n is the tick and t the seconds since the start, drawn against the two ticks the solo run measured, 664 at 33.2 s and 1,615 at 80.8 s. Both lie on the line: 20 × 33.2 = 664, and 20 × 80.8 = 1,616, one tick from 1,615."
+ },
+ "sections": [
+  {
+   "heading": "1. What was built",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Why the window had never been seen",
+     "caption": "The big picture of Section 1: the VM has no GPU, Alpine installs no Vulkan driver, and wgpu will not start without one.",
+     "panels": [
+      {
+       "icon": "computer",
+       "label": "The VM: no GPU"
+      },
+      {
+       "icon": "box",
+       "label": "Alpine: no Vulkan driver"
+      },
+      {
+       "icon": "cross",
+       "label": "wgpu will not start"
+      },
+      {
+       "icon": "wrench",
+       "label": "Two things changed"
+      }
+     ]
+    },
+    {
+     "kind": "component",
+     "title": "The stack that crashed, and the fix",
+     "caption": "UML components of the fix: LLVM compiles lavapipe's shader on a thread whose stack the preload raises from 128 KiB to 8 MiB.",
+     "system": "the Alpine guest",
+     "parts": [
+      {
+       "id": "win",
+       "label": "Bevy binaries",
+       "sub": "game, treadcore-warm"
+      },
+      {
+       "id": "lp",
+       "label": "lavapipe",
+       "sub": "mesa-vulkan-swrast"
+      },
+      {
+       "id": "llvm",
+       "label": "LLVM code generator",
+       "sub": "on lavapipe's thread"
+      },
+      {
+       "id": "musl",
+       "label": "musl",
+       "sub": "128 KiB a thread"
+      },
+      {
+       "id": "big",
+       "label": "bigstack.so",
+       "sub": "8 MiB by default"
+      },
+      {
+       "id": "make",
+       "label": "make run, make lan",
+       "sub": "preload it"
+      }
+     ],
+     "links": [
+      {
+       "from": "win",
+       "to": "lp",
+       "label": "Vulkan"
+      },
+      {
+       "from": "lp",
+       "to": "llvm",
+       "label": "a shader"
+      },
+      {
+       "from": "musl",
+       "to": "llvm",
+       "label": "stack"
+      },
+      {
+       "from": "big",
+       "to": "musl",
+       "label": "default raised"
+      },
+      {
+       "from": "make",
+       "to": "big",
+       "label": "preload"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. The first run: solo",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "The solo run: who plays, and what is filmed",
+     "caption": "UML use cases of the solo run: the script drives seat 0 and shoots the frames; seven RuleBots capture ground and shell the human tank.",
+     "system": "treadcore --solo",
+     "actors": [
+      {
+       "id": "script",
+       "label": "the script",
+       "side": "left"
+      },
+      {
+       "id": "bots",
+       "label": "seven RuleBots",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "drive",
+       "label": "Drive seat 0"
+      },
+      {
+       "id": "air",
+       "label": "Launch interceptors, recon"
+      },
+      {
+       "id": "fire",
+       "label": "Fire a spotted round"
+      },
+      {
+       "id": "frames",
+       "label": "Shoot the frames"
+      },
+      {
+       "id": "take",
+       "label": "Capture depots, pillboxes"
+      },
+      {
+       "id": "shell",
+       "label": "Shell the human tank"
+      }
+     ],
+     "links": [
+      [
+       "script",
+       "drive"
+      ],
+      [
+       "script",
+       "air"
+      ],
+      [
+       "script",
+       "fire"
+      ],
+      [
+       "script",
+       "frames"
+      ],
+      [
+       "bots",
+       "take"
+      ],
+      [
+       "bots",
+       "shell"
+      ]
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "How a reproducible frame is shot",
+     "caption": "UML activity of the shoot: the match starts, a script drives the window, and the frame is taken fullscreen or in a floating window.",
+     "steps": [
+      {
+       "id": "go",
+       "label": "start the match",
+       "kind": "start",
+       "sub": "--solo --players 8"
+      },
+      {
+       "id": "drive",
+       "label": "the script drives",
+       "kind": "action",
+       "sub": "xdotool"
+      },
+      {
+       "id": "q",
+       "label": "solo or networked?",
+       "kind": "decision"
+      },
+      {
+       "id": "full",
+       "label": "fullscreen",
+       "kind": "action"
+      },
+      {
+       "id": "float",
+       "label": "floating window",
+       "kind": "action",
+       "sub": "1200 x 740"
+      },
+      {
+       "id": "frame",
+       "label": "a reproducible frame",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "go",
+       "to": "drive"
+      },
+      {
+       "from": "drive",
+       "to": "q"
+      },
+      {
+       "from": "q",
+       "to": "full",
+       "label": "solo"
+      },
+      {
+       "from": "q",
+       "to": "float",
+       "label": "networked"
+      },
+      {
+       "from": "full",
+       "to": "frame"
+      },
+      {
+       "from": "float",
+       "to": "frame"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. The multiclient run",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Three peers on one machine, an introducer only",
+     "caption": "UML use cases of the networked run: the introducer introduces, the host hosts and records, and the bot seat and the window elect and play.",
+     "system": "the networked match",
+     "actors": [
+      {
+       "id": "intro",
+       "label": "the introducer",
+       "side": "left"
+      },
+      {
+       "id": "host",
+       "label": "the headless host",
+       "side": "left"
+      },
+      {
+       "id": "seat",
+       "label": "the bot seat",
+       "side": "right"
+      },
+      {
+       "id": "win",
+       "label": "the window, alice",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "introduce",
+       "label": "Introduce the peers"
+      },
+      {
+       "id": "hostit",
+       "label": "Host sixteen seats"
+      },
+      {
+       "id": "rec",
+       "label": "Record the replay"
+      },
+      {
+       "id": "reg",
+       "label": "Register, measure rtt"
+      },
+      {
+       "id": "elect",
+       "label": "Elect the host"
+      },
+      {
+       "id": "play",
+       "label": "Play a seat, predicted"
+      }
+     ],
+     "links": [
+      [
+       "intro",
+       "introduce"
+      ],
+      [
+       "host",
+       "hostit"
+      ],
+      [
+       "host",
+       "rec"
+      ],
+      [
+       "host",
+       "reg"
+      ],
+      [
+       "seat",
+       "reg"
+      ],
+      [
+       "seat",
+       "elect"
+      ],
+      [
+       "win",
+       "elect"
+      ],
+      [
+       "win",
+       "play"
+      ]
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "The round trips the election saw",
+     "caption": "Test data of Section 3: the lagless host measures 30 milliseconds to each seat, and the seats 60 to each other.",
+     "unit": "ms",
+     "bars": [
+      {
+       "label": "host to each seat",
+       "value": 30,
+       "note": "the host is lagless"
+      },
+      {
+       "label": "seat to seat",
+       "value": 60,
+       "note": "both carry 30 ms of lag"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. The multiclient, explained",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "The window's way into a match, as states",
+     "caption": "UML states of the window: registered, then punching and probing to an election, or pinging a host already hosting; then welcomed and playing.",
+     "states": [
+      {
+       "id": "reg",
+       "label": "Registered",
+       "initial": true
+      },
+      {
+       "id": "probe",
+       "label": "Punching, probing"
+      },
+      {
+       "id": "ping",
+       "label": "Pinging the host"
+      },
+      {
+       "id": "elect",
+       "label": "Host elected"
+      },
+      {
+       "id": "play",
+       "label": "Playing, predicted",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "reg",
+       "to": "probe",
+       "label": "Introduce"
+      },
+      {
+       "from": "probe",
+       "to": "elect",
+       "label": "rows in"
+      },
+      {
+       "from": "elect",
+       "to": "play",
+       "label": "Welcome"
+      },
+      {
+       "from": "reg",
+       "to": "ping",
+       "label": "a host"
+      },
+      {
+       "from": "ping",
+       "to": "play",
+       "label": "Welcome"
+      }
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "Playing and predicting, in order",
+     "caption": "UML sequence of play: the window applies its order at once, the host applies and acks it, and each snapshot is adopted and re-driven.",
+     "lifelines": [
+      {
+       "id": "copy",
+       "label": "the window's copy"
+      },
+      {
+       "id": "win",
+       "label": "the window"
+      },
+      {
+       "id": "host",
+       "label": "the host"
+      }
+     ],
+     "messages": [
+      {
+       "from": "win",
+       "to": "copy",
+       "label": "hull order, applied now"
+      },
+      {
+       "from": "win",
+       "to": "host",
+       "label": "Command {seq, Move}"
+      },
+      {
+       "from": "host",
+       "to": "win",
+       "label": "acked, applied once",
+       "reply": true
+      },
+      {
+       "from": "host",
+       "to": "win",
+       "label": "Snapshot, every other tick",
+       "reply": true
+      },
+      {
+       "from": "win",
+       "to": "copy",
+       "label": "adopt, re-drive ticks ahead"
+      },
+      {
+       "from": "host",
+       "to": "win",
+       "label": "Events, resent until acked",
+       "reply": true
+      },
+      {
+       "from": "host",
+       "to": "win",
+       "label": "Heartbeat: tick, hash, rtt",
+       "reply": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Findings",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Where each finding goes",
+     "caption": "UML use cases of the findings: what the build, the client code, the interface work and the game's design each take from them.",
+     "system": "the nine findings",
+     "actors": [
+      {
+       "id": "build",
+       "label": "the build",
+       "side": "left"
+      },
+      {
+       "id": "net",
+       "label": "the client code",
+       "side": "left"
+      },
+      {
+       "id": "ui",
+       "label": "the interface work",
+       "side": "right"
+      },
+      {
+       "id": "design",
+       "label": "the game's design",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "pre",
+       "label": "Preload the big stack"
+      },
+      {
+       "id": "echo",
+       "label": "Echo the newest tick"
+      },
+      {
+       "id": "stamp",
+       "label": "Stamp events after a rejoin"
+      },
+      {
+       "id": "fit",
+       "label": "Panels that fit the window"
+      },
+      {
+       "id": "help",
+       "label": "Help off the map"
+      },
+      {
+       "id": "first",
+       "label": "A newcomer's first minute"
+      }
+     ],
+     "links": [
+      [
+       "build",
+       "pre"
+      ],
+      [
+       "net",
+       "echo"
+      ],
+      [
+       "net",
+       "stamp"
+      ],
+      [
+       "ui",
+       "fit"
+      ],
+      [
+       "ui",
+       "help"
+      ],
+      [
+       "design",
+       "first"
+      ]
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "Finding 2: the round trip from the newest tick",
+     "caption": "UML sequence of finding 2: the client now echoes the newest tick of any snapshot, not the half-second-old heartbeat's.",
+     "lifelines": [
+      {
+       "id": "host",
+       "label": "the host"
+      },
+      {
+       "id": "client",
+       "label": "the client"
+      }
+     ],
+     "messages": [
+      {
+       "from": "host",
+       "to": "client",
+       "label": "Heartbeat, every 500 ms"
+      },
+      {
+       "from": "host",
+       "to": "client",
+       "label": "Snapshot, tick H, 10 Hz"
+      },
+      {
+       "from": "client",
+       "to": "host",
+       "label": "echo the newest tick seen"
+      },
+      {
+       "from": "host",
+       "to": "client",
+       "label": "Heartbeat: rtt in ticks",
+       "reply": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Numbers",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Three times in the playtest, in seconds",
+     "caption": "Test data of Section 6: the window links in 21 seconds, the lobby reaches playing in under 3, and a rejoin takes about 6.",
+     "unit": "s",
+     "bars": [
+      {
+       "label": "link, release, warm",
+       "value": 21
+      },
+      {
+       "label": "lobby to playing",
+       "value": 3,
+       "note": "under 3 s"
+      },
+      {
+       "label": "rejoin to playing",
+       "value": 6,
+       "note": "about 6 s"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Prediction checks, and mismatches",
+     "caption": "Test data of Section 6: 543 checks in the second run and 241 in the third, with no mismatch in either.",
+     "unit": "checks",
+     "bars": [
+      {
+       "label": "second run",
+       "value": 543,
+       "note": "0 mismatches"
+      },
+      {
+       "label": "third run",
+       "value": 241,
+       "note": "0 mismatches"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. What to do next",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Four things to do next",
+     "caption": "The big picture of Section 7: the interface work, a playtest by hand, two windows at once, and the run across two routers.",
+     "panels": [
+      {
+       "icon": "eye",
+       "label": "The interface work"
+      },
+      {
+       "icon": "person",
+       "label": "Mouse in hand"
+      },
+      {
+       "icon": "laptop",
+       "label": "Two windows at once"
+      },
+      {
+       "icon": "network",
+       "label": "Two routers"
+      }
+     ]
+    },
+    {
+     "kind": "usecase",
+     "title": "Who the next playtest needs",
+     "caption": "UML use cases of what comes next: a person with a mouse, this machine, a second machine and the interface work.",
+     "system": "the next playtest",
+     "actors": [
+      {
+       "id": "person",
+       "label": "a person, by hand",
+       "side": "left"
+      },
+      {
+       "id": "here",
+       "label": "this machine",
+       "side": "right"
+      },
+      {
+       "id": "second",
+       "label": "a second machine",
+       "side": "right"
+      },
+      {
+       "id": "ui",
+       "label": "the interface work",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "aim",
+       "label": "Check the harvest aim"
+      },
+      {
+       "id": "feel",
+       "label": "Feel the prediction lead"
+      },
+      {
+       "id": "first",
+       "label": "Live the first minute"
+      },
+      {
+       "id": "two",
+       "label": "Run two windows"
+      },
+      {
+       "id": "routers",
+       "label": "Cross two routers"
+      },
+      {
+       "id": "cols",
+       "label": "Panels as columns, lamps"
+      }
+     ],
+     "links": [
+      [
+       "person",
+       "aim"
+      ],
+      [
+       "person",
+       "feel"
+      ],
+      [
+       "person",
+       "first"
+      ],
+      [
+       "here",
+       "two"
+      ],
+      [
+       "second",
+       "routers"
+      ],
+      [
+       "ui",
+       "cols"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "corrections": [
+  {
+   "find": "killed with SIGKILL at eight seconds",
+   "note": "This frame is of the third run (seat 0, back at tick 561). The table below gives that run's kill at 25 s, and the frame before this one shows the same run twenty-five seconds in, with 241 checks, the run's total in the table. Eight seconds and 25 s do not agree."
+  },
+  {
+   "find": "61 s | 776",
+   "note": "At 20 ticks a second, tick 776 is 776 ÷ 20 = 38.8 s into the match, before the second run's kill at 61 s: counted from the same start, the window would be back before it was killed. The third run's figures agree: tick 561 is 28.05 s, after its kill at 25 s."
+  },
+  {
+   "find": "the 60 ms link plus up to one snapshot interval.",
+   "note": "Section 3 says the lagless host measures 30 ms to each seat, and that 60 ms is what the two seats measure to each other; Section 4 makes a row the median round trip. This item gives the host's link to the window as 30 ms each way, a 60 ms round trip, as does the caption of the sixteen-seat frame. The two figures for the same link differ by a factor of two."
+  }
+ ],
+ "bridges": [
+  {
+   "after": "**The driver.** `mesa-vulkan-swrast`, lavapipe",
+   "done": "the driver: Vulkan on the CPU",
+   "next": "why every Bevy binary still crashed",
+   "icon": "cpu"
+  },
+  {
+   "after": "*A round out, spotted.* Right-click 30 tiles down the spoke.",
+   "done": "the start, the bubble, a spotted shot",
+   "next": "under fire, and the tank destroyed",
+   "icon": "target"
+  },
+  {
+   "after": "*Driving, predicted.* A left-click 8 tiles south",
+   "done": "joining as seat 1, driving predicted",
+   "next": "sixteen seats, a kill and a rejoin",
+   "icon": "loop"
+  },
+  {
+   "after": "**Identity.** `--identity alice.id` reads sixteen hex digits",
+   "done": "eight steps, from identity to prediction",
+   "next": "the way back after a restart",
+   "icon": "key"
+  }
+ ],
+ "update": "Later work answered several of these findings. The same evening the frame replaced this HUD (*INTERFACE.md*, journal 0014), built for findings 3, 4 and 7: the orders, roster, lamps and newswire, the lobby and match-over screens, the map no longer covered, and the lobby screen carrying the first minute in six lines. Journal 0017 outlined the cursor's tile while a builder mode is armed, so a harvest lands on the tree meant (finding 8). Journal 0019, also 13 October, gave a newcomer a first minute: the bots hold fire for 60 s at a tank that has never moved or fired, and its test, `a_newcomer_gets_a_first_minute`, found the sitting tank first hit at 29.5 s before the change and not inside the minute after it (finding 7; *PLAYABILITY.md*, item 1). In 0.1.0-rc.2, `make install` on musl put the window behind a wrapper that preloads bigstack.so, and the packages of *Lab report: packages for every platform, from a git hook to a release* (13 October) carry Mesa's Vulkan drivers, lavapipe among them, so a machine with no GPU still opens the window. Two windows at once ran on macOS, Paul told on 14 October, but were not measured in the guest (*PLAYABILITY.md*, item 13). The run across two routers is still open in treadcore's *ROADMAP.md*."
+}
