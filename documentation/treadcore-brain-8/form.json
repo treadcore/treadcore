@@ -1,0 +1,2996 @@
+{
+ "name": "treadcore-brain-8",
+ "category": "the-brain",
+ "series_title": "The Brain, Part 8: A Clone, a Card, a Queue",
+ "one_line": "How treadcore's scripted brain was cloned into a net on calber's GPU, why the clone survives but goes nowhere, how the trainer was made 7.8 times faster than the CPU, and how the fleet's training moved from make into orrery's queue.",
+ "prereqs": [
+  "treadcore-brain-7",
+  "cuda-node",
+  "treadcore-fleet"
+ ],
+ "keywords": [
+  "behavior cloning",
+  "GPU training",
+  "Burn and CubeCL",
+  "batch size",
+  "bc2",
+  "the fleet queue",
+  "make families",
+  "sync and Shutdown Now"
+ ],
+ "tldr": "On 28 October the scripted brain was cloned into a net on calber's GPU: the clone agreed with its teacher two times in three but played 2.85 a seat worse than map7, and twenty times the data only drew it level (+0.57 ± 0.37), because the senses set the ceiling. The trainer was made 7.8 times faster than the CPU, and the fleet's training moved into one orrery queue that played 37,905 games in four hours.",
+ "question": "Can a net that copies the scripted brain, trained on the fleet's recordings and calber's GPU, play as well as the official net, and what holds it back?",
+ "summary": "Recorded five times a second in 60 matches, 2,490,248 samples of the scripted brain's choices taught bc1 on calber's GTX 1080 Ti in 91 s. It agreed with its teacher on the drive 65.5% of the time, against 36.5% for always stopping, and the Rust brain reproduced its figures exactly; but in the census it read −23.18 ± 0.49 a seat against map7's −20.33 ± 0.27, 2.85 worse, so rule part 2 failed. At first the GPU was slower than the CPU, 6.4 ms a step against 5.6, the card about half a percent busy; with the recording kept on the card, one loss for every head and the loss read once an epoch, a settled epoch fell from 4.3 s to 0.643 s at batch 32,768, 7.8 times faster than the CPU, the drive agreement kept at 65.1%. The fleet recorded 1,200 more matches in 14 minutes (49,807,225 samples, 29.2 GB), and bc2, on twenty times the data, moved the drive by 1.1 points to 66.6% and played 3.42 ± 0.41 a seat better than bc1, level with map7 (+0.57 ± 0.37). The clones survive, one death in 40 matches, but go nowhere: the senses, not the data, set the ceiling. The day then built a loop and one queue for the fleet. In 4 hours 10 minutes the queue played 37,905 games, 10.4 billion seat-ticks and 1.46 billion thinks; castle_inside 8 passed both held-out reads twice and became a candidate; all 42 candidates held every family's floor; and the orchestration, sync and Shutdown Now moved from make and hand commands into orrery.",
+ "passes": [
+  {
+   "text": "Our game has a tank brain made of rules, and we wanted a learning brain to copy it. We watched the rule brain play many games, wrote down what it saw and what it did, and a fast graphics card practiced copying it. The copy did the same thing two times out of three. But in real games it hid, stayed alive and hardly went anywhere, because it could not see the plan the rule brain makes for the whole map. Twenty times more practice helped only a little. At first the card was slow, like a big truck carrying one apple at a time; packed full, it worked nearly eight times faster than the computer's own chip. Then we made one to-do list that every computer in the house works through in turn, with buttons to gather the results and switch them all off.",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "A clone, a card and a queue",
+     "caption": "The big picture: the rule brain plays, its choices are written down, the card teaches a net, the net plays, and one queue runs the fleet.",
+     "panels": [
+      {
+       "icon": "brain",
+       "label": "The rule brain plays"
+      },
+      {
+       "icon": "camera",
+       "label": "Its choices recorded"
+      },
+      {
+       "icon": "gpu",
+       "label": "The card teaches"
+      },
+      {
+       "icon": "tank",
+       "label": "The clone plays"
+      },
+      {
+       "icon": "queue",
+       "label": "One queue for all"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Before and after",
+     "caption": "A second picture: the card went from waiting to nearly eight times the chip's speed, and the clone learned to survive but not to travel.",
+     "panels": [
+      {
+       "icon": "clock",
+       "label": "Before: the card waits"
+      },
+      {
+       "icon": "lightning",
+       "label": "After: 7.8 times faster"
+      },
+      {
+       "icon": "shield",
+       "label": "The clone survives"
+      },
+      {
+       "icon": "cross",
+       "label": "It goes nowhere"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "treadcore's scripted brain is a tank brain written by hand; the learned net is a small neural network that reads 143 senses and scores the choices of its heads: drive, gun, lead, mortar and drone. Behavior cloning records the scripted brain in real matches, five times a second, and trains the net on calber's GTX 1080 Ti to pick what it picked. bc1 matched its teacher's drive 65.5% of the time, but in the census, whole matches scored against the defaults, it played worse than map7, the official net. The fleet then recorded twenty times the data; bc2 reached 66.6% and drew level with map7. Both clones survive and go nowhere: the drive copies a route planned over the whole map, which the senses do not show. The trainer was rewritten so the card never waits. Last, the fleet's training moved into orrery: one queue, a lane per machine, a keeper, a planner, sync and Shutdown Now.",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who uses the fleet's training, and for what",
+     "caption": "UML use cases, the outside: Paul, the scripted brain, calber's card and the fleet, and what each does in the training.",
+     "system": "the fleet's training",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "rules",
+       "label": "The scripted brain",
+       "side": "left"
+      },
+      {
+       "id": "card",
+       "label": "calber's card",
+       "side": "right"
+      },
+      {
+       "id": "fleet",
+       "label": "The fleet",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "ask",
+       "label": "Ask, and approve"
+      },
+      {
+       "id": "stop",
+       "label": "Stop or shut down"
+      },
+      {
+       "id": "label",
+       "label": "Label the samples"
+      },
+      {
+       "id": "train",
+       "label": "Train the clone"
+      },
+      {
+       "id": "rec",
+       "label": "Record matches"
+      },
+      {
+       "id": "census",
+       "label": "Read the census"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "ask"
+      ],
+      [
+       "rules",
+       "label"
+      ],
+      [
+       "paul",
+       "stop"
+      ],
+      [
+       "card",
+       "train"
+      ],
+      [
+       "fleet",
+       "rec"
+      ],
+      [
+       "fleet",
+       "census"
+      ]
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "The clone's road, and its two rules",
+     "caption": "UML activity, one level in: the teacher is recorded, the card trains, and two rules decide: does it imitate, and does it play?",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Teacher recorded",
+       "kind": "start"
+      },
+      {
+       "id": "t",
+       "label": "Train on the card",
+       "kind": "action",
+       "sub": "tools/bc"
+      },
+      {
+       "id": "a",
+       "label": "Agrees past baseline?",
+       "kind": "decision"
+      },
+      {
+       "id": "c",
+       "label": "Census against map7",
+       "kind": "action",
+       "sub": "110 seeds"
+      },
+      {
+       "id": "n",
+       "label": "Nothing learned",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "The finding",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "t"
+      },
+      {
+       "from": "t",
+       "to": "a"
+      },
+      {
+       "from": "a",
+       "to": "c",
+       "label": "yes"
+      },
+      {
+       "from": "a",
+       "to": "n",
+       "label": "no"
+      },
+      {
+       "from": "c",
+       "to": "e"
+      },
+      {
+       "from": "n",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "A head's agreement is a = k ÷ n, k the held-out samples where the net picks the scripted brain's label, n those where the head had a choice; its error is e = √(a × (1 − a) ÷ n), 0.0009 for the drive's 0.655 over 253,411. Training lowers L = (Σ −log p) ÷ B, over a batch of B samples and the trained heads, p the softmax's chance for the label. A sample costs M = 143 × 64 + 64 × 64 + 64 × 47 = 16,256 multiply-adds forward, about 6 × M operations with the backward pass: 0.40 GFLOP a step at B = 4,096, 62 GFLOP a second in 6.4 ms, half a percent of the card's 11 TFLOP a second. Throughput is S = N ÷ T, N samples in a settled epoch of T seconds: bc2's 47,057,911 in 18.12 s give 2.6 million a second.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The clone's road, in parts",
+     "caption": "UML components, the parts: the fleet records, calber stores and trains, the net is written, the census judges it, and orrery's queue runs it all.",
+     "parts": [
+      {
+       "id": "rec",
+       "label": "fleet-record.sh",
+       "sub": "1,200 seeds"
+      },
+      {
+       "id": "store",
+       "label": "calber's store",
+       "sub": "29.2 GB"
+      },
+      {
+       "id": "bc",
+       "label": "tools/bc",
+       "sub": "Burn, CUDA"
+      },
+      {
+       "id": "net",
+       "label": "nets/bc2.bin",
+       "sub": "65,752 bytes"
+      },
+      {
+       "id": "census",
+       "label": "The census",
+       "sub": "110 seeds"
+      },
+      {
+       "id": "queue",
+       "label": "fleet-queue.py",
+       "sub": "orrery"
+      }
+     ],
+     "links": [
+      {
+       "from": "rec",
+       "to": "store"
+      },
+      {
+       "from": "store",
+       "to": "bc"
+      },
+      {
+       "from": "bc",
+       "to": "net"
+      },
+      {
+       "from": "net",
+       "to": "census"
+      },
+      {
+       "from": "queue",
+       "to": "rec"
+      }
+     ],
+     "formulas": [
+      [
+       "a = k ÷ n, e = √(a × (1 − a) ÷ n)",
+       "a head's agreement and its error"
+      ],
+      [
+       "M = 143 × 64 + 64 × 64 + 64 × 47",
+       "multiply-adds a sample forward: 16,256"
+      ],
+      [
+       "S = N ÷ T",
+       "samples a second over a settled epoch"
+      ]
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "One round of the queue, in time",
+     "caption": "UML sequence, the innermost level: the keeper tops up from the planner, a lane runs a job on its host, and results are fetched and synced.",
+     "lifelines": [
+      {
+       "id": "keeper",
+       "label": "Keeper"
+      },
+      {
+       "id": "planner",
+       "label": "Planner"
+      },
+      {
+       "id": "lane",
+       "label": "A lane"
+      },
+      {
+       "id": "host",
+       "label": "A host"
+      }
+     ],
+     "messages": [
+      {
+       "from": "keeper",
+       "to": "planner",
+       "label": "top up"
+      },
+      {
+       "from": "planner",
+       "to": "keeper",
+       "label": "new jobs",
+       "reply": true
+      },
+      {
+       "from": "lane",
+       "to": "keeper",
+       "label": "claim a job"
+      },
+      {
+       "from": "lane",
+       "to": "host",
+       "label": "send, run"
+      },
+      {
+       "from": "host",
+       "to": "lane",
+       "label": "exit status",
+       "reply": true
+      },
+      {
+       "from": "lane",
+       "to": "host",
+       "label": "fetch results"
+      },
+      {
+       "from": "keeper",
+       "to": "planner",
+       "label": "sync"
+      },
+      {
+       "from": "keeper",
+       "to": "lane",
+       "label": "shutdown now"
+      }
+     ],
+     "formulas": [
+      [
+       "L = (Σ −log p) ÷ B",
+       "the loss: each trained head's cross-entropy"
+      ],
+      [
+       "z = d ÷ e, counted past 2",
+       "a census difference over its error"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "data": {
+  "text": "Every number here is the report's. Agreement was read on held-out matches, head by head, against a net that always says the commonest label. The census played 110 seeds from 500,000 on every map, 900 s a match, respawns 3, on columbia, the two teams paired by seed on one binary. The gauntlet ran 200 runs a test on the Mac, and the match reading took seat 9's first three minutes over 40 seeds. Training was timed on calber (an i7-9700F with 8 threads, and the GTX 1080 Ti): a settled epoch is the mean of epochs 2 to 12, and the card's sweep ran 6 epochs at each batch. The queue's counts were taken 4 hours 10 minutes after full-1 began.",
+  "table": {
+   "head": [
+    "Run",
+    "Reading"
+   ],
+   "rows": [
+    [
+     "bc1: drive agreement, held out",
+     "65.5% ± 0.1; always stop: 36.5%"
+    ],
+    [
+     "bc1 less map7, 110 seeds",
+     "−2.85 ± 0.44: rule part 2 failed"
+    ],
+    [
+     "A settled step, the first trainer",
+     "CUDA 6.4 ms; flex 5.6 ms"
+    ],
+    [
+     "A settled epoch, batch 32,768",
+     "CUDA 0.643 s; flex 5.035 s"
+    ],
+    [
+     "bc2: drive on bc1's held-out seeds",
+     "66.6% ± 0.1"
+    ],
+    [
+     "bc2 less bc1, one binary",
+     "+3.42 ± 0.41"
+    ],
+    [
+     "bc2 less map7",
+     "+0.57 ± 0.37: level"
+    ],
+    [
+     "full-1, 4 hours 10 minutes",
+     "37,905 games; 10.4 billion seat-ticks"
+    ]
+   ]
+  },
+  "charts": [
+   {
+    "kind": "bars",
+    "title": "Filling the card: samples a second",
+    "caption": "Test data: the card's sweep, millions of samples a second at each batch; 32,768 is fastest, and a doubling either way loses.",
+    "unit": "million",
+    "bars": [
+     {
+      "label": "4,096",
+      "value": 2.24
+     },
+     {
+      "label": "8,192",
+      "value": 2.02
+     },
+     {
+      "label": "16,384",
+      "value": 2.08
+     },
+     {
+      "label": "32,768",
+      "value": 3.16
+     },
+     {
+      "label": "65,536",
+      "value": 2.65
+     },
+     {
+      "label": "131,072",
+      "value": 2.43
+     },
+     {
+      "label": "262,144",
+      "value": 2.25
+     },
+     {
+      "label": "1,048,576",
+      "value": 1.65
+     }
+    ]
+   },
+   {
+    "kind": "line",
+    "title": "A run's time, epoch by epoch",
+    "caption": "A simulation from Section 107's table: CUDA passes flex at the second epoch from its best start, and only at the fifth from its worst.",
+    "x_label": "epochs",
+    "y_label": "seconds",
+    "series": [
+     {
+      "label": "CUDA, first epoch 7.4 s",
+      "points": [
+       [
+        0,
+        0.0
+       ],
+       [
+        1,
+        7.4
+       ],
+       [
+        2,
+        8.04
+       ],
+       [
+        3,
+        8.69
+       ],
+       [
+        4,
+        9.33
+       ],
+       [
+        5,
+        9.97
+       ],
+       [
+        6,
+        10.62
+       ],
+       [
+        7,
+        11.26
+       ],
+       [
+        8,
+        11.9
+       ],
+       [
+        9,
+        12.54
+       ],
+       [
+        10,
+        13.19
+       ],
+       [
+        11,
+        13.83
+       ],
+       [
+        12,
+        14.47
+       ]
+      ]
+     },
+     {
+      "label": "CUDA, first epoch 18.4 s",
+      "points": [
+       [
+        0,
+        0.0
+       ],
+       [
+        1,
+        18.4
+       ],
+       [
+        2,
+        19.04
+       ],
+       [
+        3,
+        19.69
+       ],
+       [
+        4,
+        20.33
+       ],
+       [
+        5,
+        20.97
+       ],
+       [
+        6,
+        21.61
+       ],
+       [
+        7,
+        22.26
+       ],
+       [
+        8,
+        22.9
+       ],
+       [
+        9,
+        23.54
+       ],
+       [
+        10,
+        24.19
+       ],
+       [
+        11,
+        24.83
+       ],
+       [
+        12,
+        25.47
+       ]
+      ]
+     },
+     {
+      "label": "flex",
+      "points": [
+       [
+        0,
+        0.0
+       ],
+       [
+        1,
+        5.0
+       ],
+       [
+        2,
+        10.04
+       ],
+       [
+        3,
+        15.07
+       ],
+       [
+        4,
+        20.11
+       ],
+       [
+        5,
+        25.14
+       ],
+       [
+        6,
+        30.18
+       ],
+       [
+        7,
+        35.21
+       ],
+       [
+        8,
+        40.25
+       ],
+       [
+        9,
+        45.28
+       ],
+       [
+        10,
+        50.31
+       ],
+       [
+        11,
+        55.35
+       ],
+       [
+        12,
+        60.39
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "simulation": "The first chart is a replay of the measured numbers in Section 108's sweep, eight of its nine batches (524,288 left out), in millions of samples a second. The second is a simulation run forward from Section 107's table at batch 32,768: a run's time after n epochs, T(n) = T₁ + (n − 1) × t, T₁ its first epoch and t a settled one. CUDA's first epoch took 7.4 s at best and 18.4 s at worst, then 0.643 s an epoch; flex's took 5.0 s, then 5.035 s. CUDA passes flex at the second epoch from its best start and only at the fifth from its worst; at 12 epochs it takes 14.5 to 25.5 s against flex's 60.4 s."
+ },
+ "sections": [
+  {
+   "heading": "106. Behavior cloning on the GPU: the rule, before the run, 28 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Cloning, then PPO, on the card",
+     "caption": "Backlog 70, upgrade 7: behavior cloning, then PPO, on calber's GTX 1080 Ti, with Burn 0.22.1 and CubeCL 0.11.3.",
+     "panels": [
+      {
+       "icon": "list",
+       "label": "Backlog 70"
+      },
+      {
+       "icon": "brain",
+       "label": "Behavior cloning"
+      },
+      {
+       "icon": "loop",
+       "label": "Then PPO"
+      },
+      {
+       "icon": "gpu",
+       "label": "GTX 1080 Ti"
+      },
+      {
+       "icon": "gear",
+       "label": "Burn 0.22.1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "106. Behavior cloning on the GPU: the rule, before the run, 28 October",
+   "after": "Backlog 70, upgrade 7 (AI-BRAINZ-PLAN.md section 8)",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Where bc1 comes from",
+     "caption": "UML components of the cloning: real matches give the senses and the scripted brain's choices, the card trains, and the net is written.",
+     "parts": [
+      {
+       "id": "match",
+       "label": "Real matches",
+       "sub": "16 seats"
+      },
+      {
+       "id": "sense",
+       "label": "senses::sense",
+       "sub": "143 senses"
+      },
+      {
+       "id": "label",
+       "label": "Head labels",
+       "sub": "five heads"
+      },
+      {
+       "id": "bc",
+       "label": "tools/bc",
+       "sub": "calber's GPU"
+      },
+      {
+       "id": "net",
+       "label": "nets/bc1.bin",
+       "sub": "Net::save"
+      }
+     ],
+     "links": [
+      {
+       "from": "match",
+       "to": "sense"
+      },
+      {
+       "from": "match",
+       "to": "label"
+      },
+      {
+       "from": "sense",
+       "to": "bc"
+      },
+      {
+       "from": "label",
+       "to": "bc"
+      },
+      {
+       "from": "bc",
+       "to": "net"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "A. What is cloned",
+   "after": "| Squad, Signal | not trained",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "What is cloned, head by head",
+     "caption": "Five times a second, for every living seat: 143 senses, and the scripted brain's act as each head's choice.",
+     "panels": [
+      {
+       "icon": "eye",
+       "label": "143 senses"
+      },
+      {
+       "icon": "map",
+       "label": "Drive: waypoint sector"
+      },
+      {
+       "icon": "target",
+       "label": "Gun: FireDirect sector"
+      },
+      {
+       "icon": "dice",
+       "label": "Drone: kind launched"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "B. The net and the training",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The learned tank's shape, unchanged",
+     "caption": "UML components of the net: 143 senses, two layers of 64, and 47 scores, each trained head a softmax with cross-entropy.",
+     "parts": [
+      {
+       "id": "in",
+       "label": "Senses",
+       "sub": "143"
+      },
+      {
+       "id": "h1",
+       "label": "Layer",
+       "sub": "64"
+      },
+      {
+       "id": "h2",
+       "label": "Layer",
+       "sub": "64"
+      },
+      {
+       "id": "out",
+       "label": "Scores",
+       "sub": "47"
+      },
+      {
+       "id": "loss",
+       "label": "Softmax",
+       "sub": "cross-entropy"
+      }
+     ],
+     "links": [
+      {
+       "from": "in",
+       "to": "h1"
+      },
+      {
+       "from": "h1",
+       "to": "h2"
+      },
+      {
+       "from": "h2",
+       "to": "out"
+      },
+      {
+       "from": "out",
+       "to": "loss"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "C. The rule, written before the run",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Two rules, written first",
+     "caption": "UML activity of the rule: it must imitate past the baseline, then beat map7 in the census outside two errors.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "bc1 trained",
+       "kind": "start"
+      },
+      {
+       "id": "i",
+       "label": "Rule 1: imitates",
+       "kind": "action",
+       "sub": "agreement"
+      },
+      {
+       "id": "p",
+       "label": "Rule 2: above map7?",
+       "kind": "decision"
+      },
+      {
+       "id": "y",
+       "label": "It plays",
+       "kind": "action"
+      },
+      {
+       "id": "f",
+       "label": "Cloning alone fails",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "The finding",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "i"
+      },
+      {
+       "from": "i",
+       "to": "p"
+      },
+      {
+       "from": "p",
+       "to": "y",
+       "label": "yes"
+      },
+      {
+       "from": "p",
+       "to": "f",
+       "label": "no"
+      },
+      {
+       "from": "y",
+       "to": "e"
+      },
+      {
+       "from": "f",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "D. The run, and rule part 1",
+   "after": "| lead | 99.8% | 99.8% | 253,411",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Rule part 1: agreement on held-out matches",
+     "caption": "bc1 against always the commonest label, head by head: the drive 65.5 percent against 36.5, the gun 64.2 against 37.9.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "drive, bc1",
+       "value": 65.5
+      },
+      {
+       "label": "drive, commonest",
+       "value": 36.5
+      },
+      {
+       "label": "gun, bc1",
+       "value": 64.2
+      },
+      {
+       "label": "gun, commonest",
+       "value": 37.9
+      },
+      {
+       "label": "mortar, bc1",
+       "value": 89.3
+      },
+      {
+       "label": "mortar, commonest",
+       "value": 87.7
+      },
+      {
+       "label": "drone, bc1",
+       "value": 96.7
+      },
+      {
+       "label": "drone, commonest",
+       "value": 94.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "E. Is the GPU faster? Time, measured",
+   "after": "| A settled step | **6.4 ms** | **5.6 ms** |",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Time on calber: CUDA against flex",
+     "caption": "Twelve epochs took 64 s on CUDA and about 47 on flex; a settled epoch, 4.3 s against 3.9.",
+     "unit": "s",
+     "bars": [
+      {
+       "label": "CUDA, 12 epochs",
+       "value": 64
+      },
+      {
+       "label": "flex, 12 epochs",
+       "value": 47
+      },
+      {
+       "label": "CUDA, an epoch",
+       "value": 4.3
+      },
+      {
+       "label": "flex, an epoch",
+       "value": 3.9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "F. Rule part 2: the census",
+   "after": "| `nets/bc1.bin` | **-23.18 +/- 0.49** |",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Rule part 2: behind the defaults, a seat",
+     "caption": "The census on columbia, one binary: bc1 behind the defaults by 23.18 a seat, map7 by 20.33; bc1 is 2.85 worse.",
+     "unit": "a seat",
+     "bars": [
+      {
+       "label": "bc1",
+       "value": 23.18,
+       "note": "−23.18 ± 0.49"
+      },
+      {
+       "label": "map7",
+       "value": 20.33,
+       "note": "−20.33 ± 0.27"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "107. Making the trainer efficient: LR 106 E's list, 28 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "LR 106 E's list, the work to do",
+     "caption": "Paul pasted the list back: bigger batches, the loss once an epoch, the recording on the card, one loss, all eight cores.",
+     "panels": [
+      {
+       "icon": "box",
+       "label": "Bigger batches"
+      },
+      {
+       "icon": "clock",
+       "label": "Loss once an epoch"
+      },
+      {
+       "icon": "gpu",
+       "label": "Recording on the card"
+      },
+      {
+       "icon": "gear",
+       "label": "One loss for all"
+      },
+      {
+       "icon": "cpu",
+       "label": "All eight cores"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "A settled CUDA epoch, before and after",
+     "caption": "A settled CUDA epoch: 4.3 s with the first trainer, 0.815 s with the new one at the same batch, 0.643 s at 32,768.",
+     "unit": "s",
+     "bars": [
+      {
+       "label": "Before, 4,096",
+       "value": 4.3
+      },
+      {
+       "label": "After, 4,096",
+       "value": 0.815
+      },
+      {
+       "label": "After, 32,768",
+       "value": 0.643
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "A. What changed in `tools/bc`",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "A step that never waits",
+     "caption": "UML activity of the new trainer's epoch: batches gathered on the card, one loss, added on the card, read once at the end.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Order uploaded",
+       "kind": "start"
+      },
+      {
+       "id": "g",
+       "label": "Gather a batch",
+       "kind": "action",
+       "sub": "select"
+      },
+      {
+       "id": "f",
+       "label": "Forward, one loss",
+       "kind": "action"
+      },
+      {
+       "id": "a",
+       "label": "Add on the card",
+       "kind": "action"
+      },
+      {
+       "id": "d",
+       "label": "Epoch over?",
+       "kind": "decision"
+      },
+      {
+       "id": "r",
+       "label": "Read the loss once",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Next epoch",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "g"
+      },
+      {
+       "from": "g",
+       "to": "f"
+      },
+      {
+       "from": "f",
+       "to": "a"
+      },
+      {
+       "from": "a",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "g",
+       "label": "no"
+      },
+      {
+       "from": "d",
+       "to": "r",
+       "label": "yes"
+      },
+      {
+       "from": "r",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "B. The rule, written before the runs",
+   "after": "From LR 106 E, unchanged: **with changes 1 to 3 at batch 32,768, a settled",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The rule for the rewrite",
+     "caption": "With changes 1 to 3 at batch 32,768: a CUDA epoch under 1.0 s, below flex's, the drive within a point of 65.5 percent.",
+     "panels": [
+      {
+       "icon": "clock",
+       "label": "Epoch under 1.0 s"
+      },
+      {
+       "icon": "scale",
+       "label": "Below flex's"
+      },
+      {
+       "icon": "check",
+       "label": "Drive within a point"
+      },
+      {
+       "icon": "shield",
+       "label": "Same learning"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "C. Results",
+   "after": "| LR 107 | flex | 32,768 | 1e-2 |",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Same settings, two devices",
+     "caption": "A settled epoch of the new trainer: CUDA 0.815 s against flex's 4.507 at batch 4,096, and 0.643 against 5.035 at 32,768.",
+     "unit": "s",
+     "bars": [
+      {
+       "label": "CUDA, 4,096",
+       "value": 0.815
+      },
+      {
+       "label": "flex, 4,096",
+       "value": 4.507,
+       "note": "4.507 s"
+      },
+      {
+       "label": "CUDA, 32,768",
+       "value": 0.643
+      },
+      {
+       "label": "flex, 32,768",
+       "value": 5.035,
+       "note": "5.035 s"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "D. Discussion",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Now the card is the faster place",
+     "caption": "Five to eight times faster than flex: nothing built on the CPU, nothing uploaded a step, no wait a step.",
+     "panels": [
+      {
+       "icon": "lightning",
+       "label": "Five to eight times"
+      },
+      {
+       "icon": "cpu",
+       "label": "Nothing built on CPU"
+      },
+      {
+       "icon": "arrow",
+       "label": "No uploads a step"
+      },
+      {
+       "icon": "clock",
+       "label": "No wait a step"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "108. The fleet records, the card trains: twenty times the data, 28 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Spare CPUs record, the card trains",
+     "caption": "Paul's ask, read: the fleet's spare CPUs record the scripted brain, calber gathers it, and its card trains on all of it.",
+     "panels": [
+      {
+       "icon": "server",
+       "label": "Spare CPUs record"
+      },
+      {
+       "icon": "network",
+       "label": "Gathered on calber"
+      },
+      {
+       "icon": "gpu",
+       "label": "The card trains"
+      },
+      {
+       "icon": "search",
+       "label": "Senses or data?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "108. The fleet records, the card trains: twenty times the data, 28 October",
+   "after": "Read as: the fleet's spare CPUs record the scripted brain",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Twenty times the data, and the question",
+     "caption": "UML activity of the plan: record 1,200 seeds, train bc2, and ask whether more data moves the drive head.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Record 1,200 seeds",
+       "kind": "start"
+      },
+      {
+       "id": "g",
+       "label": "Gather on calber",
+       "kind": "action"
+      },
+      {
+       "id": "t",
+       "label": "Train bc2",
+       "kind": "action",
+       "sub": "batch 32,768"
+      },
+      {
+       "id": "d",
+       "label": "Above 65.7%?",
+       "kind": "decision"
+      },
+      {
+       "id": "c",
+       "label": "Census: bc2 and bc1",
+       "kind": "action"
+      },
+      {
+       "id": "n",
+       "label": "Senses set the ceiling",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "The answer",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "g"
+      },
+      {
+       "from": "g",
+       "to": "t"
+      },
+      {
+       "from": "t",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "c",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "n",
+       "label": "no"
+      },
+      {
+       "from": "c",
+       "to": "e"
+      },
+      {
+       "from": "n",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "A. The fleet, 28 October",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Spare threads, 28 October",
+     "caption": "At the start: saskatchewan was busy with make converge; columbia and calber had eight threads spare, the Mac five.",
+     "unit": "threads",
+     "bars": [
+      {
+       "label": "saskatchewan",
+       "value": 0
+      },
+      {
+       "label": "columbia",
+       "value": 8
+      },
+      {
+       "label": "calber",
+       "value": 8
+      },
+      {
+       "label": "the Mac",
+       "value": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "B. The rule, written before the runs",
+   "after": "The recording: seeds 9,000,060 to 9,001,259",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The recording, planned",
+     "caption": "1,200 matches of 600 s in jobs of 24 seeds, each machine on its own binary; bc1's held-out seeds and 120 more held out.",
+     "panels": [
+      {
+       "icon": "dice",
+       "label": "1,200 seeds"
+      },
+      {
+       "icon": "box",
+       "label": "Jobs of 24"
+      },
+      {
+       "icon": "key",
+       "label": "A hash per shard"
+      },
+      {
+       "icon": "lock",
+       "label": "120 held out"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "C. Results: the recording, the card, and bc2's agreement",
+   "after": "| columbia | 5 | 120 |",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Seeds recorded, by host",
+     "caption": "Run rec1200: 1,200 seeds in 14 minutes, calber 576, the Mac 504, columbia 120; nasser joined after the queue was empty.",
+     "unit": "seeds",
+     "bars": [
+      {
+       "label": "calber",
+       "value": 576
+      },
+      {
+       "label": "the Mac",
+       "value": 504
+      },
+      {
+       "label": "columbia",
+       "value": 120
+      },
+      {
+       "label": "nasser",
+       "value": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "D. In matches: the census, the gauntlet, the match reading",
+   "after": "| **bc2 less bc1, paired by seed, one binary** |",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The census: behind the defaults",
+     "caption": "On one binary bc2 is behind the defaults by 19.76 a seat, bc1 by 23.18; map7, read before, by 20.33.",
+     "unit": "a seat",
+     "bars": [
+      {
+       "label": "bc2",
+       "value": 19.76,
+       "note": "−19.76 ± 0.39"
+      },
+      {
+       "label": "bc1",
+       "value": 23.18,
+       "note": "−23.18 ± 0.49"
+      },
+      {
+       "label": "map7",
+       "value": 20.33,
+       "note": "−20.33 ± 0.27"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "109. fleet-train: the process as a loop, and the Jobs view, 28 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The process as a loop",
+     "caption": "Paul asked for a script that keeps improving: rounds of recording, training and judging, until stopped, and a view of the jobs.",
+     "panels": [
+      {
+       "icon": "loop",
+       "label": "Rounds until stopped"
+      },
+      {
+       "icon": "camera",
+       "label": "Record"
+      },
+      {
+       "icon": "gpu",
+       "label": "Train"
+      },
+      {
+       "icon": "scale",
+       "label": "Judge"
+      },
+      {
+       "icon": "eye",
+       "label": "The Jobs view"
+      }
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "One round, in time",
+     "caption": "UML sequence of a round: the fleet records, calber's card continues the best, and a census on columbia judges the candidate.",
+     "lifelines": [
+      {
+       "id": "loop",
+       "label": "The loop"
+      },
+      {
+       "id": "fleet",
+       "label": "The fleet"
+      },
+      {
+       "id": "card",
+       "label": "calber's card"
+      },
+      {
+       "id": "col",
+       "label": "columbia"
+      }
+     ],
+     "messages": [
+      {
+       "from": "loop",
+       "to": "fleet",
+       "label": "record 1,200 matches"
+      },
+      {
+       "from": "fleet",
+       "to": "loop",
+       "label": "shards",
+       "reply": true
+      },
+      {
+       "from": "loop",
+       "to": "card",
+       "label": "continue the best"
+      },
+      {
+       "from": "card",
+       "to": "loop",
+       "label": "a candidate",
+       "reply": true
+      },
+      {
+       "from": "loop",
+       "to": "col",
+       "label": "census, 110 seeds"
+      },
+      {
+       "from": "col",
+       "to": "loop",
+       "label": "paired reading",
+       "reply": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "A. What was built",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The pieces of fleet-train",
+     "caption": "UML components: orrery's loop runs treadcore's stages; the trainer starts from a saved net; the lanes as JSON feed the Jobs view.",
+     "parts": [
+      {
+       "id": "loop",
+       "label": "fleet-train.sh",
+       "sub": "orrery"
+      },
+      {
+       "id": "stages",
+       "label": "fleet-train-stages.sh"
+      },
+      {
+       "id": "bc",
+       "label": "tools/bc",
+       "sub": "START=net.bin"
+      },
+      {
+       "id": "jobs",
+       "label": "fleet-jobs.py",
+       "sub": "lanes as JSON"
+      },
+      {
+       "id": "view",
+       "label": "The Jobs view",
+       "sub": "jobs.rs"
+      }
+     ],
+     "links": [
+      {
+       "from": "loop",
+       "to": "stages"
+      },
+      {
+       "from": "stages",
+       "to": "bc"
+      },
+      {
+       "from": "jobs",
+       "to": "view"
+      },
+      {
+       "from": "loop",
+       "to": "view"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "B. The rule for every round, written before the first",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "A round's rule",
+     "caption": "UML activity of a round: the best continued for 4 epochs, read in the census, and promoted only outside two errors.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "1,200 new matches",
+       "kind": "start"
+      },
+      {
+       "id": "t",
+       "label": "Continue the best",
+       "kind": "action",
+       "sub": "4 epochs"
+      },
+      {
+       "id": "c",
+       "label": "Census on columbia",
+       "kind": "action",
+       "sub": "110 seeds"
+      },
+      {
+       "id": "d",
+       "label": "Above, two errors?",
+       "kind": "decision"
+      },
+      {
+       "id": "p",
+       "label": "The new best",
+       "kind": "action"
+      },
+      {
+       "id": "k",
+       "label": "The best stays",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Next round",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "t"
+      },
+      {
+       "from": "t",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "p",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "k",
+       "label": "no"
+      },
+      {
+       "from": "p",
+       "to": "e"
+      },
+      {
+       "from": "k",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "110. One queue for the whole fleet: the scripted brain's weights and the net, in turn, 28 October",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "One queue for the whole fleet",
+     "caption": "UML use cases: Paul stops or collects, the keeper keeps lanes alive, the planner plans both kinds, and the lanes run jobs.",
+     "system": "the fleet queue",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "keeper",
+       "label": "The keeper",
+       "side": "left"
+      },
+      {
+       "id": "planner",
+       "label": "The planner",
+       "side": "right"
+      },
+      {
+       "id": "lane",
+       "label": "The lanes",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "stop",
+       "label": "Stop adding"
+      },
+      {
+       "id": "collect",
+       "label": "Collect and stop now"
+      },
+      {
+       "id": "alive",
+       "label": "Restart dead lanes"
+      },
+      {
+       "id": "trials",
+       "label": "Plan weight trials"
+      },
+      {
+       "id": "nets",
+       "label": "Plan net rounds"
+      },
+      {
+       "id": "run",
+       "label": "Claim and run jobs"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "stop"
+      ],
+      [
+       "paul",
+       "collect"
+      ],
+      [
+       "keeper",
+       "alive"
+      ],
+      [
+       "planner",
+       "trials"
+      ],
+      [
+       "planner",
+       "nets"
+      ],
+      [
+       "lane",
+       "run"
+      ]
+     ]
+    },
+    {
+     "kind": "component",
+     "title": "The queue, in parts",
+     "caption": "UML components: orrery's engine and treadcore's planner share one queue; a lane a machine runs its jobs, and the Training view shows it.",
+     "parts": [
+      {
+       "id": "planner",
+       "label": "The planner",
+       "sub": "fleet-plan.py"
+      },
+      {
+       "id": "queue",
+       "label": "The queue",
+       "sub": "jobs by rename"
+      },
+      {
+       "id": "keeper",
+       "label": "The keeper",
+       "sub": "fleet-queue.py"
+      },
+      {
+       "id": "lane",
+       "label": "A lane a machine"
+      },
+      {
+       "id": "store",
+       "label": "The store",
+       "sub": "hashed"
+      },
+      {
+       "id": "view",
+       "label": "Training view",
+       "sub": "fleet-view.py"
+      }
+     ],
+     "links": [
+      {
+       "from": "planner",
+       "to": "queue"
+      },
+      {
+       "from": "keeper",
+       "to": "lane"
+      },
+      {
+       "from": "queue",
+       "to": "lane"
+      },
+      {
+       "from": "lane",
+       "to": "store"
+      },
+      {
+       "from": "queue",
+       "to": "view"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "A. What was built",
+   "after": "**The engine is orrery's, `tools/fleet-queue.py`:**",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "A job's life in the queue",
+     "caption": "UML states of a job: queued, claimed by a lane by rename, then done or failed; five failures in a row trip the breaker.",
+     "states": [
+      {
+       "id": "q",
+       "label": "Queued",
+       "initial": true
+      },
+      {
+       "id": "r",
+       "label": "Running"
+      },
+      {
+       "id": "d",
+       "label": "Done",
+       "final": true
+      },
+      {
+       "id": "f",
+       "label": "Failed",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "q",
+       "to": "r",
+       "label": "claimed"
+      },
+      {
+       "from": "r",
+       "to": "d",
+       "label": "exit 0"
+      },
+      {
+       "from": "r",
+       "to": "f",
+       "label": "an error"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "B. The rules",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The rules, unchanged",
+     "caption": "A weight trial passes as in converge, a net candidate replaces the best only outside two errors, and nothing changes without Paul.",
+     "panels": [
+      {
+       "icon": "scale",
+       "label": "Trial: two errors"
+      },
+      {
+       "icon": "lock",
+       "label": "Both held-out reads"
+      },
+      {
+       "icon": "gpu",
+       "label": "Net: above the best"
+      },
+      {
+       "icon": "person",
+       "label": "Nothing without Paul"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "C. The sample run",
+   "after": "| weight trials in the first 5 minutes after the fixes |",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Weight trials in five minutes",
+     "caption": "In the first five minutes after the fixes: 70 trials, none failed; the Mac 38, columbia 16, calber 10, nasser 6.",
+     "unit": "trials",
+     "bars": [
+      {
+       "label": "the Mac",
+       "value": 38
+      },
+      {
+       "label": "columbia",
+       "value": 16
+      },
+      {
+       "label": "calber",
+       "value": 10
+      },
+      {
+       "label": "nasser",
+       "value": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "111. The queue at full settings: what four hours played, 28 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "What four hours played",
+     "caption": "The queue at full settings for 4 hours 10 minutes: 37,905 games, 1.46 billion thinks and 10.4 billion seat-ticks.",
+     "panels": [
+      {
+       "icon": "clock",
+       "label": "4 h 10 min"
+      },
+      {
+       "icon": "tank",
+       "label": "37,905 games"
+      },
+      {
+       "icon": "brain",
+       "label": "1.46 billion thinks"
+      },
+      {
+       "icon": "chart",
+       "label": "10.4 billion seat-ticks"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Games, by kind of job",
+     "caption": "Of 37,905 games, weight trials played 24,585, held-out reads 12,000 and net judging 1,320.",
+     "unit": "games",
+     "bars": [
+      {
+       "label": "weight trials",
+       "value": 24585
+      },
+      {
+       "label": "held-out reads",
+       "value": 12000
+      },
+      {
+       "label": "net judging",
+       "value": 1320
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "A. The run",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The run's settings",
+     "caption": "Weight trials of 55 seeds, held-out reads of 400, two net rounds, on four machines, the Mac kept awake.",
+     "panels": [
+      {
+       "icon": "dice",
+       "label": "Trials: 55 seeds"
+      },
+      {
+       "icon": "lock",
+       "label": "Held out: 400 seeds"
+      },
+      {
+       "icon": "gpu",
+       "label": "Two net rounds"
+      },
+      {
+       "icon": "laptop",
+       "label": "The Mac awake"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "B. The counts",
+   "after": "| nasser | 3.3 h |",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Hours busy, by machine",
+     "caption": "Seconds busy from the queue's events: calber and the Mac 4.1 hours each, columbia 3.8, nasser 3.3.",
+     "unit": "h",
+     "bars": [
+      {
+       "label": "calber",
+       "value": 4.1
+      },
+      {
+       "label": "the Mac",
+       "value": 4.1
+      },
+      {
+       "label": "columbia",
+       "value": 3.8
+      },
+      {
+       "label": "nasser",
+       "value": 3.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "C. What the counts bought",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "What the counts bought",
+     "caption": "144 weight trials in the ledger: 6 past two errors, 19 exactly zero, and castle_inside 8 ahead.",
+     "panels": [
+      {
+       "icon": "list",
+       "label": "144 trials"
+      },
+      {
+       "icon": "star",
+       "label": "6 past two errors"
+      },
+      {
+       "icon": "cross",
+       "label": "19 exactly zero"
+      },
+      {
+       "icon": "shield",
+       "label": "castle_inside 8"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "D. Decisions",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Decisions",
+     "caption": "castle_inside 8 waits for its two reads, the queue goes on at full settings, and nothing is promoted.",
+     "panels": [
+      {
+       "icon": "clock",
+       "label": "castle_inside 8 waits"
+      },
+      {
+       "icon": "loop",
+       "label": "The queue goes on"
+      },
+      {
+       "icon": "lock",
+       "label": "Nothing promoted"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "112. Families on the fleet: the first make target orrery takes over, 28 October",
+   "after": "He chose:",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "What Paul chose",
+     "caption": "Paul chose: all 13 training targets leave the Makefile, he approves a candidate that holds, and families reads every candidate, newest first.",
+     "panels": [
+      {
+       "icon": "wrench",
+       "label": "13 targets leave make"
+      },
+      {
+       "icon": "person",
+       "label": "He approves"
+      },
+      {
+       "icon": "list",
+       "label": "Newest first"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "112. Families on the fleet: the first make target orrery takes over, 28 October",
+   "after": "This section is step 1 of 6:",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Six steps from make to orrery",
+     "caption": "UML activity of the move: families first, then one ledger, every other job, runs from orrery, promotion, and the Makefile.",
+     "steps": [
+      {
+       "id": "a",
+       "label": "1. Families",
+       "kind": "start"
+      },
+      {
+       "id": "b",
+       "label": "2. One ledger",
+       "kind": "action"
+      },
+      {
+       "id": "c",
+       "label": "3. Every job kind",
+       "kind": "action"
+      },
+      {
+       "id": "d",
+       "label": "4. Runs from orrery",
+       "kind": "action"
+      },
+      {
+       "id": "p",
+       "label": "5. Promotion",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "6. Makefile, documents",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "p"
+      },
+      {
+       "from": "p",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "A. What `make families` was",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "What make families was",
+     "caption": "A test in the brain's test binary: nine scenario families, 400 or 1,000 seeds each, and a floor for each.",
+     "panels": [
+      {
+       "icon": "list",
+       "label": "Nine families"
+      },
+      {
+       "icon": "dice",
+       "label": "400 or 1,000 seeds"
+      },
+      {
+       "icon": "flag",
+       "label": "A floor each"
+      },
+      {
+       "icon": "cpu",
+       "label": "One thread"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "B. The job",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "A families job",
+     "caption": "UML activity of a job: candidates in order, a batch of eight, one to a core, and each verdict written as holds or UNDER.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Candidates in order",
+       "kind": "start"
+      },
+      {
+       "id": "b",
+       "label": "A batch of 8",
+       "kind": "action"
+      },
+      {
+       "id": "r",
+       "label": "One to a core",
+       "kind": "action"
+      },
+      {
+       "id": "d",
+       "label": "Under a floor?",
+       "kind": "decision"
+      },
+      {
+       "id": "u",
+       "label": "UNDER",
+       "kind": "action"
+      },
+      {
+       "id": "h",
+       "label": "holds",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "families.json",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "r"
+      },
+      {
+       "from": "r",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "u",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "h",
+       "label": "no"
+      },
+      {
+       "from": "u",
+       "to": "e"
+      },
+      {
+       "from": "h",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "C. The run",
+   "after": "| a tank under a ready gun (80%) |",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Points over the floor, at worst",
+     "caption": "The lowest candidate over each floor: the ready gun 2.5 points, a rolling tank under two shells 0.3 (see the correction).",
+     "unit": "points",
+     "bars": [
+      {
+       "label": "duel in the open",
+       "value": 20.2
+      },
+      {
+       "label": "guarded base",
+       "value": 6.5
+      },
+      {
+       "label": "ready gun",
+       "value": 2.5
+      },
+      {
+       "label": "rolling, two shells",
+       "value": 0.3
+      },
+      {
+       "label": "standing, two shells",
+       "value": 0.7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "D. `castle_inside 8` passes",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "castle_inside 8: two trials, two reads",
+     "caption": "Two trials passed both held-out reads: w0170 at +0.43 and +0.66, w0182 at +0.50 and +0.64 a seat.",
+     "unit": "a seat",
+     "bars": [
+      {
+       "label": "w0170, read 1",
+       "value": 0.43
+      },
+      {
+       "label": "w0170, read 2",
+       "value": 0.66
+      },
+      {
+       "label": "w0182, read 1",
+       "value": 0.5
+      },
+      {
+       "label": "w0182, read 2",
+       "value": 0.64
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "E. A fault found on the way: a dead host failed the queue",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "A host's lane, after the fix",
+     "caption": "UML states of a lane after the fix: an unreachable host waits and is probed, and comes back, or its lane leaves when removed.",
+     "states": [
+      {
+       "id": "up",
+       "label": "Reachable",
+       "initial": true
+      },
+      {
+       "id": "down",
+       "label": "Unreachable: waits"
+      },
+      {
+       "id": "left",
+       "label": "Lane left",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "up",
+       "to": "down",
+       "label": "ssh fails"
+      },
+      {
+       "from": "down",
+       "to": "up",
+       "label": "host back"
+      },
+      {
+       "from": "down",
+       "to": "left",
+       "label": "removed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "F. Next",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Step 2: one ledger",
+     "caption": "Next, one ledger: saskatchewan's 1,133 censuses, the sample queue and full-1, each row keeping its machine.",
+     "panels": [
+      {
+       "icon": "server",
+       "label": "1,133 censuses"
+      },
+      {
+       "icon": "queue",
+       "label": "sample and full-1"
+      },
+      {
+       "icon": "list",
+       "label": "One ledger"
+      },
+      {
+       "icon": "pin",
+       "label": "Each row's machine"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "113. Orrery holds the orchestration: the newest commit, sync, and shutdown, 28 October",
+   "after": "Then: \"Yes, go ahead in that order",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "What Paul asked of orrery",
+     "caption": "UML use cases: Paul asks and shuts down, this Mac pushes, each machine pulls and reports, and the keeper syncs.",
+     "system": "orrery's orchestration",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "mac",
+       "label": "This Mac",
+       "side": "left"
+      },
+      {
+       "id": "host",
+       "label": "Each machine",
+       "side": "right"
+      },
+      {
+       "id": "keeper",
+       "label": "The keeper",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "ask",
+       "label": "Schedule everything"
+      },
+      {
+       "id": "down",
+       "label": "Shut the fleet down"
+      },
+      {
+       "id": "push",
+       "label": "Push the newest"
+      },
+      {
+       "id": "pull",
+       "label": "Pull and build"
+      },
+      {
+       "id": "report",
+       "label": "Report its ledger"
+      },
+      {
+       "id": "sync",
+       "label": "Sync every 30 min"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "ask"
+      ],
+      [
+       "mac",
+       "push"
+      ],
+      [
+       "paul",
+       "down"
+      ],
+      [
+       "host",
+       "pull"
+      ],
+      [
+       "host",
+       "report"
+      ],
+      [
+       "keeper",
+       "sync"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "113. Orrery holds the orchestration: the newest commit, sync, and shutdown, 28 October",
+   "after": "The answer to \"to confirm\" was no.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Who keeps what",
+     "caption": "UML components: orrery holds the plans and the queue; treadcore keeps the work they call, the census, the ledger and the trainer.",
+     "parts": [
+      {
+       "id": "q",
+       "label": "fleet-queue.py",
+       "sub": "orrery"
+      },
+      {
+       "id": "plan",
+       "label": "plans/treadcore.py",
+       "sub": "orrery"
+      },
+      {
+       "id": "census",
+       "label": "census.sh",
+       "sub": "treadcore"
+      },
+      {
+       "id": "ledger",
+       "label": "ledger.py",
+       "sub": "treadcore"
+      },
+      {
+       "id": "bc",
+       "label": "tools/bc",
+       "sub": "treadcore"
+      }
+     ],
+     "links": [
+      {
+       "from": "q",
+       "to": "plan"
+      },
+      {
+       "from": "plan",
+       "to": "census"
+      },
+      {
+       "from": "plan",
+       "to": "ledger"
+      },
+      {
+       "from": "plan",
+       "to": "bc"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "A. What moved",
+   "after": "**treadcore keeps the work**, which orrery calls:",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "What moved, and what stayed",
+     "caption": "Four scripts moved to orrery's plans; treadcore keeps the census, the test binary, the ledger and the trainer.",
+     "panels": [
+      {
+       "icon": "arrow",
+       "label": "Four scripts moved"
+      },
+      {
+       "icon": "wrench",
+       "label": "treadcore keeps work"
+      },
+      {
+       "icon": "camera",
+       "label": "Recording: step 3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "B. The newest commit, on every machine",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The newest commit, at every top-up",
+     "caption": "UML activity: at each top-up the plan fetches, a clean checkout on main is pulled, and each commit is built once.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A top-up",
+       "kind": "start"
+      },
+      {
+       "id": "f",
+       "label": "git fetch",
+       "kind": "action"
+      },
+      {
+       "id": "d",
+       "label": "Clean, on main?",
+       "kind": "decision"
+      },
+      {
+       "id": "p",
+       "label": "Pull, then build",
+       "kind": "action"
+      },
+      {
+       "id": "l",
+       "label": "Build, say so",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "New jobs on it",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "f"
+      },
+      {
+       "from": "f",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "p",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "l",
+       "label": "no"
+      },
+      {
+       "from": "p",
+       "to": "e"
+      },
+      {
+       "from": "l",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "C. Sync: gathered without a hand",
+   "after": "| boburner | 9 |",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The first sync: censuses by machine",
+     "caption": "The first sync took 13.7 s and joined 3,622 censuses: the Mac 1,435, saskatchewan 1,139, columbia 450, calber 438.",
+     "unit": "censuses",
+     "bars": [
+      {
+       "label": "the Mac",
+       "value": 1435
+      },
+      {
+       "label": "saskatchewan",
+       "value": 1139
+      },
+      {
+       "label": "columbia",
+       "value": 450
+      },
+      {
+       "label": "calber",
+       "value": 438
+      },
+      {
+       "label": "nasser",
+       "value": 151
+      },
+      {
+       "label": "boburner",
+       "value": 9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "D. Shutdown Now",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "A machine under Shutdown Now",
+     "caption": "UML states of a machine: it finishes the job in hand, reports its ledger, then powers off, fails to, or is left running.",
+     "states": [
+      {
+       "id": "run",
+       "label": "Job in hand",
+       "initial": true
+      },
+      {
+       "id": "rep",
+       "label": "Reported"
+      },
+      {
+       "id": "off",
+       "label": "Powered off",
+       "final": true
+      },
+      {
+       "id": "fail",
+       "label": "Poweroff failed",
+       "final": true
+      },
+      {
+       "id": "left",
+       "label": "Left running",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "run",
+       "to": "rep",
+       "label": "sync"
+      },
+      {
+       "from": "rep",
+       "to": "off"
+      },
+      {
+       "from": "rep",
+       "to": "fail"
+      },
+      {
+       "from": "rep",
+       "to": "left"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "E. Orrery",
+   "after": "- **Two buttons:** Sync now, and Shut the fleet down",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Orrery's side",
+     "caption": "One flag sets the queue, two buttons sync and shut down, new lines under the bar, and 335 tests pass.",
+     "panels": [
+      {
+       "icon": "flag",
+       "label": "One flag: --queue"
+      },
+      {
+       "icon": "loop",
+       "label": "Sync now"
+      },
+      {
+       "icon": "power",
+       "label": "Shut down: twice"
+      },
+      {
+       "icon": "check",
+       "label": "335 tests pass"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "F. saskatchewan joins",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "saskatchewan joins grove",
+     "caption": "Its converge run stopped after generation 64; its 1,140 censuses were copied; in grove it is the census host, with 24 threads.",
+     "panels": [
+      {
+       "icon": "clock",
+       "label": "Stopped at 64"
+      },
+      {
+       "icon": "disk",
+       "label": "1,140 censuses"
+      },
+      {
+       "icon": "server",
+       "label": "The census host"
+      },
+      {
+       "icon": "cpu",
+       "label": "24 threads"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "G. The queues",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "full-1 ends, grove begins",
+     "caption": "full-1 drained; grove started at 09:35 and built ea336a6 in 17 to 19 s; all 40 candidates hold every floor.",
+     "panels": [
+      {
+       "icon": "check",
+       "label": "full-1 drained"
+      },
+      {
+       "icon": "star",
+       "label": "grove from 09:35"
+      },
+      {
+       "icon": "wrench",
+       "label": "Built in 17 to 19 s"
+      },
+      {
+       "icon": "shield",
+       "label": "40 of 40 hold"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "H. Also",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Also, and next",
+     "caption": "nasser's outage was an unplugged cable, and a lost host now waits; next, every other make target becomes a job kind.",
+     "panels": [
+      {
+       "icon": "plug",
+       "label": "A cable unplugged"
+      },
+      {
+       "icon": "clock",
+       "label": "A lost host waits"
+      },
+      {
+       "icon": "list",
+       "label": "Next: step 3"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "corrections": [
+  {
+   "find": "map, 900 s, respawns 3.",
+   "note": "This part's LR numbers are the book's sections: LR 106 to 113 are in this part; LR 105 is in part 7 (sections 97 to 105, 26 to 27 October), and LR 92 in part 6 (90 to 96, 26 October). LEARNING-DESIGN.md, LAB-REPORT-FLEET.md and AI-BRAINZ-PLAN.md are treadcore's other documents; docs/cuda-node-lab-report.md, docs/pascal-versions-lab-report.md and docs/fleet-train.md are orrery's."
+  },
+  {
+   "find": "of the card's 11 TFLOP/s.",
+   "note": "The net's last layer has 47 scores (B: 143 -> 64 -> 64 -> 47; net.rs's seven heads are 10 + 9 + 3 + 9 + 5 + 7 + 4), so it is 64 × 47 = 3,008, not 64 × 42: 9,152 + 4,096 + 3,008 = 16,256 multiply-adds a sample, about 97,500 operations with the backward pass, 0.40 GFLOP a step at 4,096 and 62 GFLOP/s in 6.4 ms. Still about half a percent of the card."
+  },
+  {
+   "find": "the GPU wins any run of more than about two epochs.",
+   "note": "That holds for the quickest first epoch, 7.4 s at 32,768: by its second epoch CUDA has spent 7.4 + 0.643 = 8.0 s against flex's 5.0 + 5.035 = 10.0 s. After the slowest, 18.4 s, CUDA needs five: four epochs take 18.4 + 3 × 0.643 = 20.3 s against flex's 5.0 + 3 × 5.035 = 20.1 s, and five take 21.0 s against 25.1 s."
+  },
+  {
+   "find": "14 minutes, 19:35:52 to 19:49:51 on 28 October.",
+   "note": "This was the evening of 27 October: bc2, trained on this recording, was the best in Section 110's sample queue, which ran from 21:40 until it was stopped before full-1 began at 02:17:23 on 28 October (Section 111 A). The run's folder, build/fleet/rec1200, is dated 27 October 19:52."
+  },
+  {
+   "find": "(home, a depot, a pillbox, across water) is 0%,",
+   "note": "bc2's G5, low armor with home in sight, is 0.5%, one run in 200; the other journeys are 0% for both clones."
+  },
+  {
+   "find": "`build/queue/sample`, 28 October, from 21:40:",
+   "note": "27 October: the sample queue was stopped before full-1, whose keeper started at 02:17:23 on 28 October (Section 111 A), and the sample's own events.jsonl begins at 21:40:49 on 27 October."
+  },
+  {
+   "find": "Of its five reads so far, 2 pass, 3 are inside the noise, none below.",
+   "note": "The table above holds four finished reads of castle_inside 8 alone: w0095's −0.02 and +0.56, w0117's +0.28 and w0128's +0.80; two pass and two are inside the noise, and two more are running. None is below by two errors, so the finding stands."
+  },
+  {
+   "find": "dump are identical: 111 weights,",
+   "note": "weights.rs at 7d0af54 and at 8e5df88 lists 110 weights; the dump's 111 lines are those 110 and the caps line (full-1's defaults.toml)."
+  },
+  {
+   "find": "2.5 points over its floor at\n  worst.",
+   "note": "In points, a rolling tank under two shells is closer, 99.3% at worst against its 99% floor (0.3 points), and a standing tank under two shells 0.7; the ready gun is the tightest only as a share of its room above the floor (2.5 of 20 points)."
+  }
+ ],
+ "bridges": [
+  {
+   "after": "**Trained** on the GTX 1080 Ti (`tools/bc`, Burn 0.22.1, CUDA): 12 epochs,",
+   "done": "the recording and the training",
+   "next": "rule part 1: does it imitate?",
+   "icon": "check"
+  },
+  {
+   "after": "**Why.** The net is small: 143 x 64",
+   "done": "why the card is waiting",
+   "next": "where its time goes, and the cure",
+   "icon": "search"
+  },
+  {
+   "after": "**When the GPU pays.** When a step has enough arithmetic",
+   "done": "when a GPU pays",
+   "next": "a first parity check, and the next rule",
+   "icon": "scale"
+  },
+  {
+   "after": "By map (10 seeds each), bc1 is below map7 on nine maps",
+   "done": "the census, map by map",
+   "next": "what the failure means",
+   "icon": "map"
+  },
+  {
+   "after": "**The equivalence check: passed.**",
+   "done": "the rewrite learns the same",
+   "next": "the rule on speed",
+   "icon": "clock"
+  },
+  {
+   "after": "**The first epoch still costs 7 to 18 s on CUDA**",
+   "done": "where the card wins",
+   "next": "the CPU, and what is left",
+   "icon": "cpu"
+  },
+  {
+   "after": "The same seed recorded on three machines gives three shards",
+   "done": "the recording, reproduced exactly",
+   "next": "filling the card",
+   "icon": "gpu"
+  },
+  {
+   "after": "**Two faults on the card, found by their failures.**",
+   "done": "the card filled, two faults fixed",
+   "next": "bc2, trained on all of it",
+   "icon": "brain"
+  },
+  {
+   "after": "**The two binaries play the same matches.**",
+   "done": "the census: bc2 level with map7",
+   "next": "the gauntlet and the match reading",
+   "icon": "target"
+  },
+  {
+   "after": "**The planner is treadcore's, `scripts/fleet-plan.py`:**",
+   "done": "the engine and the planner",
+   "next": "what the operator sees",
+   "icon": "eye"
+  },
+  {
+   "after": "**The net training on calber's GPU:**",
+   "done": "what the queue counted",
+   "next": "the machines, and the sum",
+   "icon": "server"
+  },
+  {
+   "after": "- **No trial has passed both reads**",
+   "done": "the held-out reads",
+   "next": "the net rounds",
+   "icon": "gpu"
+  },
+  {
+   "after": "**A family under its floor is a verdict, not a failed job.**",
+   "done": "the job and its verdicts",
+   "next": "reading them, and why the commit fits",
+   "icon": "document"
+  },
+  {
+   "after": "**The fix is in orrery's `tools/fleet-queue.py`:**",
+   "done": "the fault and its fix",
+   "next": "the test, and nasser parked",
+   "icon": "wrench"
+  },
+  {
+   "after": "**Pushing.** This Mac, which runs orrery, pushes.",
+   "done": "pulling and pushing the newest",
+   "next": "the history the fit reads",
+   "icon": "book"
+  },
+  {
+   "after": "All of it is joined by `ledger.py --merge`",
+   "done": "what a sync gathers",
+   "next": "the first sync's count",
+   "icon": "list"
+  },
+  {
+   "after": "Both finished the job in hand and reported, and neither took another.",
+   "done": "Shutdown Now, tested",
+   "next": "powering off without a password",
+   "icon": "power"
+  }
+ ],
+ "update": "Later sections of the book and orrery's reports settled much of what this part left open. The rest of the move from make into orrery came the same day: every make target a run of the fleet (Section 114), everything a button (Section 115), and promotion with a Makefile without training (Section 116, all 28 October, part 9). castle_inside 8 became a default within hours: auto mode's first promotion, grove/w0034, took castle_inside from 4 to 8, with w_near, w_in_range, kite_in, dodge_horizon and longshot_every close to gen64/best's, and pushed it as dc3df01 (Section 119, 28 October, part 9); by 30 October it was 6.53, and *Too Many Shots* set it to 2. Neither of full-1's net rounds promoted, and the clone's lane went dormant on 30 October (*The Whole Line*, 1 November 2026). The book does not take up PPO from the clone again, and DAgger was not tried; the cards went to evolution, with crucible as a second project for the GPU (Section 121, 28 October, part 9). Cloning went on, on the CPU: the squad head cloned, rare labels weighted, and bc3 to bc5 (Sections 132 to 135, 3 November, part 10), where \"Scholar stays bc2 until Paul says otherwise\"; orrery's clone road re-learned the rules on calber's card four times, each clone below the Scholar within its error (*Outgrowing Yourself*, 6 November 2026). A route waypoint became a sense for crucible's maze nets (*Round the Corner*, 6 November 2026) and for the game's Gladiator, as nav_senses (Section 152, 6 November, part 12), not for the clone. nets/map7.bin stayed the official net (Section 125, part 9). By 29 October all eight Linux machines had a working power-off command (*Two Copal Machines Join the Fleet*), and the fleet was shut down on 31 October at 14:04 (*A Dead Clock Battery and an Expired Certificate*, 1 November 2026). grove, begun at 09:35 that morning, is still the live queue: its record runs from 28 October to 7 December (*How to Use Orrery*, 7 December 2026)."
+}
