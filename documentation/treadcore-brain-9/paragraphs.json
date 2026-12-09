@@ -1,0 +1,1899 @@
+[
+ {
+  "after": "Part 9 of 12 of *The brain: lab report and design*",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Part 9 of twelve",
+    "caption": "Part 9 holds sections 114 to 128, 28 October to 2 November; the book is the record and still grows.",
+    "panels": [
+     {
+      "icon": "book",
+      "label": "One book, 170 sections"
+     },
+     {
+      "icon": "list",
+      "label": "Sections 114 to 128"
+     },
+     {
+      "icon": "clock",
+      "label": "Six days"
+     },
+     {
+      "icon": "film",
+      "label": "About an hour"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The list of what to measure stays in treadcore.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The lists stay in treadcore",
+    "caption": "LIST=1 makes the three scripts print their censuses and play none; orrery plays them, by the same rules as before.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "LIST=1 prints"
+     },
+     {
+      "icon": "document",
+      "label": "Names, trial, base"
+     },
+     {
+      "icon": "server",
+      "label": "orrery plays them"
+     },
+     {
+      "icon": "check",
+      "label": "Rules as before"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**One difference:** tune's children now play side by side",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "tune's one difference",
+    "caption": "tune.sh played a generation's children one after another; on the fleet they play side by side, and the best replaces the parent.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Before: one by one"
+     },
+     {
+      "icon": "people",
+      "label": "Now: side by side"
+     },
+     {
+      "icon": "trophy",
+      "label": "Best replaces parent"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Each run's table, steps or children are in",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Where a run's results go",
+    "caption": "Each run's table, its steps or its children are written in its own folder under plan/runs.",
+    "panels": [
+     {
+      "icon": "disk",
+      "label": "plan/runs/RID/"
+     },
+     {
+      "icon": "list",
+      "label": "A table"
+     },
+     {
+      "icon": "loop",
+      "label": "Or steps"
+     },
+     {
+      "icon": "people",
+      "label": "Or children"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Two faults, found by the test and fixed:**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two faults the test found",
+    "caption": "A run's state was saved before the keeper had its jobs, and runs waited for every machine's build; both fixed.",
+    "panels": [
+     {
+      "icon": "bug",
+      "label": "State saved early"
+     },
+     {
+      "icon": "check",
+      "label": "Saved on success"
+     },
+     {
+      "icon": "bug",
+      "label": "Waited for builds"
+     },
+     {
+      "icon": "check",
+      "label": "Only new jobs wait"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Under the band is **one line: the newest change**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "One line: the newest change",
+    "caption": "The line gives the coefficient, its value, its offset, the census's difference and the machine; FOUND IMPROVEMENT lights past two errors.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "The coefficient"
+     },
+     {
+      "icon": "arrow",
+      "label": "New value, offset"
+     },
+     {
+      "icon": "chart",
+      "label": "Census difference"
+     },
+     {
+      "icon": "star",
+      "label": "FOUND IMPROVEMENT lit"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Then four pages:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Four pages",
+    "caption": "The four pages: the fleet a row a machine, the runs a button a kind, the leaderboards, and the net's matrices.",
+    "panels": [
+     {
+      "icon": "server",
+      "label": "Fleet: each machine"
+     },
+     {
+      "icon": "list",
+      "label": "Runs: each kind"
+     },
+     {
+      "icon": "trophy",
+      "label": "Found: leaderboards"
+     },
+     {
+      "icon": "brain",
+      "label": "Net: its matrices"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Where it was checked.** Review frames at 1280",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Checked in review frames",
+    "caption": "Review frames of each page at 1280 by 760 were read for overflow, and every page fits.",
+    "panels": [
+     {
+      "icon": "camera",
+      "label": "Review frames"
+     },
+     {
+      "icon": "eye",
+      "label": "Read for overflow"
+     },
+     {
+      "icon": "check",
+      "label": "Every page fits"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What the frames found:** this Mac's CPU",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The Mac's load average",
+    "caption": "The Mac's load average was 236 while orrery and treadcore built beside its census, and 95 five minutes on, on 8 cores.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Building beside a census",
+      "value": 236
+     },
+     {
+      "label": "Five minutes on",
+      "value": 95
+     },
+     {
+      "label": "Its cores",
+      "value": 8
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Where the ticker comes from.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Where the ticker comes from",
+    "caption": "The planner writes a line for each finished census, step and promotion; the view reads the last 40 and counts the boards from all.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "plan/ticker.jsonl"
+     },
+     {
+      "icon": "list",
+      "label": "A line a census"
+     },
+     {
+      "icon": "eye",
+      "label": "Last 40 shown"
+     },
+     {
+      "icon": "trophy",
+      "label": "Boards from all"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Checked** by a review frame",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Six tiles, readable",
+    "caption": "A review frame joined the sessions: copal-tm on the three Alpine machines showed the census processes; three more showed shells.",
+    "panels": [
+     {
+      "icon": "terminal",
+      "label": "copal-tm: three"
+     },
+     {
+      "icon": "terminal",
+      "label": "Shells: three"
+     },
+     {
+      "icon": "check",
+      "label": "Six tiles readable"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Which candidate.** `@strongest` is the candidate",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Mean of two held-out reads",
+    "caption": "@strongest takes the best mean of the two held-out reads among those that hold every family: gen62/best.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "gen62/best",
+      "value": 2.54
+     },
+     {
+      "label": "gen64/best",
+      "value": 2.36
+     },
+     {
+      "label": "gen58/best",
+      "value": 2.28,
+      "note": "2.275"
+     },
+     {
+      "label": "gen53/best",
+      "value": 2.2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The first promotion, r0009, was asked for at 10:12",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The first promotion, r0009",
+    "caption": "r0009 was asked at 10:12 and began at 10:19, preparing gen62/best's six weights on its own branch.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Asked 10:12"
+     },
+     {
+      "icon": "gear",
+      "label": "gen62/best's six weights"
+     },
+     {
+      "icon": "code",
+      "label": "promote/grove-r0009"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Its verdict is in section D.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Main waits for Approve",
+    "caption": "The verdict is told in section D; the commit reaches main only with Paul's Approve.",
+    "panels": [
+     {
+      "icon": "search",
+      "label": "Verdict: section D"
+     },
+     {
+      "icon": "person",
+      "label": "Paul's Approve"
+     },
+     {
+      "icon": "arrow",
+      "label": "Then main"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**In their place,** one help paragraph points at orrery.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "make census, now",
+    "caption": "One help paragraph points at orrery, and make census says there is no rule for it.",
+    "panels": [
+     {
+      "icon": "terminal",
+      "label": "make census"
+     },
+     {
+      "icon": "cross",
+      "label": "No rule to make"
+     },
+     {
+      "icon": "arrow",
+      "label": "Help: use orrery"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The scripts stay,** and their usage lines name them directly:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The scripts stay",
+    "caption": "scripts/census.sh still plays one census on this machine, and make scenario stays as a development tool.",
+    "panels": [
+     {
+      "icon": "terminal",
+      "label": "scripts/census.sh"
+     },
+     {
+      "icon": "computer",
+      "label": "One census, here"
+     },
+     {
+      "icon": "wrench",
+      "label": "make scenario stays"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The documents now point at orrery:**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three documents point at orrery",
+    "caption": "CENSUS.md's sections 2, 4 and 4a, PROCESS.md's 7 to 9 and CLAUDE.md now point at orrery.",
+    "panels": [
+     {
+      "icon": "book",
+      "label": "CENSUS.md"
+     },
+     {
+      "icon": "book",
+      "label": "PROCESS.md"
+     },
+     {
+      "icon": "book",
+      "label": "CLAUDE.md"
+     },
+     {
+      "icon": "arrow",
+      "label": "Point at orrery"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**1. The defaults were in two places.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The defaults in two places",
+    "caption": "The test holds the weights table to Tactics::default(); set-defaults.py now writes a changed weight into both.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "weights! table"
+     },
+     {
+      "icon": "code",
+      "label": "Tactics::default()"
+     },
+     {
+      "icon": "wrench",
+      "label": "Both written now"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2. A designed behavior changes with every strong candidate.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The test's two enemies",
+    "caption": "The test places a fresh tank 6 tiles away and a wounded one 14 tiles away that a teammate is already shooting.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Fresh, 6 tiles"
+     },
+     {
+      "icon": "tank",
+      "label": "Wounded, 14 tiles"
+     },
+     {
+      "icon": "people",
+      "label": "A teammate on it"
+     },
+     {
+      "icon": "target",
+      "label": "Which to shoot?"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Today's defaults pick the wounded one, which is focus fire.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Who picks which",
+    "caption": "Today's defaults pick the wounded tank; gen62/best, the variant without w_near, and all 30 strong candidates pick the near one.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Defaults: wounded"
+     },
+     {
+      "icon": "target",
+      "label": "gen62/best: near"
+     },
+     {
+      "icon": "target",
+      "label": "w_in_range alone: near"
+     },
+     {
+      "icon": "list",
+      "label": "All 30: near"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Both still pick near",
+    "caption": "gen62/best reads +2.54 held out and its variant without w_near +2.08; both pick the near tank.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "gen62/best",
+      "value": 2.54
+     },
+     {
+      "label": "gen58, w_near default",
+      "value": 2.08
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The census says shooting the near tank in range plays better",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The census or the test",
+    "caption": "The census says the near tank plays better by about 2.5 a seat; the test says focus fire is the design.",
+    "panels": [
+     {
+      "icon": "chart",
+      "label": "Census: near, +2.5"
+     },
+     {
+      "icon": "shield",
+      "label": "Test: focus fire"
+     },
+     {
+      "icon": "scale",
+      "label": "Accept, or hold"
+     },
+     {
+      "icon": "person",
+      "label": "Paul's call"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Until he says, nothing is promoted.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Nothing promoted yet",
+    "caption": "Until Paul decides, nothing is promoted.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "Nothing promoted"
+     },
+     {
+      "icon": "person",
+      "label": "Until Paul says"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "It is on behind the Caps switch",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Behind Caps bit 21",
+    "caption": "The weight acts behind the Caps switch FOCUS_BLEND, bit 21, on; off holds the blend at 0.5.",
+    "panels": [
+     {
+      "icon": "key",
+      "label": "Caps bit 21"
+     },
+     {
+      "icon": "check",
+      "label": "On: the weight"
+     },
+     {
+      "icon": "cross",
+      "label": "Off: held at 0.5"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**team** is the wounded term, the one-shot term",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Team and near",
+    "caption": "Team is four terms with a teammate on the target; near is the distance and the in-range terms.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "Team: four terms"
+     },
+     {
+      "icon": "target",
+      "label": "Near: two terms"
+     },
+     {
+      "icon": "scale",
+      "label": "The lean weighs them"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "At 1 the team's terms count double",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The terms at each end",
+    "caption": "At 1 the team's terms count double and the near terms nothing; at 0 the reverse; at 0.5 both as before.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Team terms at 1",
+      "value": 2
+     },
+     {
+      "label": "Near terms at 1",
+      "value": 0
+     },
+     {
+      "label": "Team terms at 0",
+      "value": 0
+     },
+     {
+      "label": "Near terms at 0",
+      "value": 2
+     },
+     {
+      "label": "Both at 0.5",
+      "value": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "a_teammate_is_on`** now holds the",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The test holds both ends",
+    "caption": "The focus-fire test now holds both ends, on today's weights and on the search's.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "1: the wounded"
+     },
+     {
+      "icon": "target",
+      "label": "0: the near one"
+     },
+     {
+      "icon": "check",
+      "label": "Both weight sets"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The default's choice is the census's to set.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The census sets the default",
+    "caption": "Which end the default leans to is for the census to set.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "Default 0.5"
+     },
+     {
+      "icon": "chart",
+      "label": "The census decides"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The \"new\" binary of the first comparison was not the real tree.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Why the binary was wrong",
+    "caption": "The scratch build and the real tree shared one target folder and one file name, and cargo still called the real build fresh.",
+    "panels": [
+     {
+      "icon": "code",
+      "label": "Scratch build"
+     },
+     {
+      "icon": "disk",
+      "label": "One target folder"
+     },
+     {
+      "icon": "bug",
+      "label": "Same file name"
+     },
+     {
+      "icon": "cross",
+      "label": "Cargo: still fresh"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The same hazard is on the fleet.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The same hazard on the fleet",
+    "caption": "A machine keeps one target folder for every commit, so an older job could get a newer binary; no result was affected.",
+    "panels": [
+     {
+      "icon": "server",
+      "label": "One ~/fleet/target"
+     },
+     {
+      "icon": "bug",
+      "label": "Older job, newer binary"
+     },
+     {
+      "icon": "check",
+      "label": "No result affected"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**`CENSUS_BIN=`** (census.sh) copies a binary",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The fix: the commit's own binary",
+    "caption": "census.sh takes CENSUS_BIN, the binary built for that commit, and a promotion builds into its own target folder.",
+    "panels": [
+     {
+      "icon": "code",
+      "label": "CENSUS_BIN="
+     },
+     {
+      "icon": "server",
+      "label": "The commit's binary"
+     },
+     {
+      "icon": "wrench",
+      "label": "Promotion: own target/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**r0014, spsa** on the dodge",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Eight steps, each a census",
+    "caption": "Each step is a paired census of plus against minus on 12 seeds; the differences run from +0.38 down to −3.84.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "8 steps, 12 seeds"
+     },
+     {
+      "icon": "scale",
+      "label": "Plus against minus"
+     },
+     {
+      "icon": "chart",
+      "label": "+0.38 down to −3.84"
+     },
+     {
+      "icon": "check",
+      "label": "Each inside two errors"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "From the defaults (2.0, 0.8, 2.5) to 1.65",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Each step, in errors",
+    "caption": "Each step's difference in errors: the largest is 1.5 at step 8, short of the two errors a finding needs.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Step 1",
+      "value": 0.21
+     },
+     {
+      "label": "Step 2",
+      "value": 0.12
+     },
+     {
+      "label": "Step 3",
+      "value": 0.13
+     },
+     {
+      "label": "Step 4",
+      "value": 0.19
+     },
+     {
+      "label": "Step 5",
+      "value": 0.67
+     },
+     {
+      "label": "Step 6",
+      "value": 0.8
+     },
+     {
+      "label": "Step 7",
+      "value": 0.61
+     },
+     {
+      "label": "Step 8",
+      "value": 1.53
+     }
+    ],
+    "ref": {
+     "value": 2,
+     "label": "two errors"
+    }
+   }
+  ]
+ },
+ {
+  "after": "**r0015, tune** on fifteen target",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "r0015's best, one error",
+    "caption": "tune's best read +2.52 ± 2.47, one error, picked as the best of noisy reads, and moved the way every strong candidate has.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "5 generations of 4"
+     },
+     {
+      "icon": "star",
+      "label": "Best +2.52 ± 2.47"
+     },
+     {
+      "icon": "gear",
+      "label": "w_near, w_in_range up"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "By ROADMAP goal 4 each must beat the defaults",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Read on unused seeds",
+    "caption": "By ROADMAP goal 4 each must beat the defaults on seeds the search never used; both are adopted for that.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "Seeds never used"
+     },
+     {
+      "icon": "check",
+      "label": "Both adopted"
+     },
+     {
+      "icon": "search",
+      "label": "Read held out"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "is `\"auto\"` in the queue's `config.json`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Where auto mode lives",
+    "caption": "Auto mode is a line in the queue's config.json, on unless false, set by a command or a button.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "config.json: auto"
+     },
+     {
+      "icon": "terminal",
+      "label": "auto on or off"
+     },
+     {
+      "icon": "key",
+      "label": "A button"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "With it off, promotion waits for a person",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Auto mode off",
+    "caption": "With auto mode off, promotion and Approve wait for a person.",
+    "panels": [
+     {
+      "icon": "power",
+      "label": "Auto off"
+     },
+     {
+      "icon": "person",
+      "label": "Waits for a person"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Flags and progress.** A candidate, a run finished",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Progress, or a flag",
+    "caption": "Progress needs no answer; a flag asks a person, for seven kinds of trouble from a failed run to a build that differs.",
+    "panels": [
+     {
+      "icon": "star",
+      "label": "Progress: no answer"
+     },
+     {
+      "icon": "flag",
+      "label": "Flag: asks a person"
+     },
+     {
+      "icon": "list",
+      "label": "Seven kinds of flag"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The window.** The Candidates tab counts",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The Candidates page",
+    "caption": "The page shows auto mode and its switch, the last three promotions machine by machine, and every candidate's two reads.",
+    "panels": [
+     {
+      "icon": "power",
+      "label": "Auto mode switch"
+     },
+     {
+      "icon": "list",
+      "label": "Last three promotions"
+     },
+     {
+      "icon": "check",
+      "label": "ok, .., !!"
+     },
+     {
+      "icon": "star",
+      "label": "Every candidate"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The window only reads `status`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The window's only part",
+    "caption": "The window reads status and sends its buttons' commands; nothing else.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Reads status"
+     },
+     {
+      "icon": "terminal",
+      "label": "Sends commands"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "It moves seven defaults:",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "New over old, seven weights",
+    "caption": "w0034 doubles four weights and about halves three: kite_in, dodge_horizon and longshot_every.",
+    "unit": "times",
+    "bars": [
+     {
+      "label": "w_near",
+      "value": 2.0
+     },
+     {
+      "label": "w_in_range",
+      "value": 2.0
+     },
+     {
+      "label": "w_pos_fortify",
+      "value": 2.0
+     },
+     {
+      "label": "castle_inside",
+      "value": 2.0
+     },
+     {
+      "label": "kite_in",
+      "value": 0.5
+     },
+     {
+      "label": "dodge_horizon",
+      "value": 0.54
+     },
+     {
+      "label": "longshot_every",
+      "value": 0.5
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Its tests and families run on a branch on the Mac.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Tests on a branch, builds queued",
+    "caption": "Its tests and families run on a branch on the Mac while every machine has the newest commit's build queued.",
+    "panels": [
+     {
+      "icon": "laptop",
+      "label": "Tests on a branch"
+     },
+     {
+      "icon": "server",
+      "label": "Builds queued"
+     },
+     {
+      "icon": "clock",
+      "label": "r0014, r0015 wait"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Its evidence: census +2.49 ± 0.94; held out",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Pushed, then built everywhere",
+    "caption": "The evidence, census and two held-out reads of 400 seeds; every machine has a build of dc3df01 queued, then read back.",
+    "panels": [
+     {
+      "icon": "chart",
+      "label": "Census +2.49"
+     },
+     {
+      "icon": "lock",
+      "label": "Two held-out reads"
+     },
+     {
+      "icon": "server",
+      "label": "Builds queued"
+     },
+     {
+      "icon": "search",
+      "label": "Defaults read back"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Fixed in orrery (cf242d0):",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three fixes",
+    "caption": "changed_vars reads only name old -> new lines, new run files are written with the state, and the counters were set by hand.",
+    "panels": [
+     {
+      "icon": "code",
+      "label": "Only name lines read"
+     },
+     {
+      "icon": "document",
+      "label": "Runs kept with state"
+     },
+     {
+      "icon": "wrench",
+      "label": "Counters set by hand"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The next pass marked r0019 approved.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Approved at the next pass",
+    "caption": "The next pass marked r0019 approved.",
+    "panels": [
+     {
+      "icon": "loop",
+      "label": "The next pass"
+     },
+     {
+      "icon": "check",
+      "label": "r0019 approved"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Fresh seeds.** tune replayed seeds from 0",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "How the rotation runs",
+    "caption": "Fresh seeds for every search, measurements once per set of defaults, results adopted, and runs by hand first.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "Fresh seeds"
+     },
+     {
+      "icon": "list",
+      "label": "Once per defaults"
+     },
+     {
+      "icon": "check",
+      "label": "Results adopted"
+     },
+     {
+      "icon": "queue",
+      "label": "Hand runs first"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`fleet-queue.py Q rotation on|off` turns it on",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Turning it on",
+    "caption": "The rotation is turned on or off by a command or a button; its first two runs were r0020, spsa, and r0021, train.",
+    "panels": [
+     {
+      "icon": "terminal",
+      "label": "rotation on or off"
+     },
+     {
+      "icon": "key",
+      "label": "A button"
+     },
+     {
+      "icon": "loop",
+      "label": "r0020, r0021"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The Runs page,** for the cycle:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The Runs page, for the cycle",
+    "caption": "Each button says what it now does, and the runs list marks the rotation's runs and auto mode's.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Each button explained"
+     },
+     {
+      "icon": "flag",
+      "label": "Marks r and a"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`tools/machines.py` does the work.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What the first read found",
+    "caption": "The first read showed what was open: no power-off rule on calber, boburner and the Alpine three, and no tmux on boburner.",
+    "panels": [
+     {
+      "icon": "terminal",
+      "label": "tools/machines.py"
+     },
+     {
+      "icon": "power",
+      "label": "No power-off rule"
+     },
+     {
+      "icon": "cross",
+      "label": "boburner: no tmux"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The host reads back two numbers a generation.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two numbers, and a resume",
+    "caption": "The host reads back two numbers a generation; --save and --load carry the population and the hall.",
+    "panels": [
+     {
+      "icon": "computer",
+      "label": "Two numbers back"
+     },
+     {
+      "icon": "disk",
+      "label": "--save, --load"
+     },
+     {
+      "icon": "loop",
+      "label": "Training resumes"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "All three are at 22 % of FP32 peak",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Registers a thread, GTX 1080",
+    "caption": "Limiting each thread to 128 registers doubled the speed on the 1080, from 236 to 462 million tank-steps a second.",
+    "unit": "M a second",
+    "bars": [
+     {
+      "label": "190 registers",
+      "value": 236
+     },
+     {
+      "label": "128 registers",
+      "value": 462
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Two nets' shared memory",
+    "caption": "At width 64, two nets need 51.7 KB of shared memory, against the 48 KB a block has.",
+    "unit": "KB",
+    "bars": [
+     {
+      "label": "Two nets, H = 64",
+      "value": 51.7
+     },
+     {
+      "label": "A block's limit",
+      "value": 48
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Learning,** against a scripted yardstick tank",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Read against a yardstick",
+    "caption": "Learning is read against a scripted yardstick tank, the last five reads of 4,096 duels each.",
+    "panels": [
+     {
+      "icon": "robot",
+      "label": "A scripted yardstick"
+     },
+     {
+      "icon": "tank",
+      "label": "4,096 duels a read"
+     },
+     {
+      "icon": "chart",
+      "label": "Last five reads"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Fits poorly:**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "treadcore-sim's size",
+    "caption": "The parts that fit poorly: 8,437 lines of treadcore-sim against crucible's one CUDA file of 543.",
+    "unit": "lines",
+    "bars": [
+     {
+      "label": "treadcore-sim",
+      "value": 8437
+     },
+     {
+      "label": "crucible's CUDA file",
+      "value": 543
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "So the census stays on the CPU fleet.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The census stays on the CPUs",
+    "caption": "So the census stays on the CPU fleet; a GPU arena from treadcore's combat rules could pretrain the net, the census still the judge.",
+    "panels": [
+     {
+      "icon": "cpu",
+      "label": "Census: CPU fleet"
+     },
+     {
+      "icon": "gpu",
+      "label": "GPU arena pretrains"
+     },
+     {
+      "icon": "scale",
+      "label": "Census judges"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "This step is the look. The story (the order of the views)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The look first",
+    "caption": "The look comes first; the story and crucible's place in the grove follow.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "The look"
+     },
+     {
+      "icon": "arrow",
+      "label": "Then the story"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The content sits in black readout wells",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Readouts under the steel",
+    "caption": "The content sits in black readout wells under the steel, as treadcore's HUD does; the parts become keys, capsules and lamps.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "Black readout wells"
+     },
+     {
+      "icon": "key",
+      "label": "Metal keys, lamps"
+     },
+     {
+      "icon": "star",
+      "label": "Green lamp: shown"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The theme** is `METAL`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "METAL, the default",
+    "caption": "METAL is the default theme; --light and --dark keep the flat palettes.",
+    "panels": [
+     {
+      "icon": "star",
+      "label": "METAL: default"
+     },
+     {
+      "icon": "sun",
+      "label": "--light"
+     },
+     {
+      "icon": "snow",
+      "label": "--dark"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Cost.** A finish is cached by kind and size",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Orrery.app's memory",
+    "caption": "A finish is cached by kind and size, bounded at 12 million pixels; the app held 389 MB against 368 MB before.",
+    "unit": "MB",
+    "bars": [
+     {
+      "label": "Before",
+      "value": 368
+     },
+     {
+      "label": "In brushed metal",
+      "value": 389
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The window opens on the Queue.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "It opens on the Queue",
+    "caption": "The window opens on the Queue, chapter three.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Five chapters"
+     },
+     {
+      "icon": "queue",
+      "label": "Opens on the Queue"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Training is split in two:**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Results, as of this step",
+    "caption": "Results opens with what the fleet found: 37 candidates, none on today's defaults.",
+    "unit": "candidates",
+    "bars": [
+     {
+      "label": "Candidates",
+      "value": 37
+     },
+     {
+      "label": "On today's defaults",
+      "value": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The menu bar follows the chapters.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A test holds the story",
+    "caption": "The menu bar follows the chapters, and a test holds every view to one chapter and every sentence to its column.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Menu follows chapters"
+     },
+     {
+      "icon": "check",
+      "label": "A test holds it"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Then a row per machine (cores, card)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A row a machine",
+    "caption": "Each machine's row shows its treadcore lane, lit while it runs, and crucible ready but not yet queued.",
+    "panels": [
+     {
+      "icon": "server",
+      "label": "A row a machine"
+     },
+     {
+      "icon": "star",
+      "label": "treadcore: lane lit"
+     },
+     {
+      "icon": "gpu",
+      "label": "crucible: not queued"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The lab report, with its diagrams, is",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Its own lab report",
+    "caption": "The lab report of this step, with its diagrams, is in reports/census-to-commit, with a shared page.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "census-to-commit"
+     },
+     {
+      "icon": "globe",
+      "label": "A shared page"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`git describe --tags --match 'brain-*' origin/main` reads",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A micro version",
+    "caption": "git describe names main by its last brain tag: five commits after brain-r0019.",
+    "panels": [
+     {
+      "icon": "code",
+      "label": "git describe"
+     },
+     {
+      "icon": "seal",
+      "label": "brain-r0019"
+     },
+     {
+      "icon": "list",
+      "label": "Five commits on"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The nets in this checkout today:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The nets the flag names",
+    "caption": "bc1.bin and bc2.bin are not tracked, map7.bin is the official net; the flag names them until they are committed or ignored.",
+    "panels": [
+     {
+      "icon": "net",
+      "label": "bc1.bin, bc2.bin"
+     },
+     {
+      "icon": "cross",
+      "label": "Not tracked"
+     },
+     {
+      "icon": "check",
+      "label": "map7.bin official"
+     },
+     {
+      "icon": "flag",
+      "label": "Named until resolved"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Fix (either/or is a scalar): `--draw`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A duel's worth in training",
+    "caption": "A win is worth +2 and a loss −2, besides damage; a draw, once 0, is now −1 by default.",
+    "panels": [
+     {
+      "icon": "trophy",
+      "label": "A win: +2"
+     },
+     {
+      "icon": "cross",
+      "label": "A loss: −2"
+     },
+     {
+      "icon": "scale",
+      "label": "A draw: −1 now"
+     },
+     {
+      "icon": "clock",
+      "label": "A draw was 0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The trainer's depth, proved the same evening.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Parity: two heads' accuracy",
+    "caption": "The trainer's figures matched Rust's to the decimal; the drive head read 71.1 for three layers and 72.1 for two.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "64 × 3, drive",
+      "value": 71.1
+     },
+     {
+      "label": "64 × 2, drive",
+      "value": 72.1
+     },
+     {
+      "label": "64 × 3, mortar",
+      "value": 76.5
+     },
+     {
+      "label": "64 × 2, mortar",
+      "value": 77.2
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Gauntlet passes of 20",
+    "caption": "On the gauntlet, 64 by 3 passed G3 18 of 20 and G7 11 of 20; 64 by 2 kept G2 20 of 20, where the deeper net lost it.",
+    "unit": "of 20",
+    "bars": [
+     {
+      "label": "64 × 3, G3",
+      "value": 18
+     },
+     {
+      "label": "64 × 3, G7",
+      "value": 11
+     },
+     {
+      "label": "64 × 2, G2",
+      "value": 20
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule.** A map holds *deposits* of ore",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Every shell was once ore",
+    "caption": "On an ore map the depot makes no shells: a squad mines ore and a smelter makes it into a shell.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Deposits, 120 each"
+     },
+     {
+      "icon": "people",
+      "label": "Squad mines ore"
+     },
+     {
+      "icon": "flame",
+      "label": "Smelter makes shells"
+     },
+     {
+      "icon": "box",
+      "label": "Depot, pillboxes"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Game 6's numbers",
+    "caption": "The rule's numbers: six seconds a harvest, four ore, eight aboard, a smelter within three, a depot within thirty.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "6 s a harvest"
+     },
+     {
+      "icon": "box",
+      "label": "4 ore, 8 aboard"
+     },
+     {
+      "icon": "flame",
+      "label": "Smelter within 3"
+     },
+     {
+      "icon": "target",
+      "label": "Depot within 30"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The brain.** Two weights inside RANGES:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Who runs for ore",
+    "caption": "The guard runs whenever the depot is short, every other tank once after a fill-up, and no tank waits at a dry depot.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "The guard: when short"
+     },
+     {
+      "icon": "tank",
+      "label": "Others: once a fill"
+     },
+     {
+      "icon": "clock",
+      "label": "Leave after 10 s"
+     },
+     {
+      "icon": "cross",
+      "label": "Dry for a minute"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The ore run's two weights",
+    "caption": "Two weights inside RANGES: ore_low 10, of 0 to 20 shells, and ore_reach 40, of 0 to 128 tiles.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "ore_low: 10 shells"
+     },
+     {
+      "icon": "map",
+      "label": "ore_reach: 40 tiles"
+     },
+     {
+      "icon": "scale",
+      "label": "Both inside RANGES"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Read.** `the_bots_build_a_smelter_mine_and_smelt`",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Ten minutes of game 6",
+    "caption": "Nine seats in three teams for ten minutes: 5 smelters built, 40 ore mined, 9 unloads, 36 shells smelted.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Smelters built",
+      "value": 5
+     },
+     {
+      "label": "Ore mined",
+      "value": 40
+     },
+     {
+      "label": "Unloads",
+      "value": 9
+     },
+     {
+      "label": "Shells smelted",
+      "value": 36
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "An old lob, gone",
+    "caption": "The hunter's blind lob at a neutral pillbox had been hidden by the depot's free shell; game 6 gives none, so it is gone.",
+    "panels": [
+     {
+      "icon": "bug",
+      "label": "A blind lob"
+     },
+     {
+      "icon": "box",
+      "label": "Free shell hid it"
+     },
+     {
+      "icon": "cross",
+      "label": "Game 6: none"
+     },
+     {
+      "icon": "check",
+      "label": "The lob is gone"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What this is not yet.** Workers as stock in transit",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Not yet",
+    "caption": "Not yet: workers, the city and the quartermaster, oil and trade; deposits are seeded, and GAME_VERSION is 6.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "Workers: stage 3"
+     },
+     {
+      "icon": "globe",
+      "label": "Trade: stage 4"
+     },
+     {
+      "icon": "map",
+      "label": "Deposits seeded"
+     },
+     {
+      "icon": "flag",
+      "label": "GAME_VERSION 6"
+     }
+    ]
+   }
+  ]
+ }
+]

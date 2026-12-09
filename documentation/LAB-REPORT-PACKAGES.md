@@ -1,11 +1,41 @@
 # Lab report: packages for every platform, from a git hook to a release
 
+*Paul Richeson · Lab Report — IEEE Format · 13 October 2026*
+
+Paul Richeson, treadcore.org: producer, animator, writer, coder, implementer, developer, founder; Claude Code as the team pair (form and corrections of 8 December 2026 by Claude Opus 5.5). Copyright (c) 2026 Paul Richeson. MIT licensed, as treadcore.
+
 *A Cargo and Rust tutorial, written from treadcore's own release
-pipeline. 13 October 2026, versions 0.1.0-rc.2 and rc.3.*
+pipeline. 13 October 2026, versions 0.1.0-rc.2 and rc.3.* *[Correction, 8 December 2026: This line names two candidates, but Section XI reports five, all tagged on 13 October: rc.2 to rc.6, with the draft release made at rc.6.]*
 
-## Abstract
+<!-- form:g1 -->
 
-A Rust game built with Bevy should reach its players the way each of
+!html(treadcore-packages/form/g1.html)
+
+<!-- /form:g1 -->
+
+## Abstract: TL;DR, Question, Summary
+
+<!-- form:front -->
+
+!html(treadcore-packages/form/seal.html)
+
+**TL;DR.** treadcore builds each package on its own kind of system, installs it and plays a match where its users are, and drafts a release only when every test passes, publishing a day after the tag at the earliest. Five candidates, rc.2 to rc.6, each caught its failure before anything was public; rc.6 passed 21 of 21 jobs.
+
+**Question.** How does a Rust game get from a git hook to a release, with a tested package for every platform and nothing broken made public?
+
+**Summary.** On 13 October 2026, treadcore's release pipeline was built and run five times. A pre-push hook runs the release check before a version tag leaves the machine: the version agrees, the tests pass, the build prints no warnings, every picture in the guide is of this version and shown, and a dry run packages the first crate. A GitHub Actions workflow then builds each package on a native runner: a .deb for Debian, Ubuntu and Linux Mint on Ubuntu 22.04, whose glibc 2.35 lets one package serve Debian 12, Ubuntu 22.04 and 24.04 and Mint 21 and 22; an .rpm in a Fedora 41 container; an .msi and a zip for Windows; a macOS app; and a Nix flake. Each package is installed on fresh copies of its systems and plays a sixty-second bot match from the installed server, and the release job drafts a release only when all nine jobs it needs have passed. Nothing is published until a day, 86,400 seconds, after the tag, and the site asks the API at most three times, at publish time. rc.2's .rpm failed on Fedora 41 and 42, and no draft was made; RPM's own generator fixed it in rc.3, whose Windows build failed in the new MSI step; rc.4 was tagged on the wrong commit, after a version read that sometimes died of SIGPIPE with exit 141; rc.5 published WiX's own error, WIX0367; and rc.6 passed 21 of 21 jobs and made the draft release.
+
+!html(treadcore-packages/form/films.html)
+
+<!-- /form:front -->
+
+<!-- form:update -->
+
+**Update, 8 December 2026.** The pipeline was used again for the next version, unchanged: no commit since rc.6 has changed the workflow, the hook, or the release and publish scripts. The report *The brain: lab report and design*, Section 101 (27 October 2026), records release 0.2.0, tagged at 18:34 on 26 October: the packages workflow built its draft, and the next morning the draft still waited, as the one-day limit says it should (journals 0102 and 0103). CHANGELOG.md calls 0.2.0 the first release not marked a candidate, the next minor version after six candidates of 0.1.0; it speaks wire version 16 and does not play with 0.1.0-rc.6, which speaks 12. The same day as this report, `documentation/DEPLOY.md` set down the steps in order, from the tag on day 0 to publishing on day 1 or later, and points here for how the packages are made.
+
+<!-- /form:update -->
+
+**Abstract.** A Rust game built with Bevy should reach its players the way each of
 their systems expects: a `.deb` for Debian, Ubuntu and Linux Mint, an
 `.rpm` for Fedora, an `.msi` for Windows, an app for macOS, a flake for
 Nix, `make install` where building from source is the custom, and
@@ -22,7 +52,31 @@ that neither the pipeline nor the website spends rate limits that are
 not ours. The first run found a broken `.rpm` before anyone downloaded
 it; the gate held, and the next candidate fixed it.
 
+<!-- form:passes -->
+
+## Three Passes: for a Five-Year-Old, for Everyone, for the Engineer
+
+**Like you are five.** A game has to come in a different box for each kind of computer, because each kind opens its boxes its own way. So for treadcore, a helper builds each box on its own kind of computer. Then a fresh computer of that kind opens the box, and the game plays a short match by itself, to show that it works there. If even one box is broken, no box goes out at all. A guard at the door checks everything before the work leaves home. And when the boxes are ready, everyone waits a whole day before giving them away, because a box that people have taken cannot be taken back. The first time, the tests caught a broken box before anyone got it, and the next try fixed it. (Figs. P1 and P2.)
+
+!html(treadcore-packages/form/pass1.html)
+
+**For everyone.** treadcore is a Rust game, and its players use Debian, Ubuntu, Linux Mint, Fedora, Windows, macOS and Nix, each with its own kind of package. When the maintainer pushes a release tag, a git hook on his machine first runs the release check: the version agrees everywhere, the tests pass, the build prints no warnings, and the guide's pictures are of this version and all shown. On GitHub, a workflow builds each package on that system's own kind of machine, installs it on a fresh copy of each system it is for, with that system's package manager, and plays a sixty-second bot match from the installed server. Only if every test passes does it put the packages on a draft release, and nothing is published until a day after the tag. Five candidates were tagged that day; each failure was found before anything was public, and rc.6 passed 21 of 21 jobs. (Figs. P3 and P4.)
+
+!html(treadcore-packages/form/pass2.html)
+
+**For the engineer.** Each package is built natively: a binary linked on Ubuntu 22.04 needs g ≥ 2.35, where g is the target's glibc version, so one .deb serves five systems. dpkg-shlibdeps and RPM's own generator read the binary's NEEDED list; what winit and wgpu load with dlopen is named by hand. The release job needs nine jobs: R = 1 only if pᵢ = 1 for all of them, where R is whether a draft is made and pᵢ is 1 when job i passed. publish.sh refuses unless a = t − t₀ ≥ 86,400 s, where a is the tag's age, t is now and t₀ is the tag's time. Polling every s seconds spends r = 3600 ÷ s requests an hour, against 60 without a token. And the version read, sed piped to head, raced: head exits after the first match, sed dies of SIGPIPE writing the second, and the script exits 141. (Figs. P5 and P6.)
+
+!html(treadcore-packages/form/pass3.html)
+
+<!-- /form:passes -->
+
 ## I. What you need
+
+<!-- form:map1 -->
+
+!html(treadcore-packages/form/map1.html)
+
+<!-- /form:map1 -->
 
 | piece | what it is | where in treadcore |
 | --- | --- | --- |
@@ -37,10 +91,28 @@ it; the gate held, and the next candidate fixed it.
 | a publish script | crates.io, a day after the tag | `scripts/publish.sh`, `make publish` |
 | a build table | what is published, for the site | `scripts/builds.sh`, `make builds` |
 
+<!-- form:s1 -->
+
+!html(treadcore-packages/form/s1.html)
+
+<!-- /form:s1 -->
+
 Rust from rustup or the distribution, either: nothing here pins a
 toolchain beyond `rust-version` in the workspace.
 
+<!-- form:g2 -->
+
+!html(treadcore-packages/form/g2.html)
+
+<!-- /form:g2 -->
+
 ## II. The Bevy template
+
+<!-- form:map2 -->
+
+!html(treadcore-packages/form/map2.html)
+
+<!-- /form:map2 -->
 
 Bevy's default features pull in a 3D renderer, audio, glTF, animation
 and more. A 2D game that turns them off builds faster, links smaller
@@ -78,6 +150,12 @@ features = [
 ]
 ```
 
+<!-- form:s2 -->
+
+!html(treadcore-packages/form/s2.html)
+
+<!-- /form:s2 -->
+
 A crate takes it with `bevy = { workspace = true }`. Two things about
 this list matter for packaging:
 
@@ -90,7 +168,19 @@ this list matter for packaging:
   headers on Linux, through a dependency's build script; the packages
   do not.)
 
-Profiles sized for the machine the game is developed on, and one for
+<!-- form:g3 -->
+
+!html(treadcore-packages/form/g3.html)
+
+<!-- /form:g3 -->
+
+<!-- form:b1 -->
+
+!html(treadcore-packages/form/b1.html)
+
+<!-- /form:b1 -->
+
+A profile sized for the machine the game is developed on, and one for
 release binaries:
 
 ```toml
@@ -104,6 +194,12 @@ inherits = "release"
 lto = "thin"
 codegen-units = 1
 ```
+
+<!-- form:g4 -->
+
+!html(treadcore-packages/form/g4.html)
+
+<!-- /form:g4 -->
 
 The window's `name` is the Wayland app id and the X11 window class. It
 must match the desktop entry's file name, or launchers and taskbars
@@ -119,7 +215,19 @@ let mut window = Window {
 };
 ```
 
+<!-- form:s3 -->
+
+!html(treadcore-packages/form/s3.html)
+
+<!-- /form:s3 -->
+
 ## III. The multi-target build
+
+<!-- form:map3 -->
+
+!html(treadcore-packages/form/map3.html)
+
+<!-- /form:map3 -->
 
 **Native runners, not cross-compilation.** A Bevy window links system
 libraries (Wayland, xkbcommon, the GPU stack) whose headers and
@@ -127,6 +235,12 @@ libraries (Wayland, xkbcommon, the GPU stack) whose headers and
 fragile; GitHub gives free native runners for x86-64 and ARM64 Linux,
 Windows and Apple-silicon macOS, so each package is built where it
 runs:
+
+<!-- form:g5 -->
+
+!html(treadcore-packages/form/g5.html)
+
+<!-- /form:g5 -->
 
 | target triple | runner | packages |
 | --- | --- | --- |
@@ -139,12 +253,30 @@ runs:
 | `x86_64-linux`, `aarch64-linux` (Nix) | `ubuntu-latest` + Nix | the flake |
 | `aarch64-unknown-linux-musl` | Copal (by hand) | `make install` |
 
-**Build where the glibc is oldest you want to support.** A binary
+<!-- form:s4 -->
+
+!html(treadcore-packages/form/s4.html)
+
+<!-- /form:s4 -->
+
+**Build where the glibc is the oldest you want to support.** A binary
 linked on Ubuntu 22.04 needs glibc 2.35 or newer, so one `.deb` serves
 Debian 12, Ubuntu 22.04 and 24.04 and Mint 21 and 22. Built on 24.04 it
 would refuse Debian 12. The `.rpm` is built in a Fedora container for
 the same reason, the other way round: Fedora's own libraries and its own
 dependency generator.
+
+<!-- form:s5 -->
+
+!html(treadcore-packages/form/s5.html)
+
+<!-- /form:s5 -->
+
+<!-- form:b2 -->
+
+!html(treadcore-packages/form/b2.html)
+
+<!-- /form:b2 -->
 
 The build job, for one row of the table:
 
@@ -167,17 +299,41 @@ deb:
     - run: cargo deb -p treadcore-client --no-build -o "treadcore-$VERSION-linux-${{ matrix.arch }}.deb"
 ```
 
+<!-- form:g6 -->
+
+!html(treadcore-packages/form/g6.html)
+
+<!-- /form:g6 -->
+
 `--locked` builds what `Cargo.lock` says, so the package is the code
 that was tested. The system packages are the same list `make deps`
 prints for a user on that distribution, from `scripts/deps.sh`: one
 source for "what does this need", used by people and by CI alike.
 
+<!-- form:g7 -->
+
+!html(treadcore-packages/form/g7.html)
+
+<!-- /form:g7 -->
+
 ## IV. Packages that bring what they need
+
+<!-- form:map4 -->
+
+!html(treadcore-packages/form/map4.html)
+
+<!-- /form:map4 -->
 
 A package must install everything the program needs at run time, and
 nothing it does not. Rust itself is **never** a dependency of a binary
 package; users who build from source bring their own toolchain, from
 rustup or their distribution.
+
+<!-- form:g8 -->
+
+!html(treadcore-packages/form/g8.html)
+
+<!-- /form:g8 -->
 
 Two kinds of runtime dependency, handled two ways:
 
@@ -187,6 +343,12 @@ Two kinds of runtime dependency, handled two ways:
 - **Loaded at run time** (`dlopen`) libraries are invisible to those
   tools. winit loads Wayland and xkbcommon this way, and wgpu loads the
   Vulkan loader, which loads a driver. Name them by hand.
+
+<!-- form:s6 -->
+
+!html(treadcore-packages/form/s6.html)
+
+<!-- /form:s6 -->
 
 ```toml
 # source/treadcore-client/Cargo.toml
@@ -220,6 +382,18 @@ mesa-vulkan-drivers = "*"
 machine with no GPU still opens the window. X11 libraries are
 *recommended*, not required: they matter only in an X11 session.
 
+<!-- form:g9 -->
+
+!html(treadcore-packages/form/g9.html)
+
+<!-- /form:g9 -->
+
+<!-- form:b3 -->
+
+!html(treadcore-packages/form/b3.html)
+
+<!-- /form:b3 -->
+
 **Version strings differ by format.** Cargo's `0.1.0-rc.3` is a
 pre-release; Debian spells that `0.1.0~rc.3` (cargo-deb converts it),
 and RPM refuses a `-` in a version outright:
@@ -228,6 +402,12 @@ and RPM refuses a `-` in a version outright:
 cargo generate-rpm -p source/treadcore-client \
     --set-metadata 'version = "0.1.0~rc.3"'      # ~ sorts before the release
 ```
+
+<!-- form:s7 -->
+
+!html(treadcore-packages/form/s7.html)
+
+<!-- /form:s7 -->
 
 An MSI version is three numbers, so a candidate installs as its
 release's number and `AllowSameVersionUpgrades` lets the next candidate
@@ -256,10 +436,28 @@ dotnet tool install --global wix --version 5.0.2
 wix build packaging/windows/treadcore.wxs -arch x64 -d Version=0.1.0 -d BinDir=target/release -o treadcore.msi
 ```
 
+<!-- form:g10 -->
+
+!html(treadcore-packages/form/g10.html)
+
+<!-- /form:g10 -->
+
 The `UpgradeCode` never changes; it is how Windows knows a newer
 treadcore replaces an older one. treadcore's is a UUID derived from the
 project's domain, so it can be regenerated and checked:
 `uuid.uuid5(uuid.NAMESPACE_DNS, "upgrade.treadcore.org")`.
+
+<!-- form:g11 -->
+
+!html(treadcore-packages/form/g11.html)
+
+<!-- /form:g11 -->
+
+<!-- form:b4 -->
+
+!html(treadcore-packages/form/b4.html)
+
+<!-- /form:b4 -->
 
 **Nix** builds from `Cargo.lock` with no extra hashes, because there
 are no git dependencies, and wraps the window with the libraries it
@@ -280,7 +478,19 @@ default = pkgs.rustPlatform.buildRustPackage {
 };
 ```
 
+<!-- form:g12 -->
+
+!html(treadcore-packages/form/g12.html)
+
+<!-- /form:g12 -->
+
 ## V. Test every package where its users are
+
+<!-- form:map5 -->
+
+!html(treadcore-packages/form/map5.html)
+
+<!-- /form:map5 -->
 
 A package that builds is not a package that installs. Each one is
 installed on a fresh copy of the system it is for, with that system's
@@ -316,10 +526,28 @@ test-deb:
         check sh -c 'treadcore-server --local --seconds 60 --swarm 0 2>&1 | grep "match over"'
 ```
 
+<!-- form:s8 -->
+
+!html(treadcore-packages/form/s8.html)
+
+<!-- /form:s8 -->
+
 The window cannot open without a display on a runner, so three things
 stand in for it: `--help` proves the binary loads, `ldd` proves every
 linked library was brought by the package, and a sixty-second bot
 match from the installed server proves the game itself runs.
+
+<!-- form:g13 -->
+
+!html(treadcore-packages/form/g13.html)
+
+<!-- /form:g13 -->
+
+<!-- form:b5 -->
+
+!html(treadcore-packages/form/b5.html)
+
+<!-- /form:b5 -->
 
 Two details are earned, not obvious:
 
@@ -329,6 +557,12 @@ Two details are earned, not obvious:
 - **The failure as an annotation.** A job's log needs a login to read,
   even on a public repository; its annotations do not. The first run's
   Fedora failure said only "exit code 1" in public. Now it says why.
+
+<!-- form:g14 -->
+
+!html(treadcore-packages/form/g14.html)
+
+<!-- /form:g14 -->
 
 **The gate.** The release job needs every test:
 
@@ -350,7 +584,19 @@ If one package fails anywhere, there is no draft at all. The Nix build
 runs beside them but is not in `needs`: it is the newest route, and a
 failure there should not hold the others back.
 
+<!-- form:s9 -->
+
+!html(treadcore-packages/form/s9.html)
+
+<!-- /form:s9 -->
+
 ## VI. The git hook
+
+<!-- form:map6 -->
+
+!html(treadcore-packages/form/map6.html)
+
+<!-- /form:map6 -->
 
 Nothing above runs unless a tag reaches GitHub, so the last check
 belongs before the tag leaves the machine. A `pre-push` hook reads the
@@ -378,6 +624,12 @@ done
 exit "$status"
 ```
 
+<!-- form:s10 -->
+
+!html(treadcore-packages/form/s10.html)
+
+<!-- /form:s10 -->
+
 The hook must also refuse a working tree with uncommitted changes. The
 check runs on the files on disk, and the tag names a commit: the first
 tag for rc.4 was pushed from a tree whose release commit had silently
@@ -391,6 +643,12 @@ if [ -n "$(git -C "$ROOT" status --porcelain)" ]; then
 fi
 ```
 
+<!-- form:g15 -->
+
+!html(treadcore-packages/form/g15.html)
+
+<!-- /form:g15 -->
+
 Why had the release commit not been made? Every script read the
 version as `sed -n 's/^version = .../p' Cargo.toml | head -1`.
 `Cargo.toml` has two lines that match, the workspace's version and
@@ -403,6 +661,12 @@ Read the first match and stop, so nothing writes into a closed pipe:
 VERSION="$(awk -F'"' '/^version *= /{print $2; exit}' Cargo.toml)"
 ```
 
+<!-- form:s11 -->
+
+!html(treadcore-packages/form/s11.html)
+
+<!-- /form:s11 -->
+
 Hooks are not cloned with a repository; each checkout turns them on:
 
 ```make
@@ -410,10 +674,28 @@ hooks:
 	@git config core.hooksPath .githooks
 ```
 
+<!-- form:g16 -->
+
+!html(treadcore-packages/form/g16.html)
+
+<!-- /form:g16 -->
+
 `git push --no-verify` skips a hook, which is the point: skipping it is
 deliberate and visible, not an accident.
 
+<!-- form:g17 -->
+
+!html(treadcore-packages/form/g17.html)
+
+<!-- /form:g17 -->
+
 ## VII. The release check: documentation is part of the build
+
+<!-- form:map7 -->
+
+!html(treadcore-packages/form/map7.html)
+
+<!-- /form:map7 -->
 
 `scripts/release.sh` (`make release`) is the procedure as code. It
 changes nothing but build output, and stops at the first failure:
@@ -429,6 +711,12 @@ changes nothing but build output, and stops at the first failure:
 4. the documents name the guide, and every image they show is a file;
 5. `cargo publish --dry-run` packages the first crate.
 
+<!-- form:s12 -->
+
+!html(treadcore-packages/form/s12.html)
+
+<!-- /form:s12 -->
+
 The picture rule is the one that pays. The first candidate's gallery
 held three zero-byte frames for half a day; a frame older than the code
 shows a window that no longer exists. Both now stop a release:
@@ -442,27 +730,63 @@ while read -r f; do
 done < "$MAN"
 ```
 
+<!-- form:g18 -->
+
+!html(treadcore-packages/form/g18.html)
+
+<!-- /form:g18 -->
+
 **Capture the window, not the screen.** The first frames for rc.3 were
 taken as a region of the screen where the game window stood, and a
 terminal the author was typing in sat over it: the pictures showed the
 terminal, and every check above passed, because the files were there,
 fresh and shown. The shoot now captures the game window by its
 compositor id, whatever is on screen, and refuses any frame that is not
-the window's size or lacks the bezel's grey down its left edge:
+the window's size or lacks the bezel's gray down its left edge:
 
 ```bash
 sid_of() { hyprctl clients -j | python3 -c "import json,sys; c=[c for c in json.load(sys.stdin) if c['pid']==$1]; print(c[0]['stableId'] if c else '')"; }
 frame() { grim -T "$(sid_of "$PID")" "$S/$1.png"; }    # the toplevel, not a region
 ```
 
+<!-- form:s13 -->
+
+!html(treadcore-packages/form/s13.html)
+
+<!-- /form:s13 -->
+
 A check that a file exists is not a check of what it shows; a check of
 what it shows can be cheap: one column of pixels.
+
+<!-- form:g19 -->
+
+!html(treadcore-packages/form/g19.html)
+
+<!-- /form:g19 -->
+
+<!-- form:b6 -->
+
+!html(treadcore-packages/form/b6.html)
+
+<!-- /form:b6 -->
 
 A feature is not done until the guide shows it: its frame is added to
 `scripts/shoot.sh`, the guide's section is written against the frame,
 and from then on the check holds the two together.
 
+<!-- form:g20 -->
+
+!html(treadcore-packages/form/g20.html)
+
+<!-- /form:g20 -->
+
 ## VIII. The publishing limit
+
+<!-- form:map8 -->
+
+!html(treadcore-packages/form/map8.html)
+
+<!-- /form:map8 -->
 
 Two things cannot be undone: a version on crates.io (it can be yanked,
 never removed) and a published GitHub release that people have
@@ -482,12 +806,30 @@ for c in treadcore-sim treadcore-proto treadcore-net treadcore-brain treadcore-c
 done
 ```
 
+<!-- form:s14 -->
+
+!html(treadcore-packages/form/s14.html)
+
+<!-- /form:s14 -->
+
 The crates go in dependency order because crates.io will not accept a
 crate whose dependency is not yet in its index. `make token` stores the
 crates.io token through `cargo login`, in `~/.cargo/credentials.toml`,
 never in the repository.
 
+<!-- form:s15 -->
+
+!html(treadcore-packages/form/s15.html)
+
+<!-- /form:s15 -->
+
 ## IX. API usage
+
+<!-- form:map9 -->
+
+!html(treadcore-packages/form/map9.html)
+
+<!-- /form:map9 -->
 
 Two rate limits shape the pipeline:
 
@@ -502,11 +844,29 @@ Two rate limits shape the pipeline:
   every visitor behind one office NAT shares it. treadcore's download
   page first did exactly that. It no longer calls any API.
 
+<!-- form:g21 -->
+
+!html(treadcore-packages/form/g21.html)
+
+<!-- /form:g21 -->
+
+<!-- form:b7 -->
+
+!html(treadcore-packages/form/b7.html)
+
+<!-- /form:b7 -->
+
 Instead, the maintainer asks once, at publish time:
 
 ```bash
 make builds      # scripts/builds.sh: at most three requests
 ```
+
+<!-- form:s16 -->
+
+!html(treadcore-packages/form/s16.html)
+
+<!-- /form:s16 -->
 
 It reads the newest published release and its assets, the check runs
 of the release commit (which package passed its test where), and the
@@ -517,12 +877,30 @@ the same data in `index.html` and `download.html`:
 <script type="application/json" id="builds"><!-- BUILDS: written by make builds -->{...}</script>
 ```
 
+<!-- form:s17 -->
+
+!html(treadcore-packages/form/s17.html)
+
+<!-- /form:s17 -->
+
 The pages render their links and the build grid from that block. A
 visitor costs no API request; the data is as fresh as the last release,
 which is exactly as fresh as it can usefully be. The script prints the
-remaining quota after each call, and honours `GITHUB_TOKEN` if set.
+remaining quota after each call, and honors `GITHUB_TOKEN` if set.
+
+<!-- form:g22 -->
+
+!html(treadcore-packages/form/g22.html)
+
+<!-- /form:g22 -->
 
 ## X. The build grid
+
+<!-- form:map10 -->
+
+!html(treadcore-packages/form/map10.html)
+
+<!-- /form:map10 -->
 
 `index.html`, under "Where it is built, and for what", shows one row
 per target: the system, the architecture, the form (`.deb`, `.rpm`,
@@ -535,7 +913,19 @@ workflow passed, published if the release is public. Source routes show
 "by hand" where the author tests them on his own machine (Copal, Alpine) and a
 dash where nobody has yet.
 
+<!-- form:s18 -->
+
+!html(treadcore-packages/form/s18.html)
+
+<!-- /form:s18 -->
+
 ## XI. Results
+
+<!-- form:map11 -->
+
+!html(treadcore-packages/form/map11.html)
+
+<!-- /form:map11 -->
 
 **0.1.0-rc.2**, the first run of the workflow:
 
@@ -548,6 +938,12 @@ dash where nobody has yet.
 | Nix flake built and run | passed |
 | draft release | **not made**: the gate held |
 
+<!-- form:s19 -->
+
+!html(treadcore-packages/form/s19.html)
+
+<!-- /form:s19 -->
+
 The `.rpm` failed on both Fedoras, so the package, not one release of
 Fedora, was at fault. Its logs needed a login; its annotations said
 only "exit code 1". Inspecting a locally built `.rpm` with `rpm -qp
@@ -555,6 +951,18 @@ only "exit code 1". Inspecting a locally built `.rpm` with `rpm -qp
 that (musl) binary but not something to trust blind. rc.3 makes the
 `.rpm` with RPM's own generator inside the Fedora build container, and
 every test now publishes its failing output.
+
+<!-- form:g23 -->
+
+!html(treadcore-packages/form/g23.html)
+
+<!-- /form:g23 -->
+
+<!-- form:b8 -->
+
+!html(treadcore-packages/form/b8.html)
+
+<!-- /form:b8 -->
 
 **0.1.0-rc.3**:
 
@@ -575,6 +983,12 @@ next step. rc.4 calls WiX by its path and publishes any build error as
 an annotation. WiX itself cannot be tried off Windows: on Linux it
 warns that it supports only Windows and then misreads every backslash.
 
+<!-- form:g24 -->
+
+!html(treadcore-packages/form/g24.html)
+
+<!-- /form:g24 -->
+
 **0.1.0-rc.4** was tagged on the wrong commit (section VI) and refused by the workflow's version job. **0.1.0-rc.5** carries its changes. Every .deb, .rpm, macOS and Nix job
 passed again; the Windows build failed, and this time the public record
 said exactly why, because the MSI step now publishes WiX's own error:
@@ -585,13 +999,37 @@ valid for this component ... Components with more than one file cannot use an
 automatically generated guid unless a versioned file is the keypath ...
 ```
 
-The guide and the licence had shared a component. A Rust `.exe` carries
+<!-- form:g25 -->
+
+!html(treadcore-packages/form/g25.html)
+
+<!-- /form:g25 -->
+
+The guide and the license had shared a component. A Rust `.exe` carries
 no version resource, so nothing in that component was "versioned", and
 WiX could not derive its id. One file a component fixes it. The PATH
 fix of rc.4 was right: WiX ran.
 
+<!-- form:g26 -->
+
+!html(treadcore-packages/form/g26.html)
+
+<!-- /form:g26 -->
+
+<!-- form:b9 -->
+
+!html(treadcore-packages/form/b9.html)
+
+<!-- /form:b9 -->
+
 **0.1.0-rc.6**: every job passed, 21 of 21, and the draft release was
 made.
+
+<!-- form:g27 -->
+
+!html(treadcore-packages/form/g27.html)
+
+<!-- /form:g27 -->
 
 | job | result |
 | --- | --- |
@@ -607,7 +1045,19 @@ anything was public: the `.rpm` (rc.2), the Windows PATH (rc.3), a tag
 on the wrong commit (rc.4), the MSI's components (rc.5). The draft is
 published, and `make publish` run, no sooner than a day after the tag.
 
+<!-- form:s20 -->
+
+!html(treadcore-packages/form/s20.html)
+
+<!-- /form:s20 -->
+
 ## XII. What to take from this
+
+<!-- form:map12 -->
+
+!html(treadcore-packages/form/map12.html)
+
+<!-- /form:map12 -->
 
 1. Build each target natively, on the oldest system you support.
 2. Let the tools read linked libraries; name what is loaded at run time.
@@ -620,6 +1070,32 @@ published, and `make publish` run, no sooner than a day after the tag.
    version, every one shown.
 7. Wait a day before anything that cannot be undone.
 8. Spend API calls once, at release time, never per page view.
+
+<!-- form:s21 -->
+
+!html(treadcore-packages/form/s21.html)
+
+<!-- /form:s21 -->
+
+<!-- form:data -->
+
+## Test Data and Simulations
+
+The measurements are the packages workflow's own runs on GitHub, one for each candidate tag pushed on 13 October 2026, rc.2 to rc.6. Each run builds every package on its native runner; installs each .deb and .rpm on fresh copies of the systems it is for, with their own package managers, then runs treadcore --help, looks for a library ldd cannot find, checks for the desktop file and plays a sixty-second bot match from the installed server; verifies and runs the macOS app and the Windows zip, and in rc.6 installs the .msi silently and plays a match from Program Files; and builds the Nix flake and plays a match from it. The release job makes a draft only when every job it needs has passed. rc.4 was refused by the workflow's version job, so the report gives no results for it.
+
+| Candidate | Builds | Debian family: installed and played | Fedora: installed and played | Windows | Draft release |
+|---|---|---|---|---|---|
+| 0.1.0-rc.2 | all passed | 5 systems: all passed | Fedora 41, 42: both failed | zip run: passed | not made: the gate held |
+| 0.1.0-rc.3 | Linux and macOS: passed | all seven passed | all three passed | build failed, in the new MSI step | not made: the gate held again |
+| 0.1.0-rc.4 | tagged on the wrong commit | none | none | none | refused by the version job |
+| 0.1.0-rc.5 | Linux, macOS and Nix: passed | passed | passed | build failed: WIX0367, in public | not made |
+| 0.1.0-rc.6 | all passed, the .msi and zip too | passed | passed | the .msi installed silently; the zip run | made: 21 of 21 jobs passed |
+
+!html(treadcore-packages/form/data.html)
+
+Neither chart is a simulation. Fig. T1 is a replay of the install tests in the table above, from Section XI's three tables, and Fig. T2 a replay of Section IX's figures: 60 requests an hour without a token, at most three for make builds, and none for a visitor. The report runs no model forward; the workflow's runs are its experiments.
+
+<!-- /form:data -->
 
 ## References
 

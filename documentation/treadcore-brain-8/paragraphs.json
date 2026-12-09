@@ -1,0 +1,2228 @@
+[
+ {
+  "after": "Part 8 of 12 of *The brain: lab report and design*",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A book in twelve parts",
+    "caption": "The book of 170 sections is cut into twelve parts, each read and filmed in about an hour; this is part 8, sections 106 to 113.",
+    "panels": [
+     {
+      "icon": "book",
+      "label": "170 sections"
+     },
+     {
+      "icon": "list",
+      "label": "Twelve parts"
+     },
+     {
+      "icon": "document",
+      "label": "Part 8: 106–113"
+     },
+     {
+      "icon": "clock",
+      "label": "About an hour each"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The drive is labeled from the tank's state, not its commands",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Labeled from the state",
+    "caption": "A scripted tank follows a route set seconds before, so the drive is labeled from where it is going, not from what it says.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Route set earlier"
+     },
+     {
+      "icon": "cross",
+      "label": "No new Move"
+     },
+     {
+      "icon": "arrow",
+      "label": "Label: next waypoint"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "If 1 holds and 2 fails, cloning alone does not carry into matches",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Either way, PPO next",
+    "caption": "If it imitates but does not play, that is the finding; PPO from the clone comes next either way.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "1 holds"
+     },
+     {
+      "icon": "cross",
+      "label": "2 fails"
+     },
+     {
+      "icon": "flag",
+      "label": "That is the finding"
+     },
+     {
+      "icon": "loop",
+      "label": "PPO next"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Recorded** on calber (8 threads): seeds 9,000,000 to 9,000,059",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "What the recording holds",
+    "caption": "In 2,490,248 samples the tank was moving in 63.2 percent, a launch 5.12, mortar 3.56, a direct shot 0.26.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "moving",
+      "value": 63.2
+     },
+     {
+      "label": "a launch",
+      "value": 5.12
+     },
+     {
+      "label": "mortar",
+      "value": 3.56
+     },
+     {
+      "label": "a direct shot",
+      "value": 0.26
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Masks first",
+    "caption": "A direct shot was possible in only 0.17 percent of samples; without masks the gun would learn to hold.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Shot possible: 0.17%"
+     },
+     {
+      "icon": "cross",
+      "label": "Unmasked: holds"
+     },
+     {
+      "icon": "shield",
+      "label": "Masks added"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Trained** on the GTX 1080 Ti (`tools/bc`, Burn 0.22.1, CUDA): 12 epochs,",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "bc1, trained",
+    "caption": "12 epochs in 91 s on the card, the loss from 1.441 to 0.986, written as bc1.bin in 65,752 bytes.",
+    "panels": [
+     {
+      "icon": "gpu",
+      "label": "12 epochs, 91 s"
+     },
+     {
+      "icon": "graph",
+      "label": "Loss 1.441 to 0.986"
+     },
+     {
+      "icon": "disk",
+      "label": "bc1.bin, 65,752 bytes"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Parity check 1: passed** (`LEARNING-DESIGN.md` VII).",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Parity check 1",
+    "caption": "Rust's own Net::forward on the same held-out samples gives the trainer's figures exactly.",
+    "panels": [
+     {
+      "icon": "gpu",
+      "label": "Trained on the card"
+     },
+     {
+      "icon": "code",
+      "label": "Rust's own forward"
+     },
+     {
+      "icon": "check",
+      "label": "Same figures exactly"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The GPU is not faster for this net.",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "A settled step",
+    "caption": "A settled step: 6.4 ms on the card, 5.6 ms on the CPU; the CPU is faster by an eighth.",
+    "unit": "ms",
+    "bars": [
+     {
+      "label": "CUDA",
+      "value": 6.4
+     },
+     {
+      "label": "flex",
+      "value": 5.6
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "A warm-up that varies",
+    "caption": "The card's warm-up took 3 s on one run and 23 s on another: CubeCL compiles, then tunes, each kernel.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "3 to 23 s"
+     },
+     {
+      "icon": "gear",
+      "label": "Compile, then tune"
+     },
+     {
+      "icon": "disk",
+      "label": "What was cached"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Why.** The net is small: 143 x 64",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The card, mostly idle",
+    "caption": "About 61 GFLOP a second used, of the card's 11,000: half a percent (see the correction).",
+    "unit": "GFLOP/s",
+    "bars": [
+     {
+      "label": "Used",
+      "value": 61
+     },
+     {
+      "label": "The card's peak",
+      "value": 11000
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Waiting, not computing",
+    "caption": "A small net: the card spends its time launching, uploading and waiting, not computing.",
+    "panels": [
+     {
+      "icon": "brain",
+      "label": "A small net"
+     },
+     {
+      "icon": "gpu",
+      "label": "Half a percent"
+     },
+     {
+      "icon": "clock",
+      "label": "Waiting"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "- **About two hundred small kernels a step,** each launched separately:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Where a step's time goes",
+    "caption": "About two hundred small kernels, fifteen uploads and a wait for the loss, every step.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "200 kernels"
+     },
+     {
+      "icon": "arrow",
+      "label": "15 uploads"
+     },
+     {
+      "icon": "clock",
+      "label": "A wait each step"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "| 6 | **Not** half precision |",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Changes one to three",
+    "caption": "Cheapest first: batches four to sixteen times larger, the loss read once an epoch, the recording on the card.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "1. Bigger batches"
+     },
+     {
+      "icon": "clock",
+      "label": "2. Loss once"
+     },
+     {
+      "icon": "gpu",
+      "label": "3. Recording on card"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Changes four to six",
+    "caption": "Then one masked log-softmax for all heads, flex on all eight cores, and not half precision on Pascal.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "4. One softmax"
+     },
+     {
+      "icon": "cpu",
+      "label": "5. All eight cores"
+     },
+     {
+      "icon": "cross",
+      "label": "6. Not half precision"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**When the GPU pays.** When a step has enough arithmetic",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "When the GPU pays",
+    "caption": "Larger batches, a larger net, many nets at once; for this small net, the CPU is the right tool today.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "Larger batches"
+     },
+     {
+      "icon": "brain",
+      "label": "A larger net"
+     },
+     {
+      "icon": "people",
+      "label": "Many nets at once"
+     },
+     {
+      "icon": "cpu",
+      "label": "BC: CPU today"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Toward parity check 3** (the same trainer on the CPU and the GPU):",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The loss on both devices",
+    "caption": "After epochs 1 and 2 the two devices' losses are within 0.3 percent: 1.4090 and 1.4058, then 1.1045 and 1.1020.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "CUDA, epoch 1",
+      "value": 1.409,
+      "note": "1.4090"
+     },
+     {
+      "label": "flex, epoch 1",
+      "value": 1.4058,
+      "note": "1.4058"
+     },
+     {
+      "label": "CUDA, epoch 2",
+      "value": 1.1045,
+      "note": "1.1045"
+     },
+     {
+      "label": "flex, epoch 2",
+      "value": 1.102,
+      "note": "1.1020"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule for the next timing, written before it:**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The next timing's rule",
+    "caption": "With changes 1 to 3, a settled CUDA epoch under 1.0 s and below flex's, the drive within a point.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "Changes 1 to 3"
+     },
+     {
+      "icon": "clock",
+      "label": "Under 1.0 s"
+     },
+     {
+      "icon": "scale",
+      "label": "Below flex"
+     },
+     {
+      "icon": "check",
+      "label": "Drive kept"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Rule part 2: failed.** bc1 plays worse than map7, outside two errors,",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Rule part 2: failed",
+    "caption": "bc1 plays worse than map7, outside two errors; map7 reads exactly as it did on saskatchewan.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "bc1 below map7"
+     },
+     {
+      "icon": "scale",
+      "label": "Outside two errors"
+     },
+     {
+      "icon": "check",
+      "label": "map7 reads the same"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "By map (10 seeds each), bc1 is below map7 on nine maps",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Two maps: behind the defaults",
+    "caption": "bc1 is worse on island, 29.51 behind against map7's 21.84, and better on fortressisles2, 15.27 against 19.58.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "island, bc1",
+      "value": 29.51,
+      "note": "−29.51"
+     },
+     {
+      "label": "island, map7",
+      "value": 21.84,
+      "note": "−21.84"
+     },
+     {
+      "label": "fortressisles2, bc1",
+      "value": 15.27,
+      "note": "−15.27"
+     },
+     {
+      "label": "fortressisles2, map7",
+      "value": 19.58,
+      "note": "−19.58"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What it means.** Cloning taught the net the scripted brain's choices",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Right two times in three",
+    "caption": "Right two times in three is not enough: errors compound over a route, and the learner meets states its teacher never led it into.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Right 2 in 3"
+     },
+     {
+      "icon": "map",
+      "label": "Errors compound"
+     },
+     {
+      "icon": "arrow",
+      "label": "A different route"
+     },
+     {
+      "icon": "book",
+      "label": "BC's usual weakness"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "1. **PPO from the clone,** as C planned either way:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three ways on",
+    "caption": "PPO from the clone, the clone's inputs fixed first, or DAgger: the net drives and the scripted brain labels.",
+    "panels": [
+     {
+      "icon": "loop",
+      "label": "1. PPO from clone"
+     },
+     {
+      "icon": "eye",
+      "label": "2. Fix the inputs"
+     },
+     {
+      "icon": "map",
+      "label": "3. DAgger"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Reported without a pass mark (C.3), still to run:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Still to run",
+    "caption": "The gauntlet and the match reading of bc1 were still to run.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "The gauntlet"
+     },
+     {
+      "icon": "clock",
+      "label": "The match reading"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Timing is now each epoch's wall time, the first apart",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "How an epoch is timed",
+    "caption": "Each epoch's wall time, the first apart because it compiles and tunes, ending at its one read of the loss.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Wall time"
+     },
+     {
+      "icon": "gear",
+      "label": "First epoch apart"
+     },
+     {
+      "icon": "flag",
+      "label": "Ends at the read"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "And a check that the rewrite changed the speed and not the learning:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Speed, not learning",
+    "caption": "At LR 106's settings the new trainer must match the old: drive within 0.5 points, other heads within two errors.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "LR 106's settings"
+     },
+     {
+      "icon": "check",
+      "label": "Drive within 0.5"
+     },
+     {
+      "icon": "dice",
+      "label": "65.5% and 65.3%"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Errors: drive +/- 0.1, gun +/- 1.7 to 1.8,",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "flex's CPU use",
+    "caption": "flex used 190 percent of a CPU at batch 4,096 and 225 at 32,768, of the 800 that eight cores give.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "batch 4,096",
+      "value": 190
+     },
+     {
+      "label": "batch 32,768",
+      "value": 225
+     },
+     {
+      "label": "eight cores",
+      "value": 800
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The equivalence check: passed.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The equivalence check",
+    "caption": "At LR 106's settings the new trainer gives drive 65.5 and gun 64.2, LR 106 D's figures to the decimal.",
+    "panels": [
+     {
+      "icon": "gpu",
+      "label": "Old: 65.5, 64.2"
+     },
+     {
+      "icon": "gpu",
+      "label": "New: 65.5, 64.2"
+     },
+     {
+      "icon": "check",
+      "label": "Speed, not learning"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule: passed.** At batch 32,768 a settled CUDA epoch is 0.643 s",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Batch 32,768: three rates",
+    "caption": "At batch 32,768 the drive kept 64.1 percent at Adam 1e-3, 64.6 at 3e-3 and 65.1 at 1e-2, all timed alike.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Adam 1e-3",
+      "value": 64.1
+     },
+     {
+      "label": "Adam 3e-3",
+      "value": 64.6
+     },
+     {
+      "label": "Adam 1e-2",
+      "value": 65.1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The first epoch still costs 7 to 18 s on CUDA**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Twelve epochs, end to end",
+    "caption": "A 12-epoch run: 15 to 25 s on CUDA, 63 s on flex; when CUDA pulls ahead depends on its first epoch (see the correction).",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "CUDA, at best",
+      "value": 15
+     },
+     {
+      "label": "CUDA, at worst",
+      "value": 25
+     },
+     {
+      "label": "flex",
+      "value": 63
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The CPU is no faster for the same changes,**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "flex, a settled epoch",
+    "caption": "flex was slightly slower after the changes: 4.5 s an epoch against 3.9, gathering by index on one thread.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "Before",
+      "value": 3.9
+     },
+     {
+      "label": "After",
+      "value": 4.5
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What is left, if training grows:**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What is left",
+    "caption": "A kernel cache between runs, contiguous slices instead of a gather, and more epochs at 32,768.",
+    "panels": [
+     {
+      "icon": "disk",
+      "label": "A kernel cache"
+     },
+     {
+      "icon": "box",
+      "label": "Contiguous slices"
+     },
+     {
+      "icon": "loop",
+      "label": "More epochs"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The defaults stay batch 4,096 and Adam 1e-3,",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Default and fast",
+    "caption": "The defaults stay batch 4,096 at Adam 1e-3, bc1's settings; 32,768 at 1e-2 is the fast setting.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "Default: 4,096"
+     },
+     {
+      "icon": "lightning",
+      "label": "Fast: 32,768"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "1. **Filling the card** (reported, no pass mark):",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three rules",
+    "caption": "Fill the card, with no pass mark; bc2's drive above 65.7 percent; bc2 above bc1 in the census.",
+    "panels": [
+     {
+      "icon": "gpu",
+      "label": "1. Fill the card"
+     },
+     {
+      "icon": "chart",
+      "label": "2. Above 65.7%"
+     },
+     {
+      "icon": "scale",
+      "label": "3. bc2 above bc1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The recording** (`scripts/fleet-record.sh`, run `rec1200`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The recording, gathered",
+    "caption": "50 shards, 1,200 seeds, 49,807,225 samples and 29.2 GB in 14 minutes, every shard's hash equal at both ends.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "50 shards"
+     },
+     {
+      "icon": "disk",
+      "label": "29.2 GB"
+     },
+     {
+      "icon": "clock",
+      "label": "14 minutes"
+     },
+     {
+      "icon": "key",
+      "label": "Hashes equal"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The same seed recorded on three machines gives three shards",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Deterministic per binary",
+    "caption": "One seed on three machines gives three shards, each reproduced exactly by its own binary.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "One seed"
+     },
+     {
+      "icon": "server",
+      "label": "Three machines"
+     },
+     {
+      "icon": "check",
+      "label": "Each reproduced"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "| 1,048,576 | 1.102 s |",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Card memory, by batch",
+    "caption": "The card's memory stayed about 2,141 MB to batch 131,072, then rose to 6,115 MB at 1,048,576.",
+    "unit": "MB",
+    "bars": [
+     {
+      "label": "4,096",
+      "value": 2147
+     },
+     {
+      "label": "131,072",
+      "value": 2143
+     },
+     {
+      "label": "262,144",
+      "value": 3135
+     },
+     {
+      "label": "524,288",
+      "value": 4127
+     },
+     {
+      "label": "1,048,576",
+      "value": 6115
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The batch that fills the card is 32,768** (measured twice):",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Busy is not use",
+    "caption": "8,192 reads 74 percent busy and is slower than 32,768 at 50: busy share is not use.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "8,192 busy",
+      "value": 74
+     },
+     {
+      "label": "32,768 busy",
+      "value": 50
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Bigger batches learn less",
+    "caption": "In six epochs the drive fell from 64.4 percent at 4,096 to 42.1 at 1,048,576.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "4,096",
+      "value": 64.4
+     },
+     {
+      "label": "32,768",
+      "value": 63.8
+     },
+     {
+      "label": "262,144",
+      "value": 60.3
+     },
+     {
+      "label": "1,048,576",
+      "value": 42.1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Two faults on the card, found by their failures.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "A row of senses",
+    "caption": "A row of 143 floats was stored padded to 256: 1,024 bytes a row instead of 572.",
+    "unit": "bytes",
+    "bars": [
+     {
+      "label": "143 floats",
+      "value": 572
+     },
+     {
+      "label": "Padded to 256",
+      "value": 1024
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Uploaded flat",
+    "caption": "The senses now go up flat and are reshaped on the card, no upload over 2 million samples.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Padded rows"
+     },
+     {
+      "icon": "check",
+      "label": "Uploaded flat"
+     },
+     {
+      "icon": "box",
+      "label": "2 million at most"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**bc2 (B.2).** `tools/bc` on all of it:",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Samples trained on",
+    "caption": "bc1 trained on 2.24 million samples; bc2 on 47.06 million, twenty times the data.",
+    "unit": "million",
+    "bars": [
+     {
+      "label": "bc1",
+      "value": 2.24
+     },
+     {
+      "label": "bc2",
+      "value": 47.06
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "bc2, trained",
+    "caption": "226 s of training, 2.6 million samples a second, the CPU never waited on, the loss 0.947.",
+    "panels": [
+     {
+      "icon": "gpu",
+      "label": "226 s"
+     },
+     {
+      "icon": "lightning",
+      "label": "2.6 million a second"
+     },
+     {
+      "icon": "graph",
+      "label": "Loss 0.947"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Rule part 2: passed.** bc2's drive agreement on bc1's held-out seeds is",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Drive agreement, bc1's held-out seeds",
+    "caption": "bc2 agrees on the drive 66.6 percent of the time, above the rule's 65.7 and bc1's 65.5.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "bc1",
+      "value": 65.5
+     },
+     {
+      "label": "The rule's bar",
+      "value": 65.7
+     },
+     {
+      "label": "bc2",
+      "value": 66.6
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Rule part 3: passed.** bc2 plays better than bc1, by 3.42 a seat",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Rule part 3: passed",
+    "caption": "bc2 plays better than bc1 by 3.42 a seat, well outside two errors, ahead on 87 seeds of 110.",
+    "panels": [
+     {
+      "icon": "star",
+      "label": "bc2 above bc1"
+     },
+     {
+      "icon": "scale",
+      "label": "+3.42 a seat"
+     },
+     {
+      "icon": "dice",
+      "label": "87 seeds of 110"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The two binaries play the same matches.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Level with the official net",
+    "caption": "The two binaries differ only in a build path, so bc2 pairs with map7: level, +0.57 ± 0.37, and map7 stays official.",
+    "panels": [
+     {
+      "icon": "code",
+      "label": "Two binaries"
+     },
+     {
+      "icon": "check",
+      "label": "Same source"
+     },
+     {
+      "icon": "scale",
+      "label": "bc2 level"
+     },
+     {
+      "icon": "crown",
+      "label": "map7 stays"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "| G9 a depot across the water |",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Gauntlet G4: a strike drone coming",
+    "caption": "The clones meet a strike drone better than the scripted brain: bc1 99.0 percent, bc2 96.5, scripted 95.5.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "scripted",
+      "value": 95.5
+     },
+     {
+      "label": "map7",
+      "value": 70.0
+     },
+     {
+      "label": "bc1",
+      "value": 99.0
+     },
+     {
+      "label": "bc2",
+      "value": 96.5
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Gauntlet G1: fire in reach",
+    "caption": "But bc2 fires at an enemy in reach only 29.5 percent of the time, where bc1 did every time.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "scripted",
+      "value": 100.0
+     },
+     {
+      "label": "bc1",
+      "value": 100.0
+     },
+     {
+      "label": "bc2",
+      "value": 29.5
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "| the scripted ranger | 163 +/- 5 |",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "First down, seconds of 180",
+    "caption": "The clones are first down at 176 and 178 seconds of 180; the scripted ranger at 163, map7 at 129.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "map7",
+      "value": 129
+     },
+     {
+      "label": "bc1",
+      "value": 176
+     },
+     {
+      "label": "bc2",
+      "value": 178
+     },
+     {
+      "label": "scripted ranger",
+      "value": 163
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What the clones learned.** The scripted brain's moment-to-moment",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Damage dealt in three minutes",
+    "caption": "The clones deal 4, a fifteenth of the scripted ranger's 63, and map7 27.",
+    "unit": "damage",
+    "bars": [
+     {
+      "label": "map7",
+      "value": 27
+     },
+     {
+      "label": "bc1",
+      "value": 4
+     },
+     {
+      "label": "bc2",
+      "value": 4
+     },
+     {
+      "label": "scripted ranger",
+      "value": 63
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Stop, and live long",
+    "caption": "The net sees its surroundings, not the plan; where the route cannot be read, it guesses stop, lives long and does nothing.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Senses, no plan"
+     },
+     {
+      "icon": "cross",
+      "label": "Guess: stop"
+     },
+     {
+      "icon": "shield",
+      "label": "Lives long"
+     },
+     {
+      "icon": "tank",
+      "label": "Goes nowhere"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "That answers LR 106 F's second question:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The senses set the ceiling",
+    "caption": "The senses, not the data, set the ceiling: give the net its goal as a sense, or train on the score.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Senses: the ceiling"
+     },
+     {
+      "icon": "map",
+      "label": "Goal as a sense"
+     },
+     {
+      "icon": "loop",
+      "label": "Or PPO"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Why each round continues the best instead of starting again.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Continue, do not restart",
+    "caption": "From scratch only resamples; calber's 62 GB holds about 1,500 seeds, so each round continues the best.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Scratch: resamples"
+     },
+     {
+      "icon": "ram",
+      "label": "62 GB: 1,500 seeds"
+     },
+     {
+      "icon": "loop",
+      "label": "Continue the best"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What would show the loop does not improve:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three rounds, no promotion",
+    "caption": "Three rounds in a row without a promotion would show the loop has stopped helping; then the senses are next.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Round 1: none"
+     },
+     {
+      "icon": "cross",
+      "label": "Round 2: none"
+     },
+     {
+      "icon": "cross",
+      "label": "Round 3: none"
+     },
+     {
+      "icon": "eye",
+      "label": "Then: the senses"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The planner is treadcore's, `scripts/fleet-plan.py`:**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The planner",
+    "caption": "Each host builds the queue's commit; weight trials follow the ledger; net rounds continue the best and are judged.",
+    "panels": [
+     {
+      "icon": "wrench",
+      "label": "Build the commit"
+     },
+     {
+      "icon": "search",
+      "label": "suggest.py: trials"
+     },
+     {
+      "icon": "gpu",
+      "label": "Net rounds"
+     },
+     {
+      "icon": "document",
+      "label": "round-NNN.json"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**orrery's Training view** shows the queue",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The Training view",
+    "caption": "The state and a bar, the counts by kind, each machine's job, and for an operator, the buttons.",
+    "panels": [
+     {
+      "icon": "chart",
+      "label": "Done, running, failed"
+     },
+     {
+      "icon": "list",
+      "label": "Counts by kind"
+     },
+     {
+      "icon": "server",
+      "label": "Each machine's job"
+     },
+     {
+      "icon": "person",
+      "label": "Operator's buttons"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Two faults, found by the sample run:**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two faults",
+    "caption": "The Mac had no nproc, and its lane failed 57 trials at once; nothing stopped the loop, so a breaker was added.",
+    "panels": [
+     {
+      "icon": "laptop",
+      "label": "No nproc"
+     },
+     {
+      "icon": "cross",
+      "label": "57 failed"
+     },
+     {
+      "icon": "wrench",
+      "label": "sysctl hw.ncpu"
+     },
+     {
+      "icon": "shield",
+      "label": "A breaker"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`scripts/fleet-count.py build/queue/full-1` (new) counts what the queue",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What is counted",
+    "caption": "A game is a seed's line in a census log; a seat-tick, a think and a move are each job's own meter.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "A game"
+     },
+     {
+      "icon": "clock",
+      "label": "A seat-tick"
+     },
+     {
+      "icon": "brain",
+      "label": "A think"
+     },
+     {
+      "icon": "map",
+      "label": "A move"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The net training on calber's GPU:**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The two net rounds",
+    "caption": "Each round trained on 52 million samples for 4 epochs, in 90.6 and 87.8 s: 416 million sample-steps.",
+    "panels": [
+     {
+      "icon": "gpu",
+      "label": "Round 1: 90.6 s"
+     },
+     {
+      "icon": "gpu",
+      "label": "Round 2: 87.8 s"
+     },
+     {
+      "icon": "chart",
+      "label": "416 million steps"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**In a sentence:** 37,905 games of 15 minutes",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Over a million? In millions",
+    "caption": "Thinks, seat-ticks, moves and sample-steps passed a million; games, at 0.04 million, did not.",
+    "unit": "million",
+    "bars": [
+     {
+      "label": "seat-ticks",
+      "value": 10407
+     },
+     {
+      "label": "thinks",
+      "value": 1457
+     },
+     {
+      "label": "sample-steps",
+      "value": 416
+     },
+     {
+      "label": "moves",
+      "value": 381
+     },
+     {
+      "label": "games",
+      "value": 0.04
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "An hour of the queue",
+    "caption": "An hour: about 9,100 games and 350 million thinks; a million games would take about 4.6 days.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "9,100 games an hour"
+     },
+     {
+      "icon": "brain",
+      "label": "350 million thinks"
+     },
+     {
+      "icon": "flag",
+      "label": "A million: 4.6 days"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "| w0128 | castle_inside 8 |",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Held-out reads",
+    "caption": "Reads of 400 seeds each: four passed one read, none passed both, two still running.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "400 seeds each"
+     },
+     {
+      "icon": "check",
+      "label": "Four passes"
+     },
+     {
+      "icon": "cross",
+      "label": "None passed both"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "- **No trial has passed both reads**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "castle_inside 8 leads",
+    "caption": "No trial passed both reads; castle_inside 8 is at or above zero in all ten censuses (see the correction).",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "None passed both"
+     },
+     {
+      "icon": "shield",
+      "label": "castle_inside 8"
+     },
+     {
+      "icon": "server",
+      "label": "saskatchewan agrees"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "- Round 1: candidate less bc2",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The net rounds",
+    "caption": "Round 1's candidate read −0.77 against bc2, round 2's +0.18: bc2 stays the best, the clones at their ceiling.",
+    "panels": [
+     {
+      "icon": "gpu",
+      "label": "Round 1: −0.77"
+     },
+     {
+      "icon": "gpu",
+      "label": "Round 2: +0.18"
+     },
+     {
+      "icon": "crown",
+      "label": "bc2 stays"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Paul: \"What needs to be done with make families?",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "All training into orrery",
+    "caption": "Paul: take every make training command into orrery, collect the data, and bring the updates into treadcore.",
+    "panels": [
+     {
+      "icon": "wrench",
+      "label": "Make's targets"
+     },
+     {
+      "icon": "arrow",
+      "label": "Into orrery"
+     },
+     {
+      "icon": "network",
+      "label": "The fleet trains"
+     },
+     {
+      "icon": "check",
+      "label": "Updates in treadcore"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "It runs on one thread. On the Mac it took 55 s for one candidate.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "One thread",
+    "caption": "The families test runs on one thread: 55 s for one candidate on the Mac.",
+    "panels": [
+     {
+      "icon": "cpu",
+      "label": "One thread"
+     },
+     {
+      "icon": "clock",
+      "label": "55 s a candidate"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The candidates, in order:**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The candidates, in order",
+    "caption": "The defaults first, then the queue's trials that passed both reads, then converge's candidates, newest first.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "1. The defaults"
+     },
+     {
+      "icon": "check",
+      "label": "2. Passed both"
+     },
+     {
+      "icon": "clock",
+      "label": "3. Newest first"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**A job takes a batch of 8 candidates**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A batch of eight",
+    "caption": "Eight candidates side by side, one to a core, on the census binary, which holds the families test.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "8 candidates"
+     },
+     {
+      "icon": "cpu",
+      "label": "One to a core"
+     },
+     {
+      "icon": "code",
+      "label": "Test in the binary"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**A family under its floor is a verdict, not a failed job.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A verdict, not a fault",
+    "caption": "Written as holds or UNDER, so the breaker never counts a weak candidate as a fault.",
+    "panels": [
+     {
+      "icon": "flag",
+      "label": "holds or UNDER"
+     },
+     {
+      "icon": "check",
+      "label": "A verdict"
+     },
+     {
+      "icon": "shield",
+      "label": "Breaker untouched"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Reading the results:** `fleet-plan.py QDIR families`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Reading the results",
+    "caption": "Every result goes into families.json: each candidate's set, its verdict, and every family's share, error and floor.",
+    "panels": [
+     {
+      "icon": "search",
+      "label": "Every result"
+     },
+     {
+      "icon": "document",
+      "label": "families.json"
+     },
+     {
+      "icon": "list",
+      "label": "Share, error, floor"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Why the queue's commit is right for saskatchewan's candidates:**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The same defaults",
+    "caption": "Found at 7d0af54, built at 8e5df88: the two commits dump the same defaults (see the correction), so a candidate means the same.",
+    "panels": [
+     {
+      "icon": "pin",
+      "label": "Found: 7d0af54"
+     },
+     {
+      "icon": "wrench",
+      "label": "Built: 8e5df88"
+     },
+     {
+      "icon": "scale",
+      "label": "Same defaults"
+     },
+     {
+      "icon": "check",
+      "label": "Same meaning"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "28 October, 09:12 to 09:16, in `build/queue/full-1`:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The run",
+    "caption": "Four minutes on the Mac and boburner: 6 jobs, 42 candidates, 38 to 46 s each.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Four minutes"
+     },
+     {
+      "icon": "server",
+      "label": "Mac and boburner"
+     },
+     {
+      "icon": "list",
+      "label": "42 candidates"
+     },
+     {
+      "icon": "check",
+      "label": "All hold"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "- **The tightest family** is the ready gun:",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "gen64/best, read three times",
+    "caption": "gen64/best: +2.97 over 55 seeds, then +2.40 and +2.32 over 400 held-out seeds each.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "Census, 55 seeds",
+      "value": 2.97
+     },
+     {
+      "label": "Held out 1",
+      "value": 2.4
+     },
+     {
+      "label": "Held out 2",
+      "value": 2.32
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The strongest so far",
+    "caption": "gen64/best lifts the duel in the open from 76.2 to 84.0 percent: the strongest candidate so far.",
+    "panels": [
+     {
+      "icon": "star",
+      "label": "gen64/best"
+     },
+     {
+      "icon": "tank",
+      "label": "Duel: 76.2 to 84.0%"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Under LR 92's rule it is a candidate.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A candidate",
+    "caption": "Under LR 92's rule castle_inside 8 is a candidate, added to saskatchewan's candidates.txt, marked as from the fleet queue.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "A candidate"
+     },
+     {
+      "icon": "list",
+      "label": "candidates.txt"
+     },
+     {
+      "icon": "pin",
+      "label": "From the fleet queue"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Removing a host from `config.json` did not help either:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A lane that lives on",
+    "caption": "Removing the host from the config did not help: its lane lives until the keeper restarts.",
+    "panels": [
+     {
+      "icon": "wrench",
+      "label": "Removed from config"
+     },
+     {
+      "icon": "cross",
+      "label": "The lane lives on"
+     },
+     {
+      "icon": "clock",
+      "label": "Until a restart"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The fix is in orrery's `tools/fleet-queue.py`:**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The fix",
+    "caption": "An unreachable host waits and is probed each minute; an ssh failure goes back on the queue; a removed host's lane leaves.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Waits, probed"
+     },
+     {
+      "icon": "loop",
+      "label": "255: requeued"
+     },
+     {
+      "icon": "arrow",
+      "label": "Removed: lane leaves"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Tested on a throwaway queue** of a local host and nasser, still down:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Tested",
+    "caption": "Six jobs all ran on the local host, none failed; nasser's lane said unreachable, and once removed, it left.",
+    "panels": [
+     {
+      "icon": "laptop",
+      "label": "Six jobs ran"
+     },
+     {
+      "icon": "check",
+      "label": "None failed"
+     },
+     {
+      "icon": "cross",
+      "label": "nasser unreachable"
+     },
+     {
+      "icon": "arrow",
+      "label": "Removed: left"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The running keeper still has the old code,",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "nasser parked",
+    "caption": "The running keeper keeps the old code until its next start; until then nasser's build record is set aside.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "Old code running"
+     },
+     {
+      "icon": "box",
+      "label": "set-aside/"
+     },
+     {
+      "icon": "lock",
+      "label": "nasser parked"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "| `scripts/fleet-count.py` | `tools/plans/treadcore-count.py` |",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Four scripts move",
+    "caption": "fleet-plan, fleet-view, fleet-jobs and fleet-count leave treadcore's scripts for orrery's tools/plans.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Four scripts"
+     },
+     {
+      "icon": "arrow",
+      "label": "Leave treadcore"
+     },
+     {
+      "icon": "globe",
+      "label": "tools/plans"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`fleet-record.sh` and `fleet-train-stages.sh`, the recording, move with",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The recording, later",
+    "caption": "The recording's two scripts move with the job kinds, at step 3.",
+    "panels": [
+     {
+      "icon": "camera",
+      "label": "The recording"
+     },
+     {
+      "icon": "list",
+      "label": "Step 3"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Building.** Each machine builds each commit once:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Built once a machine",
+    "caption": "Each machine builds each commit once, as a worktree with the census binary, by a prep job every later job waits for.",
+    "panels": [
+     {
+      "icon": "server",
+      "label": "Each machine"
+     },
+     {
+      "icon": "wrench",
+      "label": "Builds once"
+     },
+     {
+      "icon": "pin",
+      "label": "A prep job"
+     },
+     {
+      "icon": "queue",
+      "label": "Later jobs wait"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "New jobs use the newest commit. A job already planned runs on the",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "New and planned",
+    "caption": "New jobs use the newest commit; a job already planned runs on the build it was planned with.",
+    "panels": [
+     {
+      "icon": "star",
+      "label": "New: the newest"
+     },
+     {
+      "icon": "lock",
+      "label": "Planned: its build"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Pulling.** Before building, a machine fast-forwards its own checkout",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Pulling",
+    "caption": "A clean checkout on main is fast-forwarded to origin/main; saskatchewan's went from 7d0af54 to ea336a6.",
+    "panels": [
+     {
+      "icon": "arrow",
+      "label": "Fast-forward"
+     },
+     {
+      "icon": "check",
+      "label": "Only if clean"
+     },
+     {
+      "icon": "server",
+      "label": "saskatchewan: ea336a6"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Pushing.** This Mac, which runs orrery, pushes.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Pushing",
+    "caption": "This Mac pushes at the end of each step, so the fleet trains on the newest.",
+    "panels": [
+     {
+      "icon": "laptop",
+      "label": "This Mac pushes"
+     },
+     {
+      "icon": "network",
+      "label": "The fleet pulls"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**History follows the defaults.** The fit reads the queue's own censuses,",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "History that fits",
+    "caption": "A history row counts with 55 seeds or more, 900 s, every map, and the same weights.rs.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "55 seeds, 900 s"
+     },
+     {
+      "icon": "map",
+      "label": "Every map"
+     },
+     {
+      "icon": "key",
+      "label": "Same weights.rs"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "A promotion changes `weights.rs`, so later trials are read against the",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "History follows a promotion",
+    "caption": "A promotion changes weights.rs, so trials are never mixed across defaults; grove's first generation read 1,153 rows.",
+    "panels": [
+     {
+      "icon": "wrench",
+      "label": "A promotion"
+     },
+     {
+      "icon": "document",
+      "label": "New weights.rs"
+     },
+     {
+      "icon": "chart",
+      "label": "1,153 rows read"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The keeper runs `PLANNER sync` every `sync_s` seconds (1,800), and at the",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What a sync gathers",
+    "caption": "Every 1,800 s and at the end: each machine's ledger, its converge records, and every queue's ledger.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Every 1,800 s"
+     },
+     {
+      "icon": "list",
+      "label": "Each ledger"
+     },
+     {
+      "icon": "disk",
+      "label": "Converge records"
+     },
+     {
+      "icon": "queue",
+      "label": "Queue ledgers"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "All of it is joined by `ledger.py --merge`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Joined into one",
+    "caption": "ledger.py joins it all into fleet.tsv; the Mac's three names become one.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "ledger.py --merge"
+     },
+     {
+      "icon": "document",
+      "label": "fleet.tsv"
+     },
+     {
+      "icon": "laptop",
+      "label": "Three names: mac"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`tools/fleet-queue.py DIR sync`, or **Sync now** in orrery",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Sync now",
+    "caption": "Sync now gathers at once, replacing the rsync and the ledger script run by hand.",
+    "panels": [
+     {
+      "icon": "loop",
+      "label": "Sync now"
+     },
+     {
+      "icon": "cross",
+      "label": "No rsync by hand"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "1. **Nothing new starts.** The flags are STOP_ADDING and SHUTDOWN.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Shutdown Now, in order",
+    "caption": "Nothing new starts, each lane finishes its job, reports its ledger, and powers off; the keeper writes shutdown.json.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "Nothing new"
+     },
+     {
+      "icon": "check",
+      "label": "Job finished"
+     },
+     {
+      "icon": "document",
+      "label": "Reported"
+     },
+     {
+      "icon": "power",
+      "label": "Powered off"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Tested on a scratch queue** of this Mac (no `poweroff`) and boburner",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A scratch test",
+    "caption": "Six 8 s jobs, shutdown at 4 s: this Mac left running, boburner's poweroff failed, four jobs never started.",
+    "panels": [
+     {
+      "icon": "laptop",
+      "label": "Mac: left running"
+     },
+     {
+      "icon": "server",
+      "label": "boburner: failed"
+     },
+     {
+      "icon": "list",
+      "label": "4 never started"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**No machine can yet power off without a password.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Power off, with a rule",
+    "caption": "sudo and doas ask for a password on all five; one rule lets user run only the power-off command.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "No password-free off"
+     },
+     {
+      "icon": "key",
+      "label": "One rule"
+     },
+     {
+      "icon": "person",
+      "label": "Paul runs it once"
+     }
+    ]
+   }
+  ]
+ }
+]

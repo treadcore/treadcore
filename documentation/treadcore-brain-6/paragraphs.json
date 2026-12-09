@@ -1,0 +1,1925 @@
+[
+ {
+  "after": "Part 6 of 12 of *The brain: lab report and design*",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A book in twelve parts",
+    "caption": "The book of 170 sections is cut into twelve parts of about an hour each; this is part 6, sections 90 to 96.",
+    "panels": [
+     {
+      "icon": "book",
+      "label": "170 sections"
+     },
+     {
+      "icon": "list",
+      "label": "Twelve parts"
+     },
+     {
+      "icon": "document",
+      "label": "Part 6: 90–96"
+     },
+     {
+      "icon": "clock",
+      "label": "About an hour each"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What is missing: a bridge from the Rust sim to a trainer",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What is missing",
+    "caption": "Missing: a bridge to a trainer, the observation as a fixed array, the actions as a fixed set, a Brain running a net.",
+    "panels": [
+     {
+      "icon": "plug",
+      "label": "A bridge, a trainer"
+     },
+     {
+      "icon": "list",
+      "label": "A fixed array in"
+     },
+     {
+      "icon": "list",
+      "label": "A fixed set out"
+     },
+     {
+      "icon": "brain",
+      "label": "A Brain, a net"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "A network for this game is small: a few hundred",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A small net, a quick pass",
+    "caption": "A net of two layers of 256 runs in microseconds; a GPU helps the update, and a GPU simulator would mean a new sim.",
+    "panels": [
+     {
+      "icon": "net",
+      "label": "Two layers of 256"
+     },
+     {
+      "icon": "cpu",
+      "label": "Microseconds a pass"
+     },
+     {
+      "icon": "gpu",
+      "label": "GPU: the update"
+     },
+     {
+      "icon": "cross",
+      "label": "GPU sim: no"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "So the speed of training is the speed of the sim:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "More CPUs is the lever",
+    "caption": "Training runs at the sim's speed, so more CPUs are the lever and scale nearly linearly; a GPU is a convenience.",
+    "panels": [
+     {
+      "icon": "cpu",
+      "label": "Sim speed is training"
+     },
+     {
+      "icon": "server",
+      "label": "More CPUs"
+     },
+     {
+      "icon": "chart",
+      "label": "Nearly linear"
+     },
+     {
+      "icon": "gpu",
+      "label": "GPU: a convenience"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The shaping terms are annealed to zero over training",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Shaping fades away",
+    "caption": "The shaping terms fade to zero, so the net ends up chasing the census's score, with the old score beside it as the check.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Shaping pays first"
+     },
+     {
+      "icon": "arrow",
+      "label": "Annealed to zero"
+     },
+     {
+      "icon": "trophy",
+      "label": "The census's score"
+     },
+     {
+      "icon": "shield",
+      "label": "Old score: the check"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "For aim itself, the action is a target from a short list",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Aim as a choice",
+    "caption": "The gun picks a target from the nearest few, or none, and a lead in the target's frame: a hit the net can find.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "The nearest targets"
+     },
+     {
+      "icon": "target",
+      "label": "Pick one, or none"
+     },
+     {
+      "icon": "arrow",
+      "label": "A lead: two numbers"
+     },
+     {
+      "icon": "check",
+      "label": "A findable hit"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Costs.** Step 1, a day of code.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What each step costs",
+    "caption": "A day of code for the bridge, two hours to clone, hours to days of PPO, and billions of decisions to pass a bot.",
+    "panels": [
+     {
+      "icon": "code",
+      "label": "Step 1: a day"
+     },
+     {
+      "icon": "clock",
+      "label": "Step 2: two hours"
+     },
+     {
+      "icon": "cpu",
+      "label": "Step 3: hours, days"
+     },
+     {
+      "icon": "dice",
+      "label": "Billions to pass"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What could go wrong.** A network that games a reward",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What could go wrong",
+    "caption": "A gamed reward, a win on one map only, a net too strong or strange, and a scripted brain hard to pass.",
+    "panels": [
+     {
+      "icon": "bug",
+      "label": "A reward gamed"
+     },
+     {
+      "icon": "map",
+      "label": "Wins one map"
+     },
+     {
+      "icon": "person",
+      "label": "Too strong, strange"
+     },
+     {
+      "icon": "scale",
+      "label": "Hard to pass"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Next**: Paul to choose whether to start step 1",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Paul's choice",
+    "caption": "Next, Paul chooses whether to start step 1, and on which machine.",
+    "panels": [
+     {
+      "icon": "person",
+      "label": "Paul chooses"
+     },
+     {
+      "icon": "flag",
+      "label": "Start step 1?"
+     },
+     {
+      "icon": "server",
+      "label": "On which machine?"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Where the time went.** macOS `sample` on a census",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Where the busy time went",
+    "caption": "The profile: World::visible_to took 58 percent of the busy time, asked for every shell, drone, tank and boat each tick.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "visible_to",
+      "value": 58
+     },
+     {
+      "label": "Everything else",
+      "value": 42
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule for a speed-up**: the same matches.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The same matches",
+    "caption": "Every team line of 18 matches the same to the character, the families with the same counts, and the tests passing.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "18 matches"
+     },
+     {
+      "icon": "check",
+      "label": "Every line the same"
+     },
+     {
+      "icon": "shield",
+      "label": "Families held"
+     },
+     {
+      "icon": "code",
+      "label": "Tests pass"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Families, as this morning",
+    "caption": "Every family count as that morning: the duel 314 of 400, the guarded base 326 of 400, the ready gun 836 of 1000.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "The duel",
+      "value": 78.5
+     },
+     {
+      "label": "Guarded base",
+      "value": 81.5
+     },
+     {
+      "label": "Ready gun",
+      "value": 83.6
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "New tests: `the_ring_read_finds_what_the_whole_square_did`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A test that can fail",
+    "caption": "3000 points against the old scan; then the code broken on purpose, twice, and the test failed both times.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "3000 points"
+     },
+     {
+      "icon": "search",
+      "label": "Against the old scan"
+     },
+     {
+      "icon": "bug",
+      "label": "Broken on purpose"
+     },
+     {
+      "icon": "cross",
+      "label": "The test failed"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Where it goes now**: route search, about 40%.",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Where the time goes now",
+    "caption": "Now route search takes about 40 percent: the dodge's forecast 25, the sim's route for each Move 15.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Dodge's forecast",
+      "value": 25
+     },
+     {
+      "label": "Sim's routes",
+      "value": 15
+     },
+     {
+      "label": "Everything else",
+      "value": 60
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**CUDA**: the census machine's GPU is an RTX 4060 Ti",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "No CUDA for the census",
+    "caption": "The 4060 Ti runs on Alpine without NVIDIA's driver or glibc, and the census is branching logic, not arrays: the GPU is for training.",
+    "panels": [
+     {
+      "icon": "gpu",
+      "label": "4060 Ti on Alpine"
+     },
+     {
+      "icon": "cross",
+      "label": "No driver, no glibc"
+     },
+     {
+      "icon": "gear",
+      "label": "Branches, not arrays"
+     },
+     {
+      "icon": "brain",
+      "label": "GPU: for training"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Deployed**: the census machine moved onto this code",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Deployed between censuses",
+    "caption": "The census machine moved onto the code between two censuses; the matches are the same, so only the hours changed.",
+    "panels": [
+     {
+      "icon": "server",
+      "label": "Moved between censuses"
+     },
+     {
+      "icon": "check",
+      "label": "Same matches"
+     },
+     {
+      "icon": "clock",
+      "label": "Fewer hours"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The ledger** (`scripts/ledger.py`, `make ledger`)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "One row a census",
+    "caption": "Every census one row: host, commit, the binary's hash, seeds, weights, the difference, its error and z; 87 by 10:45.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Every census"
+     },
+     {
+      "icon": "list",
+      "label": "Host, commit, weights"
+     },
+     {
+      "icon": "chart",
+      "label": "Difference, error, z"
+     },
+     {
+      "icon": "server",
+      "label": "87 since 22 October"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The fit** (`scripts/suggest.py`): each census",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A curve for each weight",
+    "caption": "Each weight's curve fitted from every census, weighted by its error; twelve trials a generation, some drawn from the fit's doubt.",
+    "panels": [
+     {
+      "icon": "graph",
+      "label": "A curve a weight"
+     },
+     {
+      "icon": "scale",
+      "label": "Weighted by error"
+     },
+     {
+      "icon": "list",
+      "label": "12 trials"
+     },
+     {
+      "icon": "dice",
+      "label": "Thompson draws"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "The first fit asks again",
+    "caption": "Its first fit asked again for coming_r at half, z 1.80, column_past at half 1.77, and bridge_soft at half 1.60.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "coming_r, half",
+      "value": 1.8
+     },
+     {
+      "label": "column_past, half",
+      "value": 1.77
+     },
+     {
+      "label": "bridge_soft, half",
+      "value": 1.6
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The day folded in.** The day's queue",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The day folded in",
+    "caption": "The day's queue stopped after stage 1's half ends; its rows are in the ledger, and the run takes up the rest.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Stage 1's half ends"
+     },
+     {
+      "icon": "document",
+      "label": "Rows in the ledger"
+     },
+     {
+      "icon": "loop",
+      "label": "The run takes over"
+     },
+     {
+      "icon": "cross",
+      "label": "SPSA replaced"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Why a census is quick** (Paul:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Simulated, not played",
+    "caption": "A 900-second match is 18,000 ticks computed as fast as the CPU goes, with no window; every match still runs its 900 seconds.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "900 s: 18,000 ticks"
+     },
+     {
+      "icon": "lightning",
+      "label": "As fast as possible"
+     },
+     {
+      "icon": "server",
+      "label": "24 threads at once"
+     },
+     {
+      "icon": "check",
+      "label": "Every match: 900 s"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Checked on the census machine**: one of the day's rows",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The same on x86",
+    "caption": "One of the day's rows played on the old and new binaries on the census machine: 12 matches, every team line the same.",
+    "panels": [
+     {
+      "icon": "server",
+      "label": "Census machine: x86"
+     },
+     {
+      "icon": "laptop",
+      "label": "The Mac: ARM"
+     },
+     {
+      "icon": "check",
+      "label": "12 matches the same"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The dodge forecasts a drive every tick a shell is coming",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The own route",
+    "caption": "The forecast searched a fresh route each tile crossed; at 1 it follows the tank's own route; it ships at 0.",
+    "panels": [
+     {
+      "icon": "search",
+      "label": "A fresh A*"
+     },
+     {
+      "icon": "map",
+      "label": "Its own route"
+     },
+     {
+      "icon": "power",
+      "label": "Ships at 0"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "The test census at 0, 1",
+    "caption": "Every team at 1, the test census on the Mac took 38.9 seconds instead of 47.8.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "At 0",
+      "value": 47.8
+     },
+     {
+      "label": "At 1",
+      "value": 38.9
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The sim's own search for each `Move` (15% of a census",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The sim's search: not paired",
+    "caption": "The sim's search is the same for every team, so the census's pairing cannot read a change to it; it is not started.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Same for every team"
+     },
+     {
+      "icon": "cross",
+      "label": "Pairing can't read"
+     },
+     {
+      "icon": "server",
+      "label": "Two binaries: weaker"
+     },
+     {
+      "icon": "lock",
+      "label": "Not started"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Found and fixed the same day: the own route ashore only",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Fixed the same day",
+    "caption": "The own route ashore only, read again on 110 seeds three ways, and on by default.",
+    "panels": [
+     {
+      "icon": "wrench",
+      "label": "Ashore only"
+     },
+     {
+      "icon": "dice",
+      "label": "Three reads, 110 seeds"
+     },
+     {
+      "icon": "check",
+      "label": "On by default"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**A2. The census, and what its numbers mean.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The census, read",
+    "caption": "The trial team plays two baseline teams; its score less theirs, averaged over seeds, over its error, is z.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "Trial against two"
+     },
+     {
+      "icon": "scale",
+      "label": "Score less the others"
+     },
+     {
+      "icon": "chart",
+      "label": "Error over seeds"
+     },
+     {
+      "icon": "flag",
+      "label": "Past two: rare"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**A3. Determinism.** A seed fixes every random draw",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Determinism",
+    "caption": "A seed fixes every draw, so a seed plays the same match to the bit; the Mac's ARM and the census machine's x86 differ.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "A seed fixes draws"
+     },
+     {
+      "icon": "check",
+      "label": "Same match, bit-exact"
+     },
+     {
+      "icon": "laptop",
+      "label": "ARM and x86 differ"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**A4. A profile.** A sampling profiler",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A sampling profiler",
+    "caption": "A profiler stops the program about a thousand times a second; inlined and merged names hide time, and the call tree finds it.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "1,000 stops a second"
+     },
+     {
+      "icon": "search",
+      "label": "Who called it"
+     },
+     {
+      "icon": "code",
+      "label": "Inlined, merged names"
+     },
+     {
+      "icon": "list",
+      "label": "The call tree"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**A5. A route: A\\* over tiles.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A* over tiles",
+    "caption": "A* takes the tile of least f = g + h, prices eight neighbors, and among equal routes returns the one its order finds.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "An open list"
+     },
+     {
+      "icon": "target",
+      "label": "Least f first"
+     },
+     {
+      "icon": "arrow",
+      "label": "Eight neighbors priced"
+     },
+     {
+      "icon": "scale",
+      "label": "Ties: by order"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**A6. A cache, and its key.** A cache keeps an answer",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A cache and its key",
+    "caption": "The key holds the map's identity and its count of edits, so a wall built makes a new key and no stale answer.",
+    "panels": [
+     {
+      "icon": "key",
+      "label": "Map and its edits"
+     },
+     {
+      "icon": "wrench",
+      "label": "A wall built"
+     },
+     {
+      "icon": "key",
+      "label": "A new key"
+     },
+     {
+      "icon": "cross",
+      "label": "No stale answer"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**A7. The dodge's forecast.** When a hostile shell",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The dodge's forecast",
+    "caption": "For each shot and move, the dodge plays the tank's motion forward and checks the path against the splash.",
+    "panels": [
+     {
+      "icon": "flame",
+      "label": "A shell coming"
+     },
+     {
+      "icon": "tank",
+      "label": "Play the drive"
+     },
+     {
+      "icon": "target",
+      "label": "Clear of the splash?"
+     },
+     {
+      "icon": "search",
+      "label": "A fresh search"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**A8. A response surface.** To learn from many censuses",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A response surface",
+    "caption": "Each weight a curve of x, minus one at half, plus one at double, fitted by weighted least squares; its top is best.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "Half −1, double +1"
+     },
+     {
+      "icon": "graph",
+      "label": "A curve a weight"
+     },
+     {
+      "icon": "scale",
+      "label": "Weighted least squares"
+     },
+     {
+      "icon": "star",
+      "label": "Its top: best"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**A9. Thompson sampling and successive halving.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Choosing the next trials",
+    "caption": "Curves drawn from their doubt pick the next trials; good reads on 55 seeds are read again, and a winner twice on 400.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "Draw each curve"
+     },
+     {
+      "icon": "search",
+      "label": "Unknowns get tried"
+     },
+     {
+      "icon": "list",
+      "label": "55 seeds, then more"
+     },
+     {
+      "icon": "lock",
+      "label": "400 seeds, twice"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**B2. The rings (`Map::nearest_tiles`).**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Rings outward",
+    "caption": "The old read took the whole square, 1,681 tiles at radius 20; the rings stop once no further ring can hold a nearer tile.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Whole square: 1,681"
+     },
+     {
+      "icon": "target",
+      "label": "A bound a ring"
+     },
+     {
+      "icon": "check",
+      "label": "Stop when sure"
+     },
+     {
+      "icon": "list",
+      "label": "The same order"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**B3. Sites (`Map::sites`).** Pads and banks are few",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Sites, kept as lists",
+    "caption": "Pads and banks are few, so each is kept as a list per map state, read when it is shorter than the square.",
+    "panels": [
+     {
+      "icon": "flag",
+      "label": "Pads, banks: few"
+     },
+     {
+      "icon": "list",
+      "label": "A list a state"
+     },
+     {
+      "icon": "check",
+      "label": "Shorter: the list"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**B4. The radar.** For each drone not otherwise",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The radar",
+    "caption": "The side's data centers are gathered once, and each unseen drone is tested against them.",
+    "panels": [
+     {
+      "icon": "robot",
+      "label": "A drone unseen"
+     },
+     {
+      "icon": "server",
+      "label": "Data centers, once"
+     },
+     {
+      "icon": "check",
+      "label": "Tested against them"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**B5. The heap.** `route_by`'s open list",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The heap: about 3%",
+    "caption": "Comparing f's bits as integers gives the same routes, a little cheaper: 22.5 microseconds to 21.9.",
+    "unit": "us",
+    "bars": [
+     {
+      "label": "Before the heap",
+      "value": 22.5
+     },
+     {
+      "label": "After",
+      "value": 21.9
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**B6. Two that did not pay.** Regions",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two that did not pay",
+    "caption": "Regions joined in place and danger marked once were both exact and saved nothing: only a timing says what saves.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Regions: 702 relabels"
+     },
+     {
+      "icon": "flame",
+      "label": "Danger marked once"
+     },
+     {
+      "icon": "cross",
+      "label": "Exact, saved nothing"
+     },
+     {
+      "icon": "clock",
+      "label": "A timing decides"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**B7. The checks.** (1) Identity",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Five checks",
+    "caption": "Identity on 18 matches, the same on the census machine, the families, tests against the old scan, and tests broken on purpose.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Identity: 18 matches"
+     },
+     {
+      "icon": "server",
+      "label": "Same on x86"
+     },
+     {
+      "icon": "shield",
+      "label": "Families: same"
+     },
+     {
+      "icon": "bug",
+      "label": "Broken on purpose"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**B8. The run.** `scripts/ledger.py` reads every census",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The run, in code",
+    "caption": "ledger.py reads every census, suggest.py writes 12 trials, converge.sh loops; two faults were found in its first hour.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "ledger.py: a table"
+     },
+     {
+      "icon": "graph",
+      "label": "suggest.py: 12 trials"
+     },
+     {
+      "icon": "loop",
+      "label": "converge.sh: loops"
+     },
+     {
+      "icon": "bug",
+      "label": "Two faults"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Two faults, fixed",
+    "caption": "SIGPIPE under pipefail, fixed by reading everything; an inherited RESUME, fixed by unsetting it and stopping after three failures.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "SIGPIPE: exit 141"
+     },
+     {
+      "icon": "wrench",
+      "label": "Read everything"
+     },
+     {
+      "icon": "cross",
+      "label": "RESUME leaked"
+     },
+     {
+      "icon": "check",
+      "label": "Stop after three"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**B9. The own route (`drive_path_by`, `dodge_own_route`).**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The own route, in code",
+    "caption": "When the forecast asks for a drive to where the tank's route ends, it plays the tank along that route, with no search.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Its goal and route"
+     },
+     {
+      "icon": "tank",
+      "label": "Play along it"
+     },
+     {
+      "icon": "check",
+      "label": "No search"
+     },
+     {
+      "icon": "power",
+      "label": "On at 1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**C2. What the census read.** Own route everywhere",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What the census read",
+    "caption": "Every map read inside the noise, but big-lizard's 10 seeds read far below, every one: off, by the rule.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "110 seeds, every map"
+     },
+     {
+      "icon": "chart",
+      "label": "Whole: inside noise"
+     },
+     {
+      "icon": "flag",
+      "label": "big-lizard: below"
+     },
+     {
+      "icon": "cross",
+      "label": "Off, by the rule"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**C3. Why.** A probe computed both forecasts",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Forecasts over 4 tiles apart",
+    "caption": "The two forecasts are more than 4 tiles apart on 1.8 percent of asks ashore and 9.7 percent afloat.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Ashore",
+      "value": 1.8
+     },
+     {
+      "label": "Afloat",
+      "value": 9.7
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "The dodge's verdict turned",
+    "caption": "They turn the dodge's verdict on 0.6 percent of verdicts ashore and 1.7 percent afloat.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Ashore",
+      "value": 0.6
+     },
+     {
+      "label": "Afloat",
+      "value": 1.7
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The forecasts part most at sea.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "At sea, and round a gun",
+    "caption": "At sea a boat's own route and a fresh search differ most; round a gun ashore the own route is the truer one.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "A boat turns slowly"
+     },
+     {
+      "icon": "map",
+      "label": "Long routes part"
+     },
+     {
+      "icon": "target",
+      "label": "Round a gun: truer"
+     },
+     {
+      "icon": "check",
+      "label": "0.00 against 7.85"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**C4. How big the cost is.** Big-lizard alone",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "How big the cost is",
+    "caption": "On 120 seeds big-lizard read inside the noise; a seed swings about 7 a seat: a small cost and bad luck.",
+    "panels": [
+     {
+      "icon": "laptop",
+      "label": "120 seeds, the Mac"
+     },
+     {
+      "icon": "chart",
+      "label": "Inside the noise"
+     },
+     {
+      "icon": "dice",
+      "label": "Swings about 7"
+     },
+     {
+      "icon": "scale",
+      "label": "Small cost, unlucky"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**C5. The fix.** The own route ashore only",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The test census, three ways",
+    "caption": "The own route ashore only keeps most of the saving: 41.4 seconds, against 47.8 off and 38.9 everywhere.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "Off",
+      "value": 47.8
+     },
+     {
+      "label": "Ashore only",
+      "value": 41.4
+     },
+     {
+      "label": "Everywhere",
+      "value": 38.9
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Each passes its rule. **dodge_own_route is on by default**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Each passes: on by default",
+    "caption": "The three reads pass, the families all hold, and the own route is on by default; the generated maps' low read was chance.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "A, B, C pass"
+     },
+     {
+      "icon": "shield",
+      "label": "All nine families"
+     },
+     {
+      "icon": "power",
+      "label": "On by default"
+     },
+     {
+      "icon": "dice",
+      "label": "Generated: read again"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The run (LR 92) reads its trials against the defaults",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The defaults moved",
+    "caption": "The defaults moved, so a new run begins with its ledger from this change; the rows before stay for comparison.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "New defaults"
+     },
+     {
+      "icon": "loop",
+      "label": "A new run"
+     },
+     {
+      "icon": "list",
+      "label": "Old rows kept"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The idea is Paul's: the tank does not see the world's",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Senses, not lists",
+    "caption": "The tank has senses like a vehicle's instruments, a direction and a strength, few and the same size on every map.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "No world lists"
+     },
+     {
+      "icon": "wave",
+      "label": "Direction, strength"
+     },
+     {
+      "icon": "list",
+      "label": "Few, same size"
+     },
+     {
+      "icon": "tank",
+      "label": "What it would feel"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The compass.** Eight sectors round the tank",
+  "diagrams": [
+   {
+    "kind": "line",
+    "title": "Signal strength by distance",
+    "caption": "A sense's strength, 1 / (1 + d / 8): 1 at the tank, 0.5 at 8 tiles, 0.2 at 32.",
+    "x_label": "tiles off",
+    "y_label": "strength",
+    "series": [
+     {
+      "label": "1 / (1 + d / 8)",
+      "points": [
+       [
+        0,
+        1.0
+       ],
+       [
+        4,
+        0.667
+       ],
+       [
+        8,
+        0.5
+       ],
+       [
+        12,
+        0.4
+       ],
+       [
+        16,
+        0.333
+       ],
+       [
+        20,
+        0.286
+       ],
+       [
+        24,
+        0.25
+       ],
+       [
+        28,
+        0.222
+       ],
+       [
+        32,
+        0.2
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "8 sectors by 10 channels: **80 senses**.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Eighty senses",
+    "caption": "Eight sectors by ten channels give 80 senses; a 16-sector compass would double it for finer aim.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "8 sectors"
+     },
+     {
+      "icon": "list",
+      "label": "10 channels"
+     },
+     {
+      "icon": "star",
+      "label": "80 senses"
+     },
+     {
+      "icon": "search",
+      "label": "16 sectors: later"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The body.** Armor, shells, mines, material",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The body",
+    "caption": "The body: armor, shells, mines and material, the reloads, speed, afloat, the squad and the drones: about 14.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "Armor, shells, mines"
+     },
+     {
+      "icon": "clock",
+      "label": "Reloads"
+     },
+     {
+      "icon": "tank",
+      "label": "Speed, afloat"
+     },
+     {
+      "icon": "robot",
+      "label": "Squad, drones"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The brain's conclusions, as senses.** Paul asked",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Hints from the brain",
+    "caption": "The scripted brain's conclusions as senses: the posture's five scores, the odds, the base's threat, the errand's way.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Posture",
+      "value": 5
+     },
+     {
+      "label": "Odds here",
+      "value": 1
+     },
+     {
+      "label": "Base threatened",
+      "value": 1
+     },
+     {
+      "label": "Way to errand",
+      "value": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**About 9.** They are hints, and they can be taken away",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Hint dropout",
+    "caption": "The hints can be taken away, sometimes and then always, so the net learns to stand without them.",
+    "panels": [
+     {
+      "icon": "brain",
+      "label": "Hints from the brain"
+     },
+     {
+      "icon": "cross",
+      "label": "Sometimes zero"
+     },
+     {
+      "icon": "cross",
+      "label": "Then always"
+     },
+     {
+      "icon": "tank",
+      "label": "Stands without them"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Memory.** A tank that loses sight of an enemy",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Memory",
+    "caption": "A tank that loses sight forgets; the first nets get the last tick's senses too, and a small recurrent layer may come later.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Out of sight: forgotten"
+     },
+     {
+      "icon": "clock",
+      "label": "Last tick beside this"
+     },
+     {
+      "icon": "loop",
+      "label": "A GRU, later"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Masks switch off what cannot be done now.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Masks and the commander",
+    "caption": "Masks switch off what cannot be done; early phases use the first heads, the commander does the rest; the highest score wins.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "Masks: cannot now"
+     },
+     {
+      "icon": "list",
+      "label": "First heads first"
+     },
+     {
+      "icon": "person",
+      "label": "Commander: the rest"
+     },
+     {
+      "icon": "star",
+      "label": "Highest score taken"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The shaping terms (closer, misses) fade to nothing",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Fade to the census",
+    "caption": "Closer and misses fade to nothing, so the net chases the census's score, with the old score beside it.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Closer, misses fade"
+     },
+     {
+      "icon": "trophy",
+      "label": "The census's score"
+     },
+     {
+      "icon": "shield",
+      "label": "Old score beside"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Cost**, estimated from LR 91's speed",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Hours, not a million",
+    "caption": "A phase-1 episode is one tank for 60 seconds; a generation of 96 nets on 8 seeds about a minute; a phase, hours.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "One tank, 60 s"
+     },
+     {
+      "icon": "dna",
+      "label": "96 nets, 8 seeds"
+     },
+     {
+      "icon": "clock",
+      "label": "A minute a generation"
+     },
+     {
+      "icon": "sun",
+      "label": "A phase: hours"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Track B, gradients (the GPU, later).**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Track B: gradients",
+    "caption": "If evolution slows: record the scripted brain, clone it, then PPO, in Rust with Burn; the same net, the same file.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Record the brain"
+     },
+     {
+      "icon": "gpu",
+      "label": "Clone, then PPO"
+     },
+     {
+      "icon": "code",
+      "label": "Burn, in Rust"
+     },
+     {
+      "icon": "net",
+      "label": "The same net"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The parallel system.** The census and the run go on",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Beside the census",
+    "caption": "The trainer is its own program; it writes each phase's best net, and the census seats a team of them as its trial.",
+    "panels": [
+     {
+      "icon": "server",
+      "label": "Census, run go on"
+     },
+     {
+      "icon": "gpu",
+      "label": "Trainer: its own"
+     },
+     {
+      "icon": "disk",
+      "label": "Best net saved"
+     },
+     {
+      "icon": "chart",
+      "label": "Judged like weights"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The senses** (`senses.rs`): `sense(obs, map, hints)`",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "101 senses, as built",
+    "caption": "As built: 80 from the compass, 12 of the body, 9 hints; zero hints when no brain gives them.",
+    "unit": "senses",
+    "bars": [
+     {
+      "label": "Compass",
+      "value": 80
+     },
+     {
+      "label": "Body",
+      "value": 12
+     },
+     {
+      "label": "Hints",
+      "value": 9
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The compass: 8 sectors relative to the tank's heading",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Sector by sector",
+    "caption": "Sector k turns k eighths clockwise: 2 is right, 4 behind, 6 left; each holds the strongest thing of each kind.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "k eighths clockwise"
+     },
+     {
+      "icon": "arrow",
+      "label": "2 right, 6 left"
+     },
+     {
+      "icon": "list",
+      "label": "10 channels each"
+     },
+     {
+      "icon": "eye",
+      "label": "The strongest of each"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The net** (`net.rs`): a multilayer perceptron",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Weights, layer by layer",
+    "caption": "The weights layer by layer, 52 scores out (see the correction): 6,528 into the first layer, 4,160 the second, 3,380 the scores.",
+    "unit": "weights",
+    "bars": [
+     {
+      "label": "Into layer 1",
+      "value": 6528
+     },
+     {
+      "label": "Into layer 2",
+      "value": 4160
+     },
+     {
+      "label": "Into the scores",
+      "value": 3380
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "A seed, mixed first",
+    "caption": "Seeds 0 and 1 made the same net until the seed was mixed by SplitMix64 first; a net saves and loads with its sizes.",
+    "panels": [
+     {
+      "icon": "bug",
+      "label": "Seeds 0, 1: alike"
+     },
+     {
+      "icon": "dice",
+      "label": "Mixed first"
+     },
+     {
+      "icon": "check",
+      "label": "Each its own net"
+     },
+     {
+      "icon": "disk",
+      "label": "Saved, loaded"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The heads** (`Head`, `HEADS`): drive",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Choices, head by head",
+    "caption": "Each head's choices: drive 10, gun 9, lead 3, mortar 9, drone 5, squad 7, signal 9.",
+    "unit": "choices",
+    "bars": [
+     {
+      "label": "Drive",
+      "value": 10
+     },
+     {
+      "label": "Gun",
+      "value": 9
+     },
+     {
+      "label": "Lead",
+      "value": 3
+     },
+     {
+      "label": "Mortar",
+      "value": 9
+     },
+     {
+      "label": "Drone",
+      "value": 5
+     },
+     {
+      "label": "Squad",
+      "value": 7
+     },
+     {
+      "label": "Signal",
+      "value": 9
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The census** seats a team of nets in the trial seat",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A net in the trial seat",
+    "caption": "CENSUS_NET seats a team of nets, from a file or a random seed; the ledger records it, and the run's fit leaves it out.",
+    "panels": [
+     {
+      "icon": "disk",
+      "label": "A net's file"
+     },
+     {
+      "icon": "dice",
+      "label": "Or a random seed"
+     },
+     {
+      "icon": "document",
+      "label": "Recorded as NET"
+     },
+     {
+      "icon": "cross",
+      "label": "The fit skips it"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Checks.** Tests: a tank due right",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Checks",
+    "caption": "A tank due right is felt right at eight headings, a masked choice is never taken, a seed plays the same match twice.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Due right, felt right"
+     },
+     {
+      "icon": "lock",
+      "label": "Masked: never taken"
+     },
+     {
+      "icon": "check",
+      "label": "Same match twice"
+     },
+     {
+      "icon": "laptop",
+      "label": "7.8 us a decision"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What it means: the dodge starts out from under",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Warning before a shell lands",
+    "caption": "The dodge starts out 2 seconds before a shell lands instead of 4, and spends the rest shooting.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "The default",
+      "value": 4
+     },
+     {
+      "label": "dodge_horizon 2",
+      "value": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The run found the same weight on its own:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The run agrees",
+    "caption": "The run's best point at generation 2 was dodge_horizon 2 alone; read on 55 seeds past two errors, it went to its own reads.",
+    "panels": [
+     {
+      "icon": "loop",
+      "label": "Generation 2's best"
+     },
+     {
+      "icon": "gear",
+      "label": "dodge_horizon 2 alone"
+     },
+     {
+      "icon": "chart",
+      "label": "Past two errors"
+     },
+     {
+      "icon": "lock",
+      "label": "Its own two reads"
+     }
+    ]
+   }
+  ]
+ }
+]

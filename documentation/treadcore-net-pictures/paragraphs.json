@@ -1,0 +1,552 @@
+[
+ {
+  "after": "Pictures of orrery's Training view, why the learned",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Pictures, reasons, needs",
+    "caption": "The report: pictures of orrery's Training view, why the matrices look as they do, and what the view needs.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "The Training view"
+     },
+     {
+      "icon": "net",
+      "label": "Why matrices look so"
+     },
+     {
+      "icon": "graph",
+      "label": "What the view needs"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "orrery's Training view draws the net being trained",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "bc2, the clone",
+    "caption": "bc2 is the clone of the scripted brain, trained on 47 million moments of its play.",
+    "panels": [
+     {
+      "icon": "robot",
+      "label": "The scripted brain plays"
+     },
+     {
+      "icon": "disk",
+      "label": "47 million moments"
+     },
+     {
+      "icon": "brain",
+      "label": "bc2 copies it"
+     },
+     {
+      "icon": "eye",
+      "label": "orrery draws it"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "The net's layers",
+    "caption": "143 senses in, two layers of 64 units, 47 scores out: 16,431 numbers.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "senses in",
+      "value": 143
+     },
+     {
+      "label": "layer 1",
+      "value": 64
+     },
+     {
+      "label": "layer 2",
+      "value": 64
+     },
+     {
+      "label": "scores out",
+      "value": 47
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "24 of the 143 senses are never non-zero",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What the measurements show",
+    "caption": "Dead senses, two untrained decisions, two large weights, and a pale first matrix.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "24 senses never on"
+     },
+     {
+      "icon": "cross",
+      "label": "Squad, signal untrained"
+     },
+     {
+      "icon": "target",
+      "label": "Drone near: 31.8"
+     },
+     {
+      "icon": "eye",
+      "label": "Median weight: 0.07"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Senses never non-zero",
+    "caption": "24 of the 143 senses were never non-zero in the sample.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "all senses",
+      "value": 143
+     },
+     {
+      "label": "never non-zero",
+      "value": 24
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The view needs, first of all",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What the view needs first",
+    "caption": "A color scale a few weights cannot wash out, progress over rounds, and each round's change.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "A fair color scale"
+     },
+     {
+      "icon": "graph",
+      "label": "Progress over rounds"
+     },
+     {
+      "icon": "search",
+      "label": "What each round changed"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**A. Almost everything is pale because one weight sets the scale.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "One weight sets the scale",
+    "caption": "The largest weight sets the scale, so a typical weight is drawn faint.",
+    "panels": [
+     {
+      "icon": "star",
+      "label": "One weight: 31.83"
+     },
+     {
+      "icon": "scale",
+      "label": "Sets the scale"
+     },
+     {
+      "icon": "eye",
+      "label": "Typical: a twentieth"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Largest, 99%, median",
+    "caption": "The scale runs to 31.83; 99% of weights are under 2.32; the median is 0.071.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "largest",
+      "value": 31.83
+     },
+     {
+      "label": "99% under",
+      "value": 2.32
+     },
+     {
+      "label": "median",
+      "value": 0.071
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**B. The compass repeats every 11 columns**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The compass repeats",
+    "caption": "The first 88 senses are 8 sectors of 11 channels, so a pattern shows 8 times.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "8 sectors"
+     },
+     {
+      "icon": "list",
+      "label": "11 channels each"
+     },
+     {
+      "icon": "loop",
+      "label": "Repeats 8 times"
+     },
+     {
+      "icon": "tank",
+      "label": "Channel 0: enemy tank"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**C. The hints are a pale band",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Never on, never trained",
+    "caption": "A sense that is always zero gets no training signal, so its weights keep their random start.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "Hints: never on"
+     },
+     {
+      "icon": "cross",
+      "label": "No training signal"
+     },
+     {
+      "icon": "dice",
+      "label": "Random start kept"
+     },
+     {
+      "icon": "eye",
+      "label": "A pale band"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Mean weight size",
+    "caption": "The hints' mean size, 0.041, against channel 0's 0.43 and the starting bound of 0.084.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "channel 0",
+      "value": 0.43
+     },
+     {
+      "label": "hints",
+      "value": 0.041
+     },
+     {
+      "label": "start bound",
+      "value": 0.084
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**D. Column 92, the tank's speed",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Speed: stopped or moving",
+    "caption": "Speed has the second-largest weight; drive's commonest answer is stop.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Column 92: speed"
+     },
+     {
+      "icon": "star",
+      "label": "Second largest: 23.1"
+     },
+     {
+      "icon": "cross",
+      "label": "Drive's habit: stop"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**E. Horizontal stripes are units",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Stripes across",
+    "caption": "Horizontal stripes are units that listen to many senses; pale rows barely listen.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Horizontal stripes"
+     },
+     {
+      "icon": "people",
+      "label": "Units hear many senses"
+     },
+     {
+      "icon": "eye",
+      "label": "Pale rows barely listen"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**F. Column 140, how close a drone is",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The drone sense",
+    "caption": "The drone's distance carries the largest weight, and the clones dodge drones well.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Column 140: drone"
+     },
+     {
+      "icon": "star",
+      "label": "Largest weight: 31.8"
+     },
+     {
+      "icon": "shield",
+      "label": "Clones dodge drones"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Strike drone dodged",
+    "caption": "In the gauntlet's G4 the clones dodge 96 to 99% of the time; the scripted brain 95.5%.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "clones, low",
+      "value": 96
+     },
+     {
+      "label": "clones, high",
+      "value": 99
+     },
+     {
+      "label": "scripted brain",
+      "value": 95.5
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The orange cast is real",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Negative weights",
+    "caption": "59% of the first matrix's weights are negative, and 60% of the second's.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "first matrix",
+      "value": 59
+     },
+     {
+      "label": "middle matrix",
+      "value": 60
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "ReLU units kept quiet",
+    "caption": "With ReLU units, many weights keep a unit quiet until the right senses are present.",
+    "panels": [
+     {
+      "icon": "lightning",
+      "label": "ReLU units"
+     },
+     {
+      "icon": "lock",
+      "label": "Kept quiet"
+     },
+     {
+      "icon": "check",
+      "label": "Until senses present"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "It did learn: mean |w| 0.186",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "It did learn",
+    "caption": "The middle matrix's mean weight size is 0.186, three times an untrained layer's 0.0625.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "learned",
+      "value": 0.186
+     },
+     {
+      "label": "untrained",
+      "value": 0.0625,
+      "note": "exactly 0.0625"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**H. Squad and signal (the bottom 11 rows) are faint",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "No label, no learning",
+    "caption": "No label is recorded for squad and signal, so their rows keep their starting weights.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Bottom 11 rows"
+     },
+     {
+      "icon": "cross",
+      "label": "No label recorded"
+     },
+     {
+      "icon": "dice",
+      "label": "Random today"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Squad and signal",
+    "caption": "Their largest weight, 0.12, is under the starting bound of 0.125.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "largest weight",
+      "value": 0.12
+     },
+     {
+      "label": "start bound",
+      "value": 0.125
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**I. Vertical stripes are units many decisions use.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Units many decisions use",
+    "caption": "Vertical stripes are units many decisions use: 18, 7, 0, 60 and 33.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Vertical stripes"
+     },
+     {
+      "icon": "people",
+      "label": "Used by many"
+     },
+     {
+      "icon": "star",
+      "label": "18, 7, 0, 60 and 33"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Lab: the real fleet, grove.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The three views",
+    "caption": "Lab shows four machines, not enrolled; Media the SD cards; Training the net.",
+    "panels": [
+     {
+      "icon": "server",
+      "label": "Lab: four machines"
+     },
+     {
+      "icon": "cross",
+      "label": "Off bus: not enrolled"
+     },
+     {
+      "icon": "disk",
+      "label": "Media: SD cards"
+     },
+     {
+      "icon": "net",
+      "label": "Training: the net"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "A refresh",
+    "caption": "The view refreshes every 5 s; the document takes about 1.5 s to print.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "refresh period",
+      "value": 5
+     },
+     {
+      "label": "print time",
+      "value": 1.5
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The pictures were drawn by orrery's",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "How the pictures were drawn",
+    "caption": "orrery's frame flag drew the pictures, with a zoom for the enlargements.",
+    "panels": [
+     {
+      "icon": "camera",
+      "label": "orrery's frames"
+     },
+     {
+      "icon": "search",
+      "label": "Zoom: enlargements"
+     },
+     {
+      "icon": "document",
+      "label": "In this report"
+     }
+    ]
+   }
+  ]
+ }
+]

@@ -1,0 +1,2138 @@
+{
+ "name": "treadcore-fleet",
+ "category": "the-fleet",
+ "series_title": "From Spare Cores to the Official Net",
+ "one_line": "How spare machines record a scripted brain's matches through an ssh star, how one graphics card trains a new net on them, and what it takes for that net to become official.",
+ "prereqs": [
+  "treadcore-brain",
+  "cuda-node"
+ ],
+ "keywords": [
+  "behavior cloning",
+  "ssh",
+  "atomic rename",
+  "SHA-256",
+  "pipefail",
+  "GTX 1080 Ti",
+  "paired census",
+  "official net"
+ ],
+ "tldr": "The fleet's spare CPUs recorded 1,200 matches of the scripted brain, 200 hours of play, in 14 minutes, every shard hashed at both ends, and calber's GTX 1080 Ti trained bc2 on them in 226 s. bc2 beat bc1 by +3.42 ± 0.41 in the census but was level with the official net (+0.57 ± 0.37), so map7 stays official.",
+ "question": "How do the fleet's spare CPUs and one GPU turn recorded matches into a candidate for the learned tank's official net, and how far along that road did bc2 get?",
+ "summary": "The learned tank is a TCNET1 file of 16,431 numbers, three matrices and three bias vectors that turn 143 senses into 47 scores, and nets/map7.bin is the official one. The recording fleet is a star: only the Mac holds keys to the others, so a shard recorded on columbia reaches calber, the store and the trainer, through two ssh sessions joined by a pipe on the Mac, and crosses the network twice. A lane claims a job with an atomic mv, runs its command under bash sent as base64 (nasser's login shell is busybox sh), guards the recording with pipefail and a size check, and hashes the shard at both ends, renaming it from J.bin.part to J.bin only when the hashes agree. The run rec1200 made 50 shards, 1,200 seeds, 49,807,225 samples and 29.2 GB in 14 minutes, 200 hours of play, every hash equal: calber took 24 jobs, the Mac 21, columbia 5 and nasser none, and moving and checking took 32% and 34% of the two fast machines' time. One seed recorded on three machines gave three different shards, so the manifest names each shard's binary. On calber's GTX 1080 Ti, a batch of 32,768 filled the card, and bc2 trained on 47 million samples, 12 epochs in 226 s. Its drive agreement on held-out seeds was 66.6% against bc1's 65.5%, and the census on columbia put it +3.42 ± 0.41 above bc1 but +0.57 ± 0.37 against map7, inside the noise, so map7 stays official. A GPU fault was found on the way: senses uploaded as rows of 143 were padded to 256 floats a row, 1,024 bytes a sample.",
+ "passes": [
+  {
+   "text": "Our tank game has a robot tank whose brain is one long list of numbers. One way to make a better list is to let it watch a lot of games. So the computers that were not busy played the game again and again and wrote down everything the rule-following player saw and did. Only one computer, the Mac, holds the keys to all the others, so every recording traveled through it to the one computer with a fast graphics card. Each recording was checked at both ends, like counting the eggs before and after a trip. The card studied the recordings and made a new list. Then a judge made the new list play the official one, game by game, on one computer. The new list beat the last try but only tied the official one, so the official one stayed.",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "From spare computers to a new list",
+     "caption": "The big picture: spare computers play and write down each game, the Mac carries the recordings, the card learns, and a judge compares.",
+     "panels": [
+      {
+       "icon": "computer",
+       "label": "Spare computers play"
+      },
+      {
+       "icon": "document",
+       "label": "Every game written down"
+      },
+      {
+       "icon": "laptop",
+       "label": "The Mac carries it"
+      },
+      {
+       "icon": "gpu",
+       "label": "The card learns"
+      },
+      {
+       "icon": "scale",
+       "label": "A judge compares"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "The judge's answer",
+     "caption": "A second picture, the answer: the new list beat the last try but only tied the official one, so the official one stayed.",
+     "panels": [
+      {
+       "icon": "brain",
+       "label": "A new list"
+      },
+      {
+       "icon": "check",
+       "label": "Beats the last try"
+      },
+      {
+       "icon": "scale",
+       "label": "Ties the official one"
+      },
+      {
+       "icon": "crown",
+       "label": "The official one stays"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Five machines are named. The Mac is the coordinator: it holds the run's state and the only keys to the others. calber, with a GTX 1080 Ti, is the store and the trainer; columbia and nasser record too; saskatchewan was busy and was given nothing. On the Mac, a lane for each machine claims a job by renaming it, has the machine play 24 matches of the scripted brain, and moves the recording, a shard, to calber, where it is hashed again and kept only if the two hashes agree. A manifest lists every shard and the program that made it, because the same seed played on three machines gave three different shards. calber's card then trains a candidate, bc2. The census, on one machine, plays it against the official net, map7, seed by seed. Only a win outside two standard errors, and Paul's word, make a net official: bc2 was level, so map7 stands.",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who uses the fleet, and for what",
+     "caption": "UML use cases, the outside: Paul, the Mac, calber and columbia, and what each does on the road to an official net.",
+     "system": "the recording fleet",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "mac",
+       "label": "the Mac",
+       "side": "left"
+      },
+      {
+       "id": "cal",
+       "label": "calber",
+       "side": "right"
+      },
+      {
+       "id": "col",
+       "label": "columbia",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "decide",
+       "label": "Decide what is official"
+      },
+      {
+       "id": "keys",
+       "label": "Hold the keys, the state"
+      },
+      {
+       "id": "move",
+       "label": "Hash and move shards"
+      },
+      {
+       "id": "train",
+       "label": "Train a candidate"
+      },
+      {
+       "id": "rec",
+       "label": "Record matches"
+      },
+      {
+       "id": "census",
+       "label": "Read the census"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "decide"
+      ],
+      [
+       "mac",
+       "move"
+      ],
+      [
+       "mac",
+       "keys"
+      ],
+      [
+       "mac",
+       "rec"
+      ],
+      [
+       "cal",
+       "train"
+      ],
+      [
+       "cal",
+       "rec"
+      ],
+      [
+       "col",
+       "rec"
+      ],
+      [
+       "col",
+       "census"
+      ]
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "The road to an official net",
+     "caption": "UML activity, one level in: the road from the rule written first to the official net, with its two decisions.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "The rule, written first",
+       "kind": "start"
+      },
+      {
+       "id": "rec",
+       "label": "Record on spare CPUs",
+       "kind": "action",
+       "sub": "fleet-record.sh"
+      },
+      {
+       "id": "con",
+       "label": "Consolidate on calber",
+       "kind": "action",
+       "sub": "every hash read again"
+      },
+      {
+       "id": "tr",
+       "label": "Train on the card",
+       "kind": "action",
+       "sub": "tools/bc"
+      },
+      {
+       "id": "d1",
+       "label": "Better held out?",
+       "kind": "decision"
+      },
+      {
+       "id": "cen",
+       "label": "Census on one machine",
+       "kind": "action",
+       "sub": "paired, 110 seeds"
+      },
+      {
+       "id": "d2",
+       "label": "Above by two errors?",
+       "kind": "decision"
+      },
+      {
+       "id": "paul",
+       "label": "Paul decides",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "The official net",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "rec"
+      },
+      {
+       "from": "rec",
+       "to": "con"
+      },
+      {
+       "from": "con",
+       "to": "tr"
+      },
+      {
+       "from": "tr",
+       "to": "d1"
+      },
+      {
+       "from": "d1",
+       "to": "cen",
+       "label": "yes"
+      },
+      {
+       "from": "d1",
+       "to": "e",
+       "label": "no: it stands"
+      },
+      {
+       "from": "cen",
+       "to": "d2"
+      },
+      {
+       "from": "d2",
+       "to": "paul",
+       "label": "yes"
+      },
+      {
+       "from": "d2",
+       "to": "e",
+       "label": "no: it stands"
+      },
+      {
+       "from": "paul",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "On the Mac, fleet-record.sh runs one lane per host. A lane claims a job with mv, an atomic rename, and sends each command to bash as base64, so nasser's busybox sh interprets nothing. The recording runs with pipefail set and must exceed its 16-byte header. A shard of b bytes holds n = (b − 16) ÷ 586 samples, where 586 = 143 × 4 + 7 + 3 + 4 bytes of senses, labels, masks and seed. It is renamed from J.bin.part to J.bin only if H₁ = H₂, where H₁ is its SHA-256 at the source and H₂ at the store. A net, 143 → 64 → 64 → 47, holds N = 16,431 numbers in 28 + 4N = 65,752 bytes. A candidate passes when d − 2σ > 0, where d is its paired mean difference from the net it challenges and σ its standard error: against bc1, 3.42 − 0.82 > 0; against map7, 0.57 − 0.74 < 0.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The recording fleet's parts",
+     "caption": "UML components, two levels in: the machines and programs of the run, what each hands the next, and the formulas.",
+     "parts": [
+      {
+       "id": "col",
+       "label": "columbia",
+       "sub": "records"
+      },
+      {
+       "id": "mac",
+       "label": "the Mac",
+       "sub": "fleet-record.sh"
+      },
+      {
+       "id": "man",
+       "label": "manifest.tsv",
+       "sub": "a line a shard"
+      },
+      {
+       "id": "cal",
+       "label": "calber",
+       "sub": "the store"
+      },
+      {
+       "id": "bc",
+       "label": "tools/bc",
+       "sub": "GTX 1080 Ti"
+      },
+      {
+       "id": "cen",
+       "label": "the census",
+       "sub": "one machine"
+      }
+     ],
+     "links": [
+      {
+       "from": "col",
+       "to": "mac",
+       "label": "bytes"
+      },
+      {
+       "from": "mac",
+       "to": "cal",
+       "label": "pipe"
+      },
+      {
+       "from": "mac",
+       "to": "man",
+       "label": "hashes"
+      },
+      {
+       "from": "cal",
+       "to": "bc",
+       "label": "shards"
+      },
+      {
+       "from": "bc",
+       "to": "cen",
+       "label": "bc2"
+      }
+     ],
+     "formulas": [
+      [
+       "n = (b − 16) ÷ 586",
+       "samples in a shard of b bytes"
+      ],
+      [
+       "rename .part only if H₁ = H₂",
+       "the source's hash equals the store's"
+      ],
+      [
+       "N = 16,431; 28 + 4N = 65,752 B",
+       "a net's numbers, and its file in bytes"
+      ]
+     ],
+     "system": "rec1200 on the fleet"
+    },
+    {
+     "kind": "sequence",
+     "title": "One job, message by message",
+     "caption": "UML sequence, the innermost level: one job, from the claim to the manifest line, in order, and the census rule.",
+     "lifelines": [
+      {
+       "id": "lane",
+       "label": "lane (the Mac)"
+      },
+      {
+       "id": "q",
+       "label": "queue/"
+      },
+      {
+       "id": "col",
+       "label": "columbia"
+      },
+      {
+       "id": "cal",
+       "label": "calber"
+      },
+      {
+       "id": "man",
+       "label": "manifest.tsv"
+      }
+     ],
+     "messages": [
+      {
+       "from": "lane",
+       "to": "q",
+       "label": "mv: claim the job"
+      },
+      {
+       "from": "lane",
+       "to": "col",
+       "label": "record 24 seeds"
+      },
+      {
+       "from": "col",
+       "to": "lane",
+       "label": "hash, byte count",
+       "reply": true
+      },
+      {
+       "from": "lane",
+       "to": "cal",
+       "label": "pipe bytes to .part"
+      },
+      {
+       "from": "lane",
+       "to": "cal",
+       "label": "sha256sum .part"
+      },
+      {
+       "from": "cal",
+       "to": "lane",
+       "label": "the same hash",
+       "reply": true
+      },
+      {
+       "from": "lane",
+       "to": "cal",
+       "label": "mv .part to .bin"
+      },
+      {
+       "from": "lane",
+       "to": "col",
+       "label": "rm the source copy"
+      },
+      {
+       "from": "lane",
+       "to": "man",
+       "label": "a line: job, binary"
+      }
+     ],
+     "formulas": [
+      [
+       "1,200 × 600 s = 200 h, in 14 min",
+       "the play the jobs recorded"
+      ],
+      [
+       "d − 2σ > 0",
+       "the census rule: paired mean d, error σ"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "data": {
+  "text": "Every figure was read from the run's own files: the lane logs, build/fleet/RUN/lanes/HOST.log, and the manifest of rec1200, a line a shard with its job, host, seeds, samples, bytes, hashes, binary and seconds; the store's own SHA-256 of every shard, compared with the manifest's by cmp; the trainer's log on calber; the card's sweep, sweep.tsv, written by tools/bc/sweep.sh; and the census directories on columbia, read with ledger.py. A job's recording and moving times are read from the lane logs for each host. Reproducibility was tested by recording one seed, 9,100,000, two matches of 20 s, on calber, columbia and the Mac.",
+  "table": {
+   "head": [
+    "Host",
+    "Jobs",
+    "Seeds",
+    "A job: recording + moving",
+    "Moving's share",
+    "Seeds a second"
+   ],
+   "rows": [
+    [
+     "calber",
+     "24",
+     "576",
+     "24 s + 11 s",
+     "32%",
+     "1.01"
+    ],
+    [
+     "the Mac",
+     "21",
+     "504",
+     "26 s + 13 s",
+     "34%",
+     "0.94"
+    ],
+    [
+     "columbia",
+     "5",
+     "120",
+     "152 s + 12 s",
+     "8%",
+     "0.16"
+    ],
+    [
+     "nasser",
+     "0",
+     "0",
+     "joined at 19:52, building its binary for 3.4 min; the queue was empty by then",
+     "",
+     ""
+    ],
+    [
+     "the run",
+     "50",
+     "1,200",
+     "19:35:52 to 19:49:51: 14 min",
+     "",
+     ""
+    ]
+   ]
+  },
+  "charts": [
+   {
+    "kind": "bars",
+    "title": "A job's seconds: recording and moving",
+    "caption": "Test data: a job's recording and moving seconds on each host; moving took about a third of the fast machines' time.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "calber: recording",
+      "value": 24
+     },
+     {
+      "label": "calber: moving",
+      "value": 11,
+      "note": "32% of a job"
+     },
+     {
+      "label": "the Mac: recording",
+      "value": 26
+     },
+     {
+      "label": "the Mac: moving",
+      "value": 13,
+      "note": "34% of a job"
+     },
+     {
+      "label": "columbia: recording",
+      "value": 152
+     },
+     {
+      "label": "columbia: moving",
+      "value": 12,
+      "note": "8% of a job"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "bc2's census, beside two standard errors",
+    "caption": "Test data: bc2's paired census results beside twice their standard errors: past the bar against bc1, inside the noise against map7.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "bc2 over bc1",
+      "value": 3.42,
+      "note": "± 0.41: past the bar"
+     },
+     {
+      "label": "two errors, bc1",
+      "value": 0.82,
+      "note": "2 × 0.41"
+     },
+     {
+      "label": "bc2 over map7",
+      "value": 0.57,
+      "note": "± 0.37: inside the noise"
+     },
+     {
+      "label": "two errors, map7",
+      "value": 0.74,
+      "note": "2 × 0.37"
+     }
+    ]
+   }
+  ],
+  "simulation": "Neither chart is a simulation. Fig. T1 is a replay of the measured times in the table above, from the lane logs of rec1200, and Fig. T2 a replay of the census results in Section VIII, each drawn beside twice its standard error, the bar the rule sets. The report runs no model forward; its computed figures are arithmetic on its measurements: 1,200 matches of 600 s are 200 hours of play, a shard of b bytes holds (b − 16) ÷ 586 samples, and a net of 143 → 64 → 64 → 47 holds 16,431 numbers in 65,752 bytes."
+ },
+ "sections": [
+  {
+   "heading": "I. The partners",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "What each machine did in rec1200",
+     "caption": "UML use cases of Section I: what the Mac, calber, columbia and nasser each did; saskatchewan, busy, was given nothing.",
+     "system": "rec1200",
+     "actors": [
+      {
+       "id": "mac",
+       "label": "the Mac",
+       "side": "left"
+      },
+      {
+       "id": "nas",
+       "label": "nasser",
+       "side": "left"
+      },
+      {
+       "id": "cal",
+       "label": "calber",
+       "side": "right"
+      },
+      {
+       "id": "col",
+       "label": "columbia",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "coord",
+       "label": "Coordinate, hold the keys"
+      },
+      {
+       "id": "rec",
+       "label": "Record matches"
+      },
+      {
+       "id": "build",
+       "label": "Build its binary"
+      },
+      {
+       "id": "train",
+       "label": "Train on the GPU"
+      },
+      {
+       "id": "store",
+       "label": "Store the shards"
+      },
+      {
+       "id": "census",
+       "label": "Read the census"
+      }
+     ],
+     "links": [
+      [
+       "mac",
+       "coord"
+      ],
+      [
+       "mac",
+       "rec"
+      ],
+      [
+       "nas",
+       "rec"
+      ],
+      [
+       "nas",
+       "build"
+      ],
+      [
+       "cal",
+       "train"
+      ],
+      [
+       "cal",
+       "store"
+      ],
+      [
+       "cal",
+       "rec"
+      ],
+      [
+       "col",
+       "rec"
+      ],
+      [
+       "col",
+       "census"
+      ]
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Threads on each machine",
+     "caption": "Test data of Section I: each machine's threads; saskatchewan's 24 were busy with make converge, so it was given none.",
+     "unit": "threads",
+     "bars": [
+      {
+       "label": "the Mac",
+       "value": 8,
+       "note": "M1, 8 cores; records on 5"
+      },
+      {
+       "label": "calber",
+       "value": 8,
+       "note": "records on 8; the GPU"
+      },
+      {
+       "label": "columbia",
+       "value": 8,
+       "note": "records on 8"
+      },
+      {
+       "label": "nasser",
+       "value": 4,
+       "note": "records at nice 19"
+      },
+      {
+       "label": "saskatchewan",
+       "value": 24,
+       "note": "not used: load 23.8"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "II. Connectivity: a star, not a mesh",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "A star, not a mesh",
+     "caption": "UML components of Section II: only the Mac holds keys, so every shard's bytes reach calber through the Mac's pipe.",
+     "parts": [
+      {
+       "id": "col",
+       "label": "columbia",
+       "sub": "a source"
+      },
+      {
+       "id": "nas",
+       "label": "nasser",
+       "sub": "a source"
+      },
+      {
+       "id": "mac",
+       "label": "the Mac",
+       "sub": "the only keys"
+      },
+      {
+       "id": "cal",
+       "label": "calber",
+       "sub": "store and GPU"
+      }
+     ],
+     "links": [
+      {
+       "from": "col",
+       "to": "mac",
+       "label": "ssh: cat J.bin"
+      },
+      {
+       "from": "nas",
+       "to": "mac",
+       "label": "ssh: cat J.bin"
+      },
+      {
+       "from": "mac",
+       "to": "cal",
+       "label": "ssh: cat > .part"
+      }
+     ],
+     "system": "keys: the Mac's only"
+    },
+    {
+     "kind": "sequence",
+     "title": "Two sessions, one pipe",
+     "caption": "UML sequence of Section II: the Mac opens one session to the source and one to the store, and joins them with a pipe.",
+     "lifelines": [
+      {
+       "id": "col",
+       "label": "columbia"
+      },
+      {
+       "id": "mac",
+       "label": "the Mac's shell"
+      },
+      {
+       "id": "cal",
+       "label": "calber"
+      }
+     ],
+     "messages": [
+      {
+       "from": "mac",
+       "to": "col",
+       "label": "ssh: cat J.bin"
+      },
+      {
+       "from": "col",
+       "to": "mac",
+       "label": "the shard's bytes",
+       "reply": true
+      },
+      {
+       "from": "mac",
+       "to": "cal",
+       "label": "ssh: cat > J.bin.part"
+      },
+      {
+       "from": "mac",
+       "to": "cal",
+       "label": "the same bytes, piped"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "III. The pipe commands, one by one",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "A lane's job, step by step",
+     "caption": "UML activity of Section III: one lane's job, from the claim to the manifest line, with the hash check as its decision.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Claim: mv",
+       "kind": "start"
+      },
+      {
+       "id": "rec",
+       "label": "Record under bash",
+       "kind": "action"
+      },
+      {
+       "id": "hs",
+       "label": "Hash and size",
+       "kind": "action",
+       "sub": "at the source"
+      },
+      {
+       "id": "mv",
+       "label": "Move to the store",
+       "kind": "action",
+       "sub": "J.bin.part"
+      },
+      {
+       "id": "d",
+       "label": "Hashes agree?",
+       "kind": "decision"
+      },
+      {
+       "id": "ok",
+       "label": "Rename, delete source",
+       "kind": "action"
+      },
+      {
+       "id": "fail",
+       "label": "Job to failed/",
+       "kind": "action",
+       "sub": "source keeps its copy"
+      },
+      {
+       "id": "man",
+       "label": "A manifest line",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Next job",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "rec"
+      },
+      {
+       "from": "rec",
+       "to": "hs"
+      },
+      {
+       "from": "hs",
+       "to": "mv"
+      },
+      {
+       "from": "mv",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "ok",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "fail",
+       "label": "no"
+      },
+      {
+       "from": "ok",
+       "to": "man"
+      },
+      {
+       "from": "man",
+       "to": "e"
+      },
+      {
+       "from": "fail",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "state",
+     "title": "Where a job's file stands",
+     "caption": "UML states of Section III: a job moves from the queue to claimed, recording and sending, then to done, or to failed.",
+     "states": [
+      {
+       "id": "queue",
+       "label": "queue/",
+       "initial": true
+      },
+      {
+       "id": "claimed",
+       "label": "claimed/HOST"
+      },
+      {
+       "id": "rec",
+       "label": "recording"
+      },
+      {
+       "id": "send",
+       "label": "sending"
+      },
+      {
+       "id": "done",
+       "label": "done/HOST",
+       "final": true
+      },
+      {
+       "id": "failed",
+       "label": "failed/",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "queue",
+       "to": "claimed",
+       "label": "mv"
+      },
+      {
+       "from": "claimed",
+       "to": "rec",
+       "label": "run"
+      },
+      {
+       "from": "rec",
+       "to": "send",
+       "label": "recorded"
+      },
+      {
+       "from": "send",
+       "to": "done",
+       "label": "hashes equal"
+      },
+      {
+       "from": "send",
+       "to": "failed",
+       "label": "hashes differ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "1. Claim: `mv`",
+   "after": "`mv` within one file system is a rename",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Four lanes, one job",
+     "caption": "Section III, step 1: four lanes reach for one job; the rename is atomic, so exactly one succeeds, with no lock and no server.",
+     "panels": [
+      {
+       "icon": "queue",
+       "label": "Job 9000084 in queue/"
+      },
+      {
+       "icon": "people",
+       "label": "Four lanes reach"
+      },
+      {
+       "icon": "check",
+       "label": "One mv succeeds"
+      },
+      {
+       "icon": "cross",
+       "label": "The rest: No such file"
+      },
+      {
+       "icon": "list",
+       "label": "They try the next"
+      }
+     ],
+     "kicker": "Section III.1 · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "2. Run a command under bash, whatever the host's shell",
+   "after": "where `<BASE64>` is the command text",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "A command through any login shell",
+     "caption": "UML sequence of Section III, step 2: the command goes as base64, so the login shell reads no quote, and bash runs the exact text.",
+     "lifelines": [
+      {
+       "id": "mac",
+       "label": "the Mac"
+      },
+      {
+       "id": "ssh",
+       "label": "ssh"
+      },
+      {
+       "id": "sh",
+       "label": "login shell"
+      },
+      {
+       "id": "bash",
+       "label": "bash"
+      }
+     ],
+     "messages": [
+      {
+       "from": "mac",
+       "to": "ssh",
+       "label": "command as base64"
+      },
+      {
+       "from": "ssh",
+       "to": "sh",
+       "label": "exec bash -c …"
+      },
+      {
+       "from": "sh",
+       "to": "bash",
+       "label": "base64 -d: exact text"
+      },
+      {
+       "from": "bash",
+       "to": "mac",
+       "label": "output, exit status",
+       "reply": true
+      }
+     ],
+     "kicker": "Section III.2 · UML sequence: the innermost level"
+    }
+   ]
+  },
+  {
+   "heading": "3. Record",
+   "after": "| Part | Why |",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Two guards against a false success",
+     "caption": "UML activity of Section III, step 3: a recording counts only if the pipe's status is zero and the file is bigger than its header.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "set -o pipefail",
+       "kind": "start"
+      },
+      {
+       "id": "rec",
+       "label": "census-bin records",
+       "kind": "action",
+       "sub": "24 matches"
+      },
+      {
+       "id": "d1",
+       "label": "Pipe status 0?",
+       "kind": "decision"
+      },
+      {
+       "id": "d2",
+       "label": "Over 16 bytes?",
+       "kind": "decision"
+      },
+      {
+       "id": "fail",
+       "label": "The job fails",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "A shard",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "rec"
+      },
+      {
+       "from": "rec",
+       "to": "d1"
+      },
+      {
+       "from": "d1",
+       "to": "d2",
+       "label": "yes"
+      },
+      {
+       "from": "d1",
+       "to": "fail",
+       "label": "no"
+      },
+      {
+       "from": "d2",
+       "to": "e",
+       "label": "yes"
+      },
+      {
+       "from": "d2",
+       "to": "fail",
+       "label": "no"
+      }
+     ],
+     "kicker": "Section III.3 · UML activity: one level in"
+    }
+   ]
+  },
+  {
+   "heading": "5. Move to the store: three routes",
+   "after": "Every route writes `J.bin.part`",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Three routes, one name",
+     "caption": "Section III, step 5: three routes to the store, a rename, one hop or two sessions, and every one writes a part file first.",
+     "panels": [
+      {
+       "icon": "gpu",
+       "label": "calber: a rename"
+      },
+      {
+       "icon": "laptop",
+       "label": "the Mac: one hop"
+      },
+      {
+       "icon": "network",
+       "label": "Others: two sessions"
+      },
+      {
+       "icon": "document",
+       "label": "All write J.bin.part"
+      }
+     ],
+     "kicker": "Section III.5 · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "6. Check at the store, then commit",
+   "after": "The source's copy is deleted only after",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "Check, then commit",
+     "caption": "UML sequence of Section III, step 6: the store's hash is read, and only when it equals the source's is the shard renamed and the source's copy deleted.",
+     "lifelines": [
+      {
+       "id": "lane",
+       "label": "the Mac's lane"
+      },
+      {
+       "id": "cal",
+       "label": "calber"
+      },
+      {
+       "id": "col",
+       "label": "columbia"
+      }
+     ],
+     "messages": [
+      {
+       "from": "lane",
+       "to": "cal",
+       "label": "sha256sum J.bin.part"
+      },
+      {
+       "from": "cal",
+       "to": "lane",
+       "label": "equals step 4's",
+       "reply": true
+      },
+      {
+       "from": "lane",
+       "to": "cal",
+       "label": "mv .part to J.bin"
+      },
+      {
+       "from": "lane",
+       "to": "col",
+       "label": "rm -f the source copy"
+      }
+     ],
+     "kicker": "Section III.6 · UML sequence: the innermost level"
+    }
+   ]
+  },
+  {
+   "heading": "7. Report the shard: one line of the manifest",
+   "after": "`samples` is computed from the size",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "One TCBC2 sample: 586 bytes",
+     "caption": "Test data of Section III, step 7: a sample's 586 bytes, its senses, labels, masks and seed, from which the manifest counts samples.",
+     "unit": "bytes",
+     "bars": [
+      {
+       "label": "senses",
+       "value": 572,
+       "note": "143 × 4 bytes"
+      },
+      {
+       "label": "labels",
+       "value": 7
+      },
+      {
+       "label": "masks",
+       "value": 3
+      },
+      {
+       "label": "seed",
+       "value": 4
+      }
+     ],
+     "formulas": [
+      [
+       "samples = (bytes − 16) ÷ 586",
+       "the manifest's count, from the size"
+      ]
+     ],
+     "kicker": "Section III.7 · test data"
+    }
+   ]
+  },
+  {
+   "heading": "8. Consolidate: the store's own reading against the manifest",
+   "after": "Every shard is hashed again on the store",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The store's reading, against the lanes'",
+     "caption": "Section III, step 8: every shard is hashed again on the store and compared with the lanes' reports; for rec1200 all 50 were equal.",
+     "panels": [
+      {
+       "icon": "document",
+       "label": "Manifest to calber"
+      },
+      {
+       "icon": "search",
+       "label": "Every shard hashed again"
+      },
+      {
+       "icon": "list",
+       "label": "Sorted beside the manifest"
+      },
+      {
+       "icon": "check",
+       "label": "50 shards, every hash equal"
+      }
+     ],
+     "kicker": "Section III.8 · the big picture"
+    }
+   ]
+  },
+  {
+   "heading": "9. Heartbeat and status",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "A lane's heartbeat",
+     "caption": "UML states of Section III, step 9: each lane's beat says recording or sending, and a lane silent longer than a job has stalled.",
+     "states": [
+      {
+       "id": "rec",
+       "label": "recording",
+       "initial": true
+      },
+      {
+       "id": "send",
+       "label": "sending"
+      },
+      {
+       "id": "stall",
+       "label": "stalled",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "rec",
+       "to": "send",
+       "label": "shard made"
+      },
+      {
+       "from": "send",
+       "to": "rec",
+       "label": "next job"
+      },
+      {
+       "from": "rec",
+       "to": "stall",
+       "label": "silent past a job"
+      },
+      {
+       "from": "send",
+       "to": "stall",
+       "label": "silent past a job"
+      }
+     ],
+     "kicker": "Section III.9 · UML states: the innermost level"
+    }
+   ]
+  },
+  {
+   "heading": "IV. One seed, three recordings",
+   "after": "- **Three different shards**",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "One seed, three shards",
+     "caption": "The big picture of Section IV: one seed recorded on three machines gave three different shards, and each machine reproduced its own.",
+     "panels": [
+      {
+       "icon": "dice",
+       "label": "Seed 9,100,000"
+      },
+      {
+       "icon": "laptop",
+       "label": "the Mac: its own shard"
+      },
+      {
+       "icon": "gpu",
+       "label": "calber: its own shard"
+      },
+      {
+       "icon": "cpu",
+       "label": "columbia: its own shard"
+      },
+      {
+       "icon": "check",
+       "label": "Each repeats itself"
+      }
+     ]
+    },
+    {
+     "kind": "component",
+     "title": "What makes a binary",
+     "caption": "UML components of Section IV: a binary is its commit, its build path and its platform, so the manifest names the binary behind each shard.",
+     "parts": [
+      {
+       "id": "commit",
+       "label": "one commit",
+       "sub": "the run's"
+      },
+      {
+       "id": "path",
+       "label": "the build path",
+       "sub": "written into it"
+      },
+      {
+       "id": "plat",
+       "label": "the platform",
+       "sub": "three systems"
+      },
+      {
+       "id": "bin",
+       "label": "the binary",
+       "sub": "binary_sha256"
+      },
+      {
+       "id": "shard",
+       "label": "the shard",
+       "sub": "remade only on it"
+      },
+      {
+       "id": "man",
+       "label": "the manifest",
+       "sub": "names the binary"
+      }
+     ],
+     "links": [
+      {
+       "from": "commit",
+       "to": "bin",
+       "label": "source"
+      },
+      {
+       "from": "path",
+       "to": "bin",
+       "label": "its bytes"
+      },
+      {
+       "from": "plat",
+       "to": "bin",
+       "label": "libc, CPU"
+      },
+      {
+       "from": "bin",
+       "to": "shard",
+       "label": "plays the seed"
+      },
+      {
+       "from": "bin",
+       "to": "man",
+       "label": "its hash"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "V. How the time was spent",
+   "after": "- **1,200 matches of 600 s is 200 hours of play",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Jobs each host claimed",
+     "caption": "Test data of Section V: the jobs each host claimed; claiming kept the machines evenly loaded, and the slow host simply took fewer.",
+     "unit": "jobs",
+     "bars": [
+      {
+       "label": "calber",
+       "value": 24,
+       "note": "576 seeds"
+      },
+      {
+       "label": "the Mac",
+       "value": 21,
+       "note": "504 seeds"
+      },
+      {
+       "label": "columbia",
+       "value": 5,
+       "note": "120 seeds"
+      },
+      {
+       "label": "nasser",
+       "value": 0,
+       "note": "the queue was empty by then"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Seeds a second, on each host",
+     "caption": "Test data of Section V: seeds recorded a second on each host; columbia is six times slower a seed than calber.",
+     "unit": "seeds/s",
+     "bars": [
+      {
+       "label": "calber",
+       "value": 1.01,
+       "note": "i7-9700F"
+      },
+      {
+       "label": "the Mac",
+       "value": 0.94,
+       "note": "M1"
+      },
+      {
+       "label": "columbia",
+       "value": 0.16,
+       "note": "i3-N300"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "VI. How findings come back",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Each stage, the file it reports to",
+     "caption": "UML components of Section VI: each stage and where it reports; the files are the record, and nothing is held only in a terminal.",
+     "parts": [
+      {
+       "id": "lane",
+       "label": "a lane",
+       "sub": "HOST.log, .beat"
+      },
+      {
+       "id": "run",
+       "label": "the run",
+       "sub": "manifest.tsv"
+      },
+      {
+       "id": "cons",
+       "label": "consolidation",
+       "sub": "the cmp"
+      },
+      {
+       "id": "train",
+       "label": "training",
+       "sub": "its log"
+      },
+      {
+       "id": "cen",
+       "label": "the census",
+       "sub": "ledger.py"
+      },
+      {
+       "id": "people",
+       "label": "the people",
+       "sub": "LR, CI, journal"
+      }
+     ],
+     "links": [
+      {
+       "from": "lane",
+       "to": "run"
+      },
+      {
+       "from": "run",
+       "to": "cons"
+      },
+      {
+       "from": "cons",
+       "to": "train"
+      },
+      {
+       "from": "train",
+       "to": "cen"
+      },
+      {
+       "from": "cen",
+       "to": "people"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Nothing only in a terminal",
+     "caption": "Section VI: every stage writes its findings to files, and the people's records say the rule, the numbers and what they mean.",
+     "panels": [
+      {
+       "icon": "cross",
+       "label": "Nothing only in a terminal"
+      },
+      {
+       "icon": "document",
+       "label": "Every stage writes a file"
+      },
+      {
+       "icon": "check",
+       "label": "Every byte checked"
+      },
+      {
+       "icon": "book",
+       "label": "LR, check-in, journal"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "VII. The official net: what is stored, and how it changes",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "A net, the official one, and its road",
+     "caption": "The big picture of Section VII: what a net file holds, which net is official, the road to replacing it, and where the run stands.",
+     "panels": [
+      {
+       "icon": "document",
+       "label": "TCNET1: 16,431 numbers"
+      },
+      {
+       "icon": "crown",
+       "label": "map7: the official net"
+      },
+      {
+       "icon": "map",
+       "label": "A road to replace it"
+      },
+      {
+       "icon": "flag",
+       "label": "bc2: stopped at the census"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "The 65,752 bytes of a TCNET1 file",
+     "caption": "Test data of Section VII: the bytes of the learned tank's net file, its header and its three layers, 16,431 numbers in all.",
+     "unit": "bytes",
+     "bars": [
+      {
+       "label": "header",
+       "value": 28,
+       "note": "magic, count, sizes"
+      },
+      {
+       "label": "layer 1",
+       "value": 36864,
+       "note": "64 × 143 weights, 64 biases"
+      },
+      {
+       "label": "layer 2",
+       "value": 16640,
+       "note": "64 × 64 weights, 64 biases"
+      },
+      {
+       "label": "layer 3",
+       "value": 12220,
+       "note": "47 × 64 weights, 47 biases"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "What is stored",
+   "after": "`NetBrain` runs a file with Rust's own",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Only Rust plays them",
+     "caption": "Section VII, what is stored: whatever trained a net, only Rust's forward pass plays it, so the census reads every net the same way.",
+     "panels": [
+      {
+       "icon": "gpu",
+       "label": "Trained on CPU or GPU"
+      },
+      {
+       "icon": "document",
+       "label": "A TCNET1 file"
+      },
+      {
+       "icon": "gear",
+       "label": "Net::forward in Rust"
+      },
+      {
+       "icon": "check",
+       "label": "Best allowed choice"
+      },
+      {
+       "icon": "scale",
+       "label": "Every net read alike"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Which net is official",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Which net is official",
+     "caption": "Section VII, which net is official: map7, where school starts and the census's trial team; bc1 fell short of it.",
+     "panels": [
+      {
+       "icon": "crown",
+       "label": "nets/map7.bin"
+      },
+      {
+       "icon": "flag",
+       "label": "Where make school starts"
+      },
+      {
+       "icon": "scale",
+       "label": "−20.33 ± 0.27 vs the rules"
+      },
+      {
+       "icon": "cross",
+       "label": "bc1: −2.85 ± 0.44 below"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "The road to replacing it",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "Every arrow a file",
+     "caption": "UML sequence of Section VII's road: the trainer writes the numbers once, the census reads them on one machine, and only Paul's word commits a net.",
+     "lifelines": [
+      {
+       "id": "tr",
+       "label": "the trainer"
+      },
+      {
+       "id": "cen",
+       "label": "the census"
+      },
+      {
+       "id": "paul",
+       "label": "Paul"
+      },
+      {
+       "id": "git",
+       "label": "nets/NAME.bin"
+      }
+     ],
+     "messages": [
+      {
+       "from": "tr",
+       "to": "cen",
+       "label": "the candidate, written once"
+      },
+      {
+       "from": "cen",
+       "to": "paul",
+       "label": "paired, outside two errors"
+      },
+      {
+       "from": "paul",
+       "to": "git",
+       "label": "commit it; CHANGELOG"
+      },
+      {
+       "from": "git",
+       "to": "cen",
+       "label": "START and the reference"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Where `rec1200` stands on that road",
+   "after": "- the batch sweep;",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Seeds recorded, trained on, held out",
+     "caption": "Test data of Section VII: of the 1,260 seeds recorded, bc2 trains on 1,134, and 126 are held out.",
+     "unit": "seeds",
+     "bars": [
+      {
+       "label": "recorded",
+       "value": 1260,
+       "note": "the first 60 and these 1,200"
+      },
+      {
+       "label": "trained on",
+       "value": 1134,
+       "note": "bc2's training set"
+      },
+      {
+       "label": "held out",
+       "value": 126,
+       "note": "bc1's 6 and the last 120"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "VIII. Results: how far bc2 got along the road",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "bc2 along the road",
+     "caption": "The big picture of Section VIII: bc2 passed every stage up to the census against map7, where it was level.",
+     "panels": [
+      {
+       "icon": "gpu",
+       "label": "Batch 32,768 fills the card"
+      },
+      {
+       "icon": "clock",
+       "label": "12 epochs in 226 s"
+      },
+      {
+       "icon": "check",
+       "label": "Drive 66.6% vs 65.5%"
+      },
+      {
+       "icon": "trophy",
+       "label": "+3.42 ± 0.41 over bc1"
+      },
+      {
+       "icon": "scale",
+       "label": "+0.57 ± 0.37 vs map7"
+      }
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "How far bc2 got",
+     "caption": "UML activity of Section VIII: bc2 passed the held-out bar and the census against bc1, and stopped at the census against map7.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "bc2 trained",
+       "kind": "start"
+      },
+      {
+       "id": "held",
+       "label": "Held out: 66.6%",
+       "kind": "action",
+       "sub": "bc1: 65.5%"
+      },
+      {
+       "id": "c1",
+       "label": "Census against bc1",
+       "kind": "action",
+       "sub": "+3.42 ± 0.41: past"
+      },
+      {
+       "id": "c2",
+       "label": "Census against map7",
+       "kind": "action",
+       "sub": "+0.57 ± 0.37"
+      },
+      {
+       "id": "d",
+       "label": "Outside two errors?",
+       "kind": "decision"
+      },
+      {
+       "id": "paul",
+       "label": "Paul decides",
+       "kind": "action"
+      },
+      {
+       "id": "stop",
+       "label": "Nothing committed",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "The official net",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "held"
+      },
+      {
+       "from": "held",
+       "to": "c1"
+      },
+      {
+       "from": "c1",
+       "to": "c2"
+      },
+      {
+       "from": "c2",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "paul",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "stop",
+       "label": "no: bc2"
+      },
+      {
+       "from": "paul",
+       "to": "e"
+      },
+      {
+       "from": "stop",
+       "to": "e",
+       "label": "map7 stays"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "IX. The process as a loop: fleet-train, and watching it",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "One round of fleet-train",
+     "caption": "UML activity of Section IX: a round records, trains and judges; a candidate becomes the loop's best only past two errors, and map7 waits for Paul.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A round begins",
+       "kind": "start"
+      },
+      {
+       "id": "rec",
+       "label": "Record",
+       "kind": "action",
+       "sub": "fleet-record.sh"
+      },
+      {
+       "id": "tr",
+       "label": "Train",
+       "kind": "action",
+       "sub": "from the best"
+      },
+      {
+       "id": "j",
+       "label": "Judge",
+       "kind": "action",
+       "sub": "on columbia"
+      },
+      {
+       "id": "d1",
+       "label": "Above the best?",
+       "kind": "decision"
+      },
+      {
+       "id": "nb",
+       "label": "The new best",
+       "kind": "action"
+      },
+      {
+       "id": "d2",
+       "label": "Above map7 too?",
+       "kind": "decision"
+      },
+      {
+       "id": "say",
+       "label": "Paul decides",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Next round",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "rec"
+      },
+      {
+       "from": "rec",
+       "to": "tr"
+      },
+      {
+       "from": "tr",
+       "to": "j"
+      },
+      {
+       "from": "j",
+       "to": "d1"
+      },
+      {
+       "from": "d1",
+       "to": "nb",
+       "label": "yes"
+      },
+      {
+       "from": "d1",
+       "to": "e",
+       "label": "no"
+      },
+      {
+       "from": "nb",
+       "to": "d2"
+      },
+      {
+       "from": "d2",
+       "to": "say",
+       "label": "yes"
+      },
+      {
+       "from": "d2",
+       "to": "e",
+       "label": "no"
+      },
+      {
+       "from": "say",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "usecase",
+     "title": "Who runs the loop, and who watches",
+     "caption": "UML use cases of Section IX: the operator starts and stops the loop from a shell; the terminal and the Jobs view only watch it.",
+     "system": "fleet-train",
+     "actors": [
+      {
+       "id": "op",
+       "label": "the operator",
+       "side": "left"
+      },
+      {
+       "id": "jobs",
+       "label": "the Jobs view",
+       "side": "left"
+      },
+      {
+       "id": "term",
+       "label": "the terminal",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "run",
+       "label": "Run until stopped"
+      },
+      {
+       "id": "stop",
+       "label": "Stop after the round"
+      },
+      {
+       "id": "show",
+       "label": "Show stages and lanes"
+      },
+      {
+       "id": "watch",
+       "label": "Watch a run's queue"
+      },
+      {
+       "id": "status",
+       "label": "List rounds, verdicts"
+      }
+     ],
+     "links": [
+      [
+       "op",
+       "run"
+      ],
+      [
+       "op",
+       "stop"
+      ],
+      [
+       "term",
+       "watch"
+      ],
+      [
+       "term",
+       "status"
+      ],
+      [
+       "jobs",
+       "show"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "X. Lessons",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Lessons one to four",
+     "caption": "Section X, lessons one to four: measure what is spare, trust no pipe without pipefail, run bash explicitly, and remember ssh skips the profile.",
+     "panels": [
+      {
+       "icon": "scale",
+       "label": "Spare means measured"
+      },
+      {
+       "icon": "bug",
+       "label": "pipefail, and the size"
+      },
+      {
+       "icon": "terminal",
+       "label": "bash, sent as base64"
+      },
+      {
+       "icon": "key",
+       "label": "ssh skips ~/.profile"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Lessons five to eight",
+     "caption": "Section X, lessons five to eight: leave a running script alone, hash before the rename, build apart, and read the allocation that fails.",
+     "panels": [
+      {
+       "icon": "code",
+       "label": "Never edit a running script"
+      },
+      {
+       "icon": "check",
+       "label": "Hash both ends, then rename"
+      },
+      {
+       "icon": "disk",
+       "label": "A build directory of its own"
+      },
+      {
+       "icon": "gpu",
+       "label": "Read the failed allocation"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "corrections": [
+  {
+   "find": "| nasser | 192.168.8.121 |",
+   "note": "Section V's table has nasser joining at 19:52, about two minutes after the run's last shard (the run: 19:35:52 to 19:49:51), and taking no job, so it joined after the recording had ended, not during it."
+  },
+  {
+   "find": "| **the run** | **50** | **1,200** |",
+   "note": "The run's evening was 27 October by the census stamps of Section VIII: bc2's census against bc1, which needed this run's shards, is stamped 20261027-200745, 20:07:45 on 27 October, 17 min 54 s after the last shard at 19:49:51. The report, and LR 108, date it 28 October."
+  }
+ ],
+ "bridges": [
+  {
+   "after": "At gigabit speeds the relay cost columbia",
+   "done": "the relay through the Mac, and its cost",
+   "next": "the options every ssh call carries",
+   "icon": "network"
+  },
+  {
+   "after": "where `<BASE64>` is the command text",
+   "done": "a login shell that is not bash",
+   "next": "base64, so nothing is read twice",
+   "icon": "terminal"
+  },
+  {
+   "after": "- **Three different shards**",
+   "done": "one seed, three different shards",
+   "next": "what that means for the pipeline",
+   "icon": "dice"
+  },
+  {
+   "after": "1. **Record the next job while this one moves.**",
+   "done": "the CPUs' time, and how to use it better",
+   "next": "the card's time, and a fault found streaming",
+   "icon": "gpu"
+  },
+  {
+   "after": "`NetBrain` runs a file with Rust's own",
+   "done": "the net's file, and how Rust plays it",
+   "next": "the scripted brain's separate listing",
+   "icon": "brain"
+  },
+  {
+   "after": "**Who decides what.**",
+   "done": "who decides the loop's best and the official net",
+   "next": "two places to watch the loop",
+   "icon": "eye"
+  }
+ ],
+ "update": "Later work changed parts of this report. The same evening, LAB-REPORT-BRAIN section 110 gave the whole fleet one queue, orrery's `tools/fleet-queue.py`, in place of Section IX's loop: a lane per machine claims jobs by rename, a remote job runs under bash in its own process group, and files are delivered to the store hashed as they stream, the second improvement of Section V; a keeper restarts dead lanes and tops the queue up from treadcore's planner, and orrery's Training view shows it. Section 120 of the same report added whitewolf, with a GTX 1080, to the fleet. *Lab report: the net in orrery* (28 October) pictured the net this report stores: 24 of its 143 senses never on, its squad and signal heads untrained. The learned net that plays now is another: orrery's *The Net, Explained* (7 December 2026) describes 71 senses, two layers of 48 tanh units and 6,102 weights, bred on the fleet's graphics cards rather than taught, and LAB-REPORT-BRAIN section 168 (4 December) locked those 71 senses, with crucible's milestone M0083 as the anchor."
+}

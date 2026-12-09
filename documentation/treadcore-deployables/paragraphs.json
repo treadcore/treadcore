@@ -1,0 +1,1672 @@
+[
+ {
+  "after": "**Status (3 December):** D0, D4a, D4b and D1",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Where the plan stood",
+    "caption": "On 3 December: D0, D4a, D4b, D1 and D2 done; D3a waits for its census and families; D3b is next.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "D0: done"
+     },
+     {
+      "icon": "check",
+      "label": "D4a, D4b: done"
+     },
+     {
+      "icon": "check",
+      "label": "D1, D2: done"
+     },
+     {
+      "icon": "clock",
+      "label": "D3a: waits"
+     },
+     {
+      "icon": "arrow",
+      "label": "Next: D3b"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Five records a phase",
+    "caption": "Each phase leaves an LR section, a backlog line, a CHANGELOG line, a journal entry and a check-in.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "LR section"
+     },
+     {
+      "icon": "list",
+      "label": "Backlog line"
+     },
+     {
+      "icon": "book",
+      "label": "CHANGELOG line"
+     },
+     {
+      "icon": "pin",
+      "label": "Journal entry"
+     },
+     {
+      "icon": "check",
+      "label": "Check-in"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Resume after a crash:**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Resume after a crash",
+    "caption": "After a crash: read section 13's last entry, then the phase it names in section 10.",
+    "panels": [
+     {
+      "icon": "power",
+      "label": "After a crash"
+     },
+     {
+      "icon": "list",
+      "label": "Section 13: last entry"
+     },
+     {
+      "icon": "map",
+      "label": "Then section 10"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The transcript** came in a second message.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The transcript, adapted",
+    "caption": "A video on the Navy's Phalanx replacement; only its mechanics are adapted, in section 4.9.",
+    "panels": [
+     {
+      "icon": "film",
+      "label": "A video, 30 November"
+     },
+     {
+      "icon": "shield",
+      "label": "Phalanx, RAM, SeaRAM"
+     },
+     {
+      "icon": "target",
+      "label": "Coyote, Roadrunner"
+     },
+     {
+      "icon": "lightning",
+      "label": "HELIOS laser"
+     },
+     {
+      "icon": "tank",
+      "label": "Mechanics only"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Upkeep keeps turtling honest.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Upkeep keeps turtling honest",
+    "caption": "A modded pillbox burns one more shell a shot per level and starves unless a carrier feeds it.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "A modded pillbox"
+     },
+     {
+      "icon": "flame",
+      "label": "+1 shell a shot"
+     },
+     {
+      "icon": "cross",
+      "label": "Starves unfed"
+     },
+     {
+      "icon": "robot",
+      "label": "Fed by a carrier"
+     },
+     {
+      "icon": "target",
+      "label": "Enemy can cut"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The trailer.** A `Trailer` is a pillbox in towed mode",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The trailer",
+    "caption": "A pillbox on wheels: silent while hitched, set up in 3 seconds; a hitch lets one tank tow it.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "A pillbox on wheels"
+     },
+     {
+      "icon": "eye",
+      "label": "Silent while hitched"
+     },
+     {
+      "icon": "clock",
+      "label": "Set up: 3 s"
+     },
+     {
+      "icon": "people",
+      "label": "Today: two tanks"
+     },
+     {
+      "icon": "arrow",
+      "label": "Hitch: one tank"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "For the bot, a team's mix is a set of weights",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A team's mix of classes",
+    "caption": "For the bot, a team's mix is a blend of class weights; Line only, until a family proves a mix.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "Class weights"
+     },
+     {
+      "icon": "people",
+      "label": "A blended team"
+     },
+     {
+      "icon": "tank",
+      "label": "Line only: default"
+     },
+     {
+      "icon": "check",
+      "label": "Until a family proves"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What it is.** A tank upgrade, `Upgrade::CommandTurret`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Braced mode",
+    "caption": "Braced, the commander's tank cannot move; its turret reaches 2 tiles farther and reloads 30% faster.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "B: tracks locked"
+     },
+     {
+      "icon": "target",
+      "label": "Range +2"
+     },
+     {
+      "icon": "clock",
+      "label": "Reload −30%"
+     },
+     {
+      "icon": "house",
+      "label": "Counts as a base"
+     },
+     {
+      "icon": "arrow",
+      "label": "Unbrace: 3 s"
+     }
+    ],
+    "kicker": "Section 4.8b · the big picture"
+   },
+   {
+    "kind": "bars",
+    "title": "The commander's price",
+    "caption": "300 supply and 12 metal, about five times a pillbox mod's first level.",
+    "unit": "supply",
+    "bars": [
+     {
+      "label": "Fleet Commander",
+      "value": 300,
+      "note": "12 metal"
+     },
+     {
+      "label": "Caliber, level 1",
+      "value": 60,
+      "note": "2 metal"
+     }
+    ],
+    "kicker": "Section 4.8b · test data"
+   }
+  ]
+ },
+ {
+  "after": "**Stacking and upkeep.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Fed, or on standby",
+    "caption": "Every weapon needs its feed; when the base falls short, the last installed goes on standby first.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "Each weapon's feed"
+     },
+     {
+      "icon": "list",
+      "label": "Demand: the sum"
+     },
+     {
+      "icon": "cross",
+      "label": "Short: standby"
+     },
+     {
+      "icon": "shield",
+      "label": "+10 health each"
+     },
+     {
+      "icon": "house",
+      "label": "Fourth: a base upgrade"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Battleships.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Point defense on boats",
+    "caption": "A boat can take one mount, but one hit sinks it: an escort, not armor.",
+    "panels": [
+     {
+      "icon": "wave",
+      "label": "A boat, one mount"
+     },
+     {
+      "icon": "shield",
+      "label": "Point defense afloat"
+     },
+     {
+      "icon": "cross",
+      "label": "One hit sinks it"
+     },
+     {
+      "icon": "flag",
+      "label": "A convoy escort"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "New gauntlets: **G42 the swarm comes first**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two gauntlets, a bigger block",
+    "caption": "G42 times drones to empty a launcher; G43 puts a C-RAM trailer under mortars; DEPLOY grows to 32.",
+    "panels": [
+     {
+      "icon": "robot",
+      "label": "G42: swarm first"
+     },
+     {
+      "icon": "lock",
+      "label": "Keep a round back"
+     },
+     {
+      "icon": "shield",
+      "label": "G43: trailer, mortars"
+     },
+     {
+      "icon": "clock",
+      "label": "Depot: 60 s"
+     },
+     {
+      "icon": "net",
+      "label": "DEPLOY: 32 senses"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Weights `w_site_*` blend the terms.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "From terms to sites",
+    "caption": "The site weights blend the terms, and best_sites returns the top k after suppressing neighbors.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "Weights blend terms"
+     },
+     {
+      "icon": "list",
+      "label": "The top k sites"
+     },
+     {
+      "icon": "cross",
+      "label": "Neighbors suppressed"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The oracle**, for gauntlets and labels only",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The oracle plays every tile",
+    "caption": "For each candidate tile the oracle plays N seeds with a pillbox fixed there; the argmax is the optimum.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Each candidate tile"
+     },
+     {
+      "icon": "dice",
+      "label": "N seeds each"
+     },
+     {
+      "icon": "target",
+      "label": "Kills, survival"
+     },
+     {
+      "icon": "trophy",
+      "label": "Argmax: optimum"
+     },
+     {
+      "icon": "scale",
+      "label": "Regret vs optimum"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The oracle checks the scorer",
+    "caption": "If the scorer's top three miss the oracle's best on a file, its weights are wrong, and the census can tune them.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Scorer's top 3"
+     },
+     {
+      "icon": "trophy",
+      "label": "Oracle's best"
+     },
+     {
+      "icon": "cross",
+      "label": "Missing: weights wrong"
+     },
+     {
+      "icon": "wrench",
+      "label": "Census tunes them"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The best answer now: greedy by value per cost.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Greedy by value per cost",
+    "caption": "Read the threat mix, find the sites, rank each step by value per cost, take the best that fits, repeat.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Read threat mix"
+     },
+     {
+      "icon": "map",
+      "label": "Find candidate sites"
+     },
+     {
+      "icon": "scale",
+      "label": "Value ÷ cost"
+     },
+     {
+      "icon": "check",
+      "label": "Best that fits"
+     },
+     {
+      "icon": "loop",
+      "label": "Repeat"
+     }
+    ],
+    "kicker": "Section 5.2b · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "**The truth: the oracle searches builds, not only sites.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The oracle searches builds",
+    "caption": "The top 5 sites, the top 4 fits for each, every pair played on N seeds, and a beam of 3 extended.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Top 5 sites"
+     },
+     {
+      "icon": "wrench",
+      "label": "Top 4 fits each"
+     },
+     {
+      "icon": "dice",
+      "label": "Each pair, N seeds"
+     },
+     {
+      "icon": "list",
+      "label": "A beam of 3"
+     },
+     {
+      "icon": "trophy",
+      "label": "Best build: optimum"
+     }
+    ],
+    "kicker": "Section 5.2b · the big picture"
+   },
+   {
+    "kind": "story",
+    "title": "Closing the gap",
+    "caption": "The planner's weights are searched toward the oracle, whose builds are also the net's labels.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "Weights in RANGES"
+     },
+     {
+      "icon": "target",
+      "label": "Fitness: −regret"
+     },
+     {
+      "icon": "document",
+      "label": "Oracle's builds: labels"
+     },
+     {
+      "icon": "brain",
+      "label": "Net beats planner?"
+     }
+    ],
+    "kicker": "Section 5.2b · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "**Proof (D4):**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Proof for D4",
+    "caption": "D4's proof: within 25% of the oracle, no worse on a doubled budget, fewer weapons on half the feed.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Within 25% of oracle"
+     },
+     {
+      "icon": "star",
+      "label": "Double budget: no worse"
+     },
+     {
+      "icon": "gear",
+      "label": "Half feed: fewer weapons"
+     },
+     {
+      "icon": "check",
+      "label": "None on standby"
+     }
+    ],
+    "kicker": "Section 5.2b · the big picture"
+   }
+  ]
+ },
+ {
+  "after": "**A new head, Build,** appended last",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The Build head's six choices",
+    "caption": "Hold, place at the best site, upgrade the alarmed pillbox, answer a request, hitch or unhitch, or send a quad.",
+    "panels": [
+     {
+      "icon": "pin",
+      "label": "Hold"
+     },
+     {
+      "icon": "map",
+      "label": "Place at best site"
+     },
+     {
+      "icon": "wrench",
+      "label": "Upgrade alarmed pillbox"
+     },
+     {
+      "icon": "flag",
+      "label": "Answer a request"
+     },
+     {
+      "icon": "arrow",
+      "label": "Hitch; send a quad"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The tower-defense feel:**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The tower-defense feel",
+    "caption": "A fixed budget, waves of attackers on routes, the score in kills by deployables, the optimum printed beside it.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "A fixed budget"
+     },
+     {
+      "icon": "tank",
+      "label": "Waves on routes"
+     },
+     {
+      "icon": "target",
+      "label": "Kills by deployables"
+     },
+     {
+      "icon": "trophy",
+      "label": "Optimum beside"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D0 answers.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Paul's answers, folded in",
+    "caption": "Hardpoints with a feed demand, crews not revived become refugees, a build planner in 5.2b, and two questions closed.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "Hardpoints, feed demand"
+     },
+     {
+      "icon": "people",
+      "label": "Crew to refugees"
+     },
+     {
+      "icon": "scale",
+      "label": "5.2b: build planner"
+     },
+     {
+      "icon": "check",
+      "label": "Questions 1, 2 closed"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D0 closed.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "D0 closed",
+    "caption": "An all-Line census is fine; the Fleet Commander tank is added; D0 is committed and pushed; D4 is next.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "All-Line census: fine"
+     },
+     {
+      "icon": "crown",
+      "label": "4.8b: Fleet Commander"
+     },
+     {
+      "icon": "document",
+      "label": "Committed, pushed"
+     },
+     {
+      "icon": "arrow",
+      "label": "D4 next"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D4a begun: the rule before the run.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "D4a's rule, before the run",
+    "caption": "D4a is confirmed if regret is at most 0.25 on each file and the optimum is near the top three on two of them.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Regret ≤ 0.25 each"
+     },
+     {
+      "icon": "map",
+      "label": "Optimum near top 3"
+     },
+     {
+      "icon": "scale",
+      "label": "Kill-equivalents"
+     },
+     {
+      "icon": "shield",
+      "label": "Lone pillbox: few kills"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D4a, first oracle run",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "First oracle run: regret",
+    "caption": "Twenty seeds a site: P1 at the optimum, P3 within the rule, P2's pair far off.",
+    "unit": "regret",
+    "bars": [
+     {
+      "label": "P1",
+      "value": 0.0
+     },
+     {
+      "label": "P2, first",
+      "value": 0.5
+     },
+     {
+      "label": "P2, second",
+      "value": 0.64
+     },
+     {
+      "label": "P3",
+      "value": 0.15
+     }
+    ],
+    "ref": {
+     "value": 0.25,
+     "label": "the rule: 0.25"
+    }
+   },
+   {
+    "kind": "story",
+    "title": "The pair bunched",
+    "caption": "The planner bunched P2's pair between the gaps, where a tank's 10-tile gun outreaches a pillbox's 8.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Pair bunched, 3 tiles"
+     },
+     {
+      "icon": "tank",
+      "label": "Tank gun: 10 tiles"
+     },
+     {
+      "icon": "shield",
+      "label": "Pillbox: 8 tiles"
+     },
+     {
+      "icon": "cross",
+      "label": "Shot, unanswered"
+     },
+     {
+      "icon": "wrench",
+      "label": "Exposure added"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D4a, second oracle run",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Second run: regret",
+    "caption": "Exposure ended the bunching on P2, but P3 rose to 0.45 with the attackers' drawn starts.",
+    "unit": "regret",
+    "bars": [
+     {
+      "label": "P1",
+      "value": 0.0
+     },
+     {
+      "label": "P2, first",
+      "value": 0.05
+     },
+     {
+      "label": "P2, second",
+      "value": 0.05
+     },
+     {
+      "label": "P3",
+      "value": 0.45
+     }
+    ],
+    "ref": {
+     "value": 0.25,
+     "label": "the rule: 0.25"
+    }
+   },
+   {
+    "kind": "story",
+    "title": "The measure saturates",
+    "caption": "Two attackers make 2.05 the ceiling, many sites reach it, and ties hide the ranking.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Two attackers"
+     },
+     {
+      "icon": "star",
+      "label": "Ceiling: 2.05"
+     },
+     {
+      "icon": "cross",
+      "label": "Ties hide the ranking"
+     },
+     {
+      "icon": "people",
+      "label": "Four attackers now"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D4a, third oracle run",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The measure was wrong",
+    "caption": "The bait died at about 43 seconds and ended the match; 2.05 was one tank finished, counted twice.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Bait dies, 43 s"
+     },
+     {
+      "icon": "flag",
+      "label": "The match ends"
+     },
+     {
+      "icon": "bug",
+      "label": "One tank, twice"
+     },
+     {
+      "icon": "clock",
+      "label": "play_out: to the end"
+     },
+     {
+      "icon": "scale",
+      "label": "Worth: damage ÷ armor"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D4a, fourth oracle run",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Fourth run: regret",
+    "caption": "Played out, the regrets fell, but 194 of P2's sites read exactly 1.05: a second cap.",
+    "unit": "regret",
+    "bars": [
+     {
+      "label": "P1",
+      "value": 0.0
+     },
+     {
+      "label": "P2, first",
+      "value": 0.12
+     },
+     {
+      "label": "P2, second",
+      "value": 0.16
+     },
+     {
+      "label": "P3",
+      "value": 0.27
+     }
+    ],
+    "ref": {
+     "value": 0.25,
+     "label": "the rule: 0.25"
+    }
+   },
+   {
+    "kind": "story",
+    "title": "The magazine cap",
+    "caption": "Eight shells, and seven hits finish a tank; with no depot one shell regrows each 10 seconds, so a depot went beside home.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "8 shells"
+     },
+     {
+      "icon": "target",
+      "label": "7 hits a tank"
+     },
+     {
+      "icon": "clock",
+      "label": "10 s a shell"
+     },
+     {
+      "icon": "house",
+      "label": "Depot beside home"
+     },
+     {
+      "icon": "check",
+      "label": "Feed: within 12"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D4a on the fleet.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "D4a on the fleet",
+    "caption": "The D4a code went to main so the fleet could build it, and orrery gained a placement job kind.",
+    "panels": [
+     {
+      "icon": "code",
+      "label": "D4a on main"
+     },
+     {
+      "icon": "server",
+      "label": "orrery: placement kind"
+     },
+     {
+      "icon": "list",
+      "label": "One file, one job"
+     },
+     {
+      "icon": "network",
+      "label": "Sessions by message"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D4a, the first fleet reads",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "First fleet reads: worth",
+    "caption": "Fed pillboxes, 20 seeds a site: the planner's pick against the optimum, on P1 and P3.",
+    "unit": "worth",
+    "bars": [
+     {
+      "label": "P1, planner",
+      "value": 2.28,
+      "note": "± 0.22"
+     },
+     {
+      "label": "P1, optimum",
+      "value": 2.7
+     },
+     {
+      "label": "P3, planner",
+      "value": 2.84,
+      "note": "± 0.01"
+     },
+     {
+      "label": "P3, optimum",
+      "value": 2.99,
+      "note": "± 0.01"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "A step at 8 tiles",
+    "caption": "Within 8 tiles of home sites read 2 to 2.7, and just beyond nearly nothing; guard became the sixth term.",
+    "panels": [
+     {
+      "icon": "house",
+      "label": "Inside 8 tiles: high"
+     },
+     {
+      "icon": "cross",
+      "label": "Just beyond: near 0"
+     },
+     {
+      "icon": "pin",
+      "label": "Pick at 8.0: 2.28"
+     },
+     {
+      "icon": "shield",
+      "label": "Guard: sixth term"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D4a, the fleet's P2",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "P2's second pillbox: worth",
+    "caption": "The planner's forward pick left the pair at 2.08; almost anywhere behind home gave about 2.4; the optimum 3.12.",
+    "unit": "worth",
+    "bars": [
+     {
+      "label": "planner's pick",
+      "value": 2.08
+     },
+     {
+      "label": "behind home",
+      "value": 2.4,
+      "note": "about"
+     },
+     {
+      "label": "optimum",
+      "value": 3.12,
+      "note": "± 0.08"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D4a, the guard reruns",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Guard reruns: regret",
+    "caption": "With guard, P2's second came within the rule; P2's first did not, at one site exactly 8 tiles out.",
+    "unit": "regret",
+    "bars": [
+     {
+      "label": "P1",
+      "value": 0.16
+     },
+     {
+      "label": "P2, first",
+      "value": 0.32
+     },
+     {
+      "label": "P2, second",
+      "value": 0.22
+     },
+     {
+      "label": "P3",
+      "value": 0.05
+     }
+    ],
+    "ref": {
+     "value": 0.25,
+     "label": "the rule: 0.25"
+    }
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D4a, graded guard",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Graded guard: regret",
+    "caption": "Guard graded from 6 to 8 tiles: P1 fell to 0.044, and every case met the rule but P2's second.",
+    "unit": "regret",
+    "bars": [
+     {
+      "label": "P1",
+      "value": 0.044
+     },
+     {
+      "label": "P2, first",
+      "value": 0.247
+     },
+     {
+      "label": "P2, second",
+      "value": 0.269
+     },
+     {
+      "label": "P3",
+      "value": 0.05
+     }
+    ],
+    "ref": {
+     "value": 0.25,
+     "label": "the rule: 0.25"
+    }
+   },
+   {
+    "kind": "story",
+    "title": "What was left",
+    "caption": "A pair does best close by home while greedy plans the first alone, and the top-3 test reads noise.",
+    "panels": [
+     {
+      "icon": "house",
+      "label": "Pair: best by home"
+     },
+     {
+      "icon": "scale",
+      "label": "Greedy plans alone"
+     },
+     {
+      "icon": "dice",
+      "label": "Top 3 reads noise"
+     },
+     {
+      "icon": "flag",
+      "label": "Put to Paul"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D4a, the rule restated",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The rule, restated",
+    "caption": "Regret at most 0.25 in all four cases, and on two of three files the best of the top three within two errors.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Regret ≤ 0.25, all four"
+     },
+     {
+      "icon": "scale",
+      "label": "Top 3 within 2 se"
+     },
+     {
+      "icon": "check",
+      "label": "On two of three"
+     },
+     {
+      "icon": "people",
+      "label": "The pair together"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D4a, (a) and (b) built.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The pair scored together",
+    "caption": "The joint planner scores each site with the others standing, in a beam of 10; the oracle now measures the top three.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "Each with the others"
+     },
+     {
+      "icon": "list",
+      "label": "A beam of 10"
+     },
+     {
+      "icon": "target",
+      "label": "Top 3 measured"
+     },
+     {
+      "icon": "check",
+      "label": "184 tests pass"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D4a, the joint planner",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "P2's pair: joint or greedy",
+    "caption": "Scored together, the pair stood one at each gap, worth 1.75 against greedy's 2.63 by home: (b) refuted.",
+    "unit": "worth",
+    "bars": [
+     {
+      "label": "joint: at the gaps",
+      "value": 1.75
+     },
+     {
+      "label": "greedy: by home",
+      "value": 2.63
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D4a closed: not confirmed",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Where D4a ends",
+    "caption": "One pillbox within about 5% of the best; a pair not; six terms and two ideas tried; the oracle is the instrument.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "One pillbox: within 5%"
+     },
+     {
+      "icon": "cross",
+      "label": "A pair: 0.25, 0.27"
+     },
+     {
+      "icon": "list",
+      "label": "Six terms, two ideas"
+     },
+     {
+      "icon": "dice",
+      "label": "The oracle: the instrument"
+     },
+     {
+      "icon": "person",
+      "label": "Paul chooses next"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "P2's second pillbox, run by run",
+    "caption": "The second pillbox of P2 across five fleet runs; only the guard rerun came within the rule.",
+    "unit": "regret",
+    "bars": [
+     {
+      "label": "no guard",
+      "value": 0.33
+     },
+     {
+      "label": "guard",
+      "value": 0.22
+     },
+     {
+      "label": "graded",
+      "value": 0.269
+     },
+     {
+      "label": "joint",
+      "value": 0.351
+     },
+     {
+      "label": "saturating",
+      "value": 0.269
+     }
+    ],
+    "ref": {
+     "value": 0.25,
+     "label": "the rule: 0.25"
+    }
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D4b begun: the rule before the run.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "D4b's rule, before the run",
+    "caption": "The castle's road pillboxes placed by the planner, with no rule change, judged by a census, the families and the tests.",
+    "panels": [
+     {
+      "icon": "house",
+      "label": "Road pillboxes"
+     },
+     {
+      "icon": "map",
+      "label": "Placed by the planner"
+     },
+     {
+      "icon": "chart",
+      "label": "Census within 2 SE"
+     },
+     {
+      "icon": "list",
+      "label": "Families hold"
+     },
+     {
+      "icon": "check",
+      "label": "Tests pass"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D4b, the census",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Seeds the census reached",
+    "caption": "In 53 of 55 seeds the three games were bit-identical; the planner's sites changed play in 2.",
+    "unit": "seeds",
+    "bars": [
+     {
+      "label": "identical",
+      "value": 53
+     },
+     {
+      "label": "changed",
+      "value": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D4b closed: confirmed",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "D4b closed",
+    "caption": "All nine families hold and the brain's 185 tests pass; D4b ships on, seldom exercised.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Nine families hold"
+     },
+     {
+      "icon": "check",
+      "label": "185 tests pass"
+     },
+     {
+      "icon": "lock",
+      "label": "Never adopted"
+     },
+     {
+      "icon": "flag",
+      "label": "Ships on"
+     },
+     {
+      "icon": "map",
+      "label": "Next: castle maps"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, the castle census: the rule before the run.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Help, hurt or neither",
+    "caption": "The castle census's rule: below minus two errors the planner helps, above plus two it hurts, and between, no effect.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Below −2 se: helps"
+     },
+     {
+      "icon": "cross",
+      "label": "Above +2 se: hurts"
+     },
+     {
+      "icon": "scale",
+      "label": "Between: no effect"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, the castle census (r0363",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Games with a castle held",
+    "caption": "Castles were held in 56 of 165 games over every map, and by the trial team in 134 of 165 on the castle maps.",
+    "unit": "games of 165",
+    "bars": [
+     {
+      "label": "every map, 900 s",
+      "value": 56
+     },
+     {
+      "label": "castle maps, 1800 s",
+      "value": 134
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D1 built: metal, the forge",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "D1 as built",
+    "caption": "Metal is the seat's; the forge pays at once; the squad installs at once; upkeep works the gun's mods only.",
+    "panels": [
+     {
+      "icon": "person",
+      "label": "Metal: the seat's"
+     },
+     {
+      "icon": "flame",
+      "label": "Forge pays at once"
+     },
+     {
+      "icon": "wrench",
+      "label": "Installed at once"
+     },
+     {
+      "icon": "box",
+      "label": "Upkeep: gun's mods"
+     },
+     {
+      "icon": "key",
+      "label": "F7 buys a mod"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "A modded pillbox, moved",
+    "caption": "Lifting dismantles its mods; towing keeps them; a captured pillbox keeps them for its new owner.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "Lifted: set down bare"
+     },
+     {
+      "icon": "arrow",
+      "label": "Towed: keeps mods"
+     },
+     {
+      "icon": "flag",
+      "label": "Captured: keeps mods"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D1's families: the rule restated",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "f0491: four families, of 400",
+    "caption": "The counts D1's families had to match: duel, naval islet, guarded base and held ground, each of 400 games.",
+    "unit": "games",
+    "bars": [
+     {
+      "label": "duel",
+      "value": 251
+     },
+     {
+      "label": "naval islet",
+      "value": 400
+     },
+     {
+      "label": "guarded base",
+      "value": 281
+     },
+     {
+      "label": "held ground",
+      "value": 400
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "f0491: five families, of 1000",
+    "caption": "And rolling one and two shells, standing one and two, and the ready gun, each of 1000.",
+    "unit": "games",
+    "bars": [
+     {
+      "label": "rolling one",
+      "value": 997
+     },
+     {
+      "label": "rolling two",
+      "value": 993
+     },
+     {
+      "label": "standing one",
+      "value": 1000
+     },
+     {
+      "label": "standing two",
+      "value": 997
+     },
+     {
+      "label": "ready gun",
+      "value": 795
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**2 Dec 2026, D1 closed: confirmed.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "D1 closed",
+    "caption": "Families f0496: all nine hold, every field identical to f0491; D1's code changes nothing a family plays.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Nine families hold"
+     },
+     {
+      "icon": "check",
+      "label": "Every field identical"
+     },
+     {
+      "icon": "shield",
+      "label": "No family changed"
+     },
+     {
+      "icon": "arrow",
+      "label": "Next: D2"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**3 Dec 2026, D2 built: a pillbox's kills",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "D2 as built",
+    "caption": "A new event for a pillbox's kill, a bounty of 8 for a modded pillbox's kill, and veterancy as damage, up to three.",
+    "panels": [
+     {
+      "icon": "flag",
+      "label": "PillboxKill event"
+     },
+     {
+      "icon": "trophy",
+      "label": "Bounty 8: modded only"
+     },
+     {
+      "icon": "flame",
+      "label": "+5% damage a kill"
+     },
+     {
+      "icon": "star",
+      "label": "Up to 3: 17.25"
+     },
+     {
+      "icon": "list",
+      "label": "turret_kills exact"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Shots to finish a tank",
+    "caption": "A veteran of three does 17.25 a shot and finishes a tank in 6 shots, not 7.",
+    "unit": "shots",
+    "bars": [
+     {
+      "label": "bare pillbox",
+      "value": 7
+     },
+     {
+      "label": "veteran of three",
+      "value": 6
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**3 Dec 2026, D2 closed: confirmed.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Identical counts",
+    "caption": "Families f0498: all nine hold, every count identical to f0496: no effect, or never exercised?",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Nine families hold"
+     },
+     {
+      "icon": "check",
+      "label": "Counts identical"
+     },
+     {
+      "icon": "search",
+      "label": "No effect?"
+     },
+     {
+      "icon": "eye",
+      "label": "Never exercised?"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**3 Dec 2026, D3a built: the base's alarm",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "D3a: the base calls",
+    "caption": "A hit pillbox raises its side's alarm; the side hears it, and answers within about 54 tiles at the default.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "A pillbox hit"
+     },
+     {
+      "icon": "flag",
+      "label": "BaseAlarm, levels 1–3"
+     },
+     {
+      "icon": "people",
+      "label": "The side hears"
+     },
+     {
+      "icon": "target",
+      "label": "Within 54 tiles"
+     },
+     {
+      "icon": "mail",
+      "label": "Newswire tells a person"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "D3a's rule, before the run",
+    "caption": "G37 at 80% within 30 seconds, a census of the alarm, the families, and the tests.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "G37: 80% in 30 s"
+     },
+     {
+      "icon": "chart",
+      "label": "Census: help or hurt"
+     },
+     {
+      "icon": "list",
+      "label": "Families hold"
+     },
+     {
+      "icon": "check",
+      "label": "Tests pass"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**3 Dec 2026, G37 read",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Why G37's first form leaked",
+    "caption": "The tanks saw each other at 26 tiles and the attacker took the pillbox; restated, the tank starts 50 tiles off.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Saw each other: 26"
+     },
+     {
+      "icon": "cross",
+      "label": "Pillbox taken, 20 s"
+     },
+     {
+      "icon": "map",
+      "label": "Restated: 50 tiles"
+     },
+     {
+      "icon": "clock",
+      "label": "25 s, within 14"
+     },
+     {
+      "icon": "check",
+      "label": "91.5% against 2.5%"
+     }
+    ]
+   }
+  ]
+ }
+]

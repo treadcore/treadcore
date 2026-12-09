@@ -1,0 +1,2462 @@
+{
+ "name": "treadcore-brain-4",
+ "category": "the-brain",
+ "series_title": "The Brain, Part 4: Parts, Maps, Styles",
+ "one_line": "How treadcore's brain was taken apart one part at a time, how the census learned to play every map on a machine of its own, and how a round robin of play styles made the turtle the defaults.",
+ "prereqs": [
+  "treadcore-brain-3",
+  "treadcore-brain-1"
+ ],
+ "keywords": [
+  "ablation",
+  "fair census",
+  "dodge",
+  "kite",
+  "skill dial",
+  "SPSA",
+  "round robin",
+  "play styles"
+ ],
+ "tldr": "Taking each of the brain's 31 parts off found one clearly worth its place, the dodge, which then held on all eleven maps at +5.94 ± 0.38 a seat. On a machine of its own the census read whole questions in a night: the front read and team_rotate went off, and a round robin of play styles found an order, not a cycle, with turtle first: +1.40 ± 0.18 against the old defaults, so turtle became the defaults.",
+ "question": "Which of the brain's parts pay, does the dodge hold on every map, and is there one best play style or a rock-paper-scissors among them?",
+ "summary": "From 21 to 24 October, sections 62 to 77, every reading was the fair census. A beach weight, w_site_beach 20, landed a naval start on the forested island in 100% of 400 seeds against 0% at 0. Each of 31 parts taken off at 12 seeds found only the dodge past two errors (+5.20 ± 1.91); the kite's lean (−0.94 ± 0.77 at 48 seeds) was traced with a new meter to 114 s a match, 62% of it holding, and in a duel family the kite wins 63.0% against 51.5% without it. A skill dial made bots beatable: duels outscored 63.0% at 1, falling to 7.8% at 0.5 and none below. The territory read sent the guard to a raided outlying work: 100% against 0%. LR 43's dodge point read +0.25 ± 0.32 on 192 fresh seeds and was not promoted. On all eleven maps the dodge read +5.94 ± 0.38, ten maps past two errors. A dedicated Intel Core i7 ran that census in 977 s against 2 h 45 min in the VM. The island site's harm on the continents was fixed by a 30-tile reach (+0.66 ± 0.13); the posture's SPSA point read −0.00 ± 0.14 on 528 unseen seeds, a ridge, not a peak; the front read off read +1.13 ± 0.19 and went to 0; team_rotate off read +0.55 ± 0.15 and went off. The round robin of five styles had no cycle: turtle over every other, and read again at +1.40 ± 0.18, +1.75 ± 0.19 with team_rotate off, it became the defaults.",
+ "passes": [
+  {
+   "text": "Our game's robot tanks each have a brain built from many small parts, like the pieces of a toy. To learn which pieces help, we took them out one at a time and let robot teams play lots of games each way. Only one piece clearly mattered: the dodge, which steps a tank out of a shell's way. Then we played on every map, not just one, and the dodge helped on all of them. A computer of our own played the games much faster. Last, we gave the robots personalities: one stays home and builds walls, one raids, one grabs land, one sails. They did not beat each other in a circle, like rock, paper, scissors. The stay-at-home turtle beat them all, so now every robot plays like the turtle.",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Pieces of a brain, tested",
+     "caption": "The big picture: a brain of many parts, each taken out in turn, and robot teams playing to see which part matters.",
+     "panels": [
+      {
+       "icon": "brain",
+       "label": "A brain of parts"
+      },
+      {
+       "icon": "power",
+       "label": "One out at a time"
+      },
+      {
+       "icon": "dice",
+       "label": "Many games each way"
+      },
+      {
+       "icon": "shield",
+       "label": "The dodge matters"
+      },
+      {
+       "icon": "globe",
+       "label": "On every map"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Four personalities, one winner",
+     "caption": "A second picture: four robot personalities play each other, and the one that stays home wins against them all.",
+     "panels": [
+      {
+       "icon": "house",
+       "label": "Turtle stays home"
+      },
+      {
+       "icon": "flag",
+       "label": "Raider raids"
+      },
+      {
+       "icon": "map",
+       "label": "Expander grabs land"
+      },
+      {
+       "icon": "wave",
+       "label": "Navy sails"
+      },
+      {
+       "icon": "trophy",
+       "label": "Turtle beats all"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "treadcore-brain drives every bot tank, and from 21 to 24 October its parts were judged by the fair census: whole matches on the same seeds, one team with a change and two without, the difference a seat averaged over the seeds, against a rule written first. Taking each of 31 parts off found one clearly worth its place, the dodge; a meter showed the kite mostly waits, and a duel showed that the waiting wins. New parts came in: a beach chosen by its island, a skill dial, a read of the held ground. The census learned to play all eleven maps, and the dodge held on every one. A machine of its own ran it ten times faster, and whole questions fit in a night: the posture's tuning found a ridge, not a peak; the front read and team_rotate went off; and four play styles were ordered, not a cycle, with turtle first. Turtle became the defaults.",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who asks the census, and for what",
+     "caption": "UML use cases, the outside: Paul, the census, the tuner and the round robin, and what each asks of the fair census.",
+     "system": "the fair census",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "census",
+       "label": "The census",
+       "side": "left"
+      },
+      {
+       "id": "spsa",
+       "label": "SPSA tuner",
+       "side": "right"
+      },
+      {
+       "id": "rr",
+       "label": "Round robin",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "rule",
+       "label": "Rule before the run"
+      },
+      {
+       "id": "part",
+       "label": "Take a part off"
+      },
+      {
+       "id": "maps",
+       "label": "Play every map"
+      },
+      {
+       "id": "tune",
+       "label": "Tune the weights"
+      },
+      {
+       "id": "styles",
+       "label": "Order the styles"
+      },
+      {
+       "id": "default",
+       "label": "Change a default"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "rule"
+      ],
+      [
+       "paul",
+       "default"
+      ],
+      [
+       "census",
+       "part"
+      ],
+      [
+       "census",
+       "maps"
+      ],
+      [
+       "spsa",
+       "tune"
+      ],
+      [
+       "rr",
+       "styles"
+      ]
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "A change's road to the defaults",
+     "caption": "UML activity, one level in: observe, write the rule, build a weight, hold a family to its floor, read the census, and judge.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Observe",
+       "kind": "start"
+      },
+      {
+       "id": "h",
+       "label": "Rule written first",
+       "kind": "action"
+      },
+      {
+       "id": "b",
+       "label": "Built as a weight",
+       "kind": "action",
+       "sub": "and a switch"
+      },
+      {
+       "id": "f",
+       "label": "Family above floor?",
+       "kind": "decision"
+      },
+      {
+       "id": "c",
+       "label": "The fair census",
+       "kind": "action",
+       "sub": "paired, every map"
+      },
+      {
+       "id": "v",
+       "label": "Past two errors?",
+       "kind": "decision"
+      },
+      {
+       "id": "k",
+       "label": "A default",
+       "kind": "action"
+      },
+      {
+       "id": "o",
+       "label": "Stays as it is",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Recorded",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "h"
+      },
+      {
+       "from": "h",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "f"
+      },
+      {
+       "from": "f",
+       "to": "b",
+       "label": "no"
+      },
+      {
+       "from": "f",
+       "to": "c",
+       "label": "yes"
+      },
+      {
+       "from": "c",
+       "to": "v"
+      },
+      {
+       "from": "v",
+       "to": "k",
+       "label": "yes"
+      },
+      {
+       "from": "v",
+       "to": "o",
+       "label": "no"
+      },
+      {
+       "from": "k",
+       "to": "e"
+      },
+      {
+       "from": "o",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "A census reads a change as D = (Σ dᵢ) / n, where dᵢ is seed i's trial seat less its baseline and n the seeds; its error is SE = σ / √n, σ the spread of the dᵢ; a change passes when D / SE is past 2. Two readings compare by z = (D₁ − D₂) / √(SE₁² + SE₂²). A family's rate p over n seeds has error √(p(1 − p) / n): the kite's 63.0% and 51.5% are 3.3 errors apart. Of N tests at two errors, about 0.05 N pass by chance: 1.5 of 31. SPSA moves each log weight by a(k) × d / (2 c(k) δ): d the census difference, δ the weight's random sign, a(k) = 0.6 / (k + 1)^0.602 and c(k) = 0.4 / k^0.101 the gains at step k. A census takes T = 23 M / K seconds, M matches on K cores.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The census, the parts and what each hands on",
+     "caption": "UML components, the parts: two weights files and a frozen binary feed the jobs; the pool reads the difference overall and by map.",
+     "parts": [
+      {
+       "id": "w",
+       "label": "Weights files",
+       "sub": "trial, baseline"
+      },
+      {
+       "id": "bin",
+       "label": "Frozen binary",
+       "sub": "build/..."
+      },
+      {
+       "id": "jobs",
+       "label": "Census jobs",
+       "sub": "JOBS at once"
+      },
+      {
+       "id": "maps",
+       "label": "Seeds on maps",
+       "sub": "n mod k"
+      },
+      {
+       "id": "pool",
+       "label": "pool.sh",
+       "sub": "overall, by map"
+      },
+      {
+       "id": "spsa",
+       "label": "SPSA",
+       "sub": "a 0.6, c 0.4"
+      }
+     ],
+     "links": [
+      {
+       "from": "w",
+       "to": "jobs"
+      },
+      {
+       "from": "bin",
+       "to": "jobs"
+      },
+      {
+       "from": "maps",
+       "to": "jobs"
+      },
+      {
+       "from": "jobs",
+       "to": "pool"
+      },
+      {
+       "from": "pool",
+       "to": "spsa"
+      },
+      {
+       "from": "spsa",
+       "to": "w"
+      }
+     ],
+     "formulas": [
+      [
+       "D = (d1 + … + dn) / n,  SE = σ / √n",
+       "the reading and its error over n seeds"
+      ],
+      [
+       "z = (D1 − D2) / √(SE1² + SE2²)",
+       "two readings compared, errors in quadrature"
+      ],
+      [
+       "T = M × 23 s / K",
+       "M matches of CPU time on K cores at work"
+      ]
+     ]
+    },
+    {
+     "kind": "state",
+     "title": "A default's life",
+     "caption": "UML states, the innermost level: a default read off past two errors is read again on fresh seeds before it changes.",
+     "states": [
+      {
+       "id": "on",
+       "label": "Default",
+       "initial": true
+      },
+      {
+       "id": "lean",
+       "label": "Past two errors once"
+      },
+      {
+       "id": "again",
+       "label": "Read again, fresh seeds"
+      },
+      {
+       "id": "new",
+       "label": "Default changed"
+      },
+      {
+       "id": "stay",
+       "label": "Default stands",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "on",
+       "to": "lean"
+      },
+      {
+       "from": "lean",
+       "to": "again"
+      },
+      {
+       "from": "again",
+       "to": "new",
+       "label": "past 2 SE"
+      },
+      {
+       "from": "again",
+       "to": "stay",
+       "label": "inside"
+      },
+      {
+       "from": "on",
+       "to": "stay",
+       "label": "inside"
+      }
+     ],
+     "formulas": [
+      [
+       "p ≈ 0.05 a test at two errors",
+       "one in twenty crosses by chance"
+      ],
+      [
+       "a(k) = 0.6 / (k + 1)^0.602",
+       "SPSA's step gain at step k"
+      ],
+      [
+       "c(k) = 0.4 / k^0.101",
+       "SPSA's probe size at step k"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "data": {
+  "text": "Every reading in this part is the fair census (brain_census): whole matches of 900 s with 3 respawns, each seed played three times so every team takes the trial seat once, on a frozen binary, the trial team's score a seat less the baseline teams' averaged over the seeds with its standard error. Until Section 71 the census played naval.map alone; from there MAP=all plays eleven maps, seed n on map n mod 11. Families are scenarios held to a floor over 400 seeds. From Section 73 the census ran on a machine of its own, an Intel Core i7 with 24 threads, which replayed Section 71's census to every digit in 977 s.",
+  "table": {
+   "head": [
+    "Section",
+    "Question",
+    "Seeds",
+    "Reading, a seat",
+    "Verdict"
+   ],
+   "rows": [
+    [
+     "63",
+     "Each of 31 parts off, naval.map",
+     "12",
+     "dodge +5.20 ± 1.91, the only one past two errors",
+     "the defaults stand"
+    ],
+    [
+     "66",
+     "The kite in a duel family",
+     "400",
+     "63.0% ± 2.4% held, 51.5% ± 2.5% with no kite",
+     "kite stays on"
+    ],
+    [
+     "69",
+     "LR 43's dodge point, fresh seeds",
+     "192",
+     "+0.25 ± 0.32",
+     "not promoted"
+    ],
+    [
+     "71",
+     "The dodge on every map",
+     "176",
+     "+5.94 ± 0.38; ten of eleven maps past two errors",
+     "holds"
+    ],
+    [
+     "74",
+     "The posture's SPSA point, unseen seeds",
+     "528",
+     "−0.00 ± 0.14",
+     "not promoted"
+    ],
+    [
+     "75",
+     "The front read off, fixed board",
+     "400",
+     "+1.13 ± 0.19",
+     "front weights 0"
+    ],
+    [
+     "76",
+     "team_rotate off, read again",
+     "400",
+     "+0.55 ± 0.15",
+     "off by default"
+    ],
+    [
+     "77",
+     "Turtle against the old defaults, read again",
+     "400",
+     "+1.40 ± 0.18; with team_rotate off +1.75 ± 0.19",
+     "turtle the defaults"
+    ]
+   ]
+  },
+  "charts": [
+   {
+    "kind": "bars",
+    "title": "What each kept change read, a seat",
+    "caption": "Test data: the readings that changed the defaults, each past two errors; the dodge on every map is the largest by far.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "Dodge on, every map",
+      "value": 5.94
+     },
+     {
+      "label": "Turtle, rotate off",
+      "value": 1.75
+     },
+     {
+      "label": "Turtle, read again",
+      "value": 1.4
+     },
+     {
+      "label": "Front read off",
+      "value": 1.13
+     },
+     {
+      "label": "Island site within reach",
+      "value": 0.66
+     },
+     {
+      "label": "team_rotate off",
+      "value": 0.55
+     }
+    ]
+   },
+   {
+    "kind": "line",
+    "title": "A census's time by the cores at work",
+    "caption": "A simulation of Section 72's cost: CPU time of 23 seconds a match, divided by the cores at work, for two censuses.",
+    "x_label": "cores at work",
+    "y_label": "minutes",
+    "series": [
+     {
+      "label": "LR 71's census, 528 matches",
+      "points": [
+       [
+        1.2,
+        168.7
+       ],
+       [
+        2,
+        101.2
+       ],
+       [
+        4,
+        50.6
+       ],
+       [
+        8,
+        25.3
+       ],
+       [
+        12,
+        16.9
+       ],
+       [
+        16,
+        12.7
+       ],
+       [
+        20,
+        10.1
+       ],
+       [
+        24,
+        8.4
+       ]
+      ]
+     },
+     {
+      "label": "200 seeds, 600 matches",
+      "points": [
+       [
+        1.2,
+        191.7
+       ],
+       [
+        2,
+        115.0
+       ],
+       [
+        4,
+        57.5
+       ],
+       [
+        8,
+        28.8
+       ],
+       [
+        12,
+        19.2
+       ],
+       [
+        16,
+        14.4
+       ],
+       [
+        20,
+        11.5
+       ],
+       [
+        24,
+        9.6
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "simulation": "The first chart is a replay of the measured numbers in the table above and in Sections 71 to 77. The second is a simulation: Section 72's cost, T = 23 M / K seconds, where M is the matches, 23 seconds the CPU time of one match of 900 s measured in Section 71, and K the cores at work, run forward from 1.2 cores, the guest VM as it ran, to 24, for Section 71's 528 matches and for a 200-seed census of 600, the bar for half a point. At 1.2 cores it gives 169 minutes, the 2 h 45 min measured; at 4 about 51 and 58, the hour Section 72 promises. The machine of Section 73 ran the 528 matches in 977 s, 16.3 minutes, which on this formula is about 12.5 cores at work of its 24 threads; Section 73 notes a third of its CPU time was the kernel's, not yet profiled."
+ },
+ "sections": [
+  {
+   "heading": "62. Island sites where a naval start chooses, 21 October",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Choosing a beach while afloat",
+     "caption": "UML activity of a naval start: with no depot held, each beach's cost is lowered by its island's worth, and the cheapest wins.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Afloat",
+       "kind": "start"
+      },
+      {
+       "id": "d",
+       "label": "Side holds a depot?",
+       "kind": "decision"
+      },
+      {
+       "id": "p",
+       "label": "Price each beach",
+       "kind": "action",
+       "sub": "distance, danger"
+      },
+      {
+       "id": "w",
+       "label": "Less its worth",
+       "kind": "action",
+       "sub": "weight 20"
+      },
+      {
+       "id": "c",
+       "label": "Cost alone",
+       "kind": "action"
+      },
+      {
+       "id": "l",
+       "label": "Land on the cheapest",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Ashore",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "p",
+       "label": "no"
+      },
+      {
+       "from": "d",
+       "to": "c",
+       "label": "yes"
+      },
+      {
+       "from": "p",
+       "to": "w"
+      },
+      {
+       "from": "w",
+       "to": "l"
+      },
+      {
+       "from": "c",
+       "to": "l"
+      },
+      {
+       "from": "l",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "The bare-islet family, by beach weight",
+     "caption": "The family over 400 seeds: at weight 0 no boat reached the island; at 12.5 and above, every boat did.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "Weight 0",
+       "value": 0.0
+      },
+      {
+       "label": "5",
+       "value": 40.2
+      },
+      {
+       "label": "10",
+       "value": 75.5
+      },
+      {
+       "label": "12.5",
+       "value": 100.0
+      },
+      {
+       "label": "20, the default",
+       "value": 100.0
+      }
+     ],
+     "ref": {
+      "value": 95,
+      "label": "floor 0.95"
+     }
+    }
+   ]
+  },
+  {
+   "heading": "63. Every part off, one at a time, 21 October",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "How make parts reads a part",
+     "caption": "UML activity of the parts census: every part on against one part off, on twelve seeds, judged at two errors.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "31 parts",
+       "kind": "start"
+      },
+      {
+       "id": "t",
+       "label": "Trial: every part on",
+       "kind": "action"
+      },
+      {
+       "id": "b",
+       "label": "Baseline: one part off",
+       "kind": "action",
+       "sub": "a switch, or a weight"
+      },
+      {
+       "id": "c",
+       "label": "Fair census",
+       "kind": "action",
+       "sub": "12 seeds"
+      },
+      {
+       "id": "d",
+       "label": "Past two errors?",
+       "kind": "decision"
+      },
+      {
+       "id": "p",
+       "label": "It pays",
+       "kind": "action",
+       "sub": "the dodge"
+      },
+      {
+       "id": "n",
+       "label": "Inside the noise",
+       "kind": "action",
+       "sub": "30 parts"
+      },
+      {
+       "id": "e",
+       "label": "A ranked table",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "t"
+      },
+      {
+       "from": "t",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "p",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "n",
+       "label": "no"
+      },
+      {
+       "from": "p",
+       "to": "e"
+      },
+      {
+       "from": "n",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "The five largest: on less off",
+     "caption": "The five largest differences, on less off: only the dodge, 5.20 against an error of 1.91, is past two errors.",
+     "unit": "a seat",
+     "bars": [
+      {
+       "label": "Dodge",
+       "value": 5.2,
+       "note": "± 1.91"
+      },
+      {
+       "label": "Landfall memory",
+       "value": 2.76,
+       "note": "± 1.76"
+      },
+      {
+       "label": "Posture",
+       "value": 1.82,
+       "note": "± 0.94"
+      },
+      {
+       "label": "Rotate",
+       "value": 1.6,
+       "note": "± 1.27"
+      },
+      {
+       "label": "Landfall shy",
+       "value": 1.45,
+       "note": "± 1.27"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "64. The bottom of the parts table at 48 seeds, 21 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Three leans read again",
+     "caption": "The three parts below zero, read again on 48 seeds: the duck and the held shot fall to nothing; the kite keeps a lean.",
+     "panels": [
+      {
+       "icon": "tank",
+       "label": "Kite: still leans"
+      },
+      {
+       "icon": "shield",
+       "label": "Duck: gone"
+      },
+      {
+       "icon": "target",
+       "label": "Held shot: gone"
+      },
+      {
+       "icon": "scale",
+       "label": "None past two"
+      }
+     ]
+    },
+    {
+     "kind": "state",
+     "title": "A lean's fate",
+     "caption": "UML states of a lean below zero: read again on more seeds, it falls to nothing or keeps a lean, which is counted first.",
+     "states": [
+      {
+       "id": "lean",
+       "label": "A lean at 12 seeds",
+       "initial": true
+      },
+      {
+       "id": "read",
+       "label": "Read at 48 seeds"
+      },
+      {
+       "id": "gone",
+       "label": "Nothing",
+       "final": true
+      },
+      {
+       "id": "kept",
+       "label": "A lean kept"
+      },
+      {
+       "id": "count",
+       "label": "Counted first"
+      }
+     ],
+     "transitions": [
+      {
+       "from": "lean",
+       "to": "read"
+      },
+      {
+       "from": "read",
+       "to": "gone",
+       "label": "duck, held shot"
+      },
+      {
+       "from": "read",
+       "to": "kept",
+       "label": "kite"
+      },
+      {
+       "from": "kept",
+       "to": "count",
+       "label": "a meter"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "65. The kite counted, 21 October",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The kite meter",
+     "caption": "UML components of the kite meter: each live seat's kite step, once a second after its think, counted by group into the census line.",
+     "parts": [
+      {
+       "id": "seat",
+       "label": "Commander seat",
+       "sub": "after its think"
+      },
+      {
+       "id": "act",
+       "label": "Its act's kite step",
+       "sub": "Kite, WingKite, RallyKite"
+      },
+      {
+       "id": "meter",
+       "label": "The kite meter",
+       "sub": "once a second"
+      },
+      {
+       "id": "line",
+       "label": "Census line",
+       "sub": "seconds kiting"
+      }
+     ],
+     "links": [
+      {
+       "from": "seat",
+       "to": "act"
+      },
+      {
+       "from": "act",
+       "to": "meter"
+      },
+      {
+       "from": "meter",
+       "to": "line"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Where the kite's seconds go",
+     "caption": "Of 4,111 seconds kiting over twelve seeds, 2,549 were spent holding past the target's reach, and 356 stepping in.",
+     "unit": "s",
+     "bars": [
+      {
+       "label": "Holding",
+       "value": 2549
+      },
+      {
+       "label": "Massing",
+       "value": 746
+      },
+      {
+       "label": "Stepping out",
+       "value": 433
+      },
+      {
+       "label": "Stepping in",
+       "value": 356
+      },
+      {
+       "label": "Closing",
+       "value": 27
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "66. The kite's hold in a duel, 21 October",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The duel in the open",
+     "caption": "UML activity of the duel family: a Commander with pings rallies, steps in while the gun reloads, holds past its reach, and must outscore.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Commander and RuleBot",
+       "kind": "start"
+      },
+      {
+       "id": "r",
+       "label": "Rallies",
+       "kind": "action",
+       "sub": "pings on"
+      },
+      {
+       "id": "i",
+       "label": "Steps in",
+       "kind": "action",
+       "sub": "it reloads"
+      },
+      {
+       "id": "h",
+       "label": "Holds past its reach",
+       "kind": "action"
+      },
+      {
+       "id": "d",
+       "label": "Outscored in 60 s?",
+       "kind": "decision"
+      },
+      {
+       "id": "y",
+       "label": "Held",
+       "kind": "end"
+      },
+      {
+       "id": "n",
+       "label": "Not held",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "r"
+      },
+      {
+       "from": "r",
+       "to": "i"
+      },
+      {
+       "from": "i",
+       "to": "h"
+      },
+      {
+       "from": "h",
+       "to": "i"
+      },
+      {
+       "from": "h",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "y",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "n",
+       "label": "no"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "The duel family, 400 seeds",
+     "caption": "The kite wins the duel 63 percent of the time against 51.5 without it, 3.3 errors apart; the floor is 55 percent.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "Defaults",
+       "value": 63.0,
+       "note": "± 2.4"
+      },
+      {
+       "label": "Kite off",
+       "value": 51.5,
+       "note": "± 2.5"
+      },
+      {
+       "label": "The floor",
+       "value": 55.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "67. The bot skill dial, 21 October",
+   "diagrams": [
+    {
+     "kind": "line",
+     "title": "Duels outscored, by skill",
+     "caption": "The skill sweep in the duel family: near 63 percent from 1 to 0.85, falling to 7.8 at 0.5, and none below it.",
+     "x_label": "skill",
+     "y_label": "duels outscored, %",
+     "series": [
+      {
+       "label": "Commander's skill",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         0.25,
+         0
+        ],
+        [
+         0.4,
+         0
+        ],
+        [
+         0.5,
+         7.8
+        ],
+        [
+         0.55,
+         14.2
+        ],
+        [
+         0.6,
+         24.5
+        ],
+        [
+         0.65,
+         38.0
+        ],
+        [
+         0.7,
+         43.2
+        ],
+        [
+         0.75,
+         52.0
+        ],
+        [
+         0.85,
+         67.8
+        ],
+        [
+         0.9,
+         62.0
+        ],
+        [
+         0.95,
+         70.8
+        ],
+        [
+         1,
+         63.0
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "component",
+     "title": "Where skill spoils a bot",
+     "caption": "UML components of the dial: a player's setting reaches every opposing Commander, whose one blunting step spoils its shots and holds its drones.",
+     "parts": [
+      {
+       "id": "dial",
+       "label": "The dial",
+       "sub": "--skill"
+      },
+      {
+       "id": "cmd",
+       "label": "Commander",
+       "sub": "set_settings"
+      },
+      {
+       "id": "doc",
+       "label": "Doctrine",
+       "sub": "aims in full"
+      },
+      {
+       "id": "blunt",
+       "label": "Commander::blunt",
+       "sub": "after its think"
+      },
+      {
+       "id": "cmds",
+       "label": "Its commands",
+       "sub": "fire, launch"
+      }
+     ],
+     "links": [
+      {
+       "from": "dial",
+       "to": "cmd"
+      },
+      {
+       "from": "cmd",
+       "to": "doc"
+      },
+      {
+       "from": "doc",
+       "to": "blunt"
+      },
+      {
+       "from": "blunt",
+       "to": "cmds"
+      }
+     ],
+     "formulas": [
+      [
+       "think every 0.25 + (1 − s) × 0.25 s",
+       "a plain RuleBot: 4 Hz at 1, 2 Hz at 0"
+      ],
+      [
+       "scatter up to (1 − s) × 4 tiles",
+       "an indirect shell; a direct one a tenth"
+      ],
+      [
+       "drones held (1 − s) × 90 s",
+       "no drone before this"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "68. The territory read: the held ground, 21 October",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The held ground",
+     "caption": "UML components of the territory read: works make the held ground, a hostile on it is an incursion, and Defend and the guard answer.",
+     "parts": [
+      {
+       "id": "works",
+       "label": "Pillboxes, depots",
+       "sub": "ours less theirs"
+      },
+      {
+       "id": "ground",
+       "label": "Held ground",
+       "sub": "14 tiles"
+      },
+      {
+       "id": "inc",
+       "label": "Incursion",
+       "sub": "past the alarm"
+      },
+      {
+       "id": "defend",
+       "label": "Defend",
+       "sub": "threat plus weight"
+      },
+      {
+       "id": "guard",
+       "label": "The guard's post",
+       "sub": "outlying work"
+      }
+     ],
+     "links": [
+      {
+       "from": "works",
+       "to": "ground"
+      },
+      {
+       "from": "ground",
+       "to": "inc"
+      },
+      {
+       "from": "inc",
+       "to": "defend"
+      },
+      {
+       "from": "inc",
+       "to": "guard"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "The raid on the held ground",
+     "caption": "The raid family over 400 seeds: no raider was hit at weight 0, 95 percent at 0.25, and every one at 0.5 and 1.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "Weight 0",
+       "value": 0.0
+      },
+      {
+       "label": "0.25",
+       "value": 95.0
+      },
+      {
+       "label": "0.5",
+       "value": 100.0
+      },
+      {
+       "label": "1, the default",
+       "value": 100.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "69. The dodge's SPSA point on today's brain, 21 October",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "LR 43's point, read again",
+     "caption": "UML activity of the verdict: the families hold at the point, a census on fresh seeds reads it, and it falls short.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "LR 43's point",
+       "kind": "start"
+      },
+      {
+       "id": "f",
+       "label": "Families hold?",
+       "kind": "decision"
+      },
+      {
+       "id": "c",
+       "label": "Census",
+       "kind": "action",
+       "sub": "192 seeds"
+      },
+      {
+       "id": "d",
+       "label": "Past two errors?",
+       "kind": "decision"
+      },
+      {
+       "id": "p",
+       "label": "Promoted",
+       "kind": "end"
+      },
+      {
+       "id": "n",
+       "label": "Not promoted",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "f"
+      },
+      {
+       "from": "f",
+       "to": "c",
+       "label": "yes"
+      },
+      {
+       "from": "f",
+       "to": "n",
+       "label": "no"
+      },
+      {
+       "from": "c",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "p",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "n",
+       "label": "no"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Dodges a team, the point and the defaults",
+     "caption": "The point dodges about twice as often as the defaults, ashore and afloat, and the score does not see it.",
+     "unit": "dodges",
+     "bars": [
+      {
+       "label": "Ashore, the point",
+       "value": 49707
+      },
+      {
+       "label": "Ashore, defaults",
+       "value": 26092
+      },
+      {
+       "label": "Afloat, the point",
+       "value": 18157
+      },
+      {
+       "label": "Afloat, defaults",
+       "value": 10217
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "70. The brain documented, 21 October",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The brain's functions, documented",
+     "caption": "Of 403 functions, 100 had no doc comment: 29 were a trait's methods, and the other 71 were documented.",
+     "unit": "functions",
+     "bars": [
+      {
+       "label": "Functions",
+       "value": 403
+      },
+      {
+       "label": "No doc, before",
+       "value": 100
+      },
+      {
+       "label": "A trait's",
+       "value": 29
+      },
+      {
+       "label": "Documented now",
+       "value": 71
+      },
+      {
+       "label": "No doc, after",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "kind": "component",
+     "title": "The brain map's count",
+     "caption": "UML components of the count: the scan reads each implementation's trait by its indent, lists a trait's methods, and counts the rest.",
+     "parts": [
+      {
+       "id": "src",
+       "label": "The brain's source"
+      },
+      {
+       "id": "scan",
+       "label": "brainmap.py",
+       "sub": "trait by indent"
+      },
+      {
+       "id": "trait",
+       "label": "A trait's methods",
+       "sub": "listed, not counted"
+      },
+      {
+       "id": "map",
+       "label": "The map's first line",
+       "sub": "both counts"
+      }
+     ],
+     "links": [
+      {
+       "from": "src",
+       "to": "scan"
+      },
+      {
+       "from": "scan",
+       "to": "trait"
+      },
+      {
+       "from": "scan",
+       "to": "map"
+      },
+      {
+       "from": "trait",
+       "to": "map"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "71. The dodge on every map, 21 October",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The dodge on less off, by map",
+     "caption": "The dodge on less off over 176 seeds: most on island and the generated maps, least on the island chains, every map for it.",
+     "unit": "a seat",
+     "bars": [
+      {
+       "label": "Every map",
+       "value": 5.94
+      },
+      {
+       "label": "island",
+       "value": 10.86,
+       "note": "10.86"
+      },
+      {
+       "label": "generated",
+       "value": 9.01
+      },
+      {
+       "label": "industry",
+       "value": 8.41
+      },
+      {
+       "label": "naval",
+       "value": 4.64
+      },
+      {
+       "label": "atlantic",
+       "value": 2.99
+      },
+      {
+       "label": "fortressisles2",
+       "value": 2.29
+      }
+     ]
+    },
+    {
+     "kind": "component",
+     "title": "The census on every map",
+     "caption": "UML components of the census on many maps: each seed keeps its map, jobs share the seeds, and the pool reads by map.",
+     "parts": [
+      {
+       "id": "map",
+       "label": "CENSUS_MAP",
+       "sub": "a list, or gen"
+      },
+      {
+       "id": "seed",
+       "label": "Seed n",
+       "sub": "map n mod k"
+      },
+      {
+       "id": "census",
+       "label": "census.sh",
+       "sub": "JOBS, frozen"
+      },
+      {
+       "id": "pool",
+       "label": "pool.sh",
+       "sub": "overall, by map"
+      }
+     ],
+     "links": [
+      {
+       "from": "map",
+       "to": "seed"
+      },
+      {
+       "from": "seed",
+       "to": "census"
+      },
+      {
+       "from": "census",
+       "to": "pool"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "72. The method, a machine for it, and competitions, 22 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "A look at the method",
+     "caption": "Section 72 in three parts: the method that made 71 sections, its cost and a machine for it, and competitions between styles.",
+     "panels": [
+      {
+       "icon": "loop",
+       "label": "The method"
+      },
+      {
+       "icon": "server",
+       "label": "A machine for it"
+      },
+      {
+       "icon": "trophy",
+       "label": "Competitions"
+      }
+     ]
+    },
+    {
+     "kind": "usecase",
+     "title": "What a machine of its own opens",
+     "caption": "UML use cases: what the census, the tuner and the round robin get from a dedicated machine.",
+     "system": "the census machine",
+     "actors": [
+      {
+       "id": "census",
+       "label": "The census",
+       "side": "left"
+      },
+      {
+       "id": "spsa",
+       "label": "SPSA",
+       "side": "right"
+      },
+      {
+       "id": "rr",
+       "label": "Round robin",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "bar",
+       "label": "200 seeds, an hour"
+      },
+      {
+       "id": "sw",
+       "label": "The switch census"
+      },
+      {
+       "id": "resume",
+       "label": "Resume a census"
+      },
+      {
+       "id": "every",
+       "label": "SPSA on every map"
+      },
+      {
+       "id": "league",
+       "label": "A league table"
+      }
+     ],
+     "links": [
+      [
+       "census",
+       "bar"
+      ],
+      [
+       "census",
+       "sw"
+      ],
+      [
+       "census",
+       "resume"
+      ],
+      [
+       "spsa",
+       "every"
+      ],
+      [
+       "rr",
+       "league"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "The method: directed changes, Monte Carlo tests",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The loop of 71 sections",
+     "caption": "UML activity of the method: observe, a hypothesis, a directed change, a family, a census, a verdict, tuning and the record, then round again.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Observe",
+       "kind": "start"
+      },
+      {
+       "id": "h",
+       "label": "Hypothesis",
+       "kind": "action",
+       "sub": "the rule first"
+      },
+      {
+       "id": "d",
+       "label": "Directed change",
+       "kind": "action",
+       "sub": "a weight, a switch"
+      },
+      {
+       "id": "f",
+       "label": "Family holds?",
+       "kind": "decision"
+      },
+      {
+       "id": "c",
+       "label": "Census",
+       "kind": "action",
+       "sub": "mean and error"
+      },
+      {
+       "id": "v",
+       "label": "Verdict",
+       "kind": "action",
+       "sub": "the rule"
+      },
+      {
+       "id": "t",
+       "label": "Tune",
+       "kind": "action",
+       "sub": "SPSA"
+      },
+      {
+       "id": "e",
+       "label": "Record",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "h"
+      },
+      {
+       "from": "h",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "f"
+      },
+      {
+       "from": "f",
+       "to": "d",
+       "label": "no"
+      },
+      {
+       "from": "f",
+       "to": "c",
+       "label": "yes"
+      },
+      {
+       "from": "c",
+       "to": "v"
+      },
+      {
+       "from": "v",
+       "to": "t"
+      },
+      {
+       "from": "t",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "The cost, and the machine",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "LR 71's census, by machine",
+     "caption": "LR 71's census: 165 minutes as it ran in the guest, about 50 with its cores fed, 10 to 15 estimated on a server.",
+     "unit": "min",
+     "bars": [
+      {
+       "label": "Guest VM, as run",
+       "value": 165
+      },
+      {
+       "label": "Guest VM, cores fed",
+       "value": 50
+      },
+      {
+       "label": "Server, estimated",
+       "value": 12.5,
+       "note": "10 to 15"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Competitions: profiles, rock-paper-scissors, rotation",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "A cycle, if there is one",
+     "caption": "UML states of the cycle the section imagines: Turtle beats Raider, Raider beats Expander, Expander beats Turtle, and no profile is best.",
+     "states": [
+      {
+       "id": "t",
+       "label": "Turtle",
+       "initial": true
+      },
+      {
+       "id": "r",
+       "label": "Raider"
+      },
+      {
+       "id": "x",
+       "label": "Expander"
+      }
+     ],
+     "transitions": [
+      {
+       "from": "t",
+       "to": "r",
+       "label": "beats"
+      },
+      {
+       "from": "r",
+       "to": "x",
+       "label": "beats"
+      },
+      {
+       "from": "x",
+       "to": "t",
+       "label": "beats"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "73. The first night on a real machine: each switch off, the island site, the posture tuned, 22 to 23 October",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Each default off, in errors",
+     "caption": "Each default off on 200 seeds, by its distance from zero in errors: four past two, the dodge far past.",
+     "unit": "errors",
+     "bars": [
+      {
+       "label": "Dodge",
+       "value": 15.6
+      },
+      {
+       "label": "Island site",
+       "value": 2.5
+      },
+      {
+       "label": "Posture",
+       "value": 2.3
+      },
+      {
+       "label": "Priced crossing",
+       "value": 2.2
+      },
+      {
+       "label": "Board",
+       "value": 1.9
+      },
+      {
+       "label": "Cycle",
+       "value": 1.7
+      },
+      {
+       "label": "team_rotate",
+       "value": 1.5
+      },
+      {
+       "label": "Duck",
+       "value": 1.1
+      }
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "The island site, fixed",
+     "caption": "UML activity of the fix: a base sent across the sea is held within reach of the nearest depot, and read on fresh seeds.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Best site anywhere",
+       "kind": "start"
+      },
+      {
+       "id": "f",
+       "label": "70 to 275 tiles off",
+       "kind": "action",
+       "sub": "atlantic, europe"
+      },
+      {
+       "id": "x",
+       "label": "A reach of 30 tiles",
+       "kind": "action"
+      },
+      {
+       "id": "c",
+       "label": "Census",
+       "kind": "action",
+       "sub": "200 seeds"
+      },
+      {
+       "id": "d",
+       "label": "Past two errors?",
+       "kind": "decision"
+      },
+      {
+       "id": "k",
+       "label": "The defaults",
+       "kind": "end"
+      },
+      {
+       "id": "n",
+       "label": "As before",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "f"
+      },
+      {
+       "from": "f",
+       "to": "x"
+      },
+      {
+       "from": "x",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "k",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "n",
+       "label": "no"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "74. The posture tuned: a ridge, not a peak, 24 October",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Where SPSA walked",
+     "caption": "The posture's seven weights where SPSA ended, against their defaults of 1, but 0.5 for the posture's own weight.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "Defend",
+       "value": 4.18
+      },
+      {
+       "label": "Fortify",
+       "value": 2.95
+      },
+      {
+       "label": "Economy",
+       "value": 1.85
+      },
+      {
+       "label": "Posture",
+       "value": 0.977
+      },
+      {
+       "label": "Ground",
+       "value": 0.75
+      },
+      {
+       "label": "Expand",
+       "value": 0.594
+      },
+      {
+       "label": "Connect",
+       "value": 0.588
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "A ridge, not a peak",
+     "caption": "The census on 528 unseen seeds: nothing over every map, gains on atlantic and naval, a loss on big-lizard.",
+     "panels": [
+      {
+       "icon": "scale",
+       "label": "Every map: 0.00"
+      },
+      {
+       "icon": "map",
+       "label": "atlantic: up 0.77"
+      },
+      {
+       "icon": "map",
+       "label": "big-lizard: down 1.36"
+      },
+      {
+       "icon": "graph",
+       "label": "A ridge, not a peak"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "75. The board's parts, and the front read off, 24 October",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The front read off, two grids",
+     "caption": "Each arm against the defaults: off on the fixed board reads more than on the broken one, so the grid was not the fault.",
+     "unit": "a seat",
+     "bars": [
+      {
+       "label": "No front, broken",
+       "value": 0.88
+      },
+      {
+       "label": "No front, fixed",
+       "value": 1.13
+      },
+      {
+       "label": "No depot pick, broken",
+       "value": 0.4
+      },
+      {
+       "label": "No depot pick, fixed",
+       "value": 0.37
+      },
+      {
+       "label": "No push, broken",
+       "value": 0.63
+      },
+      {
+       "label": "No push, fixed",
+       "value": 0.58
+      }
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "The rule for the front read",
+     "caption": "UML activity of the rule set first: of the arms that pass, the fewest weights changed, unless the whole front off reads far above.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Three arms read",
+       "kind": "start"
+      },
+      {
+       "id": "p",
+       "label": "All pass?",
+       "kind": "decision"
+      },
+      {
+       "id": "f",
+       "label": "Fewest weights",
+       "kind": "action",
+       "sub": "the push wins the tie"
+      },
+      {
+       "id": "d",
+       "label": "All off far above?",
+       "kind": "decision"
+      },
+      {
+       "id": "a",
+       "label": "All three to 0",
+       "kind": "end"
+      },
+      {
+       "id": "o",
+       "label": "The push alone",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "p"
+      },
+      {
+       "from": "p",
+       "to": "f",
+       "label": "yes"
+      },
+      {
+       "from": "f",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "a",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "o",
+       "label": "no"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "76. Each default off again, on the fixed board, 24 October",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "What the parts that pay are worth",
+     "caption": "What each part that pays is worth, on less off, on 200 fresh seeds: the dodge, the posture, the board and the priced crossing.",
+     "unit": "a seat",
+     "bars": [
+      {
+       "label": "Dodge",
+       "value": 4.5,
+       "note": "± 0.27"
+      },
+      {
+       "label": "Posture",
+       "value": 0.88,
+       "note": "± 0.23"
+      },
+      {
+       "label": "Board",
+       "value": 0.67,
+       "note": "± 0.25"
+      },
+      {
+       "label": "Priced crossing",
+       "value": 0.4,
+       "note": "± 0.18"
+      }
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "team_rotate, read again",
+     "caption": "UML activity of team rotate's change: a reading past two errors, read again on 400 fresh seeds by the rule, then off by default.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Off reads 2.1 errors",
+       "kind": "start"
+      },
+      {
+       "id": "r",
+       "label": "Read again",
+       "kind": "action",
+       "sub": "400 fresh seeds"
+      },
+      {
+       "id": "d",
+       "label": "Past two, no map against?",
+       "kind": "decision"
+      },
+      {
+       "id": "o",
+       "label": "Off by default",
+       "kind": "action"
+      },
+      {
+       "id": "f",
+       "label": "Families checked",
+       "kind": "action",
+       "sub": "one falls"
+      },
+      {
+       "id": "e",
+       "label": "Backlog 62",
+       "kind": "end"
+      },
+      {
+       "id": "k",
+       "label": "Kept on",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "r"
+      },
+      {
+       "from": "r",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "o",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "k",
+       "label": "no"
+      },
+      {
+       "from": "o",
+       "to": "f"
+      },
+      {
+       "from": "f",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "77. The play styles' round robin, 24 October",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Turtle's row",
+     "caption": "Turtle against each style in the round robin, then read again against the defaults, and with team rotate off.",
+     "unit": "a seat",
+     "bars": [
+      {
+       "label": "Over defaults",
+       "value": 1.34
+      },
+      {
+       "label": "Over expander",
+       "value": 2.22
+      },
+      {
+       "label": "Over navy",
+       "value": 2.22
+      },
+      {
+       "label": "Over raider",
+       "value": 1.83
+      },
+      {
+       "label": "Read again",
+       "value": 1.4
+      },
+      {
+       "label": "Rotate off too",
+       "value": 1.75
+      }
+     ]
+    },
+    {
+     "kind": "component",
+     "title": "Ordered, not a ring",
+     "caption": "UML components of the relations past two errors: turtle over every style, the defaults over expander and raider, navy over raider.",
+     "parts": [
+      {
+       "id": "turtle",
+       "label": "Turtle"
+      },
+      {
+       "id": "def",
+       "label": "The defaults"
+      },
+      {
+       "id": "navy",
+       "label": "Navy"
+      },
+      {
+       "id": "raider",
+       "label": "Raider"
+      },
+      {
+       "id": "exp",
+       "label": "Expander"
+      }
+     ],
+     "links": [
+      {
+       "from": "turtle",
+       "to": "def"
+      },
+      {
+       "from": "turtle",
+       "to": "navy"
+      },
+      {
+       "from": "turtle",
+       "to": "raider"
+      },
+      {
+       "from": "turtle",
+       "to": "exp"
+      },
+      {
+       "from": "def",
+       "to": "exp"
+      },
+      {
+       "from": "def",
+       "to": "raider"
+      },
+      {
+       "from": "navy",
+       "to": "raider"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "corrections": [
+  {
+   "find": "LR 24 and LR 44 found it never acted.",
+   "note": "LR N is the book's Section N. This part holds Sections 62 to 77; the others it cites are in part 1 (Sections 9 and 11, 17 to 18 October), part 2 (Sections 24, 25, 27, 29, 40 and 41, 18 to 19 October) and part 3 (Sections 43, 44, 46, 53, 54, 55, 58, 60 and 61, 19 to 21 October)."
+  },
+  {
+   "find": "+0.72 +/- 1.37, +1.41 +/- 1.10, +0.34 +/- 1.15",
+   "note": "The job differences and the mean scores by job disagree in order: the mean scores give 8.54 − 8.20 = 0.34, 9.01 − 7.60 = 1.41 and 8.98 − 8.26 = 0.72, the row's three numbers with the first and third jobs swapped. The pooled +0.82 is their mean either way."
+  },
+  {
+   "find": "21 of 31 read above zero.",
+   "note": "The table reads 18 of 31 above zero, not 21: 18 rows from +5.20 down to +0.16, one at 0.00 (the escort, off) and 12 below zero."
+  },
+  {
+   "find": "| Duels outscored | 63.0% | 70.8 |",
+   "note": "0.95 is not inside the noise of 1: 70.8% against 63.0% is 7.8 points, and at 400 seeds each reading's error is about 2.4 points (√(0.63 × 0.37 / 400) ≈ 0.024), so the difference's error is about 3.3 and the difference about 2.4 errors. 0.9 (62.0%) and 0.85 (67.8%) are inside it."
+  },
+  {
+   "find": "-0.60 +/- 0.66, +0.06 +/- 0.38, -0.54 +/- 0.31",
+   "note": "As in Section 62, the job differences and the mean scores by job disagree in order: the mean scores give 7.57 − 7.51 = +0.06, 7.81 − 8.35 = −0.54 and 8.23 − 8.83 = −0.60, the row's three numbers in another order. The pooled −0.36 is their mean either way."
+  },
+  {
+   "find": "atlantic +3.10 +/- 0.59, europe +2.46 +/-\n0.71.",
+   "note": "If the other nine maps read +0.00, these two make the whole pooled reading: 200 seeds over eleven maps is 18 or 19 a map, so about 18 × (3.10 + 2.46) / 200 ≈ 0.50, not the table's +0.43. The figures do not agree; which is off is not said."
+  },
+  {
+   "find": "| `site_poor` 0.5 alone | +0.03 +/- 0.02 | +0.00 | +0.00 |",
+   "note": "`site_poor` alone reads +0.03 ± 0.02 over every map, not the +0.00 ± 0.00 that identical games read (as eleven switch rows read above), so it changed some games on the other nine maps, though none on atlantic or europe; the list above says it changed no game in either census."
+  },
+  {
+   "find": "industry and\nfortressislesx -1.23), and none the other way.",
+   "note": "Six maps are counted and five named: big-lizard, atlantic, constanine, industry and fortressislesx. The sixth is not given."
+  }
+ ],
+ "bridges": [
+  {
+   "after": "The island is worth 1.96 points more than the islet",
+   "done": "the beach weight and its family",
+   "next": "the census guard on naval.map",
+   "icon": "scale"
+  },
+  {
+   "after": "One part is outside two errors, and it pays",
+   "done": "each part off at 12 seeds",
+   "next": "the halved weights the plan named",
+   "icon": "scale"
+  },
+  {
+   "after": "**The meter** (new): `meter::kite(step)`",
+   "done": "a meter for the kite",
+   "next": "what the kite spends its seconds on",
+   "icon": "clock"
+  },
+  {
+   "after": "**The scenario keys** (new): a Commander's `pings = true`",
+   "done": "who kites, and two new keys",
+   "next": "the duel in the open",
+   "icon": "tank"
+  },
+  {
+   "after": "**The dial for a person**",
+   "done": "the dial and whose bots it reaches",
+   "next": "the dial proved in duels",
+   "icon": "chart"
+  },
+  {
+   "after": "At 0 Defend is the base's alone, as LR 24 left it",
+   "done": "the held ground and the incursion",
+   "next": "its family, and three failed stagings",
+   "icon": "map"
+  },
+  {
+   "after": "**The cost in another family**",
+   "done": "what the read costs another family",
+   "next": "the meter and the census",
+   "icon": "chart"
+  },
+  {
+   "after": "**First, the families.** At the point the five dodge families hold",
+   "done": "the dodge families still hold",
+   "next": "the census on fresh seeds",
+   "icon": "dice"
+  },
+  {
+   "after": "**Trait methods.** 29 of the 100 were methods",
+   "done": "trait methods, not counted",
+   "next": "the other 71 documented",
+   "icon": "book"
+  },
+  {
+   "after": "Ten maps of eleven past two errors",
+   "done": "the dodge holds on every map",
+   "next": "what came of each dodge",
+   "icon": "shield"
+  },
+  {
+   "after": "Ashore the dodge cuts the dodged shell's hits",
+   "done": "dodges taken and dropped",
+   "next": "how matches end, and the cost",
+   "icon": "clock"
+  },
+  {
+   "after": "**The milestone.** With a machine of its own",
+   "done": "what a machine of its own opens",
+   "next": "resuming a stopped census",
+   "icon": "loop"
+  },
+  {
+   "after": "- **Transitive** if one rating orders it",
+   "done": "an order, or a cycle",
+   "next": "rotation as a meta-strategy",
+   "icon": "dice"
+  },
+  {
+   "after": "about one passes by chance, so a row",
+   "done": "each default off, read",
+   "next": "why the island site harms",
+   "icon": "map"
+  },
+  {
+   "after": "`site_poor` alone moved nothing (the start depots score",
+   "done": "the island site fixed",
+   "next": "the posture's tuning begins",
+   "icon": "gear"
+  },
+  {
+   "after": "The last four steps read -0.08, -0.46, -0.27 and +0.25",
+   "done": "where SPSA walked",
+   "next": "the census on unseen seeds",
+   "icon": "dice"
+  },
+  {
+   "after": "**A fault under both runs.**",
+   "done": "two runs on a broken grid",
+   "next": "the front read on the fixed board",
+   "icon": "bug"
+  },
+  {
+   "after": "**The island site is fixed**",
+   "done": "the board, the posture, the island site",
+   "next": "team_rotate's lean, read again",
+   "icon": "loop"
+  },
+  {
+   "after": "The two cells of a pair are two censuses",
+   "done": "the matrix of 20 censuses",
+   "next": "an order, or a cycle",
+   "icon": "trophy"
+  },
+  {
+   "after": "**Turtle against the defaults**, by map",
+   "done": "turtle read again on fresh seeds",
+   "next": "turtle with team_rotate off",
+   "icon": "house"
+  }
+ ],
+ "update": "Later sections of the book changed much of what this part set. On 25 October backlog 62 was closed: the guarded-base family now sets w_front_push to its old 0.75 and holds, 81.5% against its 75% floor (Section 80, part 5); each default taken off again on the turtle defaults found the posture and the board paying less than on the old brain (−0.51 against −0.88, −0.37 against −0.67), and team_rotate off confirmed a third time (Section 81, part 5); the defaults took the cowboy's spending (Section 86, part 5); and a night's study found the new defaults on a peak, not the flat ridge Section 74 saw (Section 88, part 5). On 26 October dodge_horizon went from 4 to 2 at Paul's word (Section 97, part 7), and Section 73's census machine is named: saskatchewan (Section 105, part 7). On 28 October the first automatic promotion moved kite_in from 9 to 4.5 and the fortify weight, which turtle had raised to 3, to 6 (Section 119, part 9); on 1 November orrery's Eight Named Minds traced raider's and expander's lead over the fleet's brain to that one stale dial, and A Stale Dial put 1.5 on the line. On 4 November the kite gained kite_in_alone, for a tank alone (Section 145, part 11), and on 5 November a generation on the line moved w_site_beach from 20 to 40 (Section 149, part 11; orrery's Three Generations, Filmed). By 6 November MAP=all was thirteen maps, with eight probe seeds played first (Section 155, part 12); and the smooth this part left off was split into its parts on 13 November, after the fleet read w_smooth at 0.525 thirteen times at +2.00 to +4.32 a seat and orrery's trade rule refused it (Section 157, part 12; orrery's Always Forward). The skill dial stays at 1 by default; treadcore's deployables report of 2 December keeps SKILL=0.6 as the dial for the bots."
+}

@@ -1,0 +1,2195 @@
+{
+ "name": "treadcore-lab",
+ "category": "the-game",
+ "series_title": "A Walk Through treadcore's Code",
+ "one_line": "How treadcore's Rust crates split a tank game into a deterministic world, a wire format, a network, bots, a server and a window, and the Rust technique behind each.",
+ "prereqs": [],
+ "keywords": [
+  "Rust",
+  "Cargo workspace",
+  "deterministic simulation",
+  "borrow checker",
+  "UDP protocol",
+  "host election",
+  "client-side prediction",
+  "Bevy"
+ ],
+ "tldr": "treadcore is seven Rust crates whose dependencies all point down to one plain, deterministic world, so the game, its tests, its bots and its network run the same simulation. On 13 October the compiler accepted every crate the first time, and 40 tests passed.",
+ "question": "How is treadcore's code built, crate by crate, and what Rust technique makes each part work?",
+ "summary": "As of 13 October 2026, treadcore is seven crates: treadcore-sim (about 4,700 lines, 24 tests passing), treadcore-proto (about 330 lines, 3 tests), treadcore-net (about 2,000 lines, 9 tests), treadcore-brain (about 1,150 lines, 4 tests), and the server (about 800 lines), the Bevy client (about 1,320) and treadcore-warm (about 45), which have no tests. Every dependency points down to the sim, which knows nothing of sockets, engines or bots, and the Cargo workspace makes that a compile-time fact. The world is plain data with two methods that matter, step and observe. It is deterministic, and that is tested: World::hash() is FNV-1a over its bincode bytes, and a replay names the first tick whose hash differs. A command that fails its checks becomes an event with its reason, never a panic. The wire is one Rust enum. The host is elected by a pure function of the latency matrix: the candidate with the smallest worst-case path wins. Prediction runs the host's own drive_tank, and under 200 ms of lag the predicted tank led the snapshot by 250 ms with zero mismatches. The round of fixes the morning predicted was three, none of them a compile error: a UDP receive buffer too small for Welcome, a straight-line Move that could not cross the river, and the Makefile's SECONDS colliding with bash's. The one bug a test found was a bridge joined only diagonally, which A* refused to cross.",
+ "passes": [
+  {
+   "text": "treadcore is a game where little tanks drive, shoot and fly drones on a map with a river. Inside the computer, the game is built like a stack of blocks. The bottom block is the world: it knows where every tank is, and it moves everything one small step at a time, always the same way, so the same start always ends the same way. Above it are blocks that pack the world into messages, send them between computers, and let robot players think. At the top are the game's window and a program that runs a match with no window at all. Each block leans only on the blocks below it, never on the ones above. So the game you play, the checks that test it and the robot players all use the very same world.",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "One game, built as a stack of blocks",
+     "caption": "The big picture: the world at the bottom, then messages, the network and robot players, and the game on screen at the top.",
+     "panels": [
+      {
+       "icon": "box",
+       "label": "The world, at the bottom"
+      },
+      {
+       "icon": "mail",
+       "label": "Packed into messages"
+      },
+      {
+       "icon": "network",
+       "label": "Sent between computers"
+      },
+      {
+       "icon": "robot",
+       "label": "Robot players think"
+      },
+      {
+       "icon": "tank",
+       "label": "The game on screen"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Same start, same ending",
+     "caption": "A second picture: the world takes the same orders the same way every time, so a match can be played again exactly.",
+     "panels": [
+      {
+       "icon": "dice",
+       "label": "The same start"
+      },
+      {
+       "icon": "list",
+       "label": "The same orders"
+      },
+      {
+       "icon": "gear",
+       "label": "One step at a time"
+      },
+      {
+       "icon": "check",
+       "label": "The same ending"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "treadcore is seven Rust libraries and programs, called crates, and every dependency points down. At the bottom, treadcore-sim holds the world: tanks, drones, shells, depots and the map, as plain lists, advanced one tick at a time by step and seen through observe, which gives each player only what it may see. treadcore-proto turns the world's types into packets; treadcore-net finds the other players, elects a host, relays and predicts; treadcore-brain holds the bots, which see and order exactly as a person does. On top, the server runs a match with no window and writes a trace a person can read, and the Bevy client draws it. Players, bots and tests all drive one Host; with no socket, it is solo play or the trace. A bad order is refused with its reason, never a crash.",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who uses the Host and the World, and for what",
+     "caption": "UML use cases, the outside: a player, a Brain, the tests and the server, and what each uses the Host and the World for.",
+     "system": "treadcore's Host and World",
+     "actors": [
+      {
+       "id": "player",
+       "label": "a player",
+       "side": "left"
+      },
+      {
+       "id": "brain",
+       "label": "a Brain",
+       "side": "left"
+      },
+      {
+       "id": "tests",
+       "label": "the tests",
+       "side": "right"
+      },
+      {
+       "id": "server",
+       "label": "the server",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "send",
+       "label": "Send commands"
+      },
+      {
+       "id": "see",
+       "label": "Observe its share"
+      },
+      {
+       "id": "refused",
+       "label": "Be refused, with why"
+      },
+      {
+       "id": "replay",
+       "label": "Replay to the same hash"
+      },
+      {
+       "id": "match",
+       "label": "Run a match headless"
+      },
+      {
+       "id": "trace",
+       "label": "Write the trace"
+      }
+     ],
+     "links": [
+      [
+       "player",
+       "send"
+      ],
+      [
+       "player",
+       "see"
+      ],
+      [
+       "brain",
+       "send"
+      ],
+      [
+       "brain",
+       "see"
+      ],
+      [
+       "brain",
+       "refused"
+      ],
+      [
+       "tests",
+       "replay"
+      ],
+      [
+       "tests",
+       "match"
+      ],
+      [
+       "server",
+       "match"
+      ],
+      [
+       "server",
+       "trace"
+      ]
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "One tick at the host",
+     "caption": "UML activity, one level in: one tick at the host, from polling to sending, with the send skipped when there is no socket.",
+     "steps": [
+      {
+       "id": "poll",
+       "label": "Host::poll",
+       "kind": "start",
+       "sub": "joins, orders, acks"
+      },
+      {
+       "id": "sort",
+       "label": "sort orders by player",
+       "kind": "action"
+      },
+      {
+       "id": "check",
+       "label": "every arm checks",
+       "kind": "action",
+       "sub": "else Event::Rejected"
+      },
+      {
+       "id": "step",
+       "label": "World::step",
+       "kind": "action",
+       "sub": "one tick"
+      },
+      {
+       "id": "sock",
+       "label": "a socket?",
+       "kind": "decision"
+      },
+      {
+       "id": "send",
+       "label": "send snapshots, events",
+       "kind": "action"
+      },
+      {
+       "id": "skip",
+       "label": "skip the send loop",
+       "kind": "action",
+       "sub": "solo, the trace"
+      },
+      {
+       "id": "next",
+       "label": "the next tick",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "poll",
+       "to": "sort"
+      },
+      {
+       "from": "sort",
+       "to": "check"
+      },
+      {
+       "from": "check",
+       "to": "step"
+      },
+      {
+       "from": "step",
+       "to": "sock"
+      },
+      {
+       "from": "sock",
+       "to": "send",
+       "label": "Some"
+      },
+      {
+       "from": "sock",
+       "to": "skip",
+       "label": "None"
+      },
+      {
+       "from": "send",
+       "to": "next"
+      },
+      {
+       "from": "skip",
+       "to": "next"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "The World is plain structs in Vecs; step advances it one tick with that tick's orders, sorted by player, and its only randomness is its own xorshift64* Rng, seeded from the scenario. World::hash() is FNV-1a over the world's bincode bytes: for each byte b, h = (h XOR b) × p, where h is the running hash and p is the FNV prime; a Replay stores a hash every hundred ticks and names the first tick that differs. The host is elected by a pure function: for each candidate c, D(c) = max d(c, q) over every peer q, where d(c, q) is Dijkstra's path latency over the matrix of round trips; the least D(c) wins, ties by the total, then by id. Prediction calls the host's own drive_tank: with 100 ms of lag each way, a round trip of 200 ms, the loopback test asserts that the predicted tank leads by 250 ms, with zero mismatches.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The parts that run a match",
+     "caption": "UML components, two levels in: a Brain, the Host, the World, the socket and the Predictor, and what each hands the next.",
+     "system": "one match",
+     "parts": [
+      {
+       "id": "brain",
+       "label": "a Brain",
+       "sub": "RuleBot, JsonBrain"
+      },
+      {
+       "id": "host",
+       "label": "Host",
+       "sub": "treadcore-net"
+      },
+      {
+       "id": "world",
+       "label": "World",
+       "sub": "treadcore-sim"
+      },
+      {
+       "id": "sock",
+       "label": "Option<Socket>",
+       "sub": "None: solo, trace"
+      },
+      {
+       "id": "pred",
+       "label": "Predictor",
+       "sub": "View.predicted"
+      }
+     ],
+     "links": [
+      {
+       "from": "brain",
+       "to": "host",
+       "label": "commands"
+      },
+      {
+       "from": "host",
+       "to": "world",
+       "label": "orders"
+      },
+      {
+       "from": "host",
+       "to": "sock",
+       "label": "snapshots"
+      },
+      {
+       "from": "sock",
+       "to": "pred",
+       "label": "Snapshot"
+      }
+     ],
+     "formulas": [
+      [
+       "h = (h XOR b) × p",
+       "World::hash(): FNV-1a over each bincode byte b"
+      ],
+      [
+       "D(c) = max d(c, q) over peers q",
+       "the host is the candidate c with the least D(c)"
+      ],
+      [
+       "128 × 128 × 1 byte = 16,384 bytes",
+       "the generated map, sent once in Welcome"
+      ]
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "Join, order, predict, reconcile",
+     "caption": "UML sequence, the innermost level: a window joins, orders, predicts and reconciles while the host steps the world and answers.",
+     "lifelines": [
+      {
+       "id": "win",
+       "label": "client window"
+      },
+      {
+       "id": "pred",
+       "label": "Predictor"
+      },
+      {
+       "id": "host",
+       "label": "Host"
+      },
+      {
+       "id": "world",
+       "label": "World"
+      }
+     ],
+     "messages": [
+      {
+       "from": "win",
+       "to": "host",
+       "label": "Join"
+      },
+      {
+       "from": "host",
+       "to": "win",
+       "label": "Welcome: scenario, map",
+       "reply": true
+      },
+      {
+       "from": "win",
+       "to": "pred",
+       "label": "order(seq, cmd)"
+      },
+      {
+       "from": "win",
+       "to": "host",
+       "label": "Command { seq }"
+      },
+      {
+       "from": "host",
+       "to": "world",
+       "label": "step, sorted by player"
+      },
+      {
+       "from": "host",
+       "to": "win",
+       "label": "CommandAck { seq }",
+       "reply": true
+      },
+      {
+       "from": "host",
+       "to": "win",
+       "label": "Snapshot: newest wins",
+       "reply": true
+      },
+      {
+       "from": "win",
+       "to": "pred",
+       "label": "reconcile(obs, acked)"
+      }
+     ],
+     "formulas": [
+      [
+       "rtt = 2 × 100 ms = 200 ms",
+       "the prediction test's lag, both ways"
+      ],
+      [
+       "mismatches = 0, lead = 250 ms",
+       "what the loopback test asserts"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "data": {
+  "text": "The report's measurements are of the code itself on 13 October 2026: about how many lines each crate holds, whether it compiled, and how many of its tests passed, with what each test checks. Two tests are experiments in themselves. The test deterministic steps two worlds 400 ticks with the same orders and asserts that their random states agree. The prediction test runs a host and a client on loopback with 100 ms of lag each way, compares the predicted tank's state bit for bit whenever nothing of the client's is in flight, and asserts zero mismatches and a lead of 250 ms. The trace (make debug) and the lobby test (make lobby-test: four servers on one machine, exactly one of which must say it is hosting) are run by hand.",
+  "table": {
+   "head": [
+    "Crate",
+    "Lines",
+    "Compiled",
+    "Tests passing"
+   ],
+   "rows": [
+    [
+     "treadcore-sim",
+     "~4700",
+     "yes",
+     "24"
+    ],
+    [
+     "treadcore-proto",
+     "~330",
+     "yes",
+     "3"
+    ],
+    [
+     "treadcore-net",
+     "~2000",
+     "yes",
+     "9"
+    ],
+    [
+     "treadcore-brain",
+     "~1150",
+     "yes",
+     "4"
+    ],
+    [
+     "treadcore-server",
+     "~800",
+     "yes",
+     "none"
+    ],
+    [
+     "treadcore-client",
+     "~1320",
+     "yes, against Bevy 0.17.3",
+     "none"
+    ],
+    [
+     "treadcore-warm",
+     "~45",
+     "yes",
+     "none"
+    ]
+   ]
+  },
+  "charts": [
+   {
+    "kind": "bars",
+    "title": "Tests passing in each crate, 13 October",
+    "caption": "Test data: the tests passing in each crate on 13 October; the server, the client and the warm crate have none.",
+    "unit": "tests",
+    "bars": [
+     {
+      "label": "sim",
+      "value": 24,
+      "note": "about 4,700 lines"
+     },
+     {
+      "label": "net",
+      "value": 9,
+      "note": "4 of them the election"
+     },
+     {
+      "label": "brain",
+      "value": 4,
+      "note": "bots fight to a result"
+     },
+     {
+      "label": "proto",
+      "value": 3,
+      "note": "round trips, chunks"
+     },
+     {
+      "label": "server, client, warm",
+      "value": 0,
+      "note": "none"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "The prediction test, in milliseconds",
+    "caption": "Test data: the loopback prediction test, with 100 milliseconds of lag each way; the predicted tank led the snapshot by 250, with no mismatch.",
+    "unit": "ms",
+    "bars": [
+     {
+      "label": "lag, each way",
+      "value": 100,
+      "note": "Socket::set_lag"
+     },
+     {
+      "label": "lag, round trip",
+      "value": 200,
+      "note": "2 x 100 ms"
+     },
+     {
+      "label": "lead of the predicted tank",
+      "value": 250,
+      "note": "0 mismatches"
+     }
+    ]
+   }
+  ],
+  "simulation": "Neither chart is a simulation. Fig. T1 is a replay of the test counts in the table above, and Fig. T2 a replay of the prediction test's figures from Sections 1 and 5.4: 100 ms of lag each way, 200 ms both ways, and a lead of 250 ms with zero mismatches. The report runs no model forward; its tests are its experiments."
+ },
+ "sections": [
+  {
+   "heading": "1. Status, first",
+   "after": "The round of small fixes",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Where the code stood on 13 October",
+     "caption": "The big picture of Section 1: seven crates, every one compiled the first time, forty tests passing, and two make targets run.",
+     "panels": [
+      {
+       "icon": "box",
+       "label": "Seven crates"
+      },
+      {
+       "icon": "check",
+       "label": "All compiled, first time"
+      },
+      {
+       "icon": "list",
+       "label": "24 + 3 + 9 + 4 tests pass"
+      },
+      {
+       "icon": "terminal",
+       "label": "make debug, make lobby-test"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Three small fixes, none of them a compile error",
+     "caption": "Section 1's small fixes: a receive buffer, a Move at the river, a clash with bash, and the rule bot rewritten after the first trace.",
+     "panels": [
+      {
+       "icon": "network",
+       "label": "UDP buffer too small"
+      },
+      {
+       "icon": "map",
+       "label": "Move could not cross the river"
+      },
+      {
+       "icon": "terminal",
+       "label": "SECONDS met bash's own"
+      },
+      {
+       "icon": "robot",
+       "label": "Rule bot rewritten"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. The shape: six crates, one direction",
+   "after": "Every arrow points down.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Every dependency points down",
+     "caption": "UML components of the workspace: what each crate lists in its manifest; the sim lists none of the others.",
+     "system": "the Cargo workspace",
+     "parts": [
+      {
+       "id": "client",
+       "label": "treadcore-client",
+       "sub": "Bevy"
+      },
+      {
+       "id": "server",
+       "label": "treadcore-server",
+       "sub": "headless"
+      },
+      {
+       "id": "brain",
+       "label": "treadcore-brain",
+       "sub": "the bots"
+      },
+      {
+       "id": "net",
+       "label": "treadcore-net",
+       "sub": "lobby, Host, Client"
+      },
+      {
+       "id": "proto",
+       "label": "treadcore-proto",
+       "sub": "packets"
+      },
+      {
+       "id": "sim",
+       "label": "treadcore-sim",
+       "sub": "the World"
+      }
+     ],
+     "links": [
+      {
+       "from": "client",
+       "to": "net",
+       "label": "uses"
+      },
+      {
+       "from": "server",
+       "to": "brain",
+       "label": "uses"
+      },
+      {
+       "from": "net",
+       "to": "proto",
+       "label": "packets"
+      },
+      {
+       "from": "brain",
+       "to": "sim",
+       "label": "Observation"
+      },
+      {
+       "from": "proto",
+       "to": "sim",
+       "label": "types"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "The workspace enforces the direction",
+     "caption": "Why the shape holds: a crate imports only what its manifest lists, and a cycle will not build.",
+     "panels": [
+      {
+       "icon": "list",
+       "label": "A manifest lists imports"
+      },
+      {
+       "icon": "cross",
+       "label": "Not listed: no import"
+      },
+      {
+       "icon": "loop",
+       "label": "A cycle: build error"
+      },
+      {
+       "icon": "check",
+       "label": "Arrows only point down"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. treadcore-sim: the world",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Five techniques in the world crate",
+     "caption": "The big picture of Section 3: plain data, the same result every time, orders checked, read before apply, and the numbers in one file.",
+     "panels": [
+      {
+       "icon": "box",
+       "label": "Plain data"
+      },
+      {
+       "icon": "dice",
+       "label": "The same every time"
+      },
+      {
+       "icon": "shield",
+       "label": "Commands checked"
+      },
+      {
+       "icon": "gear",
+       "label": "Read, then apply"
+      },
+      {
+       "icon": "book",
+       "label": "Numbers in rules.rs"
+      }
+     ]
+    },
+    {
+     "kind": "usecase",
+     "title": "Who uses the World, and for what",
+     "caption": "UML use cases of the world crate: the host steps it, a player observes it, the tests hash it, and the HUD and bots read its rules.",
+     "system": "treadcore-sim",
+     "actors": [
+      {
+       "id": "host",
+       "label": "the Host",
+       "side": "left"
+      },
+      {
+       "id": "player",
+       "label": "a player",
+       "side": "left"
+      },
+      {
+       "id": "tests",
+       "label": "the tests",
+       "side": "right"
+      },
+      {
+       "id": "hud",
+       "label": "the HUD and bots",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "step",
+       "label": "Step one tick"
+      },
+      {
+       "id": "route",
+       "label": "Route a Move"
+      },
+      {
+       "id": "observe",
+       "label": "Observe its share"
+      },
+      {
+       "id": "hash",
+       "label": "Hash and replay"
+      },
+      {
+       "id": "rules",
+       "label": "Read the constants"
+      }
+     ],
+     "links": [
+      [
+       "host",
+       "step"
+      ],
+      [
+       "host",
+       "route"
+      ],
+      [
+       "player",
+       "observe"
+      ],
+      [
+       "tests",
+       "hash"
+      ],
+      [
+       "hud",
+       "rules"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3.1 Plain data, plain functions",
+   "after": "Two methods matter.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Two methods matter: step and observe",
+     "caption": "UML components of the World: orders go into step, which advances one tick and gives off events; observe gives one player its view.",
+     "system": "World",
+     "parts": [
+      {
+       "id": "orders",
+       "label": "orders",
+       "sub": "&[Order]"
+      },
+      {
+       "id": "step",
+       "label": "step",
+       "sub": "one tick"
+      },
+      {
+       "id": "state",
+       "label": "the state",
+       "sub": "Vecs of structs"
+      },
+      {
+       "id": "events",
+       "label": "events",
+       "sub": "serde(skip)"
+      },
+      {
+       "id": "observe",
+       "label": "observe",
+       "sub": "one player's view"
+      }
+     ],
+     "links": [
+      {
+       "from": "orders",
+       "to": "step"
+      },
+      {
+       "from": "step",
+       "to": "state",
+       "label": "advances"
+      },
+      {
+       "from": "step",
+       "to": "events",
+       "label": "output"
+      },
+      {
+       "from": "state",
+       "to": "observe",
+       "label": "filtered"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3.2 Determinism as a property, not a hope",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "How a replay is checked",
+     "caption": "UML activity of the replay: every tick's orders played again, a hash every hundred ticks, and the first tick that differs named.",
+     "steps": [
+      {
+       "id": "start",
+       "label": "a Replay",
+       "kind": "start",
+       "sub": "scenario and orders"
+      },
+      {
+       "id": "step",
+       "label": "step each tick's orders",
+       "kind": "action"
+      },
+      {
+       "id": "hash",
+       "label": "World::hash()",
+       "kind": "action",
+       "sub": "every hundred ticks"
+      },
+      {
+       "id": "same",
+       "label": "same hash?",
+       "kind": "decision"
+      },
+      {
+       "id": "pass",
+       "label": "the same hashes",
+       "kind": "action"
+      },
+      {
+       "id": "fail",
+       "label": "name the first tick",
+       "kind": "action"
+      },
+      {
+       "id": "end",
+       "label": "make replay's verdict",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "start",
+       "to": "step"
+      },
+      {
+       "from": "step",
+       "to": "hash"
+      },
+      {
+       "from": "hash",
+       "to": "same"
+      },
+      {
+       "from": "same",
+       "to": "pass",
+       "label": "yes"
+      },
+      {
+       "from": "same",
+       "to": "fail",
+       "label": "no"
+      },
+      {
+       "from": "pass",
+       "to": "end"
+      },
+      {
+       "from": "fail",
+       "to": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3.3 Commands are validated, events are the record",
+   "after": "`apply` is a long match",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "A refusal is an event, not a panic",
+     "caption": "How a bad command is handled: every arm checks first, and a failure becomes a rejected event with its reason, sent like everything else.",
+     "panels": [
+      {
+       "icon": "person",
+       "label": "A command arrives"
+      },
+      {
+       "icon": "shield",
+       "label": "The arm checks first"
+      },
+      {
+       "icon": "cross",
+       "label": "Event::Rejected, with why"
+      },
+      {
+       "icon": "list",
+       "label": "To the HUD and bot log"
+      },
+      {
+       "icon": "check",
+       "label": "The world stays good"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3.4 The step, and the borrow checker",
+   "after": "Read a snapshot of positions",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The shape the borrow checker wants",
+     "caption": "UML activity of step drones: read every position first, change each drone once, collect the consequences, then apply them in a second pass.",
+     "steps": [
+      {
+       "id": "read",
+       "label": "read every position",
+       "kind": "start",
+       "sub": "drone_pos, tank_pos"
+      },
+      {
+       "id": "each",
+       "label": "mutate each drone once",
+       "kind": "action"
+      },
+      {
+       "id": "collect",
+       "label": "collect consequences",
+       "kind": "action",
+       "sub": "lost, rams, strikes"
+      },
+      {
+       "id": "apply",
+       "label": "apply them",
+       "kind": "action",
+       "sub": "a second pass"
+      },
+      {
+       "id": "end",
+       "label": "order-independent",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "read",
+       "to": "each"
+      },
+      {
+       "from": "each",
+       "to": "collect"
+      },
+      {
+       "from": "collect",
+       "to": "apply"
+      },
+      {
+       "from": "apply",
+       "to": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3.5 The numbers live in one file",
+   "after": "A balance change is a one-line diff",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Circular error, blind and spotted",
+     "caption": "The section's own constants: a blind shot lands within 4 tiles, a spotted one within 0.6, which is the whole reason to fly recon.",
+     "unit": "tiles",
+     "bars": [
+      {
+       "label": "blind",
+       "value": 4.0,
+       "note": "CEP_BLIND: suppression"
+      },
+      {
+       "label": "spotted",
+       "value": 0.6,
+       "note": "CEP_SPOTTED: a kill"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3.6 The map",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The map: one byte a tile, and a text file",
+     "caption": "The map: terrain as one byte a tile, sized by the map, written as text, and routed by A star with terrain cost.",
+     "panels": [
+      {
+       "icon": "map",
+       "label": "Vec<u8>, row-major"
+      },
+      {
+       "icon": "box",
+       "label": "128 x 128\nor 256 x 256"
+      },
+      {
+       "icon": "document",
+       "label": "Also a text file"
+      },
+      {
+       "icon": "search",
+       "label": "route: A* with cost"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. treadcore-proto: the wire vocabulary",
+   "after": "One enum is everything",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "One enum is the whole wire",
+     "caption": "The big picture of Section 4: one enum crosses the socket, a magic prefix and a version go first, and a packet from another build is dropped.",
+     "panels": [
+      {
+       "icon": "code",
+       "label": "One Packet enum"
+      },
+      {
+       "icon": "key",
+       "label": "Four magic bytes, a version"
+      },
+      {
+       "icon": "cross",
+       "label": "A wrong byte: refused"
+      },
+      {
+       "icon": "check",
+       "label": "Dropped, never misread"
+      }
+     ]
+    },
+    {
+     "kind": "usecase",
+     "title": "Who sends which packets",
+     "caption": "UML use cases of the wire: a lobby, the host, a client and a relay peer, and what each sends packets for.",
+     "system": "the Packet enum",
+     "actors": [
+      {
+       "id": "lobby",
+       "label": "a lobby",
+       "side": "left"
+      },
+      {
+       "id": "host",
+       "label": "the host",
+       "side": "left"
+      },
+      {
+       "id": "client",
+       "label": "a client",
+       "side": "right"
+      },
+      {
+       "id": "relay",
+       "label": "a relay peer",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "find",
+       "label": "Find and measure peers"
+      },
+      {
+       "id": "elect",
+       "label": "Elect a host"
+      },
+      {
+       "id": "snap",
+       "label": "Welcome, snapshots, events"
+      },
+      {
+       "id": "join",
+       "label": "Join and be welcomed"
+      },
+      {
+       "id": "cmd",
+       "label": "Commands, acked"
+      },
+      {
+       "id": "fwd",
+       "label": "Forward a Relay"
+      }
+     ],
+     "links": [
+      [
+       "lobby",
+       "find"
+      ],
+      [
+       "lobby",
+       "elect"
+      ],
+      [
+       "host",
+       "snap"
+      ],
+      [
+       "client",
+       "join"
+      ],
+      [
+       "client",
+       "cmd"
+      ],
+      [
+       "relay",
+       "fwd"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. treadcore-net: finding each other, electing, relaying",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Finding each other, electing, relaying",
+     "caption": "The big picture of Section 5: peers find each other, measure, compute one host, relay where they must, and come back to their seats.",
+     "panels": [
+      {
+       "icon": "search",
+       "label": "Find each other"
+      },
+      {
+       "icon": "clock",
+       "label": "Measure round trips"
+      },
+      {
+       "icon": "crown",
+       "label": "Compute the host"
+      },
+      {
+       "icon": "network",
+       "label": "Relay where needed"
+      },
+      {
+       "icon": "loop",
+       "label": "Rejoin the same seat"
+      }
+     ]
+    },
+    {
+     "kind": "usecase",
+     "title": "Who uses the network crate",
+     "caption": "UML use cases of the network crate: peers in a lobby, the introducer, the host and a client window, and what each does with it.",
+     "system": "treadcore-net",
+     "actors": [
+      {
+       "id": "peer",
+       "label": "a peer",
+       "side": "left"
+      },
+      {
+       "id": "intro",
+       "label": "the introducer",
+       "side": "left"
+      },
+      {
+       "id": "host",
+       "label": "the host",
+       "side": "right"
+      },
+      {
+       "id": "win",
+       "label": "a client window",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "lobby",
+       "label": "Discover and probe"
+      },
+      {
+       "id": "elect",
+       "label": "Elect, as a function"
+      },
+      {
+       "id": "meet",
+       "label": "Meet across routers"
+      },
+      {
+       "id": "seats",
+       "label": "Keep seats reliable"
+      },
+      {
+       "id": "rejoin",
+       "label": "Rejoin a seat"
+      },
+      {
+       "id": "predict",
+       "label": "Predict its own tank"
+      }
+     ],
+     "links": [
+      [
+       "peer",
+       "lobby"
+      ],
+      [
+       "peer",
+       "elect"
+      ],
+      [
+       "intro",
+       "meet"
+      ],
+      [
+       "host",
+       "seats"
+      ],
+      [
+       "host",
+       "rejoin"
+      ],
+      [
+       "win",
+       "rejoin"
+      ],
+      [
+       "win",
+       "predict"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5.1 The election is a pure function",
+   "after": "No sockets, no clocks",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The election, step by step",
+     "caption": "UML activity of the election: Dijkstra from every candidate, those that cannot reach everyone out, the least worst path wins, ties broken.",
+     "steps": [
+      {
+       "id": "in",
+       "label": "the latency matrix",
+       "kind": "start"
+      },
+      {
+       "id": "dij",
+       "label": "Dijkstra from each",
+       "kind": "action",
+       "sub": "every candidate"
+      },
+      {
+       "id": "reach",
+       "label": "reaches everyone?",
+       "kind": "decision"
+      },
+      {
+       "id": "out",
+       "label": "out",
+       "kind": "action"
+      },
+      {
+       "id": "worst",
+       "label": "least worst path",
+       "kind": "action",
+       "sub": "ties: total, then id"
+      },
+      {
+       "id": "done",
+       "label": "a host and a route",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "in",
+       "to": "dij"
+      },
+      {
+       "from": "dij",
+       "to": "reach"
+      },
+      {
+       "from": "reach",
+       "to": "out",
+       "label": "no"
+      },
+      {
+       "from": "reach",
+       "to": "worst",
+       "label": "yes"
+      },
+      {
+       "from": "worst",
+       "to": "done"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5.2 The lobby is a state machine with timers",
+   "after": "`poll` drains the socket",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "The lobby's phases",
+     "caption": "UML state machine of the lobby: Discover, Probe, Share, Decide and Done, each moved on by the packets of its phase.",
+     "states": [
+      {
+       "id": "discover",
+       "label": "Discover",
+       "initial": true
+      },
+      {
+       "id": "probe",
+       "label": "Probe"
+      },
+      {
+       "id": "share",
+       "label": "Share"
+      },
+      {
+       "id": "decide",
+       "label": "Decide"
+      },
+      {
+       "id": "done",
+       "label": "Done",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "discover",
+       "to": "probe",
+       "label": "Hello"
+      },
+      {
+       "from": "probe",
+       "to": "share",
+       "label": "Pings"
+      },
+      {
+       "from": "share",
+       "to": "decide",
+       "label": "RttRow"
+      },
+      {
+       "from": "decide",
+       "to": "done",
+       "label": "Elect"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5.3 Host and Client",
+   "after": "`sock: Option<Socket>` is the line",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Host::poll: take the socket, put it back",
+     "caption": "UML activity of the host's poll: with no socket it returns at once; with one, it takes it out, handles everything, and puts it back.",
+     "steps": [
+      {
+       "id": "poll",
+       "label": "poll()",
+       "kind": "start"
+      },
+      {
+       "id": "take",
+       "label": "take the socket",
+       "kind": "action",
+       "sub": "self.sock.take()"
+      },
+      {
+       "id": "some",
+       "label": "Some?",
+       "kind": "decision"
+      },
+      {
+       "id": "none",
+       "label": "return at once",
+       "kind": "action",
+       "sub": "solo, the trace"
+      },
+      {
+       "id": "work",
+       "label": "joins, orders, acks",
+       "kind": "action",
+       "sub": "heartbeats, relays"
+      },
+      {
+       "id": "back",
+       "label": "put it back",
+       "kind": "action",
+       "sub": "Some(sock)"
+      },
+      {
+       "id": "end",
+       "label": "the next poll",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "poll",
+       "to": "take"
+      },
+      {
+       "from": "take",
+       "to": "some"
+      },
+      {
+       "from": "some",
+       "to": "none",
+       "label": "None"
+      },
+      {
+       "from": "some",
+       "to": "work",
+       "label": "Some"
+      },
+      {
+       "from": "work",
+       "to": "back"
+      },
+      {
+       "from": "none",
+       "to": "end"
+      },
+      {
+       "from": "back",
+       "to": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5.4 Prediction is a partial world and one function",
+   "after": "The copy is a real `World`",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "One function, so they cannot disagree",
+     "caption": "UML components of prediction: the host's step and the client's predict both call the same drive tank, and the tick state checks them.",
+     "system": "prediction",
+     "parts": [
+      {
+       "id": "host",
+       "label": "step_tanks",
+       "sub": "the host's world"
+      },
+      {
+       "id": "pred",
+       "label": "World::predict",
+       "sub": "the client's copy"
+      },
+      {
+       "id": "drive",
+       "label": "drive_tank",
+       "sub": "one function"
+      },
+      {
+       "id": "check",
+       "label": "Tank::tick_state",
+       "sub": "float bits compared"
+      }
+     ],
+     "links": [
+      {
+       "from": "host",
+       "to": "drive",
+       "label": "calls"
+      },
+      {
+       "from": "pred",
+       "to": "drive",
+       "label": "calls"
+      },
+      {
+       "from": "drive",
+       "to": "check",
+       "label": "same bits"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5.5 The introducer is a map and a timer",
+   "after": "Step 7's service",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "Meeting through the introducer",
+     "caption": "UML sequence of the introducer: two lobbies register, each is told the other's two addresses, and a punch every 250 milliseconds settles one.",
+     "lifelines": [
+      {
+       "id": "a",
+       "label": "lobby A"
+      },
+      {
+       "id": "i",
+       "label": "the introducer"
+      },
+      {
+       "id": "b",
+       "label": "lobby B"
+      }
+     ],
+     "messages": [
+      {
+       "from": "a",
+       "to": "i",
+       "label": "register"
+      },
+      {
+       "from": "b",
+       "to": "i",
+       "label": "register"
+      },
+      {
+       "from": "i",
+       "to": "a",
+       "label": "B's two addresses",
+       "reply": true
+      },
+      {
+       "from": "i",
+       "to": "b",
+       "label": "A's two addresses",
+       "reply": true
+      },
+      {
+       "from": "a",
+       "to": "b",
+       "label": "Hello, every 250 ms"
+      },
+      {
+       "from": "b",
+       "to": "a",
+       "label": "a packet back: heard_from",
+       "reply": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. treadcore-brain: the controller interface",
+   "after": "This is the prior art's Brain.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Observation in, commands out",
+     "caption": "UML components of the controller interface: the host filters what a seat sees, a Brain thinks, and the world validates its commands.",
+     "system": "a seat",
+     "parts": [
+      {
+       "id": "host",
+       "label": "the Host",
+       "sub": "filters"
+      },
+      {
+       "id": "brain",
+       "label": "Box<dyn Brain>",
+       "sub": "think(obs)"
+      },
+      {
+       "id": "rule",
+       "label": "RuleBot",
+       "sub": "a doctrine"
+      },
+      {
+       "id": "json",
+       "label": "JsonBrain",
+       "sub": "a child process"
+      },
+      {
+       "id": "world",
+       "label": "the World",
+       "sub": "validates"
+      }
+     ],
+     "links": [
+      {
+       "from": "host",
+       "to": "brain",
+       "label": "Observation"
+      },
+      {
+       "from": "rule",
+       "to": "brain",
+       "label": "implements"
+      },
+      {
+       "from": "json",
+       "to": "brain",
+       "label": "implements"
+      },
+      {
+       "from": "brain",
+       "to": "world",
+       "label": "Vec<Command>"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "A Brain cannot cheat",
+     "caption": "Why a Brain cannot cheat: it sees only what the host filtered, and its commands are validated exactly as a human's.",
+     "panels": [
+      {
+       "icon": "eye",
+       "label": "Sees what the host filtered"
+      },
+      {
+       "icon": "robot",
+       "label": "Thinks: commands out"
+      },
+      {
+       "icon": "shield",
+       "label": "Validated like a human's"
+      },
+      {
+       "icon": "check",
+       "label": "No more than a keyboard"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. treadcore-server: the trace",
+   "after": "Every event at `info`",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Where the trace comes from",
+     "caption": "UML components of the trace: each event narrated as a sentence, each tank's state once a second, the same events as JSON lines, all kept in the logs.",
+     "system": "treadcore-server",
+     "parts": [
+      {
+       "id": "ev",
+       "label": "the world's events"
+      },
+      {
+       "id": "narrate",
+       "label": "narrate",
+       "sub": "a sentence each"
+      },
+      {
+       "id": "info",
+       "label": "info log",
+       "sub": "tick first"
+      },
+      {
+       "id": "json",
+       "label": "--trace",
+       "sub": "JSON lines"
+      },
+      {
+       "id": "logs",
+       "label": "build/logs/",
+       "sub": "make debug"
+      }
+     ],
+     "links": [
+      {
+       "from": "ev",
+       "to": "narrate"
+      },
+      {
+       "from": "narrate",
+       "to": "info"
+      },
+      {
+       "from": "ev",
+       "to": "json"
+      },
+      {
+       "from": "info",
+       "to": "logs"
+      },
+      {
+       "from": "json",
+       "to": "logs"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "A log meant to be read",
+     "caption": "Who the trace is for: a person, or an AI with the source beside it, which is why it is prose with numbers.",
+     "panels": [
+      {
+       "icon": "document",
+       "label": "Prose with numbers"
+      },
+      {
+       "icon": "person",
+       "label": "A person reads it"
+      },
+      {
+       "icon": "robot",
+       "label": "Or an AI, with source"
+      },
+      {
+       "icon": "code",
+       "label": "The source beside it"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. treadcore-client: the window",
+   "after": "The engine never touches the world",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Four plugins around one View",
+     "caption": "UML components of the window: input writes orders, the session moves them to the host and observations back, and render and HUD read the View.",
+     "system": "treadcore-client",
+     "parts": [
+      {
+       "id": "input",
+       "label": "input.rs",
+       "sub": "keys and mouse"
+      },
+      {
+       "id": "session",
+       "label": "session.rs",
+       "sub": "Session, View"
+      },
+      {
+       "id": "net",
+       "label": "Host or Client",
+       "sub": "treadcore-net"
+      },
+      {
+       "id": "render",
+       "label": "render.rs",
+       "sub": "sprites, gizmos"
+      },
+      {
+       "id": "hud",
+       "label": "hud.rs",
+       "sub": "four text panels"
+      }
+     ],
+     "links": [
+      {
+       "from": "input",
+       "to": "session",
+       "label": "Orders"
+      },
+      {
+       "from": "session",
+       "to": "net",
+       "label": "orders"
+      },
+      {
+       "from": "net",
+       "to": "session",
+       "label": "observations"
+      },
+      {
+       "from": "session",
+       "to": "render",
+       "label": "View"
+      },
+      {
+       "from": "session",
+       "to": "hud",
+       "label": "View"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "The exception that proves it: your own tank",
+     "caption": "The one exception: the window's own tank is the predicted one, a tick ahead, and the NET panel shows how far ahead and the mismatches.",
+     "panels": [
+      {
+       "icon": "tank",
+       "label": "View.predicted"
+      },
+      {
+       "icon": "clock",
+       "label": "One tick ahead"
+      },
+      {
+       "icon": "eye",
+       "label": "Drawn in the snapshot's place"
+      },
+      {
+       "icon": "chart",
+       "label": "NET panel: mismatches"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "9. The build system",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "From make to a logged build",
+     "caption": "UML activity of the build: configure checks the toolchain, every script needs its configuration, and the build goes headless without display libraries.",
+     "steps": [
+      {
+       "id": "make",
+       "label": "make",
+       "kind": "start",
+       "sub": "the front door"
+      },
+      {
+       "id": "conf",
+       "label": "configure.sh",
+       "kind": "action",
+       "sub": "build/config.env"
+      },
+      {
+       "id": "need",
+       "label": "need_config",
+       "kind": "action",
+       "sub": "or refuse to run"
+      },
+      {
+       "id": "disp",
+       "label": "display libraries?",
+       "kind": "decision"
+      },
+      {
+       "id": "win",
+       "label": "build with the window",
+       "kind": "action"
+      },
+      {
+       "id": "head",
+       "label": "build headless",
+       "kind": "action"
+      },
+      {
+       "id": "logs",
+       "label": "terminal and a log",
+       "kind": "end",
+       "sub": "build/logs/"
+      }
+     ],
+     "edges": [
+      {
+       "from": "make",
+       "to": "conf"
+      },
+      {
+       "from": "conf",
+       "to": "need"
+      },
+      {
+       "from": "need",
+       "to": "disp"
+      },
+      {
+       "from": "disp",
+       "to": "win",
+       "label": "yes"
+      },
+      {
+       "from": "disp",
+       "to": "head",
+       "label": "missing"
+      },
+      {
+       "from": "win",
+       "to": "logs"
+      },
+      {
+       "from": "head",
+       "to": "logs"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Three layers, and nothing only in scrollback",
+     "caption": "The build's three layers: the Makefile is the front door, the scripts do the work, cargo builds, and every output also goes to a file.",
+     "panels": [
+      {
+       "icon": "terminal",
+       "label": "Makefile: the front door"
+      },
+      {
+       "icon": "code",
+       "label": "scripts/*.sh do the work"
+      },
+      {
+       "icon": "gear",
+       "label": "cargo builds"
+      },
+      {
+       "icon": "document",
+       "label": "Every output in a file"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "10. What the Rust style here is, in one paragraph",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The Rust style, in five pictures",
+     "caption": "The style in one picture: plain data, one trait object where the set is open, read before apply, a determinism test, bad input as an event.",
+     "panels": [
+      {
+       "icon": "box",
+       "label": "Plain structs, closed enums"
+      },
+      {
+       "icon": "plug",
+       "label": "One trait object: Brains"
+      },
+      {
+       "icon": "gear",
+       "label": "Snapshot, decide, apply"
+      },
+      {
+       "icon": "check",
+       "label": "Determinism is a test"
+      },
+      {
+       "icon": "shield",
+       "label": "Bad input is an event"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Every layer runs without the one above",
+     "caption": "Every layer runs alone: the world in its tests, the network on loopback, the bots in a match, the server with no window.",
+     "panels": [
+      {
+       "icon": "box",
+       "label": "sim: its own tests"
+      },
+      {
+       "icon": "network",
+       "label": "net: on loopback"
+      },
+      {
+       "icon": "robot",
+       "label": "brain: bots fight"
+      },
+      {
+       "icon": "server",
+       "label": "server: headless match"
+      },
+      {
+       "icon": "laptop",
+       "label": "client: the window"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "11. What to do next",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The five next steps",
+     "caption": "The five next steps: the window, a warm release build, the lobby test on two machines, the backlog, then the roadmap.",
+     "panels": [
+      {
+       "icon": "laptop",
+       "label": "The window"
+      },
+      {
+       "icon": "clock",
+       "label": "make warm: a link"
+      },
+      {
+       "icon": "network",
+       "label": "lobby-test, two machines"
+      },
+      {
+       "icon": "list",
+       "label": "The ROADMAP backlog"
+      },
+      {
+       "icon": "flag",
+       "label": "Roadmap steps 1 to 3"
+      }
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "Getting the window open",
+     "caption": "UML activity of the first next step: in this VM, install a software Vulkan driver and try the warm binary; or build where there is a GPU.",
+     "steps": [
+      {
+       "id": "need",
+       "label": "the window",
+       "kind": "start"
+      },
+      {
+       "id": "gpu",
+       "label": "where?",
+       "kind": "decision"
+      },
+      {
+       "id": "apk",
+       "label": "apk add",
+       "kind": "action",
+       "sub": "mesa-vulkan-swrast"
+      },
+      {
+       "id": "warm",
+       "label": "treadcore-warm",
+       "kind": "action",
+       "sub": "target/debug"
+      },
+      {
+       "id": "other",
+       "label": "build on that machine",
+       "kind": "action"
+      },
+      {
+       "id": "run",
+       "label": "make run",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "need",
+       "to": "gpu"
+      },
+      {
+       "from": "gpu",
+       "to": "apk",
+       "label": "this VM"
+      },
+      {
+       "from": "apk",
+       "to": "warm"
+      },
+      {
+       "from": "warm",
+       "to": "run"
+      },
+      {
+       "from": "gpu",
+       "to": "other",
+       "label": "a GPU"
+      },
+      {
+       "from": "other",
+       "to": "run"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "corrections": [
+  {
+   "find": "Every arrow points down.",
+   "note": "The heading and the picture count six crates; Section 1's table lists seven. The seventh, treadcore-warm, about 45 lines, is in neither."
+  },
+  {
+   "find": "16 KiB is the right size for it.",
+   "note": "16 KiB is the size of the generated map: 128 × 128 tiles of one byte each are 16,384 bytes. A converted prior-art map, 256 x 256, is 65,536 bytes, 64 KiB."
+  },
+  {
+   "find": "(step 3) whose design is now written.",
+   "note": "Sections 1 and 3.2 already report these done: World::hash() and the Replay since journal 0003, and the passing tests \"hash follows state\", \"a replay reproduces the world\" and \"Pillboys capture a pillbox\"."
+  }
+ ],
+ "bridges": [
+  {
+   "after": "Every arrow points down.",
+   "done": "six crates, every arrow pointing down",
+   "next": "one simulation for the game and the tests",
+   "icon": "gear"
+  },
+  {
+   "after": "Since journal 0003 the property has a number",
+   "done": "the hash and the replay",
+   "next": "the random source and its test",
+   "icon": "dice"
+  },
+  {
+   "after": "`map.rs`: a `Vec<u8>` of terrain",
+   "done": "the map's tiles and its text file",
+   "next": "routing around the river",
+   "icon": "map"
+  },
+  {
+   "after": "One enum is everything that crosses a socket.",
+   "done": "one enum, refused at a wrong byte",
+   "next": "relaying and reassembling snapshots",
+   "icon": "mail"
+  },
+  {
+   "after": "`sock: Option<Socket>` is the line",
+   "done": "one struct for solo and LAN play",
+   "next": "reliability in three small mechanisms",
+   "icon": "queue"
+  },
+  {
+   "after": "The lobby's side is three small additions",
+   "done": "the introducer and the hole punch",
+   "next": "rejoining the same seat",
+   "icon": "loop"
+  },
+  {
+   "after": "`RuleBot` is a doctrine written as a function",
+   "done": "the rule bot's doctrine",
+   "next": "a bot in any language, over JSON",
+   "icon": "code"
+  },
+  {
+   "after": "The engine never touches the world directly.",
+   "done": "four plugins around one View",
+   "next": "the look, drawn all in gizmos",
+   "icon": "eye"
+  }
+ ],
+ "update": "Later work changed parts of this walk-through. On 13 October, the report *treadcore: lab report, the first playtest build* records the window opened for the first time in the VM it was developed in (item 1 of Section 11). With Mesa's `mesa-vulkan-swrast` installed, every Bevy binary still crashed on a thread lavapipe made to compile a shader, because musl gives a thread 128 KiB of stack; `scripts/bigstack.c`, preloaded by `make run`, gives it 8 MiB. Several clients then met through the introducer with a human seat among them, and prediction made 543 and 241 checks with no mismatch; the run across two routers waited for a second machine. The same day, the report *Lab report: packages for every platform, from a git hook to a release* records treadcore built into a package for each system, behind a gate before every release. By 17 October the `RuleBot` of Section 6 had become the inner doctrine, thinking at 4 Hz under a Commander for each tank at 20 Hz; the report *The brain: lab report and design* (18 October) archived that brain as its baseline and rebuilt it around 91 weights and 17 capabilities. From 28 October a learned net joined the rules (the report *Lab report: from spare cores to the official net*: 16,431 numbers, 143 senses in, 47 scores out), and orrery's *The Net, Explained* (7 December 2026) describes the net that plays now: 71 senses, two layers of 48 tanh units and 6,102 weights, bred on the fleet's graphics cards, beside the scripted rules."
+}

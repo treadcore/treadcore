@@ -1,0 +1,1921 @@
+{
+ "name": "treadcore-packages",
+ "category": "the-game",
+ "series_title": "Packages for Every Platform, Tested Before Release",
+ "one_line": "How treadcore builds a package for every system on that system, installs and plays each one where its users are, and releases nothing until every test passes and a day has gone by.",
+ "prereqs": [
+  "treadcore-lab",
+  "treadcore-playtest"
+ ],
+ "keywords": [
+  "Cargo",
+  "Bevy",
+  "cargo-deb",
+  "RPM packaging",
+  "WiX MSI installer",
+  "GitHub Actions",
+  "git pre-push hook",
+  "release gate"
+ ],
+ "tldr": "treadcore builds each package on its own kind of system, installs it and plays a match where its users are, and drafts a release only when every test passes, publishing a day after the tag at the earliest. Five candidates, rc.2 to rc.6, each caught its failure before anything was public; rc.6 passed 21 of 21 jobs.",
+ "question": "How does a Rust game get from a git hook to a release, with a tested package for every platform and nothing broken made public?",
+ "summary": "On 13 October 2026, treadcore's release pipeline was built and run five times. A pre-push hook runs the release check before a version tag leaves the machine: the version agrees, the tests pass, the build prints no warnings, every picture in the guide is of this version and shown, and a dry run packages the first crate. A GitHub Actions workflow then builds each package on a native runner: a .deb for Debian, Ubuntu and Linux Mint on Ubuntu 22.04, whose glibc 2.35 lets one package serve Debian 12, Ubuntu 22.04 and 24.04 and Mint 21 and 22; an .rpm in a Fedora 41 container; an .msi and a zip for Windows; a macOS app; and a Nix flake. Each package is installed on fresh copies of its systems and plays a sixty-second bot match from the installed server, and the release job drafts a release only when all nine jobs it needs have passed. Nothing is published until a day, 86,400 seconds, after the tag, and the site asks the API at most three times, at publish time. rc.2's .rpm failed on Fedora 41 and 42, and no draft was made; RPM's own generator fixed it in rc.3, whose Windows build failed in the new MSI step; rc.4 was tagged on the wrong commit, after a version read that sometimes died of SIGPIPE with exit 141; rc.5 published WiX's own error, WIX0367; and rc.6 passed 21 of 21 jobs and made the draft release.",
+ "passes": [
+  {
+   "text": "A game has to come in a different box for each kind of computer, because each kind opens its boxes its own way. So for treadcore, a helper builds each box on its own kind of computer. Then a fresh computer of that kind opens the box, and the game plays a short match by itself, to show that it works there. If even one box is broken, no box goes out at all. A guard at the door checks everything before the work leaves home. And when the boxes are ready, everyone waits a whole day before giving them away, because a box that people have taken cannot be taken back. The first time, the tests caught a broken box before anyone got it, and the next try fixed it.",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "One game, a box for every computer",
+     "caption": "The big picture: the game's code becomes a box for each kind of computer, opened on a fresh one, played, then given out.",
+     "panels": [
+      {
+       "icon": "code",
+       "label": "The game's code"
+      },
+      {
+       "icon": "box",
+       "label": "A box for each computer"
+      },
+      {
+       "icon": "computer",
+       "label": "Opened on a fresh one"
+      },
+      {
+       "icon": "tank",
+       "label": "A match plays itself"
+      },
+      {
+       "icon": "check",
+       "label": "All good: given out"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Five tries, and nothing broken got out",
+     "caption": "Another side of it: five candidates, each failure caught before anything was public, and the fifth passed everything.",
+     "panels": [
+      {
+       "icon": "cross",
+       "label": "Try 1: a box broken"
+      },
+      {
+       "icon": "cross",
+       "label": "Try 2: Windows box"
+      },
+      {
+       "icon": "cross",
+       "label": "Try 3: the wrong code"
+      },
+      {
+       "icon": "cross",
+       "label": "Try 4: installer parts"
+      },
+      {
+       "icon": "check",
+       "label": "Try 5: all pass"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "treadcore is a Rust game, and its players use Debian, Ubuntu, Linux Mint, Fedora, Windows, macOS and Nix, each with its own kind of package. When the maintainer pushes a release tag, a git hook on his machine first runs the release check: the version agrees everywhere, the tests pass, the build prints no warnings, and the guide's pictures are of this version and all shown. On GitHub, a workflow builds each package on that system's own kind of machine, installs it on a fresh copy of each system it is for, with that system's package manager, and plays a sixty-second bot match from the installed server. Only if every test passes does it put the packages on a draft release, and nothing is published until a day after the tag. Five candidates were tagged that day; each failure was found before anything was public, and rc.6 passed 21 of 21 jobs.",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who uses the release pipeline, and for what",
+     "caption": "UML use cases, the outside: the maintainer, the git hook, GitHub Actions and a player, and what each uses the pipeline for.",
+     "system": "treadcore's release pipeline",
+     "actors": [
+      {
+       "id": "dev",
+       "label": "the maintainer",
+       "side": "left"
+      },
+      {
+       "id": "hook",
+       "label": "the git hook",
+       "side": "left"
+      },
+      {
+       "id": "gha",
+       "label": "GitHub Actions",
+       "side": "right"
+      },
+      {
+       "id": "player",
+       "label": "a player",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "tag",
+       "label": "Push a release tag"
+      },
+      {
+       "id": "publish",
+       "label": "Publish a day later"
+      },
+      {
+       "id": "check",
+       "label": "Run the release check"
+      },
+      {
+       "id": "build",
+       "label": "Build and test packages"
+      },
+      {
+       "id": "draft",
+       "label": "Make a draft release"
+      },
+      {
+       "id": "install",
+       "label": "Install the game"
+      }
+     ],
+     "links": [
+      [
+       "dev",
+       "tag"
+      ],
+      [
+       "hook",
+       "check"
+      ],
+      [
+       "gha",
+       "build"
+      ],
+      [
+       "gha",
+       "draft"
+      ],
+      [
+       "dev",
+       "publish"
+      ],
+      [
+       "player",
+       "install"
+      ]
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "From a tag to a release, through the gate",
+     "caption": "UML activity, one level in: the check, the native builds, the install tests, the gate and the draft; a failure makes the next candidate.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "push a v* tag",
+       "kind": "start"
+      },
+      {
+       "id": "chk",
+       "label": "release check",
+       "kind": "action",
+       "sub": "the pre-push hook"
+      },
+      {
+       "id": "build",
+       "label": "build natively",
+       "kind": "action",
+       "sub": "one runner a package"
+      },
+      {
+       "id": "test",
+       "label": "install and play",
+       "kind": "action",
+       "sub": "fresh systems"
+      },
+      {
+       "id": "d2",
+       "label": "all passed?",
+       "kind": "decision"
+      },
+      {
+       "id": "draft",
+       "label": "draft release",
+       "kind": "action",
+       "sub": "with checksums"
+      },
+      {
+       "id": "e",
+       "label": "publish, a day later",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "chk"
+      },
+      {
+       "from": "chk",
+       "to": "build",
+       "label": "passes"
+      },
+      {
+       "from": "build",
+       "to": "test"
+      },
+      {
+       "from": "test",
+       "to": "d2"
+      },
+      {
+       "from": "d2",
+       "to": "draft",
+       "label": "yes"
+      },
+      {
+       "from": "draft",
+       "to": "e"
+      },
+      {
+       "from": "d2",
+       "to": "chk",
+       "label": "no: next candidate"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Each package is built natively: a binary linked on Ubuntu 22.04 needs g ≥ 2.35, where g is the target's glibc version, so one .deb serves five systems. dpkg-shlibdeps and RPM's own generator read the binary's NEEDED list; what winit and wgpu load with dlopen is named by hand. The release job needs nine jobs: R = 1 only if pᵢ = 1 for all of them, where R is whether a draft is made and pᵢ is 1 when job i passed. publish.sh refuses unless a = t − t₀ ≥ 86,400 s, where a is the tag's age, t is now and t₀ is the tag's time. Polling every s seconds spends r = 3600 ÷ s requests an hour, against 60 without a token. And the version read, sed piped to head, raced: head exits after the first match, sed dies of SIGPIPE writing the second, and the script exits 141.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The parts of the pipeline, and what each hands on",
+     "caption": "UML components, two levels in: the hook, the release check, the build, test and release jobs, and the publish script.",
+     "system": "hook, workflow, scripts",
+     "parts": [
+      {
+       "id": "hook",
+       "label": "git hook",
+       "sub": ".githooks/pre-push"
+      },
+      {
+       "id": "check",
+       "label": "release check",
+       "sub": "scripts/release.sh"
+      },
+      {
+       "id": "build",
+       "label": "build jobs",
+       "sub": "native runners"
+      },
+      {
+       "id": "test",
+       "label": "test jobs",
+       "sub": "fresh systems"
+      },
+      {
+       "id": "rel",
+       "label": "release job",
+       "sub": "draft, SHA256SUMS"
+      },
+      {
+       "id": "pub",
+       "label": "publish script",
+       "sub": "scripts/publish.sh"
+      }
+     ],
+     "links": [
+      {
+       "from": "hook",
+       "to": "check",
+       "label": "runs"
+      },
+      {
+       "from": "hook",
+       "to": "build",
+       "label": "the tag"
+      },
+      {
+       "from": "build",
+       "to": "test",
+       "label": "packages"
+      },
+      {
+       "from": "test",
+       "to": "rel",
+       "label": "passed"
+      },
+      {
+       "from": "rel",
+       "to": "pub",
+       "label": "a day"
+      }
+     ],
+     "formulas": [
+      [
+       "R = 1 only if pᵢ = 1 for all 9 jobs",
+       "the release job drafts only when every need passed"
+      ],
+      [
+       "a = t − t₀ ≥ 86,400 s",
+       "publish.sh: a day after the tag, at the earliest"
+      ],
+      [
+       "r = 3600 ÷ s requests an hour",
+       "polling every s seconds; 60 allowed without a token"
+      ]
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "One candidate, from push to publish",
+     "caption": "UML sequence, the innermost level: the push, the hook, the workflow, a fresh system's test, the draft, and the publish a day later.",
+     "lifelines": [
+      {
+       "id": "dev",
+       "label": "maintainer"
+      },
+      {
+       "id": "hook",
+       "label": "pre-push hook"
+      },
+      {
+       "id": "wf",
+       "label": "workflow"
+      },
+      {
+       "id": "sys",
+       "label": "fresh system"
+      },
+      {
+       "id": "rel",
+       "label": "draft release"
+      }
+     ],
+     "messages": [
+      {
+       "from": "dev",
+       "to": "hook",
+       "label": "git push the tag"
+      },
+      {
+       "from": "hook",
+       "to": "wf",
+       "label": "tag, after release.sh"
+      },
+      {
+       "from": "wf",
+       "to": "sys",
+       "label": "install the package"
+      },
+      {
+       "from": "sys",
+       "to": "wf",
+       "label": "--help, ldd, a match",
+       "reply": true
+      },
+      {
+       "from": "wf",
+       "to": "rel",
+       "label": "all 9 needs passed"
+      },
+      {
+       "from": "rel",
+       "to": "dev",
+       "label": "draft with SHA256SUMS",
+       "reply": true
+      },
+      {
+       "from": "dev",
+       "to": "rel",
+       "label": "publish, a day later"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "data": {
+  "text": "The measurements are the packages workflow's own runs on GitHub, one for each candidate tag pushed on 13 October 2026, rc.2 to rc.6. Each run builds every package on its native runner; installs each .deb and .rpm on fresh copies of the systems it is for, with their own package managers, then runs treadcore --help, looks for a library ldd cannot find, checks for the desktop file and plays a sixty-second bot match from the installed server; verifies and runs the macOS app and the Windows zip, and in rc.6 installs the .msi silently and plays a match from Program Files; and builds the Nix flake and plays a match from it. The release job makes a draft only when every job it needs has passed. rc.4 was refused by the workflow's version job, so the report gives no results for it.",
+  "table": {
+   "head": [
+    "Candidate",
+    "Builds",
+    "Debian family: installed and played",
+    "Fedora: installed and played",
+    "Windows",
+    "Draft release"
+   ],
+   "rows": [
+    [
+     "0.1.0-rc.2",
+     "all passed",
+     "5 systems: all passed",
+     "Fedora 41, 42: both failed",
+     "zip run: passed",
+     "not made: the gate held"
+    ],
+    [
+     "0.1.0-rc.3",
+     "Linux and macOS: passed",
+     "all seven passed",
+     "all three passed",
+     "build failed, in the new MSI step",
+     "not made: the gate held again"
+    ],
+    [
+     "0.1.0-rc.4",
+     "tagged on the wrong commit",
+     "none",
+     "none",
+     "none",
+     "refused by the version job"
+    ],
+    [
+     "0.1.0-rc.5",
+     "Linux, macOS and Nix: passed",
+     "passed",
+     "passed",
+     "build failed: WIX0367, in public",
+     "not made"
+    ],
+    [
+     "0.1.0-rc.6",
+     "all passed, the .msi and zip too",
+     "passed",
+     "passed",
+     "the .msi installed silently; the zip run",
+     "made: 21 of 21 jobs passed"
+    ]
+   ]
+  },
+  "charts": [
+   {
+    "kind": "bars",
+    "title": "Install-and-play tests passed, by candidate",
+    "caption": "Test data: the install-and-play tests that passed in the runs of rc.2, rc.3 and rc.6; both of rc.2's Fedora tests failed.",
+    "unit": "systems",
+    "bars": [
+     {
+      "label": "rc.2 .deb",
+      "value": 5,
+      "note": "of 5"
+     },
+     {
+      "label": "rc.2 .rpm",
+      "value": 0,
+      "note": "of 2: both failed"
+     },
+     {
+      "label": "rc.3 .deb",
+      "value": 7,
+      "note": "all seven"
+     },
+     {
+      "label": "rc.3 .rpm",
+      "value": 3,
+      "note": "all three"
+     },
+     {
+      "label": "rc.6 .deb",
+      "value": 7,
+      "note": "passed"
+     },
+     {
+      "label": "rc.6 .rpm",
+      "value": 3,
+      "note": "passed"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Requests to GitHub's API, and who spends them",
+    "caption": "Test data: GitHub allows 60 unauthenticated requests an hour; make builds spends at most three a release, and a visitor none.",
+    "unit": "requests",
+    "bars": [
+     {
+      "label": "allowed an hour, no token",
+      "value": 60,
+      "note": "5,000 with a token"
+     },
+     {
+      "label": "make builds, a release",
+      "value": 3,
+      "note": "at most"
+     },
+     {
+      "label": "a visitor's page view",
+      "value": 0,
+      "note": "no API request"
+     }
+    ]
+   }
+  ],
+  "simulation": "Neither chart is a simulation. Fig. T1 is a replay of the install tests in the table above, from Section XI's three tables, and Fig. T2 a replay of Section IX's figures: 60 requests an hour without a token, at most three for make builds, and none for a visitor. The report runs no model forward; the workflow's runs are its experiments."
+ },
+ "sections": [
+  {
+   "heading": "I. What you need",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The pieces, and where each one lives",
+     "caption": "UML components of Section I: the workspace, the package metadata, the installer source, the hook, the check, the workflow and the publish script.",
+     "parts": [
+      {
+       "id": "ws",
+       "label": "Cargo workspace",
+       "sub": "Cargo.toml"
+      },
+      {
+       "id": "meta",
+       "label": "package metadata",
+       "sub": "treadcore-client"
+      },
+      {
+       "id": "wxs",
+       "label": "WiX source",
+       "sub": "treadcore.wxs"
+      },
+      {
+       "id": "hook",
+       "label": "git hook",
+       "sub": ".githooks/pre-push"
+      },
+      {
+       "id": "check",
+       "label": "release check",
+       "sub": "scripts/release.sh"
+      },
+      {
+       "id": "wf",
+       "label": "workflow",
+       "sub": "packages.yml"
+      },
+      {
+       "id": "pub",
+       "label": "publish script",
+       "sub": "scripts/publish.sh"
+      }
+     ],
+     "links": [
+      {
+       "from": "hook",
+       "to": "check",
+       "label": "runs"
+      },
+      {
+       "from": "ws",
+       "to": "wf",
+       "label": "one version"
+      },
+      {
+       "from": "meta",
+       "to": "wf",
+       "label": ".deb, .rpm"
+      },
+      {
+       "from": "wxs",
+       "to": "wf",
+       "label": ".msi"
+      },
+      {
+       "from": "wf",
+       "to": "pub",
+       "label": "draft"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Each step, one make target",
+     "caption": "Section I: the procedure is a handful of make targets: the release check, the hooks, publishing, and the build table.",
+     "panels": [
+      {
+       "icon": "check",
+       "label": "make release"
+      },
+      {
+       "icon": "lock",
+       "label": "make hooks"
+      },
+      {
+       "icon": "globe",
+       "label": "make publish"
+      },
+      {
+       "icon": "list",
+       "label": "make builds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "II. The Bevy template",
+   "after": "```toml",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Bevy once, with only what is used",
+     "caption": "Section II: Bevy's default features off, only what a 2D game uses turned on, defined once for every crate in the workspace.",
+     "panels": [
+      {
+       "icon": "cross",
+       "label": "Defaults off: 3D, audio, glTF"
+      },
+      {
+       "icon": "list",
+       "label": "Only the features used"
+      },
+      {
+       "icon": "box",
+       "label": "Defined once, in the workspace"
+      },
+      {
+       "icon": "check",
+       "label": "Faster builds, fewer deps"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "II. The Bevy template",
+   "after": "```rust",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The window's name is its identity",
+     "caption": "Section II: the window's name is the Wayland app id and the X11 class, and it must match the desktop entry's name.",
+     "panels": [
+      {
+       "icon": "code",
+       "label": "The window's name"
+      },
+      {
+       "icon": "computer",
+       "label": "= Wayland app id"
+      },
+      {
+       "icon": "computer",
+       "label": "= X11 window class"
+      },
+      {
+       "icon": "document",
+       "label": "= desktop entry's name"
+      },
+      {
+       "icon": "check",
+       "label": "Taskbar: name and icon"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "III. The multi-target build",
+   "after": "| target triple",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Each package built where it runs",
+     "caption": "UML components of Section III: a release tag sets each native runner building its own package; Copal's is built by hand.",
+     "parts": [
+      {
+       "id": "tag",
+       "label": "a release tag",
+       "sub": "v*"
+      },
+      {
+       "id": "u22",
+       "label": "ubuntu-22.04",
+       "sub": ".deb amd64, arm64"
+      },
+      {
+       "id": "fed",
+       "label": "fedora:41",
+       "sub": ".rpm x86_64, aarch64"
+      },
+      {
+       "id": "win",
+       "label": "windows-latest",
+       "sub": ".msi, zip"
+      },
+      {
+       "id": "mac",
+       "label": "macos-14",
+       "sub": "Treadcore.app"
+      },
+      {
+       "id": "nix",
+       "label": "Nix",
+       "sub": "the flake"
+      },
+      {
+       "id": "copal",
+       "label": "Copal, by hand",
+       "sub": "make install"
+      }
+     ],
+     "links": [
+      {
+       "from": "tag",
+       "to": "u22"
+      },
+      {
+       "from": "tag",
+       "to": "fed"
+      },
+      {
+       "from": "tag",
+       "to": "win"
+      },
+      {
+       "from": "tag",
+       "to": "mac"
+      },
+      {
+       "from": "tag",
+       "to": "nix"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "III. The multi-target build",
+   "after": "**Build where the glibc",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Build on the oldest glibc you support",
+     "caption": "Section III: linked on Ubuntu 22.04, a binary needs glibc 2.35 or newer and serves five systems; built on 24.04, it would not.",
+     "panels": [
+      {
+       "icon": "computer",
+       "label": "Linked on Ubuntu 22.04"
+      },
+      {
+       "icon": "key",
+       "label": "Needs glibc 2.35 or newer"
+      },
+      {
+       "icon": "check",
+       "label": "Debian 12, Mint 21 and 22"
+      },
+      {
+       "icon": "check",
+       "label": "Ubuntu 22.04 and 24.04"
+      },
+      {
+       "icon": "cross",
+       "label": "Built on 24.04: no Debian 12"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "IV. Packages that bring what they need",
+   "after": "**Linked** libraries appear",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Two kinds of runtime dependency",
+     "caption": "UML components of Section IV: linked libraries are read by the packaging tools; libraries loaded at run time are named by hand.",
+     "parts": [
+      {
+       "id": "bin",
+       "label": "the binary",
+       "sub": "NEEDED list"
+      },
+      {
+       "id": "shl",
+       "label": "dpkg-shlibdeps",
+       "sub": "cargo-deb's $auto"
+      },
+      {
+       "id": "rpm",
+       "label": "RPM's generator",
+       "sub": "auto-req"
+      },
+      {
+       "id": "winit",
+       "label": "winit",
+       "sub": "Wayland, xkbcommon"
+      },
+      {
+       "id": "wgpu",
+       "label": "wgpu",
+       "sub": "the Vulkan loader"
+      },
+      {
+       "id": "hand",
+       "label": "named by hand",
+       "sub": "depends, requires"
+      }
+     ],
+     "links": [
+      {
+       "from": "bin",
+       "to": "shl",
+       "label": "linked"
+      },
+      {
+       "from": "bin",
+       "to": "rpm",
+       "label": "linked"
+      },
+      {
+       "from": "winit",
+       "to": "hand",
+       "label": "dlopen"
+      },
+      {
+       "from": "wgpu",
+       "to": "hand",
+       "label": "dlopen"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "IV. Packages that bring what they need",
+   "after": "```sh",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "One version, spelled by each format",
+     "caption": "Section IV: Cargo's pre-release, Debian's tilde that sorts before the release, RPM's refusal of a hyphen, and the MSI's three numbers.",
+     "panels": [
+      {
+       "icon": "box",
+       "label": "Cargo: 0.1.0-rc.3"
+      },
+      {
+       "icon": "box",
+       "label": "Debian: 0.1.0~rc.3"
+      },
+      {
+       "icon": "cross",
+       "label": "RPM: no hyphen"
+      },
+      {
+       "icon": "list",
+       "label": "MSI: three numbers"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "V. Test every package where its users are",
+   "after": "```yaml",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "One package, tested where its users are",
+     "caption": "UML activity of Section V: a fresh system installs the package with its own manager and runs it; any failure becomes a public annotation.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "fresh system",
+       "kind": "start"
+      },
+      {
+       "id": "inst",
+       "label": "install with apt-get",
+       "kind": "action",
+       "sub": "deps resolved"
+      },
+      {
+       "id": "help",
+       "label": "treadcore --help",
+       "kind": "action",
+       "sub": "the binary loads"
+      },
+      {
+       "id": "ldd",
+       "label": "ldd",
+       "kind": "action",
+       "sub": "none missing"
+      },
+      {
+       "id": "desk",
+       "label": "desktop file",
+       "kind": "action",
+       "sub": "is installed"
+      },
+      {
+       "id": "match",
+       "label": "60 s bot match",
+       "kind": "action",
+       "sub": "match over"
+      },
+      {
+       "id": "d",
+       "label": "all passed?",
+       "kind": "decision"
+      },
+      {
+       "id": "ann",
+       "label": "error annotation",
+       "kind": "action",
+       "sub": "public, no login"
+      },
+      {
+       "id": "e",
+       "label": "job result",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "inst"
+      },
+      {
+       "from": "inst",
+       "to": "help"
+      },
+      {
+       "from": "help",
+       "to": "ldd"
+      },
+      {
+       "from": "ldd",
+       "to": "desk"
+      },
+      {
+       "from": "desk",
+       "to": "match"
+      },
+      {
+       "from": "match",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "e",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "ann",
+       "label": "no"
+      },
+      {
+       "from": "ann",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "V. Test every package where its users are",
+   "after": "If one package fails anywhere",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The gate: the release job needs every test",
+     "caption": "UML components of Section V: the release job needs the version, every build and every test; the Nix build runs outside the gate.",
+     "parts": [
+      {
+       "id": "ver",
+       "label": "version",
+       "sub": "the tag's version"
+      },
+      {
+       "id": "build",
+       "label": "builds",
+       "sub": "four builds"
+      },
+      {
+       "id": "test",
+       "label": "tests",
+       "sub": "four tests"
+      },
+      {
+       "id": "rel",
+       "label": "release",
+       "sub": "a draft, or none"
+      },
+      {
+       "id": "nix",
+       "label": "nix",
+       "sub": "not in needs"
+      }
+     ],
+     "links": [
+      {
+       "from": "ver",
+       "to": "rel",
+       "label": "needs"
+      },
+      {
+       "from": "build",
+       "to": "rel",
+       "label": "needs"
+      },
+      {
+       "from": "test",
+       "to": "rel",
+       "label": "needs"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "VI. The git hook",
+   "after": "```bash",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The pre-push hook, ref by ref",
+     "caption": "UML activity of Section VI: branches pass; a version tag must match the version, name the checked-out commit, and pass the release check.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "git push",
+       "kind": "start"
+      },
+      {
+       "id": "read",
+       "label": "read a ref",
+       "kind": "action",
+       "sub": "standard input"
+      },
+      {
+       "id": "d1",
+       "label": "a v* tag?",
+       "kind": "decision"
+      },
+      {
+       "id": "d2",
+       "label": "v + version, at HEAD?",
+       "kind": "decision"
+      },
+      {
+       "id": "chk",
+       "label": "release check",
+       "kind": "action",
+       "sub": "scripts/release.sh"
+      },
+      {
+       "id": "d3",
+       "label": "passed?",
+       "kind": "decision"
+      },
+      {
+       "id": "no",
+       "label": "refuse",
+       "kind": "action",
+       "sub": "status 1"
+      },
+      {
+       "id": "e",
+       "label": "push or refuse",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "read"
+      },
+      {
+       "from": "read",
+       "to": "d1"
+      },
+      {
+       "from": "d1",
+       "to": "e",
+       "label": "branch"
+      },
+      {
+       "from": "d1",
+       "to": "d2",
+       "label": "tag"
+      },
+      {
+       "from": "d2",
+       "to": "no",
+       "label": "no"
+      },
+      {
+       "from": "d2",
+       "to": "chk",
+       "label": "yes"
+      },
+      {
+       "from": "chk",
+       "to": "d3"
+      },
+      {
+       "from": "d3",
+       "to": "e",
+       "label": "yes"
+      },
+      {
+       "from": "d3",
+       "to": "no",
+       "label": "no"
+      },
+      {
+       "from": "no",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "VI. The git hook",
+   "after": "VERSION=\"$(awk",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "Why rc.4's release commit was never made",
+     "caption": "UML sequence of Section VI: head exits after the first match, sed dies writing the second, and the script exits 141 with no message.",
+     "lifelines": [
+      {
+       "id": "script",
+       "label": "release script"
+      },
+      {
+       "id": "sed",
+       "label": "sed"
+      },
+      {
+       "id": "head",
+       "label": "head -1"
+      },
+      {
+       "id": "commit",
+       "label": "release commit"
+      }
+     ],
+     "messages": [
+      {
+       "from": "script",
+       "to": "sed",
+       "label": "read version lines"
+      },
+      {
+       "from": "sed",
+       "to": "head",
+       "label": "line 1: the workspace's"
+      },
+      {
+       "from": "head",
+       "to": "script",
+       "label": "the version; exits",
+       "reply": true
+      },
+      {
+       "from": "sed",
+       "to": "head",
+       "label": "line 2: Bevy's 0.17"
+      },
+      {
+       "from": "head",
+       "to": "sed",
+       "label": "pipe closed: SIGPIPE",
+       "reply": true
+      },
+      {
+       "from": "sed",
+       "to": "script",
+       "label": "dies; pipefail",
+       "reply": true
+      },
+      {
+       "from": "script",
+       "to": "commit",
+       "label": "exit 141: never made"
+      }
+     ],
+     "note": "The fix: awk reads the first match and exits."
+    }
+   ]
+  },
+  {
+   "heading": "VII. The release check: documentation is part of the build",
+   "after": "1. the version agrees",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "make release: five checks, in order",
+     "caption": "UML activity of Section VII: the version, the tests and warnings, the pictures, the documents, and a publishing dry run, in order.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "make release",
+       "kind": "start"
+      },
+      {
+       "id": "v",
+       "label": "version agrees",
+       "kind": "action",
+       "sub": "Cargo.toml, CHANGELOG"
+      },
+      {
+       "id": "t",
+       "label": "tests, no warnings",
+       "kind": "action",
+       "sub": "make test, make build"
+      },
+      {
+       "id": "p",
+       "label": "pictures of this version",
+       "kind": "action",
+       "sub": "make shoot, manifest"
+      },
+      {
+       "id": "d",
+       "label": "documents name the guide",
+       "kind": "action",
+       "sub": "every image a file"
+      },
+      {
+       "id": "c",
+       "label": "publish dry run",
+       "kind": "action",
+       "sub": "the first crate"
+      },
+      {
+       "id": "e",
+       "label": "check passed",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "v"
+      },
+      {
+       "from": "v",
+       "to": "t"
+      },
+      {
+       "from": "t",
+       "to": "p"
+      },
+      {
+       "from": "p",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "e"
+      }
+     ],
+     "note": "It changes nothing but build output, and stops at the first failure."
+    }
+   ]
+  },
+  {
+   "heading": "VII. The release check: documentation is part of the build",
+   "after": "sid_of() {",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Capture the window, not the screen",
+     "caption": "Section VII: a terminal over the game passed every file check, so the shoot now captures the window itself and checks its gray edge.",
+     "panels": [
+      {
+       "icon": "terminal",
+       "label": "A terminal over the game"
+      },
+      {
+       "icon": "check",
+       "label": "Files there, fresh, shown"
+      },
+      {
+       "icon": "camera",
+       "label": "Now: the window itself"
+      },
+      {
+       "icon": "cross",
+       "label": "Wrong size, no gray edge: refused"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "VIII. The publishing limit",
+   "after": "```bash",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "A tag is lived with for a day",
+     "caption": "UML states of Section VIII: a tag is lived with for a day; anything found makes a new candidate, not a published version.",
+     "states": [
+      {
+       "id": "tag",
+       "label": "tagged",
+       "initial": true
+      },
+      {
+       "id": "day",
+       "label": "lived with a day"
+      },
+      {
+       "id": "cand",
+       "label": "new candidate"
+      },
+      {
+       "id": "pub",
+       "label": "published",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "tag",
+       "to": "day",
+       "label": "day 0"
+      },
+      {
+       "from": "day",
+       "to": "cand",
+       "label": "anything found"
+      },
+      {
+       "from": "cand",
+       "to": "tag",
+       "label": "the next number"
+      },
+      {
+       "from": "day",
+       "to": "pub",
+       "label": "a day later"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "VIII. The publishing limit",
+   "after": "The crates go in dependency order",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "make publish: a day, then five crates",
+     "caption": "UML activity of Section VIII: publishing refuses a tag younger than a day, then publishes the five crates in dependency order.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "make publish",
+       "kind": "start"
+      },
+      {
+       "id": "d",
+       "label": "a day since the tag?",
+       "kind": "decision"
+      },
+      {
+       "id": "sim",
+       "label": "treadcore-sim",
+       "kind": "action"
+      },
+      {
+       "id": "proto",
+       "label": "treadcore-proto",
+       "kind": "action"
+      },
+      {
+       "id": "net",
+       "label": "treadcore-net",
+       "kind": "action"
+      },
+      {
+       "id": "brain",
+       "label": "treadcore-brain",
+       "kind": "action"
+      },
+      {
+       "id": "client",
+       "label": "treadcore-client",
+       "kind": "action"
+      },
+      {
+       "id": "no",
+       "label": "refuse",
+       "kind": "action",
+       "sub": "too soon"
+      },
+      {
+       "id": "e",
+       "label": "done",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "sim",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "no",
+       "label": "no"
+      },
+      {
+       "from": "sim",
+       "to": "proto"
+      },
+      {
+       "from": "proto",
+       "to": "net"
+      },
+      {
+       "from": "net",
+       "to": "brain"
+      },
+      {
+       "from": "brain",
+       "to": "client"
+      },
+      {
+       "from": "client",
+       "to": "e"
+      },
+      {
+       "from": "no",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "IX. API usage",
+   "after": "```bash",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Asked once, at publish time",
+     "caption": "Section IX: the maintainer asks once, at publish time; the answers are written to a file and embedded in the pages.",
+     "panels": [
+      {
+       "icon": "terminal",
+       "label": "make builds"
+      },
+      {
+       "icon": "globe",
+       "label": "At most three requests"
+      },
+      {
+       "icon": "document",
+       "label": "builds.json written"
+      },
+      {
+       "icon": "code",
+       "label": "Pages embed the data"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "IX. API usage",
+   "after": "```html",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Where the build data comes from",
+     "caption": "UML components of Section IX: make builds reads GitHub and crates.io once and writes the pages; a visitor costs no API request.",
+     "parts": [
+      {
+       "id": "gh",
+       "label": "GitHub API",
+       "sub": "release, checks"
+      },
+      {
+       "id": "crates",
+       "label": "crates.io",
+       "sub": "crate version"
+      },
+      {
+       "id": "mb",
+       "label": "make builds",
+       "sub": "3 requests at most"
+      },
+      {
+       "id": "json",
+       "label": "builds.json"
+      },
+      {
+       "id": "pages",
+       "label": "the site's pages",
+       "sub": "embedded data"
+      },
+      {
+       "id": "vis",
+       "label": "a visitor",
+       "sub": "no API request"
+      }
+     ],
+     "links": [
+      {
+       "from": "gh",
+       "to": "mb",
+       "label": "release data"
+      },
+      {
+       "from": "crates",
+       "to": "mb",
+       "label": "version"
+      },
+      {
+       "from": "mb",
+       "to": "json",
+       "label": "writes"
+      },
+      {
+       "from": "mb",
+       "to": "pages",
+       "label": "embeds"
+      },
+      {
+       "from": "pages",
+       "to": "vis",
+       "label": "links, grid"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "X. The build grid",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "One row per target, three boxes",
+     "caption": "Section X: every target is a row, with boxes for built, tested there and published, each read from the data make builds wrote.",
+     "panels": [
+      {
+       "icon": "list",
+       "label": "One row per target"
+      },
+      {
+       "icon": "box",
+       "label": "Built: the release has it"
+      },
+      {
+       "icon": "check",
+       "label": "Tested: its job passed"
+      },
+      {
+       "icon": "globe",
+       "label": "Published: release public"
+      }
+     ]
+    },
+    {
+     "kind": "usecase",
+     "title": "Who reads the grid, and who fills it",
+     "caption": "UML use cases of Section X: a visitor reads the grid; make builds fills its boxes; the author tests the source routes by hand.",
+     "system": "the build grid",
+     "actors": [
+      {
+       "id": "vis",
+       "label": "a visitor",
+       "side": "left"
+      },
+      {
+       "id": "mb",
+       "label": "make builds",
+       "side": "right"
+      },
+      {
+       "id": "author",
+       "label": "the author",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "form",
+       "label": "See each target's form"
+      },
+      {
+       "id": "deps",
+       "label": "See its dependencies"
+      },
+      {
+       "id": "fill",
+       "label": "Fill the three boxes"
+      },
+      {
+       "id": "hand",
+       "label": "Mark 'by hand'"
+      }
+     ],
+     "links": [
+      [
+       "vis",
+       "form"
+      ],
+      [
+       "vis",
+       "deps"
+      ],
+      [
+       "mb",
+       "fill"
+      ],
+      [
+       "author",
+       "hand"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "XI. Results",
+   "after": "| job | result |",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "rc.2: the gate held",
+     "caption": "Section XI: in the workflow's first run, six builds and five Debian-family tests passed, both Fedora tests failed, and no draft was made.",
+     "panels": [
+      {
+       "icon": "check",
+       "label": "Six builds passed"
+      },
+      {
+       "icon": "check",
+       "label": "Five .deb systems passed"
+      },
+      {
+       "icon": "cross",
+       "label": "Fedora 41, 42: .rpm failed"
+      },
+      {
+       "icon": "lock",
+       "label": "No draft: the gate held"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "XI. Results",
+   "after": "Five candidates to get there",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "Five candidates, each failure caught",
+     "caption": "UML states of Section XI: each candidate's failure became the next one's fix, until rc.6 passed all twenty-one jobs.",
+     "states": [
+      {
+       "id": "r2",
+       "label": "rc.2: .rpm fails",
+       "initial": true
+      },
+      {
+       "id": "r3",
+       "label": "rc.3: Windows build fails"
+      },
+      {
+       "id": "r4",
+       "label": "rc.4: wrong commit"
+      },
+      {
+       "id": "r5",
+       "label": "rc.5: WIX0367"
+      },
+      {
+       "id": "r6",
+       "label": "rc.6: 21 of 21",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "r2",
+       "to": "r3"
+      },
+      {
+       "from": "r3",
+       "to": "r4"
+      },
+      {
+       "from": "r4",
+       "to": "r5"
+      },
+      {
+       "from": "r5",
+       "to": "r6"
+      }
+     ],
+     "note": "Fixes: RPM's own generator, WiX by its path, a clean tree, one file a component."
+    }
+   ]
+  },
+  {
+   "heading": "XII. What to take from this",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Build, name, test, gate",
+     "caption": "Section XII's first four: build on the oldest system, let tools read links, test the package where it is used, and gate on it.",
+     "panels": [
+      {
+       "icon": "server",
+       "label": "Build natively, oldest system"
+      },
+      {
+       "icon": "list",
+       "label": "Tools read links; name the rest"
+      },
+      {
+       "icon": "computer",
+       "label": "Test the package, not the binary"
+      },
+      {
+       "icon": "lock",
+       "label": "Gate on tests; errors public"
+      }
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "The whole road, from commit to publish",
+     "caption": "UML activity of Section XII: the hook checks before the tag leaves, the workflow builds and tests, the gate drafts, and a day passes.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "a commit",
+       "kind": "start"
+      },
+      {
+       "id": "hook",
+       "label": "hook: release check",
+       "kind": "action",
+       "sub": "docs are part of it"
+      },
+      {
+       "id": "tag",
+       "label": "the tag leaves",
+       "kind": "action"
+      },
+      {
+       "id": "build",
+       "label": "build natively",
+       "kind": "action"
+      },
+      {
+       "id": "test",
+       "label": "install and play",
+       "kind": "action"
+      },
+      {
+       "id": "gate",
+       "label": "every test passed?",
+       "kind": "decision"
+      },
+      {
+       "id": "draft",
+       "label": "draft release",
+       "kind": "action"
+      },
+      {
+       "id": "wait",
+       "label": "wait a day",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "publish; API once",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "hook"
+      },
+      {
+       "from": "hook",
+       "to": "tag"
+      },
+      {
+       "from": "tag",
+       "to": "build"
+      },
+      {
+       "from": "build",
+       "to": "test"
+      },
+      {
+       "from": "test",
+       "to": "gate"
+      },
+      {
+       "from": "gate",
+       "to": "draft",
+       "label": "yes"
+      },
+      {
+       "from": "gate",
+       "to": "hook",
+       "label": "no: next candidate"
+      },
+      {
+       "from": "draft",
+       "to": "wait"
+      },
+      {
+       "from": "wait",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "corrections": [
+  {
+   "find": "versions 0.1.0-rc.2 and rc.3.*",
+   "note": "This line names two candidates, but Section XI reports five, all tagged on 13 October: rc.2 to rc.6, with the draft release made at rc.6."
+  }
+ ],
+ "bridges": [
+  {
+   "after": "**`wayland` and `x11` are both on.**",
+   "done": "Bevy defined once, its features chosen",
+   "next": "the profiles and the window's name",
+   "icon": "gear"
+  },
+  {
+   "after": "**Build where the glibc",
+   "done": "where each package is built",
+   "next": "the build job, step by step",
+   "icon": "server"
+  },
+  {
+   "after": "`mesa-vulkan-drivers` carries",
+   "done": "what each package must bring",
+   "next": "the version string in each format",
+   "icon": "box"
+  },
+  {
+   "after": "The `UpgradeCode` never changes",
+   "done": "the Windows installer",
+   "next": "the Nix flake",
+   "icon": "key"
+  },
+  {
+   "after": "The window cannot open without a display",
+   "done": "four checks on each fresh system",
+   "next": "two details earned, then the gate",
+   "icon": "check"
+  },
+  {
+   "after": "A check that a file exists is not a check",
+   "done": "pictures checked for what they show",
+   "next": "a feature is done when the guide shows it",
+   "icon": "eye"
+  },
+  {
+   "after": "**GitHub's REST API allows 60",
+   "done": "two rate limits on the API",
+   "next": "asking once, at publish time",
+   "icon": "globe"
+  },
+  {
+   "after": "The `.rpm` failed on both Fedoras",
+   "done": "rc.2: the gate held",
+   "next": "rc.3: the .rpm fixed, Windows fails",
+   "icon": "flag"
+  },
+  {
+   "after": "The guide and the license had shared",
+   "done": "the MSI's components, fixed",
+   "next": "rc.6: every job passed",
+   "icon": "trophy"
+  }
+ ],
+ "update": "The pipeline was used again for the next version, unchanged: no commit since rc.6 has changed the workflow, the hook, or the release and publish scripts. The report *The brain: lab report and design*, Section 101 (27 October 2026), records release 0.2.0, tagged at 18:34 on 26 October: the packages workflow built its draft, and the next morning the draft still waited, as the one-day limit says it should (journals 0102 and 0103). CHANGELOG.md calls 0.2.0 the first release not marked a candidate, the next minor version after six candidates of 0.1.0; it speaks wire version 16 and does not play with 0.1.0-rc.6, which speaks 12. The same day as this report, `documentation/DEPLOY.md` set down the steps in order, from the tag on day 0 to publishing on day 1 or later, and points here for how the packages are made."
+}

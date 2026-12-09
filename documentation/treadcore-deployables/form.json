@@ -1,0 +1,2628 @@
+{
+ "name": "treadcore-deployables",
+ "category": "the-game",
+ "series_title": "Deployables, Settlements and Loadouts, in Phases",
+ "one_line": "How treadcore planned pillbox upgrades, kill bounties, base calls, carriers, classes and settlements in ten tested phases, and what the first phases built and measured: a placement planner within about 5% of the oracle for one pillbox, not for a pair.",
+ "prereqs": [
+  "treadcore-pillboys",
+  "balance",
+  "economy"
+ ],
+ "keywords": [
+  "deployables",
+  "pillbox mods",
+  "placement planner",
+  "oracle",
+  "regret",
+  "census",
+  "families",
+  "base alarm"
+ ],
+ "tldr": "A ten-phase plan, D0 to D9, for pillbox upgrades, kill bounties, base calls, carriers, classes and settlements, each phase judged by a rule written before its run. In its first two days the placement planner put one pillbox within about 5% of the oracle's best site but not a pair (regret 0.25 and 0.27), and the rules answered the base's alarm on 91.5% of G37's seeds against 2.5% without it.",
+ "question": "How can treadcore add upgradable deployables, base calls, logistics, classes and settlements one tested phase at a time, and what did the first phases show?",
+ "summary": "On 2 December 2026 Paul asked for eleven things: upgrades for pillboxes and other deployables, bought with resources and currency; rewards for their kills; training on rewards and score; a placement harness with a function that finds the best site; a wider net; bases that ask for upgrades and call for help; logistics that keep deployables alive; settlements that draw refugees; towed trailers; tank classes chosen at spawn; and what all of it changes in orrery. A transcript on the Navy's layered ship defense added hardpoints whose weapons stack only as far as logistics feeds them. The plan has ten phases, D0 to D9, and nine goals, each with the result that confirms it; two standard errors is the bar. In two days D0, D4a, D4b, D1 and D2 were done and D3a was built. D4a's planner, checked by an oracle that plays every site on 20 seeds on orrery's fleet, placed one pillbox within about 5% of the best site (regret 0.044 on P1 and 0.045 on P3) but not a pair (0.247 and 0.269 on P2); after six terms and two ideas it was stopped by plan. D4b put the castle's road pillboxes where the planner says: the census read −0.01 ± 0.02 and all nine families held, and the castle maps read +0.00 ± 0.00 at 1800 s, but the new sites changed play in only 3 of 55 seeds over every map and 1 of 55 on the castle maps. D1 (game 10) added metal, the forge and five pillbox mods, and D2 (game 11) a pillbox's kills, a bounty of 8 for a modded pillbox's kill and +5% damage a kill up to three; both held every family with identical counts. D3a (game 12) added the base's alarm: on G37 the rules answered 91.5% ± 2.0% of 200 seeds, against 2.5% ± 1.1% with answer_base = 0.",
+ "passes": [
+  {
+   "text": "In treadcore, little forts called pillboxes guard each team's home. Paul wanted the forts to get better: a longer gun, thicker walls, more shells, bought with the team's money and a new metal made from rocks. He wanted a fort under attack to shout for help and tanks to come running, and walkers and little flying helpers to carry it shells, because a fort with no shells cannot fight. So we wrote a plan of ten steps, to be done one at a time, each with a test written down before it is tried. The first step taught the computer where to put a fort. It made a guess, and a judge tried every spot to see which was really best. For one fort the guess was nearly right; for two forts it was not. Then came metal, rewards for kills, and the shout for help, which the tanks answered almost every time.",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Forts that grow, in ten steps",
+     "caption": "The big picture: pillboxes that guard a home get upgrades, call for help and are fed, built in ten steps.",
+     "panels": [
+      {
+       "icon": "shield",
+       "label": "Forts guard home"
+      },
+      {
+       "icon": "wrench",
+       "label": "Upgrades for metal"
+      },
+      {
+       "icon": "flag",
+       "label": "A call for help"
+      },
+      {
+       "icon": "robot",
+       "label": "Helpers bring shells"
+      },
+      {
+       "icon": "list",
+       "label": "Ten steps, one at a time"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "A guess, and a judge",
+     "caption": "A second picture: the planner guesses a site, the oracle plays every site, and one fort is nearly right, two are not.",
+     "panels": [
+      {
+       "icon": "map",
+       "label": "Where to put a fort?"
+      },
+      {
+       "icon": "brain",
+       "label": "The planner guesses"
+      },
+      {
+       "icon": "dice",
+       "label": "A judge plays every spot"
+      },
+      {
+       "icon": "check",
+       "label": "One fort: nearly right"
+      },
+      {
+       "icon": "cross",
+       "label": "Two forts: not yet"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Paul asked for upgrades to pillboxes and other deployables, rewards for their kills, bases that ask for upgrades and call for help, carriers that keep them fed, towed trailers, tank classes and settlements that draw refugees. The plan splits this into ten phases, D0 to D9. Each phase is one step: code, tests and records, judged by a rule written before the run, with two standard errors as the bar. Four parties use the result: the person playing, the rules brain that plays the bots, the net that learns from the rules, and orrery's fleet, which runs the gauntlets, the census and the families. Paul chose placement first: a planner picks sites, and an oracle plays every site to find the best. One pillbox was placed within about 5% of the best; a pair was not, and the phase stopped there. Then metal and mods, kill credit and the base's alarm were built, and every family held.",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who uses the deployables, and for what",
+     "caption": "UML use cases, the outside: the person, the rules brain, the net and orrery's fleet, and what each uses the deployables for.",
+     "system": "treadcore with deployables",
+     "actors": [
+      {
+       "id": "person",
+       "label": "the person",
+       "side": "left"
+      },
+      {
+       "id": "rules",
+       "label": "the rules brain",
+       "side": "left"
+      },
+      {
+       "id": "net",
+       "label": "the net",
+       "side": "right"
+      },
+      {
+       "id": "fleet",
+       "label": "orrery's fleet",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "buy",
+       "label": "Buy a mod"
+      },
+      {
+       "id": "class",
+       "label": "Choose a class"
+      },
+      {
+       "id": "answer",
+       "label": "Answer a base call"
+      },
+      {
+       "id": "place",
+       "label": "Place a pillbox"
+      },
+      {
+       "id": "learn",
+       "label": "Imitate the rules"
+      },
+      {
+       "id": "judge",
+       "label": "Run gauntlets, census"
+      }
+     ],
+     "links": [
+      [
+       "person",
+       "buy"
+      ],
+      [
+       "person",
+       "class"
+      ],
+      [
+       "person",
+       "answer"
+      ],
+      [
+       "rules",
+       "answer"
+      ],
+      [
+       "rules",
+       "place"
+      ],
+      [
+       "net",
+       "learn"
+      ],
+      [
+       "net",
+       "place"
+      ],
+      [
+       "fleet",
+       "judge"
+      ]
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "One phase, from rule to record",
+     "caption": "UML activity, one level in: each phase writes its rule first, builds, runs, and is recorded or changed and run again.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A phase begins",
+       "kind": "start"
+      },
+      {
+       "id": "rule",
+       "label": "Write the rule first",
+       "kind": "action"
+      },
+      {
+       "id": "build",
+       "label": "Code and tests",
+       "kind": "action"
+      },
+      {
+       "id": "run",
+       "label": "Run the reads",
+       "kind": "action",
+       "sub": "census, families"
+      },
+      {
+       "id": "q",
+       "label": "Rule holds?",
+       "kind": "decision"
+      },
+      {
+       "id": "chg",
+       "label": "Change, run again",
+       "kind": "action"
+      },
+      {
+       "id": "rec",
+       "label": "Record, commit, push",
+       "kind": "action",
+       "sub": "section 13"
+      },
+      {
+       "id": "e",
+       "label": "Next phase",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "rule"
+      },
+      {
+       "from": "rule",
+       "to": "build"
+      },
+      {
+       "from": "build",
+       "to": "run"
+      },
+      {
+       "from": "run",
+       "to": "q"
+      },
+      {
+       "from": "q",
+       "to": "chg",
+       "label": "no"
+      },
+      {
+       "from": "q",
+       "to": "rec",
+       "label": "yes"
+      },
+      {
+       "from": "chg",
+       "to": "build"
+      },
+      {
+       "from": "rec",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "The planner scores a site s as v(s) = Σ wᵢ tᵢ(s), where tᵢ are its six terms (cover, guard and exposure, counted against, among them) and wᵢ their weights; cover saturates as c(1 − e^(−x/c)), where x is the raw cover and c = 0.8. The oracle plays each candidate site on 20 seeds and scores its worth as D ÷ A, where D is the damage the pillbox dealt and A = 100 is a tank's armor, so a kill counts once. Placement regret is r = (B − P) ÷ B, where B is the best site's worth and P the planner's pick's. D4a asked r ≤ 0.25 in every case, and the best of the planner's top three within 2 × √(e₁² + e₂²) of the optimum, where e₁ and e₂ are the two standard errors. D2's veteran does 15 × (1 + 0.05k) damage a shot after k kills, k ≤ 3: 17.25, six shots to a tank, not seven.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The planner, the oracle and the fleet",
+     "caption": "UML components, two levels in: the placement files, the oracle on orrery's fleet, the fit, the planner and the rules brain that uses it.",
+     "parts": [
+      {
+       "id": "files",
+       "label": "placement files",
+       "sub": "P1 to P3"
+      },
+      {
+       "id": "fleet",
+       "label": "orrery's fleet",
+       "sub": "placement kind"
+      },
+      {
+       "id": "oracle",
+       "label": "the oracle",
+       "sub": "PLACEMENT=1"
+      },
+      {
+       "id": "fit",
+       "label": "fit-siting.py",
+       "sub": "least mean regret"
+      },
+      {
+       "id": "planner",
+       "label": "siting.rs",
+       "sub": "SiteWeights"
+      },
+      {
+       "id": "rules",
+       "label": "rules brain",
+       "sub": "place_scored"
+      }
+     ],
+     "links": [
+      {
+       "from": "files",
+       "to": "oracle",
+       "label": "maps"
+      },
+      {
+       "from": "fleet",
+       "to": "oracle",
+       "label": "20 seeds a site"
+      },
+      {
+       "from": "oracle",
+       "to": "fit",
+       "label": "tables"
+      },
+      {
+       "from": "fit",
+       "to": "planner",
+       "label": "weights"
+      },
+      {
+       "from": "planner",
+       "to": "oracle",
+       "label": "top 3"
+      },
+      {
+       "from": "planner",
+       "to": "rules",
+       "label": "sites"
+      }
+     ],
+     "system": "D4: placement",
+     "formulas": [
+      [
+       "v(s) = Σ w × t(s), six terms",
+       "a site's value: its weighted terms"
+      ],
+      [
+       "worth = D ÷ A, A = 100",
+       "damage over a tank's armor: a kill once"
+      ],
+      [
+       "r = (B − P) ÷ B",
+       "regret: the best worth B, the pick's P"
+      ]
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "One placement read, in order",
+     "caption": "UML sequence, the innermost level: the treadcore session pushes and asks, the Mac session queues, the fleet plays, and the tables come back.",
+     "lifelines": [
+      {
+       "id": "ts",
+       "label": "treadcore session"
+      },
+      {
+       "id": "git",
+       "label": "main (git)"
+      },
+      {
+       "id": "mac",
+       "label": "Mac session"
+      },
+      {
+       "id": "fleet",
+       "label": "fleet machine"
+      }
+     ],
+     "messages": [
+      {
+       "from": "ts",
+       "to": "git",
+       "label": "push the commit"
+      },
+      {
+       "from": "ts",
+       "to": "mac",
+       "label": "ask: P1 to P3"
+      },
+      {
+       "from": "mac",
+       "to": "fleet",
+       "label": "placement job"
+      },
+      {
+       "from": "fleet",
+       "to": "git",
+       "label": "build the commit"
+      },
+      {
+       "from": "fleet",
+       "to": "mac",
+       "label": "site tables",
+       "reply": true
+      },
+      {
+       "from": "mac",
+       "to": "ts",
+       "label": "regret, top 3",
+       "reply": true
+      },
+      {
+       "from": "ts",
+       "to": "git",
+       "label": "the next change"
+      }
+     ],
+     "formulas": [
+      [
+       "r ≤ 0.25 in all four cases",
+       "D4a's first condition"
+      ],
+      [
+       "B − T ≤ 2√(e1² + e2²)",
+       "best of the top 3 within two errors"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "data": {
+  "text": "What was measured is what section 13 records, each read against the rule its phase wrote first. The oracle played every candidate site of the placement files P1 to P3 on 20 seeds a site, first here and then on orrery's fleet, and wrote each site's worth with its standard error beside the planner's terms; regret is read against its best site. The census played 55 seeds × 3 games, 900 s on every map (1800 s on the five castle maps), the trial weight on each team in turn, and reports the margin of the trial less the defaults with its standard error. The families played their nine scenarios on each commit and were compared with the run before, count for count. G37 played the rules on 200 seeds from seed 1, with answer_base at its default and at 0.",
+  "table": {
+   "head": [
+    "Read",
+    "What was played",
+    "Result",
+    "Verdict"
+   ],
+   "rows": [
+    [
+     "D4a, saturating cover (f2874f9)",
+     "the oracle on P1 to P3, 20 seeds a site",
+     "regret: P1 0.044, P2 0.247 and 0.269, P3 0.045",
+     "not confirmed; stopped by plan"
+    ],
+    [
+     "D4b census (r0361-00)",
+     "`place_scored = 0` against the defaults, every map, 900 s",
+     "−0.01 ± 0.02; scores changed in 2 of 55 seeds, a third in one stat",
+     "holds; seldom exercised"
+    ],
+    [
+     "D4b families (f0488)",
+     "the nine families on 5ce3d54",
+     "all nine hold, every count as on f2874f9",
+     "confirmed"
+    ],
+    [
+     "Castle census (r0363)",
+     "the five castle maps, 1800 s",
+     "+0.00 ± 0.00; exercised in 1 of 55 seeds",
+     "no measurable effect; stays on"
+    ],
+    [
+     "D1 families (f0496)",
+     "the nine on 4ab3f8b, against f0491",
+     "every field identical",
+     "confirmed"
+    ],
+    [
+     "D2 families (f0498)",
+     "the nine on 9a94ee2, against f0496",
+     "every count identical",
+     "confirmed"
+    ],
+    [
+     "G37, restated",
+     "the rules, 200 seeds, 25 s, within 14 tiles",
+     "91.5% ± 2.0% answered; 2.5% ± 1.1% with `answer_base = 0`",
+     "condition 1 holds; floor 0.88"
+    ]
+   ]
+  },
+  "charts": [
+   {
+    "kind": "bars",
+    "title": "Regret where D4a ended",
+    "caption": "Test data: the planner's regret on each case at the last D4a run; the rule asked for 0.25 or less in every case.",
+    "unit": "regret",
+    "bars": [
+     {
+      "label": "P1",
+      "value": 0.044
+     },
+     {
+      "label": "P2, first",
+      "value": 0.247
+     },
+     {
+      "label": "P2, second",
+      "value": 0.269
+     },
+     {
+      "label": "P3",
+      "value": 0.045
+     }
+    ],
+    "ref": {
+     "value": 0.25,
+     "label": "the rule: 0.25"
+    }
+   },
+   {
+    "kind": "bars",
+    "title": "G37: the base calls, answered",
+    "caption": "Test data: the share of 200 seeds in which the call was answered, in G37's two forms, with the alarm heard and with answer_base at 0.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "first form,\nheard",
+      "value": 93.0,
+      "note": "± 1.8"
+     },
+     {
+      "label": "first form,\nanswer_base 0",
+      "value": 78.5,
+      "note": "± 2.9"
+     },
+     {
+      "label": "restated,\nheard",
+      "value": 91.5,
+      "note": "± 2.0"
+     },
+     {
+      "label": "restated,\nanswer_base 0",
+      "value": 2.5,
+      "note": "± 1.1"
+     }
+    ],
+    "ref": {
+     "value": 80,
+     "label": "the rule: 80%"
+    }
+   },
+   {
+    "kind": "bars",
+    "title": "A veteran's shot, against a bare one",
+    "caption": "Simulation: a pillbox's damage a shot after each kill, by D2's rule of 5% more a kill up to three, and the shots that finish a tank.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "no kills",
+      "value": 100,
+      "note": "15 a shot: 7 shots"
+     },
+     {
+      "label": "one kill",
+      "value": 105,
+      "note": "15.75: 7 shots"
+     },
+     {
+      "label": "two kills",
+      "value": 110,
+      "note": "16.5: 7 shots"
+     },
+     {
+      "label": "three kills",
+      "value": 115,
+      "note": "17.25: 6 shots"
+     }
+    ]
+   }
+  ],
+  "simulation": "Figs. T1 and T2 are not simulations: they are replays of the measured numbers in the table above and in section 13 (G37's first form, 93.0% ± 1.8% against 78.5% ± 2.9%, is from section 13's last entry). Fig. T3 is a simulation: D2's veterancy run forward by its own rule, damage a shot = 15 × (1 + 0.05k) after k kills, up to three, with the shots that finish a tank of 100 armor counted as 100 ÷ that damage, rounded up. Its two ends are the report's own, 15 a shot and seven shots for a bare pillbox, 17.25 and six shots for a veteran of three; the two values between are the rule's."
+ },
+ "sections": [
+  {
+   "heading": "1. The request",
+   "after": "Upgrades for pillboxes and other deployables",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "What Paul asked for, first half",
+     "caption": "The big picture of Section 1: upgrades bought with resources, rewards for kills, training on score, a placement harness and a wider net.",
+     "panels": [
+      {
+       "icon": "wrench",
+       "label": "Upgrades for deployables"
+      },
+      {
+       "icon": "trophy",
+       "label": "Rewards for their kills"
+      },
+      {
+       "icon": "brain",
+       "label": "Train on reward, score"
+      },
+      {
+       "icon": "target",
+       "label": "A placement harness"
+      },
+      {
+       "icon": "net",
+       "label": "A wider net"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "What Paul asked for, second half",
+     "caption": "The rest of the request: bases that call for help, logistics, growing settlements, towed systems and classes, and what orrery changes.",
+     "panels": [
+      {
+       "icon": "flag",
+       "label": "Bases call for help"
+      },
+      {
+       "icon": "robot",
+       "label": "Carriers keep them alive"
+      },
+      {
+       "icon": "house",
+       "label": "Settlements draw refugees"
+      },
+      {
+       "icon": "tank",
+       "label": "Trailers and classes"
+      },
+      {
+       "icon": "gear",
+       "label": "What orrery changes"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. Goals, each with the result that confirms it",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The rule before the run",
+     "caption": "UML activity of Section 2: a goal and the result that confirms it are written first, then run, and judged against two standard errors.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A goal",
+       "kind": "start"
+      },
+      {
+       "id": "w",
+       "label": "Write what confirms it",
+       "kind": "action"
+      },
+      {
+       "id": "r",
+       "label": "Run the test",
+       "kind": "action"
+      },
+      {
+       "id": "q",
+       "label": "Within the bar?",
+       "kind": "decision"
+      },
+      {
+       "id": "y",
+       "label": "Confirmed",
+       "kind": "action"
+      },
+      {
+       "id": "n",
+       "label": "Not confirmed",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Recorded",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "w"
+      },
+      {
+       "from": "w",
+       "to": "r"
+      },
+      {
+       "from": "r",
+       "to": "q"
+      },
+      {
+       "from": "q",
+       "to": "y",
+       "label": "yes"
+      },
+      {
+       "from": "q",
+       "to": "n",
+       "label": "no"
+      },
+      {
+       "from": "y",
+       "to": "e"
+      },
+      {
+       "from": "n",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Nine goals, in five groups",
+     "caption": "The nine goals in five groups: mods and kill credit, calls answered, placement scored, feed, classes and towns, and a net that does no harm.",
+     "panels": [
+      {
+       "icon": "wrench",
+       "label": "Mods, kill credit"
+      },
+      {
+       "icon": "flag",
+       "label": "Calls answered"
+      },
+      {
+       "icon": "target",
+       "label": "Placement vs optimum"
+      },
+      {
+       "icon": "house",
+       "label": "Feed, classes, towns"
+      },
+      {
+       "icon": "net",
+       "label": "A net, no harm"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. What exists today (build on it, do not duplicate)",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Built on what exists",
+     "caption": "The big picture of Section 3: each new part grows from one the game already has, and none duplicates it.",
+     "panels": [
+      {
+       "icon": "box",
+       "label": "Buy: supply to mods"
+      },
+      {
+       "icon": "tank",
+       "label": "Tow, Haul: trailer"
+      },
+      {
+       "icon": "flag",
+       "label": "Defend ping: base call"
+      },
+      {
+       "icon": "robot",
+       "label": "Carry: carriers"
+      },
+      {
+       "icon": "map",
+       "label": "fortify.rs: sites"
+      }
+     ]
+    },
+    {
+     "kind": "component",
+     "title": "Old types, new variants",
+     "caption": "UML components of Section 3: the new pieces are variants or siblings of what the sim already holds.",
+     "parts": [
+      {
+       "id": "up",
+       "label": "Upgrade",
+       "sub": "lib.rs 505"
+      },
+      {
+       "id": "upp",
+       "label": "Upgrade::Pillbox",
+       "sub": "new variant"
+      },
+      {
+       "id": "job",
+       "label": "Job",
+       "sub": "lib.rs 975"
+      },
+      {
+       "id": "jobu",
+       "label": "Job::Upgrade",
+       "sub": "new variant"
+      },
+      {
+       "id": "sm",
+       "label": "Smelter",
+       "sub": "ore to shells"
+      },
+      {
+       "id": "fg",
+       "label": "Forge",
+       "sub": "ore to metal"
+      }
+     ],
+     "links": [
+      {
+       "from": "up",
+       "to": "upp",
+       "label": "adds"
+      },
+      {
+       "from": "job",
+       "to": "jobu",
+       "label": "adds"
+      },
+      {
+       "from": "sm",
+       "to": "fg",
+       "label": "a sibling"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Architecture",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The plan's economy, as a loop",
+     "caption": "UML components of Section 4: metal and supply buy mods, carriers feed them, kills pay a bounty, and settlements add labor.",
+     "parts": [
+      {
+       "id": "forge",
+       "label": "Forge",
+       "sub": "ore to metal"
+      },
+      {
+       "id": "supply",
+       "label": "Supply",
+       "sub": "the side's"
+      },
+      {
+       "id": "mods",
+       "label": "Pillbox mods",
+       "sub": "PillboxMods"
+      },
+      {
+       "id": "carriers",
+       "label": "Carriers",
+       "sub": "crawler, quad"
+      },
+      {
+       "id": "kills",
+       "label": "Kill credit",
+       "sub": "the ledger"
+      },
+      {
+       "id": "towns",
+       "label": "Settlements",
+       "sub": "refugee labor"
+      }
+     ],
+     "links": [
+      {
+       "from": "forge",
+       "to": "mods",
+       "label": "metal"
+      },
+      {
+       "from": "supply",
+       "to": "mods",
+       "label": "buys"
+      },
+      {
+       "from": "carriers",
+       "to": "mods",
+       "label": "shells, metal"
+      },
+      {
+       "from": "mods",
+       "to": "kills",
+       "label": "kills"
+      },
+      {
+       "from": "kills",
+       "to": "supply",
+       "label": "bounty"
+      },
+      {
+       "from": "towns",
+       "to": "forge",
+       "label": "+10% each"
+      }
+     ],
+     "system": "deployables"
+    },
+    {
+     "kind": "usecase",
+     "title": "Who acts in the architecture",
+     "caption": "UML use cases of Section 4: the person, the rules brain, the world and the refugees, and what each does with deployables.",
+     "system": "treadcore's world",
+     "actors": [
+      {
+       "id": "person",
+       "label": "the person",
+       "side": "left"
+      },
+      {
+       "id": "rules",
+       "label": "the rules brain",
+       "side": "left"
+      },
+      {
+       "id": "world",
+       "label": "the world",
+       "side": "right"
+      },
+      {
+       "id": "ref",
+       "label": "refugees",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "buy",
+       "label": "Buy a mod"
+      },
+      {
+       "id": "answer",
+       "label": "Answer a call"
+      },
+      {
+       "id": "place",
+       "label": "Place a pillbox"
+      },
+      {
+       "id": "alarm",
+       "label": "Raise an alarm"
+      },
+      {
+       "id": "send",
+       "label": "Dispatch carriers"
+      },
+      {
+       "id": "walk",
+       "label": "Walk to a town"
+      }
+     ],
+     "links": [
+      [
+       "person",
+       "buy"
+      ],
+      [
+       "person",
+       "answer"
+      ],
+      [
+       "rules",
+       "answer"
+      ],
+      [
+       "rules",
+       "place"
+      ],
+      [
+       "world",
+       "alarm"
+      ],
+      [
+       "world",
+       "send"
+      ],
+      [
+       "ref",
+       "walk"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4.1 Principles",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Five principles",
+     "caption": "The principles of Section 4.1: deterministic, old files unchanged, a version for each rule phase, numbers as constants, and Line as today's tank.",
+     "panels": [
+      {
+       "icon": "lock",
+       "label": "Deterministic"
+      },
+      {
+       "icon": "document",
+       "label": "Old files play as before"
+      },
+      {
+       "icon": "flag",
+       "label": "Rule phase: a bump"
+      },
+      {
+       "icon": "code",
+       "label": "Every number a const"
+      },
+      {
+       "icon": "tank",
+       "label": "Line: today's tank"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4.2 Resources: supply and metal",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Ore to shells, or to metal",
+     "caption": "UML components of Section 4.2: ore goes to a Smelter for shells or to a Forge for metal, a split the brain learns.",
+     "parts": [
+      {
+       "id": "dep",
+       "label": "Deposit",
+       "sub": "ore"
+      },
+      {
+       "id": "sm",
+       "label": "Smelter",
+       "sub": "shells"
+      },
+      {
+       "id": "fg",
+       "label": "Forge",
+       "sub": "1 metal per 2 ore"
+      },
+      {
+       "id": "store",
+       "label": "Metal store",
+       "sub": "the side's"
+      },
+      {
+       "id": "ref",
+       "label": "Refugee labor",
+       "sub": "+10% a worker"
+      }
+     ],
+     "links": [
+      {
+       "from": "dep",
+       "to": "sm",
+       "label": "ore"
+      },
+      {
+       "from": "dep",
+       "to": "fg",
+       "label": "ore"
+      },
+      {
+       "from": "fg",
+       "to": "store",
+       "label": "metal"
+      },
+      {
+       "from": "ref",
+       "to": "fg",
+       "label": "labor"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4.3 Deployables and their mods",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "A mod's first level, in supply",
+     "caption": "The mods of Section 4.3 priced: the first level's supply, from 40 for the magazine to 80 for the autoloader and flak.",
+     "unit": "supply",
+     "bars": [
+      {
+       "label": "Caliber",
+       "value": 60,
+       "note": "2 metal"
+      },
+      {
+       "label": "Plating",
+       "value": 60,
+       "note": "3 metal"
+      },
+      {
+       "label": "Autoloader",
+       "value": 80,
+       "note": "3 metal"
+      },
+      {
+       "label": "Flak",
+       "value": 80,
+       "note": "2 metal"
+      },
+      {
+       "label": "Radar",
+       "value": 60,
+       "note": "2 metal"
+      },
+      {
+       "label": "Magazine",
+       "value": 40,
+       "note": "2 metal"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4.4 Kills, credit and rewards",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "A deployable's kill, credited",
+     "caption": "UML activity of Section 4.4: a kill names its shooter, the ledger counts it, the owner is paid, and the pillbox gains veterancy.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A pillbox's shot",
+       "kind": "start"
+      },
+      {
+       "id": "k",
+       "label": "Event::Kill",
+       "kind": "action",
+       "sub": "by_entity"
+      },
+      {
+       "id": "l",
+       "label": "Ledger counts it",
+       "kind": "action",
+       "sub": "kills, damage, seconds"
+      },
+      {
+       "id": "b",
+       "label": "Owner paid",
+       "kind": "action",
+       "sub": "BOX_KILL_SUPPLY 8"
+      },
+      {
+       "id": "v",
+       "label": "Veterancy +1",
+       "kind": "action",
+       "sub": "up to 3"
+      },
+      {
+       "id": "f",
+       "label": "Fitness reads it",
+       "kind": "action",
+       "sub": "w_fit_box_kill"
+      },
+      {
+       "id": "e",
+       "label": "Credited",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "k"
+      },
+      {
+       "from": "k",
+       "to": "l"
+      },
+      {
+       "from": "l",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "v"
+      },
+      {
+       "from": "v",
+       "to": "f"
+      },
+      {
+       "from": "f",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4.5 Base demands: requests and the help warning",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "A base under attack, in order",
+     "caption": "UML sequence of Section 4.5: a hit raises the alarm, the world pings the side, bots answer, and a weak pillbox asks for a mod.",
+     "lifelines": [
+      {
+       "id": "pb",
+       "label": "Pillbox"
+      },
+      {
+       "id": "world",
+       "label": "World"
+      },
+      {
+       "id": "bots",
+       "label": "Side's bots"
+      },
+      {
+       "id": "hud",
+       "label": "Person's HUD"
+      }
+     ],
+     "messages": [
+      {
+       "from": "pb",
+       "to": "world",
+       "label": "hit within 3 s"
+      },
+      {
+       "from": "world",
+       "to": "bots",
+       "label": "Defend ping, 1 each 5 s"
+      },
+      {
+       "from": "world",
+       "to": "hud",
+       "label": "alarm, level 1 to 3"
+      },
+      {
+       "from": "bots",
+       "to": "pb",
+       "label": "answer (w_answer_base)"
+      },
+      {
+       "from": "pb",
+       "to": "hud",
+       "label": "Job::Upgrade toast"
+      },
+      {
+       "from": "hud",
+       "to": "pb",
+       "label": "U buys, G goes",
+       "reply": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4.6 Logistics: carriers that keep it alive",
+   "after": "`CarryKind` adds `Metal`.",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "What each carrier holds",
+     "caption": "The carriers of Section 4.6: a walker carries 10, an armored crawler 20, and a quad, three times a walker's speed, carries 4.",
+     "unit": "load",
+     "bars": [
+      {
+       "label": "Walker",
+       "value": 10,
+       "note": "road route"
+      },
+      {
+       "label": "Crawler",
+       "value": 20,
+       "note": "half speed, off road"
+      },
+      {
+       "label": "Quad",
+       "value": 4,
+       "note": "straight line, 3×"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4.7 Settlements and refugees",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "From a downed crew to a worker",
+     "caption": "UML activity of Section 4.7: a downed tank's crew waits 20 seconds for a revive, or becomes refugees who walk to the best town.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A tank destroyed",
+       "kind": "start"
+      },
+      {
+       "id": "bail",
+       "label": "Crew bails out",
+       "kind": "action",
+       "sub": "DOWNED_TICKS, 20 s"
+      },
+      {
+       "id": "q",
+       "label": "Revived?",
+       "kind": "decision"
+      },
+      {
+       "id": "back",
+       "label": "Crew climbs aboard",
+       "kind": "action"
+      },
+      {
+       "id": "ref",
+       "label": "Crew become refugees",
+       "kind": "action"
+      },
+      {
+       "id": "walk",
+       "label": "Walk to best appeal",
+       "kind": "action",
+       "sub": "within 60 tiles"
+      },
+      {
+       "id": "work",
+       "label": "Housed: they work",
+       "kind": "action",
+       "sub": "forges, carriers"
+      },
+      {
+       "id": "e",
+       "label": "Crew placed",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "bail"
+      },
+      {
+       "from": "bail",
+       "to": "q"
+      },
+      {
+       "from": "q",
+       "to": "back",
+       "label": "yes"
+      },
+      {
+       "from": "q",
+       "to": "ref",
+       "label": "no"
+      },
+      {
+       "from": "ref",
+       "to": "walk"
+      },
+      {
+       "from": "walk",
+       "to": "work"
+      },
+      {
+       "from": "work",
+       "to": "e"
+      },
+      {
+       "from": "back",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4.8 Classes and loadouts",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Five classes on one tonnage",
+     "caption": "The classes of Section 4.8: Line is today's tank; Scout, Heavy, Engineer and Hauler trade armor, speed and shells within one budget.",
+     "panels": [
+      {
+       "icon": "tank",
+       "label": "Line: today's tank"
+      },
+      {
+       "icon": "eye",
+       "label": "Scout: +30% speed"
+      },
+      {
+       "icon": "shield",
+       "label": "Heavy: +40% armor"
+      },
+      {
+       "icon": "wrench",
+       "label": "Engineer: squad of 6"
+      },
+      {
+       "icon": "arrow",
+       "label": "Hauler: tows alone"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4.8b The Fleet Commander tank: a pillbox on tracks",
+   "diagrams": [
+    {
+     "kicker": "Section 4.8b · the big picture",
+     "kind": "story",
+     "title": "The Fleet Commander tank",
+     "caption": "Section 4.8b: only the side's commander buys it; it gets hardpoints and a hitch, braces like a pillbox, and costs 300 supply and 12 metal.",
+     "panels": [
+      {
+       "icon": "crown",
+       "label": "The commander only"
+      },
+      {
+       "icon": "gear",
+       "label": "Hardpoints, own turret"
+      },
+      {
+       "icon": "arrow",
+       "label": "A hitch: tows alone"
+      },
+      {
+       "icon": "lock",
+       "label": "Braced: a base"
+      },
+      {
+       "icon": "star",
+       "label": "300 supply, 12 metal"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4.9 Layered point defense (from the transcript)",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Defense in layers, by range",
+     "caption": "The layers of Section 4.9, far to near: long-range missiles, cheap drone-killers, a missile launcher as the last line, and the old gun.",
+     "panels": [
+      {
+       "icon": "arrow",
+       "label": "Long-range missiles"
+      },
+      {
+       "icon": "robot",
+       "label": "Cheap drone-killers"
+      },
+      {
+       "icon": "target",
+       "label": "Launcher: last line"
+      },
+      {
+       "icon": "shield",
+       "label": "The old gun behind"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. The brain and the net",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The rules teach the net",
+     "caption": "UML components of Section 5: the planner and the oracle feed the rules brain and the labels; imitation clones the rules; orrery scores the net.",
+     "parts": [
+      {
+       "id": "oracle",
+       "label": "Oracle",
+       "sub": "the optimum"
+      },
+      {
+       "id": "planner",
+       "label": "Planner",
+       "sub": "best_sites"
+      },
+      {
+       "id": "rules",
+       "label": "Rules brain",
+       "sub": "improvement"
+      },
+      {
+       "id": "bc",
+       "label": "tools/bc",
+       "sub": "imitation"
+      },
+      {
+       "id": "net",
+       "label": "Net",
+       "sub": "Build head"
+      },
+      {
+       "id": "fit",
+       "label": "orrery fitness",
+       "sub": "score, regret"
+      }
+     ],
+     "links": [
+      {
+       "from": "planner",
+       "to": "rules",
+       "label": "sites"
+      },
+      {
+       "from": "rules",
+       "to": "bc",
+       "label": "choices"
+      },
+      {
+       "from": "oracle",
+       "to": "bc",
+       "label": "labels"
+      },
+      {
+       "from": "bc",
+       "to": "net",
+       "label": "cloned"
+      },
+      {
+       "from": "fit",
+       "to": "net",
+       "label": "fitness"
+      }
+     ]
+    },
+    {
+     "kind": "state",
+     "title": "The Build head, masked to hold",
+     "caption": "UML states of Section 5: the Build head is added at zero, masked to hold, taught on the gauntlets, and unmasked when D8's rule passes.",
+     "states": [
+      {
+       "id": "zero",
+       "label": "Added at zero",
+       "initial": true
+      },
+      {
+       "id": "masked",
+       "label": "Masked to hold"
+      },
+      {
+       "id": "taught",
+       "label": "Taught, G34 to G38"
+      },
+      {
+       "id": "open",
+       "label": "Unmasked",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "zero",
+       "to": "masked",
+       "label": "switch"
+      },
+      {
+       "from": "masked",
+       "to": "taught",
+       "label": "imitation"
+      },
+      {
+       "from": "taught",
+       "to": "open",
+       "label": "D8 passes"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5.1 The rules brain (first, because it teaches the net)",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Three new choices for the rules",
+     "caption": "Section 5.1: the rules gain an upgrade goal, an answer to the base that starts at 0.6, and scored placement, on at 1.0.",
+     "panels": [
+      {
+       "icon": "wrench",
+       "label": "A goal: upgrade"
+      },
+      {
+       "icon": "flag",
+       "label": "Answer the base: 0.6"
+      },
+      {
+       "icon": "map",
+       "label": "Placement scored: 1.0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5.2 The placement scorer and the oracle",
+   "after": "**approach cover:**",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Five terms, one site value",
+     "caption": "UML components of Section 5.2: approach cover, mutual support, standoff, sight and feed are weighed into a site's value, then the top sites.",
+     "parts": [
+      {
+       "id": "cover",
+       "label": "approach cover",
+       "sub": "routes in range"
+      },
+      {
+       "id": "sup",
+       "label": "mutual support",
+       "sub": "capped"
+      },
+      {
+       "id": "stand",
+       "label": "standoff",
+       "sub": "mortar ring 12+"
+      },
+      {
+       "id": "sight",
+       "label": "sight",
+       "sub": "ring not blocked"
+      },
+      {
+       "id": "feed",
+       "label": "feed",
+       "sub": "route to depot"
+      },
+      {
+       "id": "val",
+       "label": "site_value",
+       "sub": "the sum"
+      },
+      {
+       "id": "best",
+       "label": "best_sites(k)",
+       "sub": "the top k"
+      }
+     ],
+     "links": [
+      {
+       "from": "cover",
+       "to": "val"
+      },
+      {
+       "from": "sup",
+       "to": "val"
+      },
+      {
+       "from": "stand",
+       "to": "val"
+      },
+      {
+       "from": "sight",
+       "to": "val"
+      },
+      {
+       "from": "feed",
+       "to": "val"
+      },
+      {
+       "from": "val",
+       "to": "best",
+       "label": "ranked"
+      }
+     ],
+     "formulas": [
+      [
+       "value = Σ w_site × term",
+       "the five terms, blended by their weights"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5.2b Optimizing the whole build: where, and what to fit",
+   "diagrams": [
+    {
+     "kicker": "Section 5.2b · the big picture",
+     "kind": "story",
+     "title": "The best build, at three levels",
+     "caption": "Section 5.2b: a greedy answer now, an oracle that checks it by playing, and learning that closes the gap.",
+     "panels": [
+      {
+       "icon": "scale",
+       "label": "Greedy: value per cost"
+      },
+      {
+       "icon": "dice",
+       "label": "Oracle: builds played"
+      },
+      {
+       "icon": "brain",
+       "label": "Learning closes the gap"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5.3 The net: senses and outputs",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "DEPLOY's 32 senses, by group",
+     "caption": "The senses of Section 5.3 by group: thirty-two in all, appended after the economy block, so old nets widen with zeros.",
+     "unit": "senses",
+     "bars": [
+      {
+       "label": "metal, supply",
+       "value": 2
+      },
+      {
+       "label": "alarmed pillbox",
+       "value": 6
+      },
+      {
+       "label": "open request",
+       "value": 5
+      },
+      {
+       "label": "best site",
+       "value": 4
+      },
+      {
+       "label": "own class",
+       "value": 5
+      },
+      {
+       "label": "towing, hitch",
+       "value": 2
+      },
+      {
+       "label": "settlement",
+       "value": 2
+      },
+      {
+       "label": "own weapons",
+       "value": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5.4 Training with rewards and score",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Imitation, fitness, then the guard",
+     "caption": "UML activity of Section 5.4: clone the rules first, then score by fitness, and promote only if the families and gauntlet floors hold.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "New gauntlets",
+       "kind": "start"
+      },
+      {
+       "id": "bc",
+       "label": "Clone the rules",
+       "kind": "action",
+       "sub": "tools/bc"
+      },
+      {
+       "id": "fit",
+       "label": "Score by fitness",
+       "kind": "action",
+       "sub": "game score"
+      },
+      {
+       "id": "q",
+       "label": "Floors hold?",
+       "kind": "decision"
+      },
+      {
+       "id": "pro",
+       "label": "Promote",
+       "kind": "action"
+      },
+      {
+       "id": "hold",
+       "label": "Not promoted",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Next generation",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "bc"
+      },
+      {
+       "from": "bc",
+       "to": "fit"
+      },
+      {
+       "from": "fit",
+       "to": "q"
+      },
+      {
+       "from": "q",
+       "to": "pro",
+       "label": "yes"
+      },
+      {
+       "from": "q",
+       "to": "hold",
+       "label": "no"
+      },
+      {
+       "from": "pro",
+       "to": "e"
+      },
+      {
+       "from": "hold",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. The gauntlets: the placement harness",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Eight new gauntlets",
+     "caption": "The files of Section 6: placement and the budget, the base's call, feeding, the trailer, refugees and the loadout.",
+     "panels": [
+      {
+       "icon": "target",
+       "label": "G34 to G36: place, budget"
+      },
+      {
+       "icon": "flag",
+       "label": "G37: the base calls"
+      },
+      {
+       "icon": "robot",
+       "label": "G38: keep it fed"
+      },
+      {
+       "icon": "arrow",
+       "label": "G39: trailer to the ford"
+      },
+      {
+       "icon": "people",
+       "label": "G40, G41: towns, classes"
+      }
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "A placement gauntlet's verdict",
+     "caption": "UML activity of Section 6: a fixed budget against waves of attackers, scored by deployable kills beside the oracle's optimum.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A fixed budget",
+       "kind": "start"
+      },
+      {
+       "id": "place",
+       "label": "Place and fit",
+       "kind": "action"
+      },
+      {
+       "id": "waves",
+       "label": "Waves on routes",
+       "kind": "action"
+      },
+      {
+       "id": "score",
+       "label": "Kills by deployables",
+       "kind": "action"
+      },
+      {
+       "id": "q",
+       "label": "Regret ≤ 0.25?",
+       "kind": "decision"
+      },
+      {
+       "id": "pass",
+       "label": "Pass",
+       "kind": "action"
+      },
+      {
+       "id": "fail",
+       "label": "Fail",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Floor read",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "place"
+      },
+      {
+       "from": "place",
+       "to": "waves"
+      },
+      {
+       "from": "waves",
+       "to": "score"
+      },
+      {
+       "from": "score",
+       "to": "q"
+      },
+      {
+       "from": "q",
+       "to": "pass",
+       "label": "yes"
+      },
+      {
+       "from": "q",
+       "to": "fail",
+       "label": "no"
+      },
+      {
+       "from": "pass",
+       "to": "e"
+      },
+      {
+       "from": "fail",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. What changes in orrery",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Where orrery changes",
+     "caption": "UML components of Section 7: new files in the nightly gauntlet, new weights in the search, a fortress family, and card twins later.",
+     "parts": [
+      {
+       "id": "files",
+       "label": "scenarios/gauntlet",
+       "sub": "G34 to G41"
+      },
+      {
+       "id": "night",
+       "label": "nightly gauntlet",
+       "sub": "regret, kills"
+      },
+      {
+       "id": "cuda",
+       "label": "crucible",
+       "sub": "CUDA twins, later"
+      },
+      {
+       "id": "ranges",
+       "label": "RANGES",
+       "sub": "new weights"
+      },
+      {
+       "id": "plan",
+       "label": "the plan",
+       "sub": "treadcore.py"
+      },
+      {
+       "id": "fam",
+       "label": "fortress family",
+       "sub": "families.json"
+      }
+     ],
+     "links": [
+      {
+       "from": "files",
+       "to": "night",
+       "label": "every file"
+      },
+      {
+       "from": "files",
+       "to": "cuda",
+       "label": "twins"
+      },
+      {
+       "from": "ranges",
+       "to": "plan",
+       "label": "searchable"
+      },
+      {
+       "from": "plan",
+       "to": "fam",
+       "label": "a new family"
+      }
+     ]
+    },
+    {
+     "kind": "state",
+     "title": "Evidence across a rule bump",
+     "caption": "UML states of Section 7: evidence gathers on one game version, resets at each rule bump, and gathers again on the next.",
+     "states": [
+      {
+       "id": "gather",
+       "label": "Evidence gathers",
+       "initial": true
+      },
+      {
+       "id": "bump",
+       "label": "A rule bump"
+      },
+      {
+       "id": "reset",
+       "label": "Evidence reset"
+      }
+     ],
+     "transitions": [
+      {
+       "from": "gather",
+       "to": "bump",
+       "label": "a rule phase"
+      },
+      {
+       "from": "bump",
+       "to": "reset",
+       "label": "enforced"
+      },
+      {
+       "from": "reset",
+       "to": "gather",
+       "label": "reads again"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Game balance (first guesses, for the census to move)",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Four checks on balance",
+     "caption": "The first guesses of Section 8: upkeep checks turtling, small bounties check the snowball, appeal favors defense, and classes share a budget.",
+     "panels": [
+      {
+       "icon": "shield",
+       "label": "Turtling: upkeep"
+      },
+      {
+       "icon": "trophy",
+       "label": "Snowball: bounty 8"
+      },
+      {
+       "icon": "house",
+       "label": "Refugees: defense"
+      },
+      {
+       "icon": "scale",
+       "label": "Classes: equal tonnage"
+      }
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "A class re-priced",
+     "caption": "UML activity of Section 8: a class whose win rate in the mixed family moves past two standard errors from Line's is re-priced.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A class",
+       "kind": "start"
+      },
+      {
+       "id": "read",
+       "label": "Mixed family read",
+       "kind": "action"
+      },
+      {
+       "id": "q",
+       "label": "Past 2 SE from Line?",
+       "kind": "decision"
+      },
+      {
+       "id": "re",
+       "label": "Re-price it",
+       "kind": "action"
+      },
+      {
+       "id": "keep",
+       "label": "Keep its price",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Next census",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "read"
+      },
+      {
+       "from": "read",
+       "to": "q"
+      },
+      {
+       "from": "q",
+       "to": "re",
+       "label": "yes"
+      },
+      {
+       "from": "q",
+       "to": "keep",
+       "label": "no"
+      },
+      {
+       "from": "re",
+       "to": "e"
+      },
+      {
+       "from": "keep",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "9. How a person is expected to play it",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "A person's match, in order",
+     "caption": "UML activity of Section 9: choose a class, take pillboxes and build a forge, fortify, answer calls, haul a trailer, and grow.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Lobby: a class",
+       "kind": "start"
+      },
+      {
+       "id": "early",
+       "label": "Take pillboxes, forge",
+       "kind": "action"
+      },
+      {
+       "id": "fort",
+       "label": "Fortify",
+       "kind": "action",
+       "sub": "P: the overlay"
+      },
+      {
+       "id": "ans",
+       "label": "Answer a call",
+       "kind": "action",
+       "sub": "G goes, U buys"
+      },
+      {
+       "id": "haul",
+       "label": "Haul a trailer",
+       "kind": "action",
+       "sub": "T hitches"
+      },
+      {
+       "id": "grow",
+       "label": "Grow: refugees",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "More metal, upgrades",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "early"
+      },
+      {
+       "from": "early",
+       "to": "fort"
+      },
+      {
+       "from": "fort",
+       "to": "ans"
+      },
+      {
+       "from": "ans",
+       "to": "haul"
+      },
+      {
+       "from": "haul",
+       "to": "grow"
+      },
+      {
+       "from": "grow",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "The keys",
+     "caption": "Section 9's keys: P shows the placement overlay, G goes to a call, U buys the asked mod, and T hitches a trailer.",
+     "panels": [
+      {
+       "icon": "map",
+       "label": "P: placement overlay"
+      },
+      {
+       "icon": "flag",
+       "label": "G: go to the call"
+      },
+      {
+       "icon": "wrench",
+       "label": "U: buy the asked mod"
+      },
+      {
+       "icon": "arrow",
+       "label": "T: hitch, set up"
+      },
+      {
+       "icon": "robot",
+       "label": "Bots: SKILL=0.6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "10. The phases",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Ten phases, in the plan's order",
+     "caption": "UML activity of Section 10: the phases in the plan's order, from this plan to the balance pass; Paul chose to start with D4.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "D0: this plan",
+       "kind": "start"
+      },
+      {
+       "id": "d1",
+       "label": "D1: metal, mods",
+       "kind": "action"
+      },
+      {
+       "id": "d2",
+       "label": "D2: kill credit",
+       "kind": "action"
+      },
+      {
+       "id": "d3",
+       "label": "D3: base calls",
+       "kind": "action"
+      },
+      {
+       "id": "d4",
+       "label": "D4: placement",
+       "kind": "action"
+      },
+      {
+       "id": "d5",
+       "label": "D5, D5b: carriers",
+       "kind": "action"
+      },
+      {
+       "id": "d6",
+       "label": "D6: classes",
+       "kind": "action"
+      },
+      {
+       "id": "d7",
+       "label": "D7: settlements",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "D8, D9: net, balance",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "d1"
+      },
+      {
+       "from": "d1",
+       "to": "d2"
+      },
+      {
+       "from": "d2",
+       "to": "d3"
+      },
+      {
+       "from": "d3",
+       "to": "d4"
+      },
+      {
+       "from": "d4",
+       "to": "d5"
+      },
+      {
+       "from": "d5",
+       "to": "d6"
+      },
+      {
+       "from": "d6",
+       "to": "d7"
+      },
+      {
+       "from": "d7",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Which phases bump the rules",
+     "caption": "Section 10's rule bumps: yes for D1, D2, D5, D5b, D6 and D7; no for D3, D4 and D8; maybe for D9.",
+     "panels": [
+      {
+       "icon": "flag",
+       "label": "Yes: D1, D2"
+      },
+      {
+       "icon": "flag",
+       "label": "Yes: D5, D5b"
+      },
+      {
+       "icon": "flag",
+       "label": "Yes: D6, D7"
+      },
+      {
+       "icon": "cross",
+       "label": "No: D3, D4, D8"
+      },
+      {
+       "icon": "dice",
+       "label": "Maybe: D9"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "11. Git, for each phase",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Each phase's git, in order",
+     "caption": "UML activity of Section 11: pull both repositories, test the sim and the brain, run the phase's gauntlet files, and commit only when Paul asks.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Pull both repos",
+       "kind": "start"
+      },
+      {
+       "id": "t",
+       "label": "cargo test",
+       "kind": "action",
+       "sub": "sim and brain"
+      },
+      {
+       "id": "g",
+       "label": "Gauntlet files",
+       "kind": "action",
+       "sub": "GAUNTLET_RUNS=200"
+      },
+      {
+       "id": "q",
+       "label": "Paul asks?",
+       "kind": "decision"
+      },
+      {
+       "id": "c",
+       "label": "Commit, push",
+       "kind": "action"
+      },
+      {
+       "id": "w",
+       "label": "Not yet",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Phase recorded",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "t"
+      },
+      {
+       "from": "t",
+       "to": "g"
+      },
+      {
+       "from": "g",
+       "to": "q"
+      },
+      {
+       "from": "q",
+       "to": "c",
+       "label": "yes"
+      },
+      {
+       "from": "q",
+       "to": "w",
+       "label": "no"
+      },
+      {
+       "from": "c",
+       "to": "e"
+      },
+      {
+       "from": "w",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "12. Open questions for Paul",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Four questions, answered",
+     "caption": "Section 12's four questions, answered on 2 December: weapons stack, crews not revived become refugees, the census stays all-Line, and D4 first.",
+     "panels": [
+      {
+       "icon": "gear",
+       "label": "Stack, if fed"
+      },
+      {
+       "icon": "people",
+       "label": "Crew not revived: refugees"
+      },
+      {
+       "icon": "tank",
+       "label": "Census: all-Line"
+      },
+      {
+       "icon": "target",
+       "label": "Start with D4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "13. Record of changes to this subject",
+   "after": "**2 Dec 2026, D0.**",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Two days, six phases",
+     "caption": "The big picture of Section 13: the plan closed, placement planned and checked, the road pillboxes moved, then mods, kills and the alarm.",
+     "panels": [
+      {
+       "icon": "document",
+       "label": "D0: the plan"
+      },
+      {
+       "icon": "map",
+       "label": "D4a: planner, oracle"
+      },
+      {
+       "icon": "house",
+       "label": "D4b: the castle road"
+      },
+      {
+       "icon": "wrench",
+       "label": "D1, D2: mods, kills"
+      },
+      {
+       "icon": "flag",
+       "label": "D3a: the base calls"
+      }
+     ]
+    },
+    {
+     "kind": "state",
+     "title": "A phase's verdict",
+     "caption": "UML states of Section 13: a rule is written and the run read; the phase is confirmed, changed and run again, or stopped by plan.",
+     "states": [
+      {
+       "id": "rule",
+       "label": "Rule written",
+       "initial": true
+      },
+      {
+       "id": "run",
+       "label": "Run read"
+      },
+      {
+       "id": "ok",
+       "label": "Confirmed",
+       "final": true
+      },
+      {
+       "id": "no",
+       "label": "Not confirmed"
+      },
+      {
+       "id": "stop",
+       "label": "Stopped by plan",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "rule",
+       "to": "run",
+       "label": "built"
+      },
+      {
+       "from": "run",
+       "to": "ok",
+       "label": "rule holds"
+      },
+      {
+       "from": "run",
+       "to": "no",
+       "label": "rule fails"
+      },
+      {
+       "from": "no",
+       "to": "run",
+       "label": "change, rerun"
+      },
+      {
+       "from": "no",
+       "to": "stop",
+       "label": "Paul's choice"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "corrections": [
+  {
+   "find": "That is D1, D2, D5, D6 and D7.",
+   "note": "Section 10's table marks D5b's rule bump \"yes\" as well, so the phases from D1 to D7 that bump GAME_VERSION are six (D1, D2, D5, D5b, D6 and D7), not five; Section 7's \"five times over D1 to D7\" counts the same five."
+  }
+ ],
+ "bridges": [
+  {
+   "after": "**Upkeep keeps turtling honest.**",
+   "done": "the mods, their prices and their upkeep",
+   "next": "a pillbox on wheels",
+   "icon": "arrow"
+  },
+  {
+   "after": "**Stacking and upkeep.**",
+   "done": "weapons stacked as far as logistics feeds them",
+   "next": "point defense on boats, two new gauntlets",
+   "icon": "wave"
+  },
+  {
+   "after": "Weights `w_site_*` blend the terms.",
+   "done": "a site's value from five terms",
+   "next": "the oracle that checks the scorer",
+   "icon": "dice"
+  },
+  {
+   "after": "**The truth: the oracle searches builds, not only sites.**",
+   "done": "three levels to the best build",
+   "next": "how D4 is proved",
+   "icon": "check"
+  },
+  {
+   "after": "**2 Dec 2026, D4a, first oracle run",
+   "done": "the plan closed, D4a's rule and first run",
+   "next": "the measure mended, one cap at a time",
+   "icon": "target"
+  },
+  {
+   "after": "**2 Dec 2026, D4a on the fleet.**",
+   "done": "four oracle runs here, the measure mended",
+   "next": "the oracle's reads on orrery's fleet",
+   "icon": "network"
+  },
+  {
+   "after": "**2 Dec 2026, D4b begun: the rule before the run.**",
+   "done": "D4a stopped by plan, D4b's rule set",
+   "next": "the census and the castle maps",
+   "icon": "chart"
+  },
+  {
+   "after": "**2 Dec 2026, D1 built: metal, the forge",
+   "done": "D4b ships on, and D1 is built",
+   "next": "the families, then kills and the alarm",
+   "icon": "list"
+  },
+  {
+   "after": "**3 Dec 2026, D2 closed: confirmed.**",
+   "done": "D1 and D2 confirmed by the families",
+   "next": "D3a, a pillbox that calls for help",
+   "icon": "flag"
+  }
+ ],
+ "update": "The record ends with G37's read on 3 December, while D3a still waited for its census and families. Both were read on orrery's fleet that morning, as orrery's *Read for Another Session* (3 December 2026) tells: the families on the D3a commit (f0500) held all nine at the same counts as D1's and D2's, and the census of answer_base = 0 against the defaults (r0364, 55 seeds, 900 s, every map) read +0.98 ± 1.31, no measurable effect by the rule, though the alarm changed 52 of the 55 seeds. So the identical family counts of D2 and D3a mean that the nine family scenarios do not reach the new code, not that it does nothing. That report also found two of the five fits of the planner's weights caught out by a check that a fit's own pick is the oracle's planned row, and puts the exposure weight P2's best site would need past 7, where section 13 says about 6. Later on 3 December treadcore moved on to game 13, crates (LR 165; orrery's *The Endless Siege*, 3 December 2026), and then to readiness before a fight, the route's cost, the lock on the net's senses, the census of those senses and attention (LR 166 to 170, to 4 December); none of them is a phase of this plan, and treadcore's roadmap still names D3b, the rules brain buying mods, as the next."
+}

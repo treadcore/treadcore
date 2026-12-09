@@ -1,0 +1,2130 @@
+{
+ "name": "treadcore-brain-6",
+ "category": "the-brain",
+ "series_title": "The Brain, Part 6: A Faster Census, a Learned Tank Begun",
+ "one_line": "How the census that judges treadcore's brain was made 2.6 times faster without changing a match, how a run was built to tune the weights until stopped, how a faster forecast was fixed for one island map, and how a learned tank was designed and begun.",
+ "prereqs": [
+  "treadcore-brain-5"
+ ],
+ "keywords": [
+  "census speed-up",
+  "determinism",
+  "profiling",
+  "A* route",
+  "response surface",
+  "Thompson sampling",
+  "big-lizard",
+  "sensor interface",
+  "evolution strategies"
+ ],
+ "tldr": "On 26 October the census that judges treadcore's brain became 2.6 times faster with every match the same, and a run was built to read censuses until stopped. The dodge's forecast along the tank's own route, −6.48 ± 1.56 on big-lizard's 10 seeds, was fixed to work ashore only and turned on; a learned tank was designed in Rust and its phase 0 built; dodge_horizon 2 passed two held-out reads, +1.82 and +1.66 a seat.",
+ "question": "How can the census that tunes treadcore's brain be made faster without changing a single match, and how should a tank that learns be built beside it?",
+ "summary": "A profile found 58% of a census's busy time in World::visible_to. Four exact changes, each side's eyes gathered once, the nearest tiles read in rings, site lists kept per map state and an integer heap, cut the bots' time a seat-tick from 64.5 to 20.2 microseconds and the test census from 125.8 s to 48.7 s, 2.6 times, with every team line the same on the Mac and the census machine; two other tries saved nothing and were taken out. The run, ledger.py, suggest.py and converge.sh, fits each weight's curve from every census, plays 12 trials a generation on fresh seeds, and reads anything past two errors twice more on 400 seeds; its first fit took 59 censuses of 51 weights. The dodge's forecast along the tank's own route cut the test census to 38.9 s but read −6.48 ± 1.56 on big-lizard's 10 seeds; 120 seeds read −0.97 ± 0.66, a probe found the two forecasts part most at sea, and the own route, now ashore only (41.4 s), passed three reads and is on by default. Section 95 designed an all-Rust learned tank: about 100 senses as a compass, a small net, evolution on the CPUs first, milestones 0 to 8. Phase 0 built it, 101 senses and 14,068 weights at 7.8 microseconds a decision; a random team read −19.30 ± 0.36 a seat, as expected. dodge_horizon 2 read +1.82 ± 0.27 and +1.66 ± 0.29 on two held-out reads of 400 seeds: a candidate for Paul.",
+ "passes": [
+  {
+   "text": "Our robot tanks are judged by a contest: many games played inside a computer, and a count of who scores more. This day the contest was made more than twice as fast, and every game came out exactly the same, only sooner. A helper was built that runs contests all night and suggests which knobs to try next. A shortcut for guessing where a tank will drive looked bad on one island map; looking closer, it went wrong at sea, so now it is used only on land. Then Paul asked for a tank that learns by itself. It was given senses, like a compass that glows brighter when something is near, and a tiny brain of numbers. A brand-new brain plays badly, as expected. And one knob, waiting longer before running from a shell, won clearly.",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "A faster contest, and a tank that learns",
+     "caption": "The big picture: the same games played faster, a helper that runs all night, a fix for one map, and a tank that learns.",
+     "panels": [
+      {
+       "icon": "computer",
+       "label": "Same games, faster"
+      },
+      {
+       "icon": "loop",
+       "label": "Runs all night"
+      },
+      {
+       "icon": "map",
+       "label": "Fixed: land only"
+      },
+      {
+       "icon": "brain",
+       "label": "A tank that learns"
+      },
+      {
+       "icon": "trophy",
+       "label": "Dodge later: wins"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Before and after the day",
+     "caption": "A second picture: the test contest took 125.8 seconds before and 48.7 after; a new brain loses, and dodging later wins.",
+     "panels": [
+      {
+       "icon": "clock",
+       "label": "Before: 125.8 s"
+      },
+      {
+       "icon": "lightning",
+       "label": "After: 48.7 s"
+      },
+      {
+       "icon": "dice",
+       "label": "A new net: loses"
+      },
+      {
+       "icon": "star",
+       "label": "Dodge at 2 s: wins"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "The census plays whole matches with no window, as fast as the CPU goes: a 900-second match is 18,000 ticks. A profile found 58% of the time asking who can see what. Gathering each side's eyes once, reading tiles in rings, keeping short lists and a cheaper heap cut the bots' time a seat-tick from 64.5 to 20.2 microseconds, with every match the same to the character. The run then reads censuses until stopped: a ledger of every census, a fit of each weight's curve, twelve trials a generation, and any winner read twice more on 400 fresh seeds. The dodge's forecast along the tank's own route was cheaper but cost big-lizard on 10 seeds; at sea the two forecasts part most, so it now works ashore only, and is on. A learned tank was designed in Rust, and phase 0 built: a random net loses, as it should. dodge_horizon 2 passed both held-out reads.",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who uses the census and the run",
+     "caption": "UML use cases, the outside: Paul, the run, the census machine and the learned tank, and what each uses the census for.",
+     "system": "the census and the run",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "run",
+       "label": "The run",
+       "side": "left"
+      },
+      {
+       "id": "machine",
+       "label": "Census machine",
+       "side": "right"
+      },
+      {
+       "id": "net",
+       "label": "NetBrain",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "choose",
+       "label": "Choose what starts"
+      },
+      {
+       "id": "decide",
+       "label": "Decide a candidate"
+      },
+      {
+       "id": "fit",
+       "label": "Fit, suggest trials"
+      },
+      {
+       "id": "play",
+       "label": "Play matches headless"
+      },
+      {
+       "id": "same",
+       "label": "Same matches, faster"
+      },
+      {
+       "id": "seat",
+       "label": "Sit in the trial seat"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "choose"
+      ],
+      [
+       "paul",
+       "decide"
+      ],
+      [
+       "run",
+       "fit"
+      ],
+      [
+       "machine",
+       "play"
+      ],
+      [
+       "machine",
+       "same"
+      ],
+      [
+       "net",
+       "seat"
+      ]
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "A change: a speed-up, or a change to play",
+     "caption": "UML activity, one level in: a profile finds a cost; a change that keeps every match is a speed-up, otherwise a census reads it.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Profile a census",
+       "kind": "start"
+      },
+      {
+       "id": "c",
+       "label": "Change the code",
+       "kind": "action"
+      },
+      {
+       "id": "d",
+       "label": "Same matches?",
+       "kind": "decision"
+      },
+      {
+       "id": "f",
+       "label": "Families and tests",
+       "kind": "action",
+       "sub": "a speed-up"
+      },
+      {
+       "id": "r",
+       "label": "Read by a census",
+       "kind": "action",
+       "sub": "a change to play"
+      },
+      {
+       "id": "e",
+       "label": "Deployed, or read",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "f",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "r",
+       "label": "no"
+      },
+      {
+       "from": "f",
+       "to": "e"
+      },
+      {
+       "from": "r",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "A census reads d, the trial team's score less the others' a seat, with error e, the spread of its n seeds over √n; z = d / e counts past 2. The speed-up is S = 125.8 / 48.7 ≈ 2.6, the test census's seconds before over after. The ring read stops at ring k once the n-th nearest tile is nearer than k + 0.5: a tile in ring k is at least k − 0.5 away. The run fits d as the sum of a x + b x² over the weights set, x = log₂(v ÷ v₀) for a value v and its default v₀, each census weighted 1 / e². A tank feels s = 1 / (1 + r / 8) for a thing r tiles off; its net has N, the sum of i × o + o over layers of i inputs and o outputs, 101, 64, 64 and 52: N = 14,068.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The census, the run and the net, in parts",
+     "caption": "UML components, the parts: the run's three scripts, the census and its sim, and the NetBrain a census can seat.",
+     "parts": [
+      {
+       "id": "conv",
+       "label": "converge.sh",
+       "sub": "until stopped"
+      },
+      {
+       "id": "ledger",
+       "label": "ledger.py",
+       "sub": "a row a census"
+      },
+      {
+       "id": "suggest",
+       "label": "suggest.py",
+       "sub": "12 trials"
+      },
+      {
+       "id": "census",
+       "label": "census.sh",
+       "sub": "24 jobs"
+      },
+      {
+       "id": "sim",
+       "label": "The sim",
+       "sub": "World::eyes"
+      },
+      {
+       "id": "net",
+       "label": "NetBrain",
+       "sub": "CENSUS_NET"
+      }
+     ],
+     "links": [
+      {
+       "from": "conv",
+       "to": "ledger"
+      },
+      {
+       "from": "ledger",
+       "to": "suggest"
+      },
+      {
+       "from": "suggest",
+       "to": "census"
+      },
+      {
+       "from": "census",
+       "to": "sim"
+      },
+      {
+       "from": "census",
+       "to": "net"
+      }
+     ],
+     "formulas": [
+      [
+       "S = 125.8 s / 48.7 s ≈ 2.6",
+       "the test census, before over after"
+      ],
+      [
+       "d = Σ (a x + b x²), x = log₂(v / v₀)",
+       "the run's surface, each census weighted 1 / e²"
+      ],
+      [
+       "N = Σ (i × o + o) = 14,068",
+       "the net's weights: 101, 64, 64, 52"
+      ]
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "One decision of a NetBrain",
+     "caption": "UML sequence, the innermost level: five times a second the world's observation becomes 101 senses, then 52 scores, then a command.",
+     "lifelines": [
+      {
+       "id": "world",
+       "label": "The world"
+      },
+      {
+       "id": "brain",
+       "label": "NetBrain"
+      },
+      {
+       "id": "senses",
+       "label": "senses.rs"
+      },
+      {
+       "id": "net",
+       "label": "net.rs"
+      }
+     ],
+     "messages": [
+      {
+       "from": "world",
+       "to": "brain",
+       "label": "observation"
+      },
+      {
+       "from": "brain",
+       "to": "senses",
+       "label": "sense(obs, map)"
+      },
+      {
+       "from": "senses",
+       "to": "brain",
+       "label": "101 numbers",
+       "reply": true
+      },
+      {
+       "from": "brain",
+       "to": "net",
+       "label": "forward pass"
+      },
+      {
+       "from": "net",
+       "to": "brain",
+       "label": "52 scores",
+       "reply": true
+      },
+      {
+       "from": "brain",
+       "to": "world",
+       "label": "Move, or fire"
+      }
+     ],
+     "formulas": [
+      [
+       "s = 1 / (1 + r / 8)",
+       "a sense's strength, r tiles off"
+      ],
+      [
+       "1 / 7.8 μs ≈ 128,000 a second",
+       "decisions a thread, on the Mac"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "data": {
+  "text": "The speed was measured on a test census on the Mac, 6 seeds from 170000, every map, matches of 300 s, 3 respawns, 18 matches, timed before and after each change and compared with the morning's binary line by line; the bots' time a seat-tick comes from the census's meter. The readings are censuses of 110 seeds on the census machine, the trial team less the others a seat with its error over seeds, each with its rule written first; big-lizard alone was read on 120 seeds on the Mac, and dodge_horizon 2 on two held-out reads of 400 seeds each.",
+  "table": {
+   "head": [
+    "Run",
+    "Seeds",
+    "Reading"
+   ],
+   "rows": [
+    [
+     "Test census, before and after LR 91",
+     "6 (18 matches)",
+     "125.8 s, then 48.7 s: 2.6 times"
+    ],
+    [
+     "Bots' time a seat-tick, before and after",
+     "6 (18 matches)",
+     "64.5 us, then 20.2 us: 3.19 times"
+    ],
+    [
+     "Own route everywhere, every map",
+     "110",
+     "−0.53 ± 0.48; big-lizard −6.48 ± 1.56"
+    ],
+    [
+     "Big-lizard alone, own route everywhere",
+     "120",
+     "−0.97 ± 0.66 (z −1.46)"
+    ],
+    [
+     "Own route ashore only, every map",
+     "110",
+     "−0.18 ± 0.37"
+    ],
+    [
+     "A random net team, the census of record",
+     "110",
+     "−19.30 ± 0.36"
+    ],
+    [
+     "dodge_horizon 2, two held-out reads",
+     "400 each",
+     "+1.82 ± 0.27 and +1.66 ± 0.29"
+    ]
+   ]
+  },
+  "charts": [
+   {
+    "kind": "bars",
+    "title": "The test census over the day",
+    "caption": "Test data: the test census took 125.8 seconds before the speed-up, 48.7 after, 38.9 with the own route everywhere, 41.4 ashore only.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "Before LR 91",
+      "value": 125.8
+     },
+     {
+      "label": "After LR 91",
+      "value": 48.7
+     },
+     {
+      "label": "Own route, ashore",
+      "value": 41.4
+     },
+     {
+      "label": "Own route, everywhere",
+      "value": 38.9
+     }
+    ]
+   },
+   {
+    "kind": "line",
+    "title": "A big-lizard read's error, by seeds",
+    "caption": "A simulation of the error formula with big-lizard's swing of 7 a seat: 2.21 at 10 seeds, 0.64 at 120, beside the measured errors.",
+    "x_label": "seeds",
+    "y_label": "error a seat",
+    "series": [
+     {
+      "label": "7 / √n",
+      "points": [
+       [
+        10,
+        2.21
+       ],
+       [
+        20,
+        1.57
+       ],
+       [
+        40,
+        1.11
+       ],
+       [
+        60,
+        0.9
+       ],
+       [
+        80,
+        0.78
+       ],
+       [
+        100,
+        0.7
+       ],
+       [
+        120,
+        0.64
+       ],
+       [
+        160,
+        0.55
+       ],
+       [
+        200,
+        0.49
+       ]
+      ]
+     },
+     {
+      "label": "Measured",
+      "points": [
+       [
+        10,
+        1.56
+       ],
+       [
+        120,
+        0.66
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "simulation": "The first chart is a replay of the measured numbers in Sections 91, 93 and 94: the test census's seconds before the speed-up, after it, and with the own route ashore only and everywhere. The second is a simulation of Section 94's formula for a census's error, the seeds' spread over the square root of their number, e = s / √n, with s = 7, the swing of a big-lizard seed that C4 gives, for n from 10 to 200 seeds. It gives 2.21 at 10 seeds and 0.64 at 120. The census measured 0.66 on 120 seeds, as the formula says, but 1.56 on the first 10, about 30% less than the swing predicts: ten seeds estimate their own error poorly, lesson 6. With the swing's error of 2.21, the first read's −6.48 is z −2.9, not −4.2."
+ },
+ "sections": [
+  {
+   "heading": "90. A learned brain: a study, 26 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "A study, nothing built",
+     "caption": "Paul asks whether a network can learn the game; the study finds the pieces, the cost, the rewards and a plan.",
+     "panels": [
+      {
+       "icon": "person",
+       "label": "Paul: can it learn?"
+      },
+      {
+       "icon": "cpu",
+       "label": "The sim is the cost"
+      },
+      {
+       "icon": "target",
+       "label": "Rewards to aim"
+      },
+      {
+       "icon": "document",
+       "label": "A plan in steps"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "What training would cost, in hours",
+     "caption": "The plan's costs: two hours to collect and clone, half an hour for 100 million decisions, five hours for a billion.",
+     "unit": "h",
+     "bars": [
+      {
+       "label": "Clone: collect, train",
+       "value": 2
+      },
+      {
+       "label": "100 million decisions",
+       "value": 0.5
+      },
+      {
+       "label": "A billion decisions",
+       "value": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Yes, and the pieces are mostly here",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "A learning setup, from treadcore's parts",
+     "caption": "UML components of a learning setup from treadcore's parts: the sim, its observation and commands, the rewards, the census; the trainer is missing.",
+     "parts": [
+      {
+       "id": "world",
+       "label": "World",
+       "sub": "headless"
+      },
+      {
+       "id": "obs",
+       "label": "Observation"
+      },
+      {
+       "id": "trainer",
+       "label": "A trainer",
+       "sub": "missing"
+      },
+      {
+       "id": "cmd",
+       "label": "Command"
+      },
+      {
+       "id": "tally",
+       "label": "Tally::hear",
+       "sub": "rewards"
+      },
+      {
+       "id": "census",
+       "label": "The census",
+       "sub": "the judge"
+      }
+     ],
+     "links": [
+      {
+       "from": "world",
+       "to": "obs"
+      },
+      {
+       "from": "obs",
+       "to": "trainer"
+      },
+      {
+       "from": "trainer",
+       "to": "cmd"
+      },
+      {
+       "from": "cmd",
+       "to": "world"
+      },
+      {
+       "from": "tally",
+       "to": "trainer"
+      },
+      {
+       "from": "census",
+       "to": "trainer"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Where the time goes: the CPU, not the GPU",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The CPU is the cost",
+     "caption": "The census machine plays 625 ticks a second a thread: 60,000 seat decisions a second on 24 threads, so the sim sets the pace.",
+     "panels": [
+      {
+       "icon": "cpu",
+       "label": "625 ticks a second"
+      },
+      {
+       "icon": "server",
+       "label": "24 threads"
+      },
+      {
+       "icon": "dice",
+       "label": "60,000 decisions a second"
+      },
+      {
+       "icon": "gpu",
+       "label": "GPU: the update only"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "The rewards: dense and simple first, the census's score last",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Rewards that pay",
+     "caption": "The proposed pay: a direct hit one, a kill three, a win ten; misses, armor lost and deaths cost.",
+     "unit": "points",
+     "bars": [
+      {
+       "label": "Direct hit",
+       "value": 1
+      },
+      {
+       "label": "A kill",
+       "value": 3
+      },
+      {
+       "label": "A win",
+       "value": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Aim: learn it from the scripted brain first",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Clone first, then learn",
+     "caption": "UML activity of the start: census games of the scripted brain, behavior cloning, then reinforcement learning from the clone.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Census games",
+       "kind": "start"
+      },
+      {
+       "id": "c",
+       "label": "Behavior cloning",
+       "kind": "action",
+       "sub": "a few million decisions"
+      },
+      {
+       "id": "p",
+       "label": "PPO from the clone",
+       "kind": "action",
+       "sub": "not from random"
+      },
+      {
+       "id": "e",
+       "label": "Aims like the bot",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "p"
+      },
+      {
+       "from": "p",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "The observation and the actions",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "What it sees, what it does",
+     "caption": "About 300 numbers and a window of terrain in; a move, a gun and its lead out; the commander decides the rest.",
+     "panels": [
+      {
+       "icon": "eye",
+       "label": "About 300 numbers"
+      },
+      {
+       "icon": "map",
+       "label": "A tile window"
+      },
+      {
+       "icon": "arrow",
+       "label": "Move: 8 headings"
+      },
+      {
+       "icon": "target",
+       "label": "Gun and lead"
+      },
+      {
+       "icon": "person",
+       "label": "Commander: the rest"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "The plan, in steps (each recorded as usual)",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The plan, in four steps",
+     "caption": "UML activity of the plan: a bridge, behavior cloning, PPO against a league, then the census's usual rule.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "1. A bridge",
+       "kind": "start"
+      },
+      {
+       "id": "b",
+       "label": "2. Behavior cloning",
+       "kind": "action"
+      },
+      {
+       "id": "p",
+       "label": "3. PPO, a league",
+       "kind": "action"
+      },
+      {
+       "id": "d",
+       "label": "4. Census rule holds?",
+       "kind": "decision"
+      },
+      {
+       "id": "y",
+       "label": "Beside the old score",
+       "kind": "action"
+      },
+      {
+       "id": "n",
+       "label": "Scripted stays",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Paul decides",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "p"
+      },
+      {
+       "from": "p",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "y",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "n",
+       "label": "no"
+      },
+      {
+       "from": "y",
+       "to": "e"
+      },
+      {
+       "from": "n",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "91. The census 2.6 times faster, every match the same, 26 October",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The rule for a speed-up",
+     "caption": "UML activity of the check: a change keeps every team line of 18 matches to the character, then the families and tests.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A change",
+       "kind": "start"
+      },
+      {
+       "id": "c",
+       "label": "18 matches",
+       "kind": "action",
+       "sub": "6 seeds, every map"
+      },
+      {
+       "id": "d",
+       "label": "Same to the character?",
+       "kind": "decision"
+      },
+      {
+       "id": "f",
+       "label": "Families and tests",
+       "kind": "action"
+      },
+      {
+       "id": "x",
+       "label": "Taken out",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Deployed",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "f",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "x",
+       "label": "no"
+      },
+      {
+       "from": "f",
+       "to": "e"
+      },
+      {
+       "from": "x",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "91. The census 2.6 times faster, every match the same, 26 October",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Bots' time a seat-tick, step by step",
+     "caption": "The bots' time a seat-tick fell from 64.5 microseconds to 26.9 with the eyes, then 22.5, 21.9 and 20.2.",
+     "unit": "us",
+     "bars": [
+      {
+       "label": "Before",
+       "value": 64.5
+      },
+      {
+       "label": "The eyes",
+       "value": 26.9
+      },
+      {
+       "label": "The rings",
+       "value": 22.5
+      },
+      {
+       "label": "The heap",
+       "value": 21.9
+      },
+      {
+       "label": "Sites and radar",
+       "value": 20.2
+      }
+     ]
+    }
+   ],
+   "after": "The test census: 125.8 s before"
+  },
+  {
+   "heading": "92. The run: a ledger, a fit, and the census until stopped, 26 October",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The run's three scripts",
+     "caption": "UML components of the run: the ledger reads every census, the fit suggests trials, the loop plays them and reads winners again.",
+     "parts": [
+      {
+       "id": "conv",
+       "label": "converge.sh",
+       "sub": "the loop"
+      },
+      {
+       "id": "ledger",
+       "label": "ledger.py",
+       "sub": "every census"
+      },
+      {
+       "id": "suggest",
+       "label": "suggest.py",
+       "sub": "the fit"
+      },
+      {
+       "id": "census",
+       "label": "Censuses",
+       "sub": "55 fresh seeds"
+      },
+      {
+       "id": "held",
+       "label": "Held-out reads",
+       "sub": "400 seeds, twice"
+      },
+      {
+       "id": "paul",
+       "label": "Paul"
+      }
+     ],
+     "links": [
+      {
+       "from": "conv",
+       "to": "ledger"
+      },
+      {
+       "from": "ledger",
+       "to": "suggest"
+      },
+      {
+       "from": "suggest",
+       "to": "census"
+      },
+      {
+       "from": "census",
+       "to": "held"
+      },
+      {
+       "from": "held",
+       "to": "paul"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "92. The run: a ledger, a fit, and the census until stopped, 26 October",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "A generation of the run",
+     "caption": "UML activity of a generation: the ledger and fit, twelve censuses, and a read past two errors read twice more before Paul.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Generation g",
+       "kind": "start"
+      },
+      {
+       "id": "f",
+       "label": "Ledger and fit",
+       "kind": "action"
+      },
+      {
+       "id": "c",
+       "label": "12 censuses",
+       "kind": "action",
+       "sub": "55 fresh seeds"
+      },
+      {
+       "id": "d",
+       "label": "Past two errors?",
+       "kind": "decision"
+      },
+      {
+       "id": "h",
+       "label": "Two reads of 400",
+       "kind": "action"
+      },
+      {
+       "id": "n",
+       "label": "Next generation",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Families, then Paul",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "f"
+      },
+      {
+       "from": "f",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "h",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "n",
+       "label": "no"
+      },
+      {
+       "from": "h",
+       "to": "e"
+      },
+      {
+       "from": "n",
+       "to": "e"
+      }
+     ]
+    }
+   ],
+   "after": "**The run** (`scripts/converge.sh`, `make converge`)"
+  },
+  {
+   "heading": "93. The dodge's forecast along the tank's own route: off, for one map, 26 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Two forecasts of one drive",
+     "caption": "Under fire the dodge forecasts a drive: by a fresh search, or along the route the tank already drives.",
+     "panels": [
+      {
+       "icon": "flame",
+       "label": "A shell coming"
+      },
+      {
+       "icon": "search",
+       "label": "Old: a fresh A*"
+      },
+      {
+       "icon": "map",
+       "label": "New: its own route"
+      },
+      {
+       "icon": "clock",
+       "label": "47.8 s to 38.9 s"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "93. The dodge's forecast along the tank's own route: off, for one map, 26 October",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Below the defaults, in errors",
+     "caption": "Read in errors below: every map 1.1, europe 1.4, big-lizard 4.2, past the rule's two; so it stays off.",
+     "unit": "errors",
+     "bars": [
+      {
+       "label": "Every map",
+       "value": 1.1
+      },
+      {
+       "label": "europe",
+       "value": 1.4
+      },
+      {
+       "label": "big-lizard",
+       "value": 4.2
+      },
+      {
+       "label": "The rule",
+       "value": 2
+      }
+     ]
+    }
+   ],
+   "after": "The rule kept it on unless the whole"
+  },
+  {
+   "heading": "94. How it works: a primer on the faster census, the route forecast and the run, 26 October",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Measure, change, measure",
+     "caption": "UML activity of the day's method: a profile, a change, the identity check, then a timing that keeps it or takes it out.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A profile",
+       "kind": "start"
+      },
+      {
+       "id": "c",
+       "label": "A change",
+       "kind": "action"
+      },
+      {
+       "id": "i",
+       "label": "Identity check",
+       "kind": "action",
+       "sub": "same matches"
+      },
+      {
+       "id": "d",
+       "label": "Saves time?",
+       "kind": "decision"
+      },
+      {
+       "id": "k",
+       "label": "Kept",
+       "kind": "action"
+      },
+      {
+       "id": "x",
+       "label": "Taken out",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Measured again",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "i"
+      },
+      {
+       "from": "i",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "k",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "x",
+       "label": "no"
+      },
+      {
+       "from": "k",
+       "to": "e"
+      },
+      {
+       "from": "x",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "94. How it works: a primer on the faster census, the route forecast and the run, 26 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The primer, in four parts",
+     "caption": "The primer in four parts: the ideas, the implementation change by change, big-lizard, and the lessons.",
+     "panels": [
+      {
+       "icon": "book",
+       "label": "A. The ideas"
+      },
+      {
+       "icon": "code",
+       "label": "B. The code"
+      },
+      {
+       "icon": "map",
+       "label": "C. Big-lizard"
+      },
+      {
+       "icon": "check",
+       "label": "D. The lessons"
+      }
+     ]
+    }
+   ],
+   "after": "This section is for reading start to finish."
+  },
+  {
+   "heading": "A. The ideas",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Nine ideas, in order",
+     "caption": "The ideas the day rests on: ticks and the census, determinism, a profile, routes and caches, the forecast, and the fit.",
+     "panels": [
+      {
+       "icon": "clock",
+       "label": "Ticks, the census"
+      },
+      {
+       "icon": "dice",
+       "label": "Determinism"
+      },
+      {
+       "icon": "search",
+       "label": "Profile, route, cache"
+      },
+      {
+       "icon": "eye",
+       "label": "The dodge's forecast"
+      },
+      {
+       "icon": "graph",
+       "label": "Fit and choose"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "B. The implementation",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The day's changes, in the code",
+     "caption": "UML components of the changes: what a seat observes, the eyes, the rings, the sites, the heap, and the forecast's own route.",
+     "parts": [
+      {
+       "id": "obs",
+       "label": "observe(p)",
+       "sub": "every seat-tick"
+      },
+      {
+       "id": "eyes",
+       "label": "World::eyes",
+       "sub": "B1"
+      },
+      {
+       "id": "rings",
+       "label": "nearest_tiles",
+       "sub": "B2"
+      },
+      {
+       "id": "sites",
+       "label": "Map::sites, radar",
+       "sub": "B3, B4"
+      },
+      {
+       "id": "dodge",
+       "label": "The dodge",
+       "sub": "B9"
+      },
+      {
+       "id": "route",
+       "label": "route_by",
+       "sub": "B5, the heap"
+      }
+     ],
+     "links": [
+      {
+       "from": "obs",
+       "to": "eyes"
+      },
+      {
+       "from": "obs",
+       "to": "rings"
+      },
+      {
+       "from": "rings",
+       "to": "sites"
+      },
+      {
+       "from": "dodge",
+       "to": "route"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "C. Big-lizard",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Big-lizard",
+     "caption": "Big-lizard: 256 by 256 tiles, 94 percent water; one island holds 13 of the 16 starts, and its guns bend every route.",
+     "panels": [
+      {
+       "icon": "map",
+       "label": "94% water"
+      },
+      {
+       "icon": "flag",
+       "label": "13 of 16 starts"
+      },
+      {
+       "icon": "target",
+       "label": "Guns reach 8 tiles"
+      },
+      {
+       "icon": "tank",
+       "label": "3 start on islets"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "D. Lessons",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The day's lessons",
+     "caption": "Nine lessons: measure, prove by identity, a test must fail, a cache's key, and few seeds mislead.",
+     "panels": [
+      {
+       "icon": "chart",
+       "label": "Measure, change, measure"
+      },
+      {
+       "icon": "check",
+       "label": "Identity proves it"
+      },
+      {
+       "icon": "bug",
+       "label": "A test must fail"
+      },
+      {
+       "icon": "key",
+       "label": "A cache's key"
+      },
+      {
+       "icon": "dice",
+       "label": "Few seeds mislead"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "95. The Tank Generational AI: senses, a small net, generations, in Rust, 26 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The learned tank, designed",
+     "caption": "The design: senses as a compass, a small net, generations on the CPUs first, gradients later, and milestones.",
+     "panels": [
+      {
+       "icon": "eye",
+       "label": "Senses: a compass"
+      },
+      {
+       "icon": "net",
+       "label": "A small net"
+      },
+      {
+       "icon": "dna",
+       "label": "Generations first"
+      },
+      {
+       "icon": "gpu",
+       "label": "Gradients later"
+      },
+      {
+       "icon": "flag",
+       "label": "Milestones 0 to 8"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "95. The Tank Generational AI: senses, a small net, generations, in Rust, 26 October",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who the learned tank serves",
+     "caption": "UML use cases of the design: Paul sets the goals, the trainer evolves nets, the census judges them, the commander does the rest.",
+     "system": "the learned tank",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "trainer",
+       "label": "The trainer",
+       "side": "left"
+      },
+      {
+       "id": "census",
+       "label": "The census",
+       "side": "right"
+      },
+      {
+       "id": "cmd",
+       "label": "The commander",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "goals",
+       "label": "Set milestones"
+      },
+      {
+       "id": "gpu",
+       "label": "Choose the machine"
+      },
+      {
+       "id": "evolve",
+       "label": "Evolve the weights"
+      },
+      {
+       "id": "judge",
+       "label": "Judge a team of nets"
+      },
+      {
+       "id": "rest",
+       "label": "Do the other heads"
+      },
+      {
+       "id": "hand",
+       "label": "Hand over a head"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "goals"
+      ],
+      [
+       "paul",
+       "gpu"
+      ],
+      [
+       "trainer",
+       "evolve"
+      ],
+      [
+       "census",
+       "judge"
+      ],
+      [
+       "cmd",
+       "rest"
+      ],
+      [
+       "cmd",
+       "hand"
+      ]
+     ]
+    }
+   ],
+   "after": "A design, nothing built."
+  },
+  {
+   "heading": "A. The words, plainly",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The words, plainly",
+     "caption": "The words: a net of layers, its weights, a generation bred from the best, gradient training, and easy tasks first.",
+     "panels": [
+      {
+       "icon": "net",
+       "label": "Net: layers"
+      },
+      {
+       "icon": "gear",
+       "label": "Weights change"
+      },
+      {
+       "icon": "dna",
+       "label": "Generation: breed"
+      },
+      {
+       "icon": "gpu",
+       "label": "PPO: gradients"
+      },
+      {
+       "icon": "book",
+       "label": "Curriculum: easy first"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "B. The senses: a sensor interface, reduced knowledge",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The senses, by kind",
+     "caption": "About 100 senses: 80 from the compass, about 14 of the body, about 9 hints from the brain's conclusions.",
+     "unit": "senses",
+     "bars": [
+      {
+       "label": "Compass",
+       "value": 80
+      },
+      {
+       "label": "Body",
+       "value": 14
+      },
+      {
+       "label": "Hints",
+       "value": 9
+      }
+     ]
+    }
+   ],
+   "after": "**In all: about 100 senses**"
+  },
+  {
+   "heading": "C. The actions: everything the tank can do",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Six heads, at once",
+     "caption": "Five times a second every head chooses from a short list: drive, gun, mortar, drone, squad and signal.",
+     "panels": [
+      {
+       "icon": "arrow",
+       "label": "Drive: a sector"
+      },
+      {
+       "icon": "target",
+       "label": "Gun: sector, lead"
+      },
+      {
+       "icon": "flame",
+       "label": "Mortar"
+      },
+      {
+       "icon": "robot",
+       "label": "Drone"
+      },
+      {
+       "icon": "people",
+       "label": "Squad, signal"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "D. Rewards it can feel",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Rewards, as milestones add them",
+     "caption": "Rewards in the milestones' order: closer five hundredths a tile, a hit one, a kill three, a win ten.",
+     "unit": "points",
+     "bars": [
+      {
+       "label": "Closer, a tile",
+       "value": 0.05
+      },
+      {
+       "label": "A hit",
+       "value": 1
+      },
+      {
+       "label": "A kill",
+       "value": 3
+      },
+      {
+       "label": "A win",
+       "value": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "E. Milestones: a test plan, each gate before the next",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Nine phases, each a gate",
+     "caption": "Phases zero to eight, each passed by its floor over a thousand seeds before the next: senses, go to, aim, duel, team.",
+     "panels": [
+      {
+       "icon": "eye",
+       "label": "0. Senses"
+      },
+      {
+       "icon": "map",
+       "label": "1, 2. Go to, round"
+      },
+      {
+       "icon": "target",
+       "label": "3, 4. Aim, live"
+      },
+      {
+       "icon": "tank",
+       "label": "5, 6. Duel, take"
+      },
+      {
+       "icon": "people",
+       "label": "7, 8. Team, all"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "F. Training: generations first, on CPUs, in Rust",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "A generation of evolution",
+     "caption": "UML activity of a generation: small random changes to the best weights, each played, scored by reward, and the weights moved.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "The best weights",
+       "kind": "start"
+      },
+      {
+       "id": "m",
+       "label": "96 small changes",
+       "kind": "action"
+      },
+      {
+       "id": "p",
+       "label": "Play the seeds",
+       "kind": "action",
+       "sub": "24 threads"
+      },
+      {
+       "id": "r",
+       "label": "Score by reward",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Moved toward better",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "m"
+      },
+      {
+       "from": "m",
+       "to": "p"
+      },
+      {
+       "from": "p",
+       "to": "r"
+      },
+      {
+       "from": "r",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "G. As a library",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Three parts, in Rust",
+     "caption": "UML components of the library: the senses, a NetBrain with its forward pass, the trainer, and the census that judges.",
+     "parts": [
+      {
+       "id": "senses",
+       "label": "treadcore-senses",
+       "sub": "100 numbers"
+      },
+      {
+       "id": "netbrain",
+       "label": "NetBrain",
+       "sub": "forward pass"
+      },
+      {
+       "id": "learn",
+       "label": "treadcore-learn",
+       "sub": "ES, later Burn"
+      },
+      {
+       "id": "file",
+       "label": "nets/phaseN.bin"
+      },
+      {
+       "id": "census",
+       "label": "The census",
+       "sub": "CENSUS_NET"
+      }
+     ],
+     "links": [
+      {
+       "from": "senses",
+       "to": "netbrain"
+      },
+      {
+       "from": "learn",
+       "to": "file"
+      },
+      {
+       "from": "file",
+       "to": "netbrain"
+      },
+      {
+       "from": "netbrain",
+       "to": "census"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "H. The machine for track B",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The machine for gradients",
+     "caption": "The 1080 Ti's driver and CUDA end with Pascal; the 4060 Ti has neither limit; Ubuntu 26.04 LTS, not 26.10.",
+     "panels": [
+      {
+       "icon": "gpu",
+       "label": "1080 Ti: Pascal"
+      },
+      {
+       "icon": "gpu",
+       "label": "4060 Ti: use it"
+      },
+      {
+       "icon": "disk",
+       "label": "Ubuntu 26.04 LTS"
+      },
+      {
+       "icon": "server",
+       "label": "Track A: as it is"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "I. The first step",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Phase 0, in one sitting",
+     "caption": "UML activity of phase 0: the senses, a NetBrain with a random net, and a census against the defaults, by a rule set first.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "treadcore-senses",
+       "kind": "start"
+      },
+      {
+       "id": "n",
+       "label": "NetBrain, random net",
+       "kind": "action"
+      },
+      {
+       "id": "c",
+       "label": "Census",
+       "kind": "action",
+       "sub": "the defaults"
+      },
+      {
+       "id": "d",
+       "label": "Rule holds?",
+       "kind": "decision"
+      },
+      {
+       "id": "p",
+       "label": "Phase 0 passes",
+       "kind": "action"
+      },
+      {
+       "id": "f",
+       "label": "Fix it",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Phase 1 next",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "n"
+      },
+      {
+       "from": "n",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "p",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "f",
+       "label": "no"
+      },
+      {
+       "from": "p",
+       "to": "e"
+      },
+      {
+       "from": "f",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "96. Phase 0 of the learned tank: the senses and a NetBrain; and dodge_horizon 2, a candidate, 26 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Phase 0, built",
+     "caption": "Phase 0 built: 101 senses, a net of 14,068 weights, a NetBrain that drives and shoots, and a random team that loses.",
+     "panels": [
+      {
+       "icon": "eye",
+       "label": "101 senses"
+      },
+      {
+       "icon": "net",
+       "label": "14,068 weights"
+      },
+      {
+       "icon": "tank",
+       "label": "NetBrain drives"
+      },
+      {
+       "icon": "chart",
+       "label": "A random team loses"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Phase 0",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "A random team, behind by",
+     "caption": "A random team is behind by 8.18 a seat in the Mac's 300-second test and 19.30 over full matches, as expected.",
+     "unit": "a seat",
+     "bars": [
+      {
+       "label": "Mac, 6 seeds, 300 s",
+       "value": 8.18
+      },
+      {
+       "label": "Of record, 110 seeds",
+       "value": 19.3
+      }
+     ]
+    }
+   ],
+   "after": "**The census of record**"
+  },
+  {
+   "heading": "dodge_horizon 2: a candidate for Paul",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Dodge later, shoot more",
+     "caption": "dodge_horizon 2: the tank starts out from under a shell 2 seconds before it lands, not 4, and shoots longer.",
+     "panels": [
+      {
+       "icon": "flame",
+       "label": "A shell coming"
+      },
+      {
+       "icon": "clock",
+       "label": "Start at 2 s, not 4"
+      },
+      {
+       "icon": "target",
+       "label": "More time shooting"
+      },
+      {
+       "icon": "shield",
+       "label": "999 of 1000 escape"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "96. Phase 0 of the learned tank: the senses and a NetBrain; and dodge_horizon 2, a candidate, 26 October",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "dodge_horizon 2, read held out",
+     "caption": "Two held-out reads of 400 seeds each: +1.82 and +1.66 a seat, both past two errors, where about one was expected.",
+     "unit": "a seat",
+     "bars": [
+      {
+       "label": "From 3500000",
+       "value": 1.82
+      },
+      {
+       "label": "From 3600000",
+       "value": 1.66
+      },
+      {
+       "label": "Expected",
+       "value": 1.0
+      }
+     ]
+    }
+   ],
+   "after": "Both past two errors above, no map past two below."
+  }
+ ],
+ "corrections": [
+  {
+   "find": "tick by tick (LR 84)",
+   "note": "This part's LR numbers are the book's sections: LR 90 to 96 are in this part; LR 24 and 25 are in part 2 (sections 24 to 42, 18 to 19 October); LR 53 and 57 are in part 3 (43 to 61, 19 to 21 October); LR 67 and LR 71 are in part 4 (62 to 77, 21 to 24 October); LR 84, 86, 88 and 89 are in part 5 (78 to 89, 24 to 26 October). CENSUS.md is treadcore's census document, not a part of the book."
+  },
+  {
+   "find": "6 s each on the census machine since LR 91.",
+   "note": "Section 90's census was 330 matches of 18,000 ticks in 6.6 minutes on 24 threads: 396 × 24 / 330 = 28.8 s of a thread a match (LR 71 measured 23 s of CPU a match). LR 91 made the test census 2.6 times faster, which gives about 28.8 / 2.6 = 11 s a match, not 6; 6 s would be 4.8 times. Section 104 (27 October, part 7) later gives saskatchewan, the census machine, a 55-seed census in about 100 seconds: 165 matches on 24 threads, about 14.5 s a match. Section 95's costs of full matches use the same 6 s, so a generation of 96 nets on 4 seeds is nearer 3 minutes than 2."
+  },
+  {
+   "find": "**It stays off; no default changes.**",
+   "note": "Twelve maps above: the census reads eleven, not twelve: this section's table names four and \"the other seven\", and MAP=all is the ten map files under maps/ (the world map left out) and a generated map, \"the eleven maps of LR 71\" in scripts/common.sh; 110 seeds over eleven maps is the 10 seeds a map that big-lizard and the generated maps had. C4 and lesson 7 say twelve too. The verdict stands: a z past 4.2 either way comes by chance about 3 times in 100,000 a map, 3 in 10,000 among eleven."
+  },
+  {
+   "find": "51 out: 14,068 weights.",
+   "note": "The net has 52 outputs, not 51: the heads below have 10 + 9 + 3 + 9 + 5 + 7 + 9 = 52 choices, and net.rs's OUTPUTS, as committed for this section, is their sum. 14,068 is the count for 52: 101 × 64 + 64 + 64 × 64 + 64 + 64 × 52 + 52 = 14,068; 51 outputs would give 14,003."
+  }
+ ],
+ "bridges": [
+  {
+   "after": "A network for this game is small: a few hundred",
+   "done": "a small net, a quick forward pass",
+   "next": "the lever: more CPUs",
+   "icon": "cpu"
+  },
+  {
+   "after": "**Costs.** Step 1, a day of code.",
+   "done": "the plan and what it costs",
+   "next": "what could go wrong",
+   "icon": "bug"
+  },
+  {
+   "after": "**The rule for a speed-up**: the same matches.",
+   "done": "where the time went, and the rule",
+   "next": "the four steps, timed",
+   "icon": "clock"
+  },
+  {
+   "after": "New tests: `the_ring_read_finds_what_the_whole_square_did`",
+   "done": "the speed-up and its tests",
+   "next": "where the time goes now",
+   "icon": "search"
+  },
+  {
+   "after": "**The fit** (`scripts/suggest.py`): each census",
+   "done": "the ledger and the fit",
+   "next": "the run, generation by generation",
+   "icon": "loop"
+  },
+  {
+   "after": "**The day folded in.** The day's queue",
+   "done": "the run takes up the day",
+   "next": "why a census is so quick",
+   "icon": "clock"
+  },
+  {
+   "after": "The dodge forecasts a drive every tick a shell",
+   "done": "the own route and its saving",
+   "next": "the census reads it",
+   "icon": "chart"
+  },
+  {
+   "after": "**A4. A profile.** A sampling profiler",
+   "done": "ticks, the census, determinism, profiles",
+   "next": "routes, caches and the forecast",
+   "icon": "map"
+  },
+  {
+   "after": "**A7. The dodge's forecast.** When a hostile shell",
+   "done": "the dodge's forecast",
+   "next": "how the run learns from censuses",
+   "icon": "graph"
+  },
+  {
+   "after": "**B4. The radar.** For each drone not otherwise",
+   "done": "the eyes, rings, sites and radar",
+   "next": "the heap, and two that did not pay",
+   "icon": "gear"
+  },
+  {
+   "after": "**B7. The checks.** (1) Identity",
+   "done": "the checks, five of them",
+   "next": "the run and the own route",
+   "icon": "check"
+  },
+  {
+   "after": "The forecasts part most at sea.",
+   "done": "where the two forecasts part",
+   "next": "how big the cost is",
+   "icon": "scale"
+  },
+  {
+   "after": "**C5. The fix.** The own route ashore only",
+   "done": "the fix: ashore only",
+   "next": "the reads on fresh seeds",
+   "icon": "dice"
+  },
+  {
+   "after": "**The body.** Armor, shells, mines, material",
+   "done": "the compass and the body",
+   "next": "the brain's conclusions as hints",
+   "icon": "brain"
+  },
+  {
+   "after": "**Cost**, estimated from LR 91's speed",
+   "done": "evolution and its cost",
+   "next": "gradients on the GPU, later",
+   "icon": "gpu"
+  },
+  {
+   "after": "**The heads** (`Head`, `HEADS`): drive",
+   "done": "the senses, the net, the heads",
+   "next": "the net in the census, and its checks",
+   "icon": "chart"
+  },
+  {
+   "after": "**Checks.** Tests: a tank due right",
+   "done": "the tests and the Mac's census",
+   "next": "the census of record",
+   "icon": "server"
+  },
+  {
+   "after": "What it means: the dodge starts out from under",
+   "done": "what dodge_horizon 2 means",
+   "next": "the run found it too",
+   "icon": "loop"
+  }
+ ],
+ "update": "Later sections of the book and orrery's reports changed much of what this part set. dodge_horizon 2 became the default the same evening, on Paul's word, \"Accept the new defaults\" (Section 97, 26 October, part 7), and did not stay: the first automatic promotion took it from 2.0 to 1.083 (Section 119, 28 October, part 9). dodge_own_route stayed on, and no later section read big-lizard's forecast again. The run never promoted a weight of its own: its first night played 30 generations, 380 censuses, with no candidate (Section 101, 27 October, part 7); its planning moved to one queue for the fleet (Section 110, 28 October, part 8), and the first promotion came from a fleet trial in orrery's auto mode (Section 119). Of Section 90's plan, the Python bridge and ONNX were never built: behavior cloning was trained in Rust with Burn on calber's GTX 1080 Ti, and its best clone read level with the evolved net, not above it (Sections 106 and 108, 28 October, part 8). The GPU node was that 1080 Ti on Ubuntu 24.04, not the 4060 Ti on 26.04 (orrery's *A CUDA Node for the Fleet*, 28 October 2026); and the census machine's 4060 Ti, said here to need a glibc that Alpine lacks, ran CUDA under Alpine through an Ubuntu sandbox (*Alpine CUDA Mode* and *Two Worlds on One Kernel*, 4 December 2026). The learned tank passed phase 1 at 95.2% (Section 97), but its trained team read 3.17 below a random net in a match. Its senses grew from 101 to 133, 143 and 160, and were locked at 71 (Section 168, 4 December, part 12), in a net of two layers of 48 bred by evolution on the fleet's cards, not taught (orrery's *The Net, Explained*, 7 December 2026). The Gladiator, crucible's world champion brought into the game, still read −2.53 ± 1.21 a seat under the defaults (Section 138, 4 November, part 11)."
+}

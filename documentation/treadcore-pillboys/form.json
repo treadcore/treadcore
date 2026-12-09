@@ -1,0 +1,968 @@
+{
+ "name": "treadcore-pillboys",
+ "category": "the-game",
+ "series_title": "The Pillboys, Checked Against the Prior Art",
+ "one_line": "How an audit of a tutorial for an older tank game became the requirement for treadcore's Pillboys, and what treadcore already did, decided and left to build.",
+ "prereqs": [
+  "treadcore-lab"
+ ],
+ "keywords": [
+  "Pillboys",
+  "builder",
+  "prior art",
+  "audit",
+  "depots",
+  "range cursor",
+  "momentum",
+  "DESIGN.md"
+ ],
+ "tldr": "treadcore's Pillboys will be the prior art's builder: an order the tank gives to a squad that walks to its task under fire and returns, decided and written into DESIGN.md before any code. Of the audit's six points, two differences from the prior art are deliberate and written down, and no Pillboy code was written that evening.",
+ "question": "How does treadcore stand against each of the audit's six points on the prior art, and what was decided for the Pillboys before any code?",
+ "summary": "On the evening of 12 October 2026 two documents arrived: a beginner's tutorial for a \"Tank Pillboy Game\", a descendant of the prior art, and an audit of it against the prior art's 1980s manual, which found three things wrong and said that a manual cannot verify code. Each of the audit's six points was checked against treadcore's brief (CONCEPT.md), its design (DESIGN.md) and its code as it ran that evening (lib.rs, map.rs, rules.rs and the trace from make debug). One question was open, and was decided: the builder is an order the tank gives (Command::Deploy { task }); the squad walks the world's route to its task, can be hit by splash and strikes while out, and returns. Depots already worked as the prior art's bases: a tank inside 2 tiles of a friendly one resupplies every half second, and one alone on another's for 10 s captures it. The gun aims at a map coordinate 12 to 60 tiles away, the range cursor made general. A tank accelerates at 3 tiles/s² to at most TANK_SPEED ÷ move_cost, so terrain limits its speed rather than dragging it, and a heading error over 0.6 rad cuts that limit to a quarter. Two divergences are deliberate and written down: the player orders a destination rather than steering, and shells fly over what lies between the gun and the aim point. DESIGN.md gained the decision and ROADMAP.md step 3 points at it; no Pillboy code was written, because the replay and the world hash come first.",
+ "passes": [
+  {
+   "text": "Someone sent us two papers about an old tank game. One taught beginners how to play; the other checked that guide against the old game's own instruction book and found mistakes. In the old game, a click does not build a fort. It sends a little helper out of the tank, who walks there, builds it if he has what he needs, and walks back, and he can be hurt on the way. Fuel stations fill your tank when you drive onto them, and nobody fixes them. We want helpers like that in our game, treadcore, and we call them Pillboys. So we went down the list, one point at a time, and asked: does our game do this already? Where it did not know, we decided, and wrote it down before building anything.",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Two papers, one list to check",
+     "caption": "The big picture: a guide to an old tank game, a check that found its mistakes, and each point checked in treadcore.",
+     "panels": [
+      {
+       "icon": "document",
+       "label": "A guide to an old game"
+      },
+      {
+       "icon": "book",
+       "label": "A check finds mistakes"
+      },
+      {
+       "icon": "list",
+       "label": "Six points"
+      },
+      {
+       "icon": "search",
+       "label": "Each checked in treadcore"
+      },
+      {
+       "icon": "pin",
+       "label": "Decided before building"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "A helper sent out from the tank",
+     "caption": "A second picture: the tank sends its helpers out to a task; they work, can be hurt while out, and walk back.",
+     "panels": [
+      {
+       "icon": "tank",
+       "label": "The tank gives an order"
+      },
+      {
+       "icon": "people",
+       "label": "Helpers walk out"
+      },
+      {
+       "icon": "box",
+       "label": "They build a fort"
+      },
+      {
+       "icon": "flame",
+       "label": "They can be hurt"
+      },
+      {
+       "icon": "loop",
+       "label": "They walk back"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "On the evening of 12 October 2026 two documents arrived: a beginner's tutorial for a \"Tank Pillboy Game\", a descendant of the prior art, and an audit of that tutorial against the prior art's 1980s manual. The audit made six points: a builder leaves the tank to build; refueling bases are not pillboxes and have no repair action; range is an aim cursor; movement has momentum and terrain limits speed; the keyboard drives and clicks order the builder; and a manual cannot verify code. Each point was checked against treadcore's brief, its design and its code as it ran that evening. Where treadcore had no answer, one was decided and written into the design before any code: the Pillboys are a squad the tank orders out, which walks to its task, can be lost, and returns. Two differences are deliberate: the player orders the tank where to go, and shells fly over what is in the way.",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who uses treadcore's Pillboy rules, and for what",
+     "caption": "UML use cases, the outside: the player, the squad and the trace, and what each uses treadcore's rules for.",
+     "system": "treadcore, as decided",
+     "actors": [
+      {
+       "id": "player",
+       "label": "the player",
+       "side": "left"
+      },
+      {
+       "id": "squad",
+       "label": "the squad",
+       "side": "right"
+      },
+      {
+       "id": "trace",
+       "label": "make debug",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "dest",
+       "label": "Order a destination"
+      },
+      {
+       "id": "aim",
+       "label": "Aim at a map point"
+      },
+      {
+       "id": "depot",
+       "label": "Resupply at a depot"
+      },
+      {
+       "id": "deploy",
+       "label": "Deploy the squad"
+      },
+      {
+       "id": "walk",
+       "label": "Walk to a task, return"
+      },
+      {
+       "id": "events",
+       "label": "Write the match as events"
+      }
+     ],
+     "links": [
+      [
+       "player",
+       "dest"
+      ],
+      [
+       "player",
+       "aim"
+      ],
+      [
+       "player",
+       "depot"
+      ],
+      [
+       "player",
+       "deploy"
+      ],
+      [
+       "squad",
+       "walk"
+      ],
+      [
+       "trace",
+       "events"
+      ]
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "How each audit point was checked",
+     "caption": "UML activity, one level in: each point read against the brief, the design and the code, with a decision where treadcore had no answer.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "An audit point",
+       "kind": "start"
+      },
+      {
+       "id": "brief",
+       "label": "Read the brief",
+       "sub": "CONCEPT.md",
+       "kind": "action"
+      },
+      {
+       "id": "design",
+       "label": "Read the design",
+       "sub": "DESIGN.md",
+       "kind": "action"
+      },
+      {
+       "id": "code",
+       "label": "Read the code, trace",
+       "sub": "make debug",
+       "kind": "action"
+      },
+      {
+       "id": "q",
+       "label": "An answer?",
+       "kind": "decision"
+      },
+      {
+       "id": "decide",
+       "label": "Decide, write it down",
+       "sub": "DESIGN.md",
+       "kind": "action"
+      },
+      {
+       "id": "verdict",
+       "label": "Record the verdict",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Point checked",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "brief"
+      },
+      {
+       "from": "brief",
+       "to": "design"
+      },
+      {
+       "from": "design",
+       "to": "code"
+      },
+      {
+       "from": "code",
+       "to": "q"
+      },
+      {
+       "from": "q",
+       "to": "verdict",
+       "label": "yes"
+      },
+      {
+       "from": "q",
+       "to": "decide",
+       "label": "no"
+      },
+      {
+       "from": "decide",
+       "to": "verdict"
+      },
+      {
+       "from": "verdict",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "The decision is a command, Command::Deploy { task }: the squad is state on the tank (strength, aboard, pos, task, progress, material) that walks the world's route to its task, open to splash and strikes while out. A tank's speed obeys v(t) = min(v₀ + a × t, V / c), where v is its speed at time t, v₀ its speed at the start, a = TANK_ACCEL = 3 tiles/s², V = TANK_SPEED and c the terrain's move_cost: terrain sets the limit and applies no drag. A heading error e over 0.6 rad cuts the limit to V / (4c), so the tank pivots at corners. Indirect fire aims at a map coordinate at a range r between 12 and 60 tiles, and lands there plus scatter; direct fire hits a tank within 0.8 tiles of the aim point. Each World::step runs orders, tanks, drones, shells, depots, swarm and match, in that order.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The code the decision stands on",
+     "caption": "UML components, two levels in: the player's order, the rules and the route into the step, the squad to come, and the trace.",
+     "system": "treadcore-sim, 12 October",
+     "parts": [
+      {
+       "id": "player",
+       "label": "the player",
+       "sub": "orders only"
+      },
+      {
+       "id": "rules",
+       "label": "rules.rs",
+       "sub": "pub const"
+      },
+      {
+       "id": "map",
+       "label": "map.rs",
+       "sub": "route"
+      },
+      {
+       "id": "step",
+       "label": "World::step",
+       "sub": "lib.rs"
+      },
+      {
+       "id": "squad",
+       "label": "the squad",
+       "sub": "designed: step 3"
+      },
+      {
+       "id": "trace",
+       "label": "make debug",
+       "sub": "the trace"
+      }
+     ],
+     "links": [
+      {
+       "from": "player",
+       "to": "step",
+       "label": "Command"
+      },
+      {
+       "from": "rules",
+       "to": "step",
+       "label": "constants"
+      },
+      {
+       "from": "map",
+       "to": "step",
+       "label": "route"
+      },
+      {
+       "from": "step",
+       "to": "squad",
+       "label": "Deploy { task }"
+      },
+      {
+       "from": "step",
+       "to": "trace",
+       "label": "events"
+      }
+     ],
+     "formulas": [
+      [
+       "v(t) = min(v₀ + a × t, V / c)",
+       "speed: accelerate to the terrain's limit"
+      ],
+      [
+       "limit V / (4c) when e > 0.6 rad",
+       "the brake: a quarter at a sharp turn"
+      ],
+      [
+       "12 ≤ r ≤ 60 tiles",
+       "indirect fire's range to the aim point"
+      ]
+     ]
+    },
+    {
+     "kind": "state",
+     "title": "A Pillboy squad's states, as designed",
+     "caption": "UML states, the innermost level: the squad aboard, sent out, at work, walking back, or lost to splash and strikes.",
+     "states": [
+      {
+       "id": "aboard",
+       "label": "Aboard",
+       "initial": true
+      },
+      {
+       "id": "out",
+       "label": "Walking out"
+      },
+      {
+       "id": "work",
+       "label": "At work"
+      },
+      {
+       "id": "back",
+       "label": "Walking back"
+      },
+      {
+       "id": "lost",
+       "label": "Lost",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "aboard",
+       "to": "out",
+       "label": "Deploy"
+      },
+      {
+       "from": "out",
+       "to": "work",
+       "label": "arrives"
+      },
+      {
+       "from": "work",
+       "to": "back",
+       "label": "done"
+      },
+      {
+       "from": "back",
+       "to": "aboard",
+       "label": "returns"
+      },
+      {
+       "from": "out",
+       "to": "lost",
+       "label": "hit"
+      },
+      {
+       "from": "work",
+       "to": "lost",
+       "label": "hit"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "data": {
+  "text": "Nothing was timed. The measurements are the rules as they stood in the code on the evening of 12 October 2026, read from rules.rs, lib.rs and map.rs, and seen running in the trace that make debug writes, each set beside one of the audit's six points. Every point was compared with three things: the brief as recorded (CONCEPT.md sections 1 and 7), the design (DESIGN.md) and that code. The table gives, for each point, treadcore's rule that evening, its numbers as the report states them, and the verdict.",
+  "table": {
+   "head": [
+    "Audit point",
+    "treadcore's rule that evening",
+    "Its numbers",
+    "Verdict"
+   ],
+   "rows": [
+    [
+     "1. builder",
+     "decided: an order the tank gives (`Command::Deploy { task }`)",
+     "none yet: not built",
+     "matches the prior art's model exactly"
+    ],
+    [
+     "2. bases",
+     "a tank near a friendly depot resupplies; alone on another's, it captures it",
+     "inside 2 tiles, every half second; 10 s",
+     "already the prior art's"
+    ],
+    [
+     "3. range cursor",
+     "the gun fires at a map coordinate; direct fire needs line of sight",
+     "12 to 60 tiles; a hit within 0.8 tiles",
+     "the cursor generalized; indirect fire flies over obstacles"
+    ],
+    [
+     "4. momentum, terrain",
+     "`TANK_ACCEL` to a maximum of `TANK_SPEED` ÷ `move_cost`, plus a brake",
+     "3 tiles/s²; over 0.6 rad, a quarter",
+     "matches the documented behavior"
+    ],
+    [
+     "5. click to drive",
+     "left click orders a destination; the world routes it",
+     "none",
+     "a deliberate divergence"
+    ],
+    [
+     "6. code verification",
+     "every rule a `pub const` in `rules.rs`; every step `World::step`",
+     "none",
+     "a design goal met"
+    ]
+   ]
+  },
+  "charts": [
+   {
+    "kind": "bars",
+    "title": "The distances in the rules, in tiles",
+    "caption": "Test data: a depot's resupply reach, direct fire's hit radius, and indirect fire's nearest and farthest aim, in tiles.",
+    "unit": "tiles",
+    "bars": [
+     {
+      "label": "depot resupply reach",
+      "value": 2
+     },
+     {
+      "label": "direct hit radius",
+      "value": 0.8
+     },
+     {
+      "label": "indirect fire, nearest",
+      "value": 12
+     },
+     {
+      "label": "indirect fire, farthest",
+      "value": 60
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "The speed limit at a turn, in percent",
+    "caption": "Test data: the speed limit as a share of TANK_SPEED over move_cost, whole up to a heading error of 0.6 rad, a quarter past it.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "heading error\nup to 0.6 rad",
+      "value": 100
+     },
+     {
+      "label": "heading error\nover 0.6 rad",
+      "value": 25
+     }
+    ]
+   }
+  ],
+  "simulation": "Neither chart is a simulation, and the report ran no timed trial. Fig. T1 is a replay of the distances in the table above, and Fig. T2 draws the brake as the report states it: the speed limit, TANK_SPEED ÷ move_cost, whole up to a heading error of 0.6 rad and a quarter past it. The trace that make debug wrote showed these rules running, in the order of World::step."
+ },
+ "sections": [
+  {
+   "heading": "1. The requirement, as received",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "What the audit said of the prior art",
+     "caption": "The big picture of Section 1: the audit's six points on the prior art, from its builder to what a manual cannot tell.",
+     "panels": [
+      {
+       "icon": "person",
+       "label": "Keys drive; clicks send a builder"
+      },
+      {
+       "icon": "plug",
+       "label": "Bases refuel; no repair"
+      },
+      {
+       "icon": "target",
+       "label": "Range is an aim cursor"
+      },
+      {
+       "icon": "tank",
+       "label": "Momentum; terrain sets speed"
+      },
+      {
+       "icon": "book",
+       "label": "A manual cannot verify code"
+      }
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "The prior art's builder, on a click",
+     "caption": "UML activity of point 1: a click orders the builder out; he travels, works if the material is there, and returns.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A click on a square",
+       "kind": "start"
+      },
+      {
+       "id": "leave",
+       "label": "Builder leaves the tank",
+       "kind": "action"
+      },
+      {
+       "id": "go",
+       "label": "Travels to the square",
+       "kind": "action"
+      },
+      {
+       "id": "q",
+       "label": "Material there?",
+       "kind": "decision"
+      },
+      {
+       "id": "work",
+       "label": "Does the work",
+       "kind": "action"
+      },
+      {
+       "id": "back",
+       "label": "Returns to the tank",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Back aboard",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "leave"
+      },
+      {
+       "from": "leave",
+       "to": "go"
+      },
+      {
+       "from": "go",
+       "to": "q"
+      },
+      {
+       "from": "q",
+       "to": "work",
+       "label": "yes"
+      },
+      {
+       "from": "q",
+       "to": "back",
+       "label": "no"
+      },
+      {
+       "from": "work",
+       "to": "back"
+      },
+      {
+       "from": "back",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. Method",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Three places each point was read",
+     "caption": "The method of Section 2: each point was read against the brief, the design, and the code as it ran, with its trace.",
+     "panels": [
+      {
+       "icon": "document",
+       "label": "The brief: CONCEPT.md"
+      },
+      {
+       "icon": "book",
+       "label": "The design: DESIGN.md"
+      },
+      {
+       "icon": "code",
+       "label": "The code that evening"
+      },
+      {
+       "icon": "terminal",
+       "label": "The trace: make debug"
+      }
+     ]
+    },
+    {
+     "kind": "state",
+     "title": "An open question, before any code",
+     "caption": "UML states of a question treadcore had no answer to: decided, written into the design, and only then coded.",
+     "states": [
+      {
+       "id": "open",
+       "label": "No answer",
+       "initial": true
+      },
+      {
+       "id": "decided",
+       "label": "Decided"
+      },
+      {
+       "id": "written",
+       "label": "In DESIGN.md"
+      },
+      {
+       "id": "coded",
+       "label": "Coded",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "open",
+       "to": "decided",
+       "label": "decide"
+      },
+      {
+       "from": "decided",
+       "to": "written",
+       "label": "write"
+      },
+      {
+       "from": "written",
+       "to": "coded",
+       "label": "step 3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Findings",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Point 1: the open question, decided",
+     "caption": "The finding on the builder: CONCEPT.md had left the control model open, and it was decided as an order the tank gives.",
+     "panels": [
+      {
+       "icon": "document",
+       "label": "CONCEPT.md left it open"
+      },
+      {
+       "icon": "person",
+       "label": "A unit the player moves?"
+      },
+      {
+       "icon": "tank",
+       "label": "Or an order the tank gives?"
+      },
+      {
+       "icon": "check",
+       "label": "Decided: the tank's order"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Six points, three kinds of verdict",
+     "caption": "The verdicts of Section 3: three points match the prior art, two differ by choice, and one is a design goal met.",
+     "bars": [
+      {
+       "label": "match the prior art",
+       "value": 3,
+       "note": "builder, bases, momentum"
+      },
+      {
+       "label": "differ by choice",
+       "value": 2,
+       "note": "aiming over obstacles, click to drive"
+      },
+      {
+       "label": "a design goal met",
+       "value": 1,
+       "note": "code verification"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. What was done",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "What was written, and where it points",
+     "caption": "UML components of Section 4: the requirement and the roadmap's step 3 point at the decision in DESIGN.md; the sim is untouched.",
+     "parts": [
+      {
+       "id": "report",
+       "label": "this report",
+       "sub": "the requirement"
+      },
+      {
+       "id": "roadmap",
+       "label": "ROADMAP.md",
+       "sub": "step 3"
+      },
+      {
+       "id": "design",
+       "label": "DESIGN.md",
+       "sub": "the decision"
+      },
+      {
+       "id": "sim",
+       "label": "treadcore-sim",
+       "sub": "nothing written"
+      }
+     ],
+     "links": [
+      {
+       "from": "report",
+       "to": "design",
+       "label": "requirement"
+      },
+      {
+       "from": "roadmap",
+       "to": "design",
+       "label": "points at"
+      },
+      {
+       "from": "design",
+       "to": "sim",
+       "label": "later"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "The roadmap's order",
+     "caption": "The roadmap's order: the replay and the world hash first, so the change the Pillboys bring can be shown to do only what it meant to.",
+     "panels": [
+      {
+       "icon": "loop",
+       "label": "Step 1: the replay"
+      },
+      {
+       "icon": "key",
+       "label": "Step 2: the world hash"
+      },
+      {
+       "icon": "people",
+       "label": "Step 3: the Pillboys"
+      },
+      {
+       "icon": "eye",
+       "label": "The change shown, exactly"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Conclusion",
+   "after": "The audit's last point is the one worth keeping in mind.",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Accepted, with three corrections",
+     "caption": "The conclusion: the requirement accepted, with the audit's three corrections taken as given.",
+     "panels": [
+      {
+       "icon": "check",
+       "label": "Requirement accepted"
+      },
+      {
+       "icon": "people",
+       "label": "Pillboys: the builder"
+      },
+      {
+       "icon": "plug",
+       "label": "Depots: refuel, no repair"
+      },
+      {
+       "icon": "target",
+       "label": "Aim: the cursor made general"
+      }
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "One step, in its order",
+     "caption": "UML activity of one World::step: orders, tanks, drones, shells, depots, swarm and match, in that order.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "a tick",
+       "kind": "start"
+      },
+      {
+       "id": "o",
+       "label": "orders",
+       "kind": "action"
+      },
+      {
+       "id": "t",
+       "label": "tanks",
+       "kind": "action"
+      },
+      {
+       "id": "d",
+       "label": "drones",
+       "kind": "action"
+      },
+      {
+       "id": "sh",
+       "label": "shells",
+       "kind": "action"
+      },
+      {
+       "id": "de",
+       "label": "depots",
+       "kind": "action"
+      },
+      {
+       "id": "sw",
+       "label": "swarm",
+       "kind": "action"
+      },
+      {
+       "id": "m",
+       "label": "match",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "the next tick",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "o"
+      },
+      {
+       "from": "o",
+       "to": "t"
+      },
+      {
+       "from": "t",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "sh"
+      },
+      {
+       "from": "sh",
+       "to": "de"
+      },
+      {
+       "from": "de",
+       "to": "sw"
+      },
+      {
+       "from": "sw",
+       "to": "m"
+      },
+      {
+       "from": "m",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Not done",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "What waits",
+     "caption": "Not done: the Pillboy, pillbox and build code waits for roadmap steps 1 and 2, and a playable test waits for the window.",
+     "panels": [
+      {
+       "icon": "people",
+       "label": "Pillboy code: step 3"
+      },
+      {
+       "icon": "clock",
+       "label": "After steps 1 and 2"
+      },
+      {
+       "icon": "laptop",
+       "label": "A test needs the window"
+      },
+      {
+       "icon": "cross",
+       "label": "No window in this VM"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "The test still to run",
+     "caption": "The question a playable test must answer: does ordering a squad feel like commanding, or like waiting?",
+     "panels": [
+      {
+       "icon": "laptop",
+       "label": "Open the window"
+      },
+      {
+       "icon": "people",
+       "label": "Order a squad"
+      },
+      {
+       "icon": "crown",
+       "label": "Like commanding?"
+      },
+      {
+       "icon": "clock",
+       "label": "Or like waiting?"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "corrections": [
+  {
+   "find": "got three things wrong,",
+   "note": "The count does not match Section 1, where the tutorial is wrong on at least four points: items 1 to 3, which Section 5 calls the audit's three corrections, and item 5, which calls the tutorial's \"click anywhere to control the tank\" wrong for the prior art."
+  }
+ ],
+ "bridges": [
+  {
+   "after": "The requirement is accepted, with the three corrections",
+   "done": "the requirement accepted, two divergences written down",
+   "next": "what treadcore's own code can answer",
+   "icon": "code"
+  }
+ ],
+ "update": "Later work changed parts of this report. The Pillboys were built the same night, after the replay and the world hash (roadmap steps 1 and 2): treadcore's CHANGELOG for 12 October, night, records a squad of strength 4 and material 2 on every tank, Command::Deploy { task } with Capture, Repair, Build and Return, twenty neutral pillboxes on the map, and a proof, pillboys_pay, in which over twenty seeds the bots with squads won 18 to 2. *treadcore: lab report* (12 and 13 October) lists \"Pillboys capture a pillbox\" and \"the squad harvests\" among the sim's passing tests. On 13 October, *treadcore: lab report, the first playtest build* records the window open in this VM for the first time, on Mesa's lavapipe driver, with the squad on the HUD and the neutral pillboxes in their 8-tile rings; it does not answer this report's question, whether ordering a squad feels like commanding or like waiting. \"There are no boats\" did not last: *The brain: lab report and design* (18 October) prices a crossing as a boat or a bridge, a boat costing 5 (BOAT_COST). On 2 December, *Lab report: deployables, settlements and loadouts* builds on the squad: PillboyTask::Lift carries a pillbox, and PillboyTask::Install is not built."
+}

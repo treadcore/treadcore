@@ -1,0 +1,147 @@
+[
+ {
+  "after": "12 October 2026, evening. A requirement arrived in the form of two",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two documents arrive",
+    "caption": "Two documents arrived: a tutorial for a prior-art descendant, and an audit of it against the 1980s manual.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "A beginner's tutorial"
+     },
+     {
+      "icon": "book",
+      "label": "An audit of it"
+     },
+     {
+      "icon": "cross",
+      "label": "Three things wrong"
+     },
+     {
+      "icon": "code",
+      "label": "Nothing on code"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Taken as the requirement",
+    "caption": "The report takes the audit's corrections as the requirement, checks each, records the decisions, and says what is done.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "The audit's corrections"
+     },
+     {
+      "icon": "search",
+      "label": "Checked against treadcore"
+     },
+     {
+      "icon": "pin",
+      "label": "Decisions recorded"
+     },
+     {
+      "icon": "check",
+      "label": "Done and not done"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Construction is builder-mediated.** In the prior art",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Bases are not pillboxes",
+    "caption": "Point 2: bases refuel a tank and are captured by driving onto them; the tutorial's repair action was invented.",
+    "panels": [
+     {
+      "icon": "plug",
+      "label": "Drive on: refuel"
+     },
+     {
+      "icon": "flag",
+      "label": "Drive on: capture"
+     },
+     {
+      "icon": "cross",
+      "label": "No repair action"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Momentum and terrain speed",
+    "caption": "Point 4: speed takes time to gain and lose, swamp and water are slow, roads and boats fast, and a tank can overshoot.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Speed takes time"
+     },
+     {
+      "icon": "wave",
+      "label": "Swamp, water: slow"
+     },
+     {
+      "icon": "map",
+      "label": "Roads, boats: fast"
+     },
+     {
+      "icon": "cross",
+      "label": "Overshoot into swamp"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The requirement is accepted, with the three corrections",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Pillboys: the prior art's builder",
+    "caption": "Pillboys are the prior art's builder: an order, resolved over time, under fire, by a squad that can be lost.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "An order"
+     },
+     {
+      "icon": "clock",
+      "label": "Resolved over time"
+     },
+     {
+      "icon": "flame",
+      "label": "Under fire"
+     },
+     {
+      "icon": "cross",
+      "label": "A squad can be lost"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Two divergences, written down",
+    "caption": "Two divergences are deliberate: the player orders a destination rather than steering, and shells fly over what lies between.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Orders, not steering"
+     },
+     {
+      "icon": "arrow",
+      "label": "Shells fly over"
+     },
+     {
+      "icon": "document",
+      "label": "Both written down"
+     }
+    ]
+   }
+  ]
+ }
+]

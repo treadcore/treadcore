@@ -1,0 +1,1136 @@
+{
+ "name": "treadcore-net-pictures",
+ "category": "the-brain",
+ "series_title": "The Learned Net, Pictured and Explained",
+ "one_line": "Why the learned tank's three weight matrices look pale, striped and noisy in orrery's Training view, and what the view needs to show how training goes.",
+ "prereqs": [
+  "treadcore-brain",
+  "treadcore-fleet"
+ ],
+ "keywords": [
+  "weight matrices",
+  "Training view",
+  "bc2",
+  "color scale",
+  "dead senses",
+  "untrained decisions",
+  "starting bounds",
+  "orrery"
+ ],
+ "tldr": "The first weight matrix of bc2, the net orrery's Training view draws, looks washed out because one weight of 31.8 sets the color scale while the median weight is 0.07. Its pale bands are weights that never trained: 24 of the 143 senses were never non-zero, and 2 of the 7 decisions, squad and signal, were never trained.",
+ "question": "Why do the learned tank's three weight matrices look the way they do in orrery's Training view, and what does the view need to show how training goes?",
+ "summary": "orrery's Training view draws bc2, the clone of the scripted brain trained on 47 million moments of its play: a fully connected net of 143 senses in, two layers of 64 units and 47 scores out, 16,431 numbers. Measured from its file, nets/bc2.bin, and from 200,000 recorded moments: the first matrix's scale runs to ±31.83, its largest weight, on how close a drone is, while its median weight is 0.071 and 99% of its weights are under 2.32, so it looks pale. The tank's speed carries the second-largest weight, 23.1. 24 of the 143 senses were never non-zero, among them the 9 hints, whose weights keep their random start (a mean size of 0.041, within ±1/√143 = ±0.084). Squad and signal, 2 of the 7 decisions, have no recorded label, and their weights stay under the starting bound of ±0.125. The middle matrix has no shape, since hidden units have no order, but it learned: a mean weight size of 0.186, three times an untrained layer's 0.0625. 59% and 60% of the first two layers' weights are negative. To show how training goes, the view needs, first of all, a color scale that a few weights cannot wash out, progress over rounds, and what each round changed.",
+ "passes": [
+  {
+   "text": "A tank in our game learns to play by copying another tank that follows written rules. What it learns is kept as thousands of numbers: its brain. Orrery, the program that watches the computers teach it, draws those numbers as big squares of colored dots, green where a number pushes and red where it pulls. The squares look pale. That is because one or two numbers are giant, and the picture sets its brightest color by the biggest one, so all the ordinary numbers look faint. Some stripes are pale for another reason: a few of the tank's senses were never switched on while it learned, so their numbers never moved from where they started, like dials nobody touched. And one picture is only one moment. To see a tank learning, you need to see what changes.",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "A brain of numbers, drawn as dots",
+     "caption": "The big picture: a tank learns by copying, its brain is numbers, and orrery draws them as colored dots.",
+     "panels": [
+      {
+       "icon": "tank",
+       "label": "A tank learns by copying"
+      },
+      {
+       "icon": "brain",
+       "label": "Its brain: many numbers"
+      },
+      {
+       "icon": "eye",
+       "label": "Drawn as colored dots"
+      },
+      {
+       "icon": "star",
+       "label": "One giant number dims the rest"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Dials nobody touched",
+     "caption": "A second picture: senses never switched on keep their starting numbers, and one picture cannot show learning.",
+     "panels": [
+      {
+       "icon": "lock",
+       "label": "Senses never on"
+      },
+      {
+       "icon": "dice",
+       "label": "Their numbers stay random"
+      },
+      {
+       "icon": "camera",
+       "label": "One picture, one moment"
+      },
+      {
+       "icon": "graph",
+       "label": "Learning needs change"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "orrery's Training view follows a round of training in three steps: the fleet records the scripted brain's matches, calber's graphics card trains a net to copy it, and columbia judges the result in the census. The net it draws is bc2: 143 senses in, two layers of 64 units, and 47 scores out, the choices of seven decisions such as drive and gun. Each of its three weight matrices is a grid, green where a weight adds and red where it takes away. Measured from the net's file and 200,000 recorded moments, the first grid is pale because its largest weight, on how close a drone is, sets the color scale; a band of hints and the friend's-call senses stay random because they were never on; and two decisions, squad and signal, were never trained. The middle grid has no shape, because hidden units have no order. The view needs a fairer scale, progress over rounds, and each round's change.",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who uses the Training view, and for what",
+     "caption": "UML use cases, the outside: the operator, the script that prints the view's document, and the fleet, and what each uses the view for.",
+     "system": "orrery's Training view",
+     "actors": [
+      {
+       "id": "op",
+       "label": "the operator",
+       "side": "left"
+      },
+      {
+       "id": "fv",
+       "label": "fleet-view.py",
+       "side": "right"
+      },
+      {
+       "id": "fleet",
+       "label": "the fleet",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "step",
+       "label": "See the round's step"
+      },
+      {
+       "id": "mat",
+       "label": "Read the three matrices"
+      },
+      {
+       "id": "zoom",
+       "label": "Enlarge a matrix"
+      },
+      {
+       "id": "agree",
+       "label": "Check agreement"
+      },
+      {
+       "id": "census",
+       "label": "Read the census"
+      },
+      {
+       "id": "mach",
+       "label": "Watch each machine"
+      }
+     ],
+     "links": [
+      [
+       "op",
+       "step"
+      ],
+      [
+       "op",
+       "mat"
+      ],
+      [
+       "op",
+       "zoom"
+      ],
+      [
+       "fv",
+       "agree"
+      ],
+      [
+       "fv",
+       "census"
+      ],
+      [
+       "fleet",
+       "mach"
+      ]
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "A round of training, as the view lights it",
+     "caption": "UML activity, one level in: a round records, trains on calber's card and is judged on columbia, and the view lights the current step.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A round starts",
+       "kind": "start"
+      },
+      {
+       "id": "rec",
+       "label": "Record matches",
+       "kind": "action",
+       "sub": "the fleet"
+      },
+      {
+       "id": "train",
+       "label": "Train the clone",
+       "kind": "action",
+       "sub": "calber's GPU"
+      },
+      {
+       "id": "judge",
+       "label": "Judge in the census",
+       "kind": "action",
+       "sub": "columbia"
+      },
+      {
+       "id": "draw",
+       "label": "Draw the best net",
+       "kind": "action",
+       "sub": "orrery"
+      },
+      {
+       "id": "e",
+       "label": "The next round",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "rec"
+      },
+      {
+       "from": "rec",
+       "to": "train"
+      },
+      {
+       "from": "train",
+       "to": "judge"
+      },
+      {
+       "from": "judge",
+       "to": "draw"
+      },
+      {
+       "from": "draw",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "bc2 maps x, its 143 senses, to s, its 47 scores, through two layers of 64 units; the weight matrices W₁, W₂ and W₃ and their biases hold N = 9,216 + 4,160 + 3,055 = 16,431 numbers. Each layer starts uniform within ±b, where b = 1/√n and n is its number of inputs: 0.084 for W₁, and 0.125 for W₂ and W₃; such a start has a mean weight size of b/2. A weight's gradient is g = δ × x, where δ is the error at the unit it feeds and x is the sense it reads, so a sense zero in all 200,000 moments gives none: the hints keep a mean size of 0.041. W₂ learned: 0.186, three times its untrained 0.0625. The color scale runs to m = 31.83, the largest weight's size, while the median weight is 0.071 and 99% of weights lie under 2.32: a 99th-percentile scale would show them.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The net bc2: senses, two layers, scores",
+     "caption": "UML components, two levels in: 143 senses feed two layers of 64 units, which feed 47 scores, through three weight matrices.",
+     "parts": [
+      {
+       "id": "x",
+       "label": "Senses x",
+       "sub": "143"
+      },
+      {
+       "id": "h1",
+       "label": "Layer 1",
+       "sub": "64 units"
+      },
+      {
+       "id": "h2",
+       "label": "Layer 2",
+       "sub": "64 units"
+      },
+      {
+       "id": "s",
+       "label": "Scores s",
+       "sub": "47"
+      }
+     ],
+     "links": [
+      {
+       "from": "x",
+       "to": "h1",
+       "label": "W₁"
+      },
+      {
+       "from": "h1",
+       "to": "h2",
+       "label": "W₂"
+      },
+      {
+       "from": "h2",
+       "to": "s",
+       "label": "W₃"
+      }
+     ],
+     "formulas": [
+      [
+       "N = 9,216 + 4,160 + 3,055 = 16,431",
+       "the three layers' weights and biases"
+      ],
+      [
+       "b = 1/√n",
+       "a layer's starting bound, for n inputs"
+      ],
+      [
+       "mean |w| = b/2",
+       "the mean size of an untouched weight"
+      ]
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "One moment of training, for one weight",
+     "caption": "UML sequence, the innermost level: senses in, scores out, the label's error back, and the weight's gradient, zero when its sense is zero.",
+     "lifelines": [
+      {
+       "id": "m",
+       "label": "a recorded moment"
+      },
+      {
+       "id": "net",
+       "label": "bc2"
+      },
+      {
+       "id": "lab",
+       "label": "the label"
+      },
+      {
+       "id": "w",
+       "label": "a first-layer weight"
+      }
+     ],
+     "messages": [
+      {
+       "from": "m",
+       "to": "net",
+       "label": "143 senses x"
+      },
+      {
+       "from": "net",
+       "to": "lab",
+       "label": "47 scores s"
+      },
+      {
+       "from": "lab",
+       "to": "net",
+       "label": "error δ",
+       "reply": true
+      },
+      {
+       "from": "net",
+       "to": "w",
+       "label": "gradient g = δ × x"
+      },
+      {
+       "from": "w",
+       "to": "net",
+       "label": "x = 0: no change",
+       "reply": true
+      }
+     ],
+     "formulas": [
+      [
+       "g = δ × x",
+       "a weight's gradient: unit error times sense"
+      ],
+      [
+       "0.041 ≈ b/2, b = 0.084",
+       "the hints: an untouched start"
+      ],
+      [
+       "0.186 ≈ 3 × 0.0625",
+       "the middle matrix: learned"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "data": {
+  "text": "Nothing was timed or run for this report: every figure is a reading. The weights were read from nets/bc2.bin, in Net::save's TCNET1 form, each layer's weights output-major and then its biases: for each matrix, its largest, median and 99th-percentile weights, the mean size of its weights by column, row or group, and its share of negative weights. The senses' mean, spread and share non-zero came from 200,000 samples of shard 9000060 of the run rec1200, laid out as senses.rs lays them. The starting bounds are Burn's default for a linear layer, ±1/√inputs. The pictures were drawn by orrery's --frame at ccb3ae2, with ORRERY_FRAME_ZOOM=N for the enlargements.",
+  "table": {
+   "head": [
+    "Measurement",
+    "Value"
+   ],
+   "rows": [
+    [
+     "numbers in the net",
+     "16,431"
+    ],
+    [
+     "senses never non-zero in the sample",
+     "24 of 143"
+    ],
+    [
+     "first matrix's weights",
+     "largest 31.83, median 0.071, 99% under 2.32"
+    ],
+    [
+     "hints' mean weight size, against a starting bound of ±0.084",
+     "0.041"
+    ],
+    [
+     "middle matrix's weights, against an untrained mean size of 0.0625",
+     "mean size 0.186, largest 6.50"
+    ],
+    [
+     "squad and signal's largest weight, against a starting bound of ±0.125",
+     "0.12"
+    ],
+    [
+     "negative weights, first two layers",
+     "59%, 60%"
+    ],
+    [
+     "strike drone dodged in G4",
+     "clones 96 to 99%, scripted brain 95.5%"
+    ]
+   ]
+  },
+  "charts": [
+   {
+    "kind": "bars",
+    "title": "The largest weights, by where they stand",
+    "caption": "Test data: the largest weights the report gives, from the drone sense in the first matrix down to the untrained squad and signal rows.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "first matrix:\ndrone near",
+      "value": 31.83
+     },
+     {
+      "label": "first matrix:\ntank's speed",
+      "value": 23.1
+     },
+     {
+      "label": "middle matrix",
+      "value": 6.5
+     },
+     {
+      "label": "squad and signal\nrows",
+      "value": 0.12,
+      "note": "untrained"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Mean weight size, learned and untouched",
+    "caption": "Test data: the mean size of a weight in each place the report measured it, beside an untrained middle layer's.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "first matrix:\ncompass channel 0",
+      "value": 0.43
+     },
+     {
+      "label": "first matrix:\nhints",
+      "value": 0.041,
+      "note": "never on"
+     },
+     {
+      "label": "middle matrix",
+      "value": 0.186
+     },
+     {
+      "label": "middle matrix,\nuntrained",
+      "value": 0.0625,
+      "note": "exactly 0.0625: a random start"
+     },
+     {
+      "label": "last matrix:\ndrive rows",
+      "value": 0.24
+     },
+     {
+      "label": "last matrix:\nlead rows",
+      "value": 0.26
+     }
+    ]
+   }
+  ],
+  "simulation": "Neither chart is a simulation, and the report ran no trial. Fig. T1 is a replay of the largest weights the report gives, and Fig. T2 a replay of its mean weight sizes, beside the 0.0625 of an untrained layer of the middle matrix's size. The figures computed rather than read are the starting bounds, ±1/√143 = ±0.084 for the first matrix and ±0.125 for a layer of 64 inputs, and the count of the net's numbers, 16,431, the sum of its three layers' weights and biases (Pass 3)."
+ },
+ "sections": [
+  {
+   "heading": "I. The Training view",
+   "after": "**Agreement with the scripted brain**",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The Training view, from the top",
+     "caption": "The big picture of Section I: the view from the top, from what is happening down to the scores and their agreement.",
+     "panels": [
+      {
+       "icon": "document",
+       "label": "What is happening"
+      },
+      {
+       "icon": "loop",
+       "label": "Record, train, judge"
+      },
+      {
+       "icon": "server",
+       "label": "A card a machine"
+      },
+      {
+       "icon": "net",
+       "label": "Three weight matrices"
+      },
+      {
+       "icon": "chart",
+       "label": "Scores and agreement"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "The 47 scores, by decision",
+     "caption": "Test data of Section I: the 47 scores are the choices of seven decisions; squad and signal were never trained.",
+     "unit": "choices",
+     "bars": [
+      {
+       "label": "drive",
+       "value": 10
+      },
+      {
+       "label": "gun",
+       "value": 9
+      },
+      {
+       "label": "lead",
+       "value": 3
+      },
+      {
+       "label": "mortar",
+       "value": 9
+      },
+      {
+       "label": "drone",
+       "value": 5
+      },
+      {
+       "label": "squad",
+       "value": 7,
+       "note": "untrained"
+      },
+      {
+       "label": "signal",
+       "value": 4,
+       "note": "untrained"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "II. Why the first matrix looks pale and striped",
+   "after": "The 143 senses run across",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Reading the first matrix",
+     "caption": "The big picture of Section II: 143 senses across, 64 units down, one weight a cell, green pushing up and red down.",
+     "panels": [
+      {
+       "icon": "eye",
+       "label": "143 senses across"
+      },
+      {
+       "icon": "net",
+       "label": "64 units down"
+      },
+      {
+       "icon": "box",
+       "label": "One weight a cell"
+      },
+      {
+       "icon": "check",
+       "label": "Green pushes up"
+      },
+      {
+       "icon": "cross",
+       "label": "Red pushes down"
+      }
+     ]
+    },
+    {
+     "kind": "component",
+     "title": "The first matrix's columns, by sense",
+     "caption": "UML components of Section II: the senses that stand out in the first matrix, and what each column carries into the first layer.",
+     "system": "the first matrix: 143 senses to 64 units",
+     "parts": [
+      {
+       "id": "comp",
+       "label": "Compass",
+       "sub": "88 senses"
+      },
+      {
+       "id": "speed",
+       "label": "Tank's speed",
+       "sub": "column 92"
+      },
+      {
+       "id": "hints",
+       "label": "Hints",
+       "sub": "124 to 132"
+      },
+      {
+       "id": "drone",
+       "label": "Drone near",
+       "sub": "column 140"
+      },
+      {
+       "id": "cont",
+       "label": "Contacts",
+       "sub": "six: a call"
+      },
+      {
+       "id": "l1",
+       "label": "Layer 1",
+       "sub": "64 units"
+      }
+     ],
+     "links": [
+      {
+       "from": "comp",
+       "to": "l1",
+       "label": "channel 0: most"
+      },
+      {
+       "from": "speed",
+       "to": "l1",
+       "label": "second: 23.1"
+      },
+      {
+       "from": "hints",
+       "to": "l1",
+       "label": "never on"
+      },
+      {
+       "from": "drone",
+       "to": "l1",
+       "label": "largest: 31.8"
+      },
+      {
+       "from": "cont",
+       "to": "l1",
+       "label": "never on"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "III. Why the middle matrix looks like noise",
+   "after": "The hidden units have no natural order",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Shuffle the units: the same net",
+     "caption": "The big picture of Section III: shuffle the hidden units with their rows and columns, and the net computes the same thing.",
+     "panels": [
+      {
+       "icon": "net",
+       "label": "64 hidden units"
+      },
+      {
+       "icon": "dice",
+       "label": "Shuffle their order"
+      },
+      {
+       "icon": "loop",
+       "label": "Rows and columns too"
+      },
+      {
+       "icon": "check",
+       "label": "The same net"
+      }
+     ]
+    },
+    {
+     "kind": "component",
+     "title": "The middle matrix, between two layers",
+     "caption": "UML components of Section III: the middle matrix joins the two hidden layers, and its weights grew to three times a random start.",
+     "parts": [
+      {
+       "id": "l1",
+       "label": "Layer 1",
+       "sub": "64 units"
+      },
+      {
+       "id": "w2",
+       "label": "Middle matrix",
+       "sub": "64 by 64 weights"
+      },
+      {
+       "id": "l2",
+       "label": "Layer 2",
+       "sub": "64 units"
+      }
+     ],
+     "links": [
+      {
+       "from": "l1",
+       "to": "w2",
+       "label": "64 values"
+      },
+      {
+       "from": "w2",
+       "to": "l2",
+       "label": "64 sums"
+      }
+     ],
+     "formulas": [
+      [
+       "b = 1/√64 = 0.125",
+       "the starting bound for 64 inputs"
+      ],
+      [
+       "mean |w| = b/2 = 0.0625",
+       "an untrained layer of this size"
+      ],
+      [
+       "0.186 ≈ 3 × 0.0625; largest 6.50",
+       "what training made of it"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "IV. Why the last matrix has quiet bands at the bottom",
+   "after": "**G. Drive and lead are the strongest rows**",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The last matrix: 47 scores down",
+     "caption": "The big picture of Section IV: drive and lead are the strongest rows, squad and signal faint, and a few units used by many decisions.",
+     "panels": [
+      {
+       "icon": "list",
+       "label": "47 scores down"
+      },
+      {
+       "icon": "star",
+       "label": "Drive, lead: strongest"
+      },
+      {
+       "icon": "cross",
+       "label": "Squad, signal: faint"
+      },
+      {
+       "icon": "people",
+       "label": "Units many decisions use"
+      }
+     ]
+    },
+    {
+     "kind": "state",
+     "title": "A decision's rows: trained or kept random",
+     "caption": "UML states of Section IV: a decision's rows start random, and train only when a label is recorded for that decision.",
+     "states": [
+      {
+       "id": "rand",
+       "label": "Random start",
+       "initial": true
+      },
+      {
+       "id": "learn",
+       "label": "Learning"
+      },
+      {
+       "id": "trained",
+       "label": "Trained",
+       "final": true
+      },
+      {
+       "id": "kept",
+       "label": "Random today",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "rand",
+       "to": "learn",
+       "label": "label recorded"
+      },
+      {
+       "from": "learn",
+       "to": "trained",
+       "label": "rounds end"
+      },
+      {
+       "from": "rand",
+       "to": "kept",
+       "label": "no label"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "V. The interface today",
+   "after": "Three views, chosen in the header",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "orrery's three views, and who feeds them",
+     "caption": "UML use cases of Section V: the operator chooses among three views; copal and the fleet script feed two of them.",
+     "system": "orrery",
+     "actors": [
+      {
+       "id": "op",
+       "label": "the operator",
+       "side": "left"
+      },
+      {
+       "id": "copal",
+       "label": "copal fleet state",
+       "side": "right"
+      },
+      {
+       "id": "fv",
+       "label": "fleet-view.py",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "switch",
+       "label": "Command-1 to 3"
+      },
+      {
+       "id": "media",
+       "label": "Media: SD cards, images"
+      },
+      {
+       "id": "zoom",
+       "label": "Enlarge a matrix"
+      },
+      {
+       "id": "lab",
+       "label": "Lab: the fleet grove"
+      },
+      {
+       "id": "train",
+       "label": "Training: the net"
+      }
+     ],
+     "links": [
+      [
+       "op",
+       "switch"
+      ],
+      [
+       "op",
+       "lab"
+      ],
+      [
+       "op",
+       "media"
+      ],
+      [
+       "op",
+       "train"
+      ],
+      [
+       "op",
+       "zoom"
+      ],
+      [
+       "copal",
+       "lab"
+      ],
+      [
+       "fv",
+       "train"
+      ]
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "One refresh of the Training view",
+     "caption": "UML sequence of Section V: every five seconds the fleet script asks each machine over SSH and prints one document that orrery draws.",
+     "lifelines": [
+      {
+       "id": "op",
+       "label": "the operator"
+      },
+      {
+       "id": "orr",
+       "label": "orrery"
+      },
+      {
+       "id": "fv",
+       "label": "fleet-view.py"
+      },
+      {
+       "id": "m",
+       "label": "each machine"
+      }
+     ],
+     "messages": [
+      {
+       "from": "orr",
+       "to": "fv",
+       "label": "every 5 s"
+      },
+      {
+       "from": "fv",
+       "to": "m",
+       "label": "over ssh"
+      },
+      {
+       "from": "m",
+       "to": "fv",
+       "label": "load, work, command",
+       "reply": true
+      },
+      {
+       "from": "fv",
+       "to": "orr",
+       "label": "one document, 140 KB",
+       "reply": true
+      },
+      {
+       "from": "orr",
+       "to": "op",
+       "label": "the view, redrawn"
+      },
+      {
+       "from": "op",
+       "to": "orr",
+       "label": "click a matrix"
+      },
+      {
+       "from": "orr",
+       "to": "op",
+       "label": "enlarged, labeled axes",
+       "reply": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "VI. What it needs to show how training goes",
+   "after": "**A color scale a few weights cannot wash out:**",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "A snapshot, where training is change",
+     "caption": "The big picture of Section VI: the view shows one net at one moment, and analyzing training is seeing change.",
+     "panels": [
+      {
+       "icon": "camera",
+       "label": "One net, a snapshot"
+      },
+      {
+       "icon": "graph",
+       "label": "Training is change"
+      },
+      {
+       "icon": "list",
+       "label": "Twelve needs"
+      },
+      {
+       "icon": "star",
+       "label": "In order of value"
+      }
+     ]
+    },
+    {
+     "kind": "component",
+     "title": "The view as needed: a fair scale, each change",
+     "caption": "UML components of Section VI: the candidate and the best net give each matrix's change, drawn on a scale set at the ninety-ninth percentile.",
+     "parts": [
+      {
+       "id": "best",
+       "label": "The best net"
+      },
+      {
+       "id": "cand",
+       "label": "The candidate"
+      },
+      {
+       "id": "diff",
+       "label": "Candidate minus best",
+       "sub": "per matrix"
+      },
+      {
+       "id": "scale",
+       "label": "99th-percentile scale",
+       "sub": "clipped cells marked"
+      },
+      {
+       "id": "view",
+       "label": "The Training view",
+       "sub": "progress over rounds"
+      }
+     ],
+     "links": [
+      {
+       "from": "best",
+       "to": "diff"
+      },
+      {
+       "from": "cand",
+       "to": "diff"
+      },
+      {
+       "from": "diff",
+       "to": "scale"
+      },
+      {
+       "from": "scale",
+       "to": "view"
+      }
+     ],
+     "formulas": [
+      [
+       "ΔW = W(candidate) − W(best)",
+       "what a round changed, per matrix"
+      ],
+      [
+       "m = p99 of |w|",
+       "a scale a few weights cannot wash out"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "VII. Method",
+   "after": "**The weights:** read from",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Where the figures come from",
+     "caption": "The big picture of Section VII: the weights from the net's file, the senses from recorded moments, the bounds from Burn, the pictures from orrery.",
+     "panels": [
+      {
+       "icon": "disk",
+       "label": "Weights: the net's file"
+      },
+      {
+       "icon": "list",
+       "label": "200,000 recorded moments"
+      },
+      {
+       "icon": "book",
+       "label": "Bounds: Burn's default"
+      },
+      {
+       "icon": "camera",
+       "label": "Pictures: orrery's frames"
+      }
+     ]
+    },
+    {
+     "kind": "component",
+     "title": "The sources, and what each gave",
+     "caption": "UML components of Section VII: each source and what it gave the report: weights, the senses' statistics, their layout, the bounds and the pictures.",
+     "parts": [
+      {
+       "id": "bin",
+       "label": "nets/bc2.bin",
+       "sub": "TCNET1, output-major"
+      },
+      {
+       "id": "shard",
+       "label": "shard 9000060",
+       "sub": "rec1200: 200,000"
+      },
+      {
+       "id": "rs",
+       "label": "senses.rs",
+       "sub": "the layout"
+      },
+      {
+       "id": "burn",
+       "label": "Burn's default",
+       "sub": "±1/√inputs"
+      },
+      {
+       "id": "frame",
+       "label": "orrery --frame",
+       "sub": "at ccb3ae2"
+      },
+      {
+       "id": "rep",
+       "label": "This report",
+       "sub": "the figures"
+      }
+     ],
+     "links": [
+      {
+       "from": "bin",
+       "to": "rep",
+       "label": "weights"
+      },
+      {
+       "from": "shard",
+       "to": "rep",
+       "label": "mean, spread, non-zero"
+      },
+      {
+       "from": "rs",
+       "to": "rep",
+       "label": "names"
+      },
+      {
+       "from": "burn",
+       "to": "rep",
+       "label": "bounds"
+      },
+      {
+       "from": "frame",
+       "to": "rep",
+       "label": "pictures"
+      }
+     ],
+     "formulas": [
+      [
+       "b = 1/√n",
+       "Burn's starting bound for n inputs"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "bridges": [
+  {
+   "after": "24 of the 143 senses are never non-zero",
+   "done": "what the measurements of the net show",
+   "next": "what the view needs first",
+   "icon": "search"
+  },
+  {
+   "after": "**C. The hints are a pale band",
+   "done": "why most of the first matrix is pale",
+   "next": "the senses and units that stand out",
+   "icon": "star"
+  },
+  {
+   "after": "**F. Column 140, how close a drone is",
+   "done": "the senses and units that stand out",
+   "next": "why the matrix has an orange cast",
+   "icon": "flame"
+  },
+  {
+   "after": "The hidden units have no natural order",
+   "done": "why the middle matrix has no shape",
+   "next": "the evidence that it learned",
+   "icon": "check"
+  },
+  {
+   "after": "Three views, chosen in the header",
+   "done": "the three views and their keys",
+   "next": "what each view holds today",
+   "icon": "list"
+  }
+ ],
+ "update": "Later work changed parts of this report. The same day, section 115 of *The brain: lab report and design* put the Training view in four pages, Fleet, Runs, Found and Net, under a band with the operator's buttons, among them Stop adding and Collect results and stop now; on the Net page, pointing at a cell reads its weight and what its row and column are, without enlarging. On 30 October, orrery's *Reading a Growing Game Brain* added Matrices and Senses tabs that read the layers of bc2.bin: 85% of the first layer's entries are near zero, with a stable rank of 3.4, and in the Senses tab the hints are the faintest. By December the tank's net was another: *The Net, Explained* (7 December 2026) describes a 71-48-48-6 net of 6,102 weights, bred on the fleet's graphics cards, whose 71 senses were locked as SENSES-71 on 4 December (section 168 of the brain report)."
+}

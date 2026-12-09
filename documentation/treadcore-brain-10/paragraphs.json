@@ -1,0 +1,1632 @@
+[
+ {
+  "after": "Part 10 of 12 of *The brain: lab report and design*",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Part 10 of twelve",
+    "caption": "Part 10 holds sections 129 to 137, 2 to 3 November; the book is the record and still grows.",
+    "panels": [
+     {
+      "icon": "book",
+      "label": "One book, 170 sections"
+     },
+     {
+      "icon": "list",
+      "label": "Sections 129 to 137"
+     },
+     {
+      "icon": "clock",
+      "label": "Two days"
+     },
+     {
+      "icon": "film",
+      "label": "About an hour"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Oil.** `Well { pos, stock }` as a deposit",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Oil, from well to depot",
+    "caption": "The squad pumps a well as it mines; a tank unloads at the side's refinery, and a depot takes an oil a stop.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Well: 120 oil"
+     },
+     {
+      "icon": "people",
+      "label": "The squad pumps"
+     },
+     {
+      "icon": "gear",
+      "label": "Refinery unloads"
+     },
+     {
+      "icon": "box",
+      "label": "Depot: oil a stop"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "A dry depot trickles",
+    "caption": "With no refinery's oil within 30, a depot still gives ten a stop: fuel is not yet zero-sum, a decision for Paul.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "No oil within 30"
+     },
+     {
+      "icon": "box",
+      "label": "Ten a stop"
+     },
+     {
+      "icon": "scale",
+      "label": "Not zero-sum"
+     },
+     {
+      "icon": "person",
+      "label": "Paul decides"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The workers.** `Carry { owner, kind: Shells | Supply",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Workers carry the shells",
+    "caption": "Every ten seconds a worker leaves the smelter with up to five shells for the nearest depot with room, at 1.5 over the terrain.",
+    "panels": [
+     {
+      "icon": "flame",
+      "label": "Smelter's own store"
+     },
+     {
+      "icon": "clock",
+      "label": "Every 10 s"
+     },
+     {
+      "icon": "people",
+      "label": "Up to five shells"
+     },
+     {
+      "icon": "map",
+      "label": "Roads are faster"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "What befalls a worker",
+    "caption": "A hostile tank within two takes a worker's load, a splash loses one, and a base with no road gets its shells slowly.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Taken by a tank"
+     },
+     {
+      "icon": "lightning",
+      "label": "Lost to a splash"
+     },
+     {
+      "icon": "map",
+      "label": "No road: slow"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Supply.** PROPOSAL-UPGRADES 1.1 as it had it",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "What earns supply",
+    "caption": "Supply earned: a live pillbox one a hold, a depot two, a capture five, a kill ten.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Pillbox, a hold",
+      "value": 1
+     },
+     {
+      "label": "Depot, a hold",
+      "value": 2
+     },
+     {
+      "label": "Capture",
+      "value": 5
+     },
+     {
+      "label": "Kill",
+      "value": 10
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "One thing to buy",
+    "caption": "One upgrade: the depot's stores for 60 supply, holding thirty and making twice a second; the team spends as one, and F6 buys.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "A side's pool"
+     },
+     {
+      "icon": "key",
+      "label": "F6: the stores"
+     },
+     {
+      "icon": "box",
+      "label": "Holds thirty"
+     },
+     {
+      "icon": "clock",
+      "label": "Twice a second"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Read.** `the_bots_build_a_smelter_mine_and_smelt` under game 7",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Ten minutes of game 7",
+    "caption": "The test under game 7: 2 smelters, 28 ore mined, 24 smelted, 7 workers left and 6 arrived, 7 city works.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Smelters",
+      "value": 2
+     },
+     {
+      "label": "Ore mined",
+      "value": 28
+     },
+     {
+      "label": "Smelted",
+      "value": 24
+     },
+     {
+      "label": "Workers left",
+      "value": 7
+     },
+     {
+      "label": "Workers arrived",
+      "value": 6
+     },
+     {
+      "label": "City works",
+      "value": 7
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "No oil yet, and why",
+    "caption": "No oil was pumped in ten minutes: the zone's refineries were taken late, and a captured refinery wants the zone's plant first.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "No oil pumped"
+     },
+     {
+      "icon": "clock",
+      "label": "Refineries taken late"
+     },
+     {
+      "icon": "plug",
+      "label": "The plant first"
+     },
+     {
+      "icon": "check",
+      "label": "The city taught it"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Not built.** Trade (stage 4).",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Not built yet",
+    "caption": "Not built: trade, which is stage 4; fuel zero-sum; the city's walls, gatehouse and dock; a stocks page of its own.",
+    "panels": [
+     {
+      "icon": "globe",
+      "label": "Trade: stage 4"
+     },
+     {
+      "icon": "scale",
+      "label": "Fuel zero-sum"
+     },
+     {
+      "icon": "shield",
+      "label": "Walls, gatehouse, dock"
+     },
+     {
+      "icon": "list",
+      "label": "A stocks page"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Trade.** `step_trade`: from `TRADE_FIRST` twenty seconds",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A convoy each minute",
+    "caption": "From twenty seconds and every minute, each owned depot sends one convoy to its nearest partner, by road, or by sea between ports.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Then every minute"
+     },
+     {
+      "icon": "box",
+      "label": "One convoy a depot"
+     },
+     {
+      "icon": "map",
+      "label": "By road"
+     },
+     {
+      "icon": "wave",
+      "label": "Or by sea"
+     }
+    ]
+   },
+   {
+    "kind": "line",
+    "title": "A convoy's load",
+    "caption": "The load is the route's length times a quarter between a seat's own depots, a half between two seats of a side.",
+    "x_label": "route, tiles",
+    "y_label": "load",
+    "series": [
+     {
+      "label": "a seat's own depots, × 0.25",
+      "points": [
+       [
+        0,
+        0.0
+       ],
+       [
+        20,
+        5.0
+       ],
+       [
+        40,
+        10.0
+       ],
+       [
+        60,
+        15.0
+       ]
+      ]
+     },
+     {
+      "label": "two seats of a side, × 0.5",
+      "points": [
+       [
+        0,
+        0.0
+       ],
+       [
+        20,
+        10.0
+       ],
+       [
+        40,
+        20.0
+       ],
+       [
+        60,
+        30.0
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The raider and the cover.** The scripted brain on Auto",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Cover, else raid",
+    "caption": "A convoy of ours with a hostile tank near is covered at seven tenths of range; else another side's convoy within 16 is raided.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "Cover within 40"
+     },
+     {
+      "icon": "target",
+      "label": "0.7 of range"
+     },
+     {
+      "icon": "tank",
+      "label": "Else raid within 16"
+     },
+     {
+      "icon": "arrow",
+      "label": "Meet it ahead"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Found on the way",
+    "caption": "Found on the way: the cover must run with the squad out, and a sitter it cannot see it cannot cover.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "Squad out: cover"
+     },
+     {
+      "icon": "eye",
+      "label": "Unseen: uncovered"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The senses.** Seventeen more",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Seventeen economy senses",
+    "caption": "The seventeen: a deposit four, a well four, a smelter three, a refinery three, ore and oil aboard two, the side's supply one.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Nearest deposit",
+      "value": 4
+     },
+     {
+      "label": "Nearest well",
+      "value": 4
+     },
+     {
+      "label": "Nearest smelter",
+      "value": 3
+     },
+     {
+      "label": "Nearest refinery",
+      "value": 3
+     },
+     {
+      "label": "Ore, oil aboard",
+      "value": 2
+     },
+     {
+      "label": "Side's supply",
+      "value": 1
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Old nets widened",
+    "caption": "An old net of 143 inputs is widened with zeros to 160, an old transform with zero columns, so slot 1 plays as before.",
+    "panels": [
+     {
+      "icon": "net",
+      "label": "143 inputs"
+     },
+     {
+      "icon": "arrow",
+      "label": "Zeros added"
+     },
+     {
+      "icon": "net",
+      "label": "160 inputs"
+     },
+     {
+      "icon": "check",
+      "label": "Slot 1 unchanged"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What the fleet will read.** Every census from here is game 8.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What the fleet will read",
+    "caption": "Every census is now game 8; ore, smelted, oil and supply join the composition line, read by orrery and not yet floors.",
+    "panels": [
+     {
+      "icon": "flag",
+      "label": "Game 8 censuses"
+     },
+     {
+      "icon": "list",
+      "label": "Ore, smelted, oil, supply"
+     },
+     {
+      "icon": "eye",
+      "label": "Read, not floors"
+     },
+     {
+      "icon": "scale",
+      "label": "Supply's scale?"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The squad head.** `NetBrain::squad(obs, me, map, c)`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Six orders, each in reach",
+    "caption": "The squad head's orders, each offered only within eight tiles: capture, build a smelter, mend, fell, mine or pump, and home.",
+    "panels": [
+     {
+      "icon": "flag",
+      "label": "1 capture"
+     },
+     {
+      "icon": "flame",
+      "label": "2 build a smelter"
+     },
+     {
+      "icon": "wrench",
+      "label": "3 mend, 4 fell"
+     },
+     {
+      "icon": "map",
+      "label": "5 mine, 6 home"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Labels for the clone",
+    "caption": "The recorder labels the squad head from the scripted brain's Deploy, without a mask, so tools/bc still leaves the head.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Recorder labels it"
+     },
+     {
+      "icon": "cross",
+      "label": "No mask yet"
+     },
+     {
+      "icon": "code",
+      "label": "tools/bc leaves it"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The courses.** G13, G14 and G17 pay the drive as a potential",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A potential toward the works",
+    "caption": "G13, G14 and G17 pay the drive as a potential, the share of the way from start to works, so the search feels west.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "The start"
+     },
+     {
+      "icon": "arrow",
+      "label": "Share of the way"
+     },
+     {
+      "icon": "flame",
+      "label": "The works"
+     },
+     {
+      "icon": "check",
+      "label": "Passes unchanged"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The training.** `GROUND=` the five files",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The search as built",
+    "caption": "The five files, 48 pairs, 12 episodes a generation, sigma 0.05, Adam 0.02, 4.3 s a generation on the Mac, 20 held-out seeds.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Five courses"
+     },
+     {
+      "icon": "dice",
+      "label": "48 pairs, σ 0.05"
+     },
+     {
+      "icon": "gear",
+      "label": "Adam 0.02"
+     },
+     {
+      "icon": "clock",
+      "label": "4.3 s a generation"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The reset.** `Net::zero_head(head)`",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Passed, after the reset",
+    "caption": "From map7 with the squad head zeroed, the pass share: 0.25 at generation 0, 0.92 at 4, 1.00 at 20.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Generation 0",
+      "value": 0.25
+     },
+     {
+      "label": "Generation 4",
+      "value": 0.92
+     },
+     {
+      "label": "Generation 20",
+      "value": 1.0
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Held out, every course passes",
+    "caption": "Held out, twenty seeds a course: G13 19, G14 20, G15 20, G16 17, G17 20; the net is nets/logistics.bin.",
+    "unit": "of 20",
+    "bars": [
+     {
+      "label": "G13",
+      "value": 19
+     },
+     {
+      "label": "G14",
+      "value": 20
+     },
+     {
+      "label": "G15",
+      "value": 20
+     },
+     {
+      "label": "G16",
+      "value": 17
+     },
+     {
+      "label": "G17",
+      "value": 20
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The logistics net passes the three squad gauntlets ten of ten",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "What logistics kept and gave",
+    "caption": "Against its parent map7: G13 from 0 to 10; G4 from 8 to 7, G8 from 6 to 4, G16 from 9 to 8.",
+    "unit": "of 10",
+    "bars": [
+     {
+      "label": "G13, map7",
+      "value": 0
+     },
+     {
+      "label": "G13, logistics",
+      "value": 10
+     },
+     {
+      "label": "G4, map7",
+      "value": 8
+     },
+     {
+      "label": "G4, logistics",
+      "value": 7
+     },
+     {
+      "label": "G8, map7",
+      "value": 6
+     },
+     {
+      "label": "G8, logistics",
+      "value": 4
+     },
+     {
+      "label": "G16, map7",
+      "value": 9
+     },
+     {
+      "label": "G16, logistics",
+      "value": 8
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The clone on the gauntlet",
+    "caption": "The clone bc2 on the gauntlet, a first: G1 2 of 10, G3 0, G16 0; it does not shoot a lone tank.",
+    "panels": [
+     {
+      "icon": "net",
+      "label": "bc2, the clone"
+     },
+     {
+      "icon": "cross",
+      "label": "G1: 2 of 10"
+     },
+     {
+      "icon": "cross",
+      "label": "G3, G16: 0"
+     },
+     {
+      "icon": "people",
+      "label": "Imitates sixteen seats"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What is next.** A mask byte for the squad head in the recording",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Next, after the logistics net",
+    "caption": "Next: a mask byte to clone the squad head, a course on the fleet's maps, the census, and a reset for the calls.",
+    "panels": [
+     {
+      "icon": "code",
+      "label": "A mask byte"
+     },
+     {
+      "icon": "map",
+      "label": "The fleet's maps"
+     },
+     {
+      "icon": "chart",
+      "label": "The census"
+     },
+     {
+      "icon": "loop",
+      "label": "RESET=signal"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The mask byte.** A recording is `TCBC3`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A fourth mask byte",
+    "caption": "TCBC3: each sample's masks are four bytes, the fourth the squad's choices 1 to 6 as bits 0 to 5, from NetBrain::squad.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "TCBC3"
+     },
+     {
+      "icon": "code",
+      "label": "Four mask bytes"
+     },
+     {
+      "icon": "list",
+      "label": "Squad: six bits"
+     },
+     {
+      "icon": "check",
+      "label": "Reads TCBC2 too"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Rust beside the trainer",
+    "caption": "Eight matches of 180 s: Rust's forward pass agrees with the trainer to the decimal on every head, the squad's at 95.1.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Drive",
+      "value": 73.9
+     },
+     {
+      "label": "Gun",
+      "value": 78.1
+     },
+     {
+      "label": "Lead",
+      "value": 99.9
+     },
+     {
+      "label": "Mortar",
+      "value": 91.5
+     },
+     {
+      "label": "Drone",
+      "value": 95.0
+     },
+     {
+      "label": "Squad",
+      "value": 95.1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`bc3` is a better clone than `bc2` on a lone fight",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "bc3 against bc2, a lone fight",
+    "caption": "On a lone fight bc3 is the better clone, G1 8 of 10 for 2 and G3 8 for 0, and it mines nowhere.",
+    "unit": "of 10",
+    "bars": [
+     {
+      "label": "G1, bc2",
+      "value": 2
+     },
+     {
+      "label": "G1, bc3",
+      "value": 8
+     },
+     {
+      "label": "G3, bc2",
+      "value": 0
+     },
+     {
+      "label": "G3, bc3",
+      "value": 8
+     },
+     {
+      "label": "G13, bc3",
+      "value": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Thirty epochs at half the step on the same forty matches",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Squad agreement against its floor",
+    "caption": "Thirty epochs at half the step: squad 96.0 against the always-hold floor of 96.6; more passes do not make 169 mines a policy.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Squad, first",
+      "value": 95.8
+     },
+     {
+      "label": "Squad, 30 epochs",
+      "value": 96.0
+     },
+     {
+      "label": "Always hold",
+      "value": 96.6
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The census.** Style 16, the Quartermaster",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The Quartermaster's census asked",
+    "caption": "Style 16, the Quartermaster, is logistics.bin; a census of 400 seeds was asked at 03:06 and running on saskatchewan by 03:15.",
+    "panels": [
+     {
+      "icon": "net",
+      "label": "Style 16: logistics"
+     },
+     {
+      "icon": "queue",
+      "label": "Asked at 03:06"
+     },
+     {
+      "icon": "server",
+      "label": "saskatchewan, 03:15"
+     },
+     {
+      "icon": "chart",
+      "label": "400 seeds"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What is next.** The first minute: a course on the fleet's maps",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Next: the first minute",
+    "caption": "Next: a course that pays leaving a pillbox's ring and taking it, a longer run, and rare labels weighted or a short guard.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "Leave the ring"
+     },
+     {
+      "icon": "flag",
+      "label": "Take the pillbox"
+     },
+     {
+      "icon": "clock",
+      "label": "A longer run"
+     },
+     {
+      "icon": "scale",
+      "label": "Weight rare labels"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The trained squad head does among sixteen what it learned",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Mined, carried, not delivered",
+    "caption": "A team of nets builds nothing, so no smelter stands for its ore: the ore line is up and the smelted line down.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "The squad mines"
+     },
+     {
+      "icon": "tank",
+      "label": "The tank carries"
+     },
+     {
+      "icon": "cross",
+      "label": "No smelter: 0.49"
+     },
+     {
+      "icon": "chart",
+      "label": "Smelted a tenth"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Behind the defaults, a seat",
+    "caption": "The Quartermasters' team behind the defaults, a seat: 30.71 over every map, 13 on naval, 56 on europe.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Every map",
+      "value": 30.71
+     },
+     {
+      "label": "Naval",
+      "value": 13
+     },
+     {
+      "label": "Europe",
+      "value": 56
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The guard kept short: not the lever.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A short guard changes nothing",
+    "caption": "With ore_low 20, or ore_reach 128, forty recorded matches are byte for byte the same, 169 mines: the smelter holds the ore.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "ore_low = 20"
+     },
+     {
+      "icon": "document",
+      "label": "The same 169 mines"
+     },
+     {
+      "icon": "flame",
+      "label": "Smelter: four material"
+     },
+     {
+      "icon": "clock",
+      "label": "One smelter a side"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rare labels weighted.** `RARE=cap` in `tools/bc`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A rare label counts more",
+    "caption": "RARE=cap: a sample with label l counts the commonest label's count over l's, at most the cap, in the loss.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Count each label"
+     },
+     {
+      "icon": "scale",
+      "label": "Commonest over l's"
+     },
+     {
+      "icon": "lock",
+      "label": "At most the cap"
+     },
+     {
+      "icon": "check",
+      "label": "Some heads only"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "RARE=20 on the gauntlet",
+    "caption": "At RARE=20 the clone is the better brain on the gauntlet, G1 to G3 and G8 ten of ten, and still mines nowhere.",
+    "unit": "of 10",
+    "bars": [
+     {
+      "label": "G1",
+      "value": 10
+     },
+     {
+      "label": "G2",
+      "value": 10
+     },
+     {
+      "label": "G3",
+      "value": 10
+     },
+     {
+      "label": "G8",
+      "value": 10
+     },
+     {
+      "label": "G16",
+      "value": 4
+     },
+     {
+      "label": "G13, G14, G17",
+      "value": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The matches and the courses together.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Mines on the record",
+    "caption": "Mines on the record: 169 in forty dealt matches, 1,023 in three hundred runs of the three courses.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Forty matches",
+      "value": 169
+     },
+     {
+      "label": "Three hundred course runs",
+      "value": 1023
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The clone of both: bc4",
+    "caption": "The clone of both sources, 1,827,739 samples: on the courses the squad head reads its floor, 98.8; the clone is bc4.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "1,827,739 samples"
+     },
+     {
+      "icon": "chart",
+      "label": "Matches: squad 96.2"
+     },
+     {
+      "icon": "chart",
+      "label": "Courses: squad 98.8"
+     },
+     {
+      "icon": "net",
+      "label": "nets/bc4.bin"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "(G6, G7, G9 to G12 and G15 as in the table above",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The first clone that mines",
+    "caption": "The first clone that mines at all: bc4, G17 2 of 10 and G14 1, and 3 with the rare squad; G2 lost.",
+    "unit": "of 10",
+    "bars": [
+     {
+      "label": "G17, bc4",
+      "value": 2
+     },
+     {
+      "label": "G17, rare squad",
+      "value": 3
+     },
+     {
+      "label": "G14, bc4",
+      "value": 1
+     },
+     {
+      "label": "G2, bc3",
+      "value": 8
+     },
+     {
+      "label": "G2, bc4",
+      "value": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What is next.** The first minute wants the armor paid as a potential",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Next: hours and proportion",
+    "caption": "Next: the armor paid as a potential over hundreds of generations, the courses in proportion in the clone, and a mixed team's census.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Hundreds of generations"
+     },
+     {
+      "icon": "scale",
+      "label": "Courses in proportion"
+     },
+     {
+      "icon": "people",
+      "label": "A mixed team"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The first minute, to the fleet.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The first minute, to the fleet",
+    "caption": "r0158: from logistics.bin, the five gauntlets and three courses, 400 generations, the armor paid as a potential.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "Armor: a potential"
+     },
+     {
+      "icon": "cross",
+      "label": "Damage: 0.02 back"
+     },
+     {
+      "icon": "server",
+      "label": "r0158, 400 gens"
+     },
+     {
+      "icon": "clock",
+      "label": "Read in 136"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The courses in proportion.** A thousand runs of G13, G14 and G17",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The courses a fifth",
+    "caption": "A thousand course runs, 398,900 samples, beside the forty matches: a fifth of the samples, and the fights weighted five.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "398,900 samples"
+     },
+     {
+      "icon": "scale",
+      "label": "A fifth of all"
+     },
+     {
+      "icon": "target",
+      "label": "Fights weighted 5"
+     },
+     {
+      "icon": "net",
+      "label": "nets/bc5.bin"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "(G5 0, 0, 1, 0, 1; G6, G9 to G12 0 for every net",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Heads pull against each other",
+    "caption": "A clone's heads share hidden layers: data for one head from a world the other never sees pulls them apart.",
+    "panels": [
+     {
+      "icon": "brain",
+      "label": "Shared hidden layers"
+     },
+     {
+      "icon": "flame",
+      "label": "Mine: course data"
+     },
+     {
+      "icon": "target",
+      "label": "Fight: match data"
+     },
+     {
+      "icon": "cross",
+      "label": "They pull apart"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The mixed team.** `bot_mix`, a choice",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "bot_mix, the style on last seats",
+    "caption": "bot_mix sets how many trial seats play the style; it goes to the last seats, so the leader and guard stay the rules.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "all, one, two, half"
+     },
+     {
+      "icon": "people",
+      "label": "Leader, guard: rules"
+     },
+     {
+      "icon": "net",
+      "label": "Last seat: the net"
+     },
+     {
+      "icon": "server",
+      "label": "r0159, 400 seeds"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The courses with an enemy in them.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Shots and mines on the record",
+    "caption": "A thousand enemy-course runs hold 1,052 mines and 366 shots; three hundred fleet-map runs, 170 mines and 35 shots.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Enemy courses, mines",
+      "value": 1052
+     },
+     {
+      "label": "Enemy courses, shots",
+      "value": 366
+     },
+     {
+      "label": "Fleet maps, mines",
+      "value": 170
+     },
+     {
+      "label": "Fleet maps, shots",
+      "value": 35
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "bc6: the fight first",
+    "caption": "With an enemy in the course the scripted run is the fight first and the mine after; bc6 learned the first and mines nowhere.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "An enemy, 18 off"
+     },
+     {
+      "icon": "target",
+      "label": "The fight first"
+     },
+     {
+      "icon": "people",
+      "label": "The mine after"
+     },
+     {
+      "icon": "net",
+      "label": "bc6 learned the fight"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The squad head trained apart.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The drive head drifts",
+    "caption": "With the squad head trained alone, the drive head fell from 78.0 to 34.7 on the matches and 18.2 on the courses.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Drive, before",
+      "value": 78.0
+     },
+     {
+      "label": "Drive, matches",
+      "value": 34.7
+     },
+     {
+      "label": "Drive, courses",
+      "value": 18.2
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "A frozen trunk wanted",
+    "caption": "The hidden layers are shared, so training one head moves every head; the fix is a flag that freezes the layers.",
+    "panels": [
+     {
+      "icon": "brain",
+      "label": "Shared layers"
+     },
+     {
+      "icon": "gear",
+      "label": "One head trained"
+     },
+     {
+      "icon": "cross",
+      "label": "The others drift"
+     },
+     {
+      "icon": "lock",
+      "label": "Freeze the trunk"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Four hundred generations read what forty read",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Why the reward went negative",
+    "caption": "The pillbox is taken and the tank dead by ninety seconds: damage at two hundredths a point outweighs the pillbox and the armor.",
+    "panels": [
+     {
+      "icon": "flag",
+      "label": "Pillbox: +2"
+     },
+     {
+      "icon": "shield",
+      "label": "Armor: a potential"
+     },
+     {
+      "icon": "cross",
+      "label": "Damage: 0.02 a point"
+     },
+     {
+      "icon": "chart",
+      "label": "Reward: −1.6"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "The first-minute net, ten seeds",
+    "caption": "Beside logistics, ten seeds: the first-minute net reads G16 10 for 8, G4 10 for 7, G5 0 for 1, G7 1 for 3.",
+    "unit": "of 10",
+    "bars": [
+     {
+      "label": "G16, logistics",
+      "value": 8
+     },
+     {
+      "label": "G16, first minute",
+      "value": 10
+     },
+     {
+      "label": "G4, logistics",
+      "value": 7
+     },
+     {
+      "label": "G4, first minute",
+      "value": 10
+     },
+     {
+      "label": "G5, logistics",
+      "value": 1
+     },
+     {
+      "label": "G5, first minute",
+      "value": 0
+     },
+     {
+      "label": "G7, logistics",
+      "value": 3
+     },
+     {
+      "label": "G7, first minute",
+      "value": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Two notes on the read.",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The rules' own lines moved",
+    "caption": "The default teams from r0155 to r0159: ore 6.01 to 4.26 and smelted 5.08 to 3.42, with no change meant to move them.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Ore, r0155",
+      "value": 6.01
+     },
+     {
+      "label": "Ore, r0159",
+      "value": 4.26
+     },
+     {
+      "label": "Smelted, r0155",
+      "value": 5.08
+     },
+     {
+      "label": "Smelted, r0159",
+      "value": 3.42
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "A seat's own line, wanted",
+    "caption": "A bot_mix census's lines are the team's, so a seat's share is read as a difference; a line a seat would make it direct.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "Team lines"
+     },
+     {
+      "icon": "scale",
+      "label": "Read as a difference"
+     },
+     {
+      "icon": "list",
+      "label": "A line a seat"
+     },
+     {
+      "icon": "check",
+      "label": "Direct next time"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What is next.** The first-minute course wants its reward reshaped",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Next: reshape, deliver",
+    "caption": "Next: the first-minute reward reshaped and a pillbox on naval; a delivery course, the smelter far and the ore aboard; seat lines.",
+    "panels": [
+     {
+      "icon": "wrench",
+      "label": "Reshape the reward"
+     },
+     {
+      "icon": "flag",
+      "label": "Naval's pillbox"
+     },
+     {
+      "icon": "tank",
+      "label": "Ore aboard, far"
+     },
+     {
+      "icon": "list",
+      "label": "Seat lines"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The first minute reshaped.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "alive_time, a potential",
+    "caption": "alive_time pays the share of ninety seconds the tank lived, felt every tick; damage costs half a hundredth a point.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Share of 90 s"
+     },
+     {
+      "icon": "chart",
+      "label": "Felt every tick"
+     },
+     {
+      "icon": "cross",
+      "label": "Damage: 0.005"
+     },
+     {
+      "icon": "check",
+      "label": "Right sign: 0.58"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "The pillbox in ninety seconds",
+    "caption": "On the reshaped courses the logistics net takes the pillbox 7 of 10 on industry and island; the scripted brain 0 and 7.",
+    "unit": "of 10",
+    "bars": [
+     {
+      "label": "Industry, net",
+      "value": 7
+     },
+     {
+      "label": "Industry, scripted",
+      "value": 0
+     },
+     {
+      "label": "Island, net",
+      "value": 7
+     },
+     {
+      "label": "Island, scripted",
+      "value": 7
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Naval's pillbox.** Naval's starts are at sea",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A pillbox for naval",
+    "caption": "The placer asked a land route from a boat; now an afloat anchor takes the first open ground, fourteen tiles south.",
+    "panels": [
+     {
+      "icon": "wave",
+      "label": "Starts at sea"
+     },
+     {
+      "icon": "cross",
+      "label": "No land route"
+     },
+     {
+      "icon": "map",
+      "label": "First open ground"
+     },
+     {
+      "icon": "flag",
+      "label": "14 tiles south"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Nobody takes it",
+    "caption": "Nobody takes naval's pillbox: the net 0 of 10, shelled coming in, the scripted brain 0; there the first minute is a landing.",
+    "panels": [
+     {
+      "icon": "net",
+      "label": "Net: 0 of 10"
+     },
+     {
+      "icon": "lightning",
+      "label": "Shelled coming in"
+     },
+     {
+      "icon": "person",
+      "label": "Scripted: 0 of 10"
+     },
+     {
+      "icon": "wave",
+      "label": "A landing first"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Asked of the fleet.** Three runs",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three runs asked",
+    "caption": "Three runs asked: r0163, the first minute again, 400 generations; r0164, the delivery course, 300; r0165, the census seat by seat.",
+    "panels": [
+     {
+      "icon": "flag",
+      "label": "r0163: first minute"
+     },
+     {
+      "icon": "tank",
+      "label": "r0164: delivery"
+     },
+     {
+      "icon": "people",
+      "label": "r0165: seat lines"
+     },
+     {
+      "icon": "clock",
+      "label": "Nothing read yet"
+     }
+    ]
+   }
+  ]
+ }
+]

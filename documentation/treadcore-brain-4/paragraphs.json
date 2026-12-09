@@ -1,0 +1,2952 @@
+[
+ {
+  "after": "**The part** (on, LR 54's rule; needs `island_site`):",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The beach's worth",
+    "caption": "Each beach in sight gets its island's site score times the weight, taken off its cost.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Beaches in sight"
+     },
+     {
+      "icon": "star",
+      "label": "Island's site score"
+     },
+     {
+      "icon": "scale",
+      "label": "Worth off the cost"
+     },
+     {
+      "icon": "flag",
+      "label": "Cheapest beach wins"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The scenario**: `a-naval-start-lands-on-the-forested-island.toml`.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Islet or forested island",
+    "caption": "With the part the boat lands on the island and builds by 20 s; at 0 it lands on the islet and is refused.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "Islet, 10 east"
+     },
+     {
+      "icon": "globe",
+      "label": "Island, 14 west"
+     },
+     {
+      "icon": "check",
+      "label": "On: castle, 20 s"
+     },
+     {
+      "icon": "cross",
+      "label": "At 0: refused"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "a-naval-start-by-a-bare-islet.toml",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The bare-islet family",
+    "caption": "The islet is always the nearest beach; the island's beach is 15 to 33 tiles off.",
+    "panels": [
+     {
+      "icon": "pin",
+      "label": "Boat 9 from islet"
+     },
+     {
+      "icon": "dice",
+      "label": "Any side"
+     },
+     {
+      "icon": "map",
+      "label": "Island 18 west"
+     },
+     {
+      "icon": "target",
+      "label": "Held: on the island"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The island is worth 1.96 points more than the islet",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "A run the weight pays for",
+    "caption": "At 20 the island's worth buys a run up to 39 tiles longer; the family's longest extra run is 26 tiles.",
+    "unit": "tiles",
+    "bars": [
+     {
+      "label": "Paid for at 20",
+      "value": 39
+     },
+     {
+      "label": "Family's longest",
+      "value": 26
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The meter** (new: seconds afloat with beaches priced",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The beach meter",
+    "caption": "A new meter: seconds afloat with beaches priced, by group, 54 to 169 a trial match.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Seconds afloat, priced"
+     },
+     {
+      "icon": "people",
+      "label": "By group"
+     },
+     {
+      "icon": "chart",
+      "label": "54 to 169 s"
+     },
+     {
+      "icon": "check",
+      "label": "In every match"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`w_site_beach` 0; the fair census",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The guard on naval.map",
+    "caption": "The trial team on the defaults against the beach weight at 0, 48 seeds, a frozen binary.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Trial: weight 20"
+     },
+     {
+      "icon": "tank",
+      "label": "The rest: 0"
+     },
+     {
+      "icon": "dice",
+      "label": "48 seeds, naval"
+     },
+     {
+      "icon": "lock",
+      "label": "Frozen binary"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The brain still works with the part, and the score leans its way",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Built a team-match",
+    "caption": "The trial team built 16.72 a team-match against 16.17; LR 61 read the same lean with nothing that builds.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Trial, beach weight",
+      "value": 16.72
+     },
+     {
+      "label": "The rest, at 0",
+      "value": 16.17
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Seldom a bad choice",
+    "caption": "naval.map starts every side near islands fit for a base, so the part seldom avoids a bad one.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Islands near every side"
+     },
+     {
+      "icon": "check",
+      "label": "Choice seldom bad"
+     },
+     {
+      "icon": "scale",
+      "label": "+0.82, 1.2 errors"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The tool**: `make parts` (`scripts/parts.sh`), the reverse",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "make parts",
+    "caption": "The reverse of make switches: every part on in the trial seat, one part off in the baseline.",
+    "panels": [
+     {
+      "icon": "power",
+      "label": "One part off"
+     },
+     {
+      "icon": "scale",
+      "label": "Against all on"
+     },
+     {
+      "icon": "list",
+      "label": "17 switches, 14 weights"
+     },
+     {
+      "icon": "document",
+      "label": "Table under build"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Each part off**: naval.map, 900 s, 3 respawns, 12 seeds",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The run",
+    "caption": "naval.map, 900 s, 12 seeds a part, four at once, about an hour and a half.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "naval.map, 900 s"
+     },
+     {
+      "icon": "dice",
+      "label": "12 seeds"
+     },
+     {
+      "icon": "cpu",
+      "label": "Four at once"
+     },
+     {
+      "icon": "clock",
+      "label": "About 1.5 h"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "One part is outside two errors, and it pays: the dodge.",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Above and below zero",
+    "caption": "Counted from the table: 18 parts above zero, one at zero and 12 below (see the correction).",
+    "unit": "parts",
+    "bars": [
+     {
+      "label": "Above zero",
+      "value": 18
+     },
+     {
+      "label": "At zero",
+      "value": 1
+     },
+     {
+      "label": "Below zero",
+      "value": 12
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Past two errors, and chance",
+    "caption": "At two errors about 1.5 of 31 would cross by chance; one did, the dodge.",
+    "unit": "parts",
+    "bars": [
+     {
+      "label": "By chance, about",
+      "value": 1.5
+     },
+     {
+      "label": "Past two errors",
+      "value": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The halved weights**, the plan's proof",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two changes tried",
+    "caption": "Arm a halves the posture's lean and the swap gap; arm b halves the worst row, the landfall wait.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "a: posture halved"
+     },
+     {
+      "icon": "clock",
+      "label": "b: landfall wait 5"
+     },
+     {
+      "icon": "dice",
+      "label": "48 seeds, 3 jobs"
+     },
+     {
+      "icon": "lock",
+      "label": "Frozen binaries"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Neither is a gain. **The defaults stand.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The defaults stand",
+    "caption": "Neither arm is a gain; LR 55's cost is likely many small effects, or none.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "a: 1.0 errors"
+     },
+     {
+      "icon": "cross",
+      "label": "b: 0.2 errors"
+     },
+     {
+      "icon": "list",
+      "label": "Many small effects"
+     },
+     {
+      "icon": "dice",
+      "label": "Half point: 48 seeds"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "SEEDS=48 JOBS=3 make",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three parts at 48 seeds",
+    "caption": "The kite, the duck and the held shot off, 48 seeds each, three at once.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Three parts off"
+     },
+     {
+      "icon": "dice",
+      "label": "48 seeds each"
+     },
+     {
+      "icon": "cpu",
+      "label": "Three at once"
+     },
+     {
+      "icon": "clock",
+      "label": "About 50 min"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "None is past two errors. The duck and the dodge's held shot",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Seeds above zero, of 48",
+    "caption": "Each part off, the seeds that read above zero: near half for all three.",
+    "unit": "seeds",
+    "bars": [
+     {
+      "label": "Kite off",
+      "value": 22
+     },
+     {
+      "label": "Duck off",
+      "value": 22
+     },
+     {
+      "label": "Held shot off",
+      "value": 26
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The kite is the one left to look at",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Count before the census",
+    "caption": "The meter counts no kiting, so LR 58's rule puts the count first.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "The kite leans"
+     },
+     {
+      "icon": "eye",
+      "label": "No kiting counted"
+     },
+     {
+      "icon": "list",
+      "label": "LR 58: count first"
+     },
+     {
+      "icon": "flag",
+      "label": "Backlog 54"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The meter** (new): `meter::kite(step)`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The kite meter",
+    "caption": "Once a second, each live Commander seat's kite step, by group, into a census line.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Once a second"
+     },
+     {
+      "icon": "tank",
+      "label": "Each live seat"
+     },
+     {
+      "icon": "list",
+      "label": "Its kite step"
+     },
+     {
+      "icon": "chart",
+      "label": "A census line"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The read**: the defaults (trial) against the kite off",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The read",
+    "caption": "The defaults against the kite off, twelve seeds in three jobs, a frozen binary.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Trial: kite on"
+     },
+     {
+      "icon": "power",
+      "label": "The rest: kite off"
+     },
+     {
+      "icon": "dice",
+      "label": "12 seeds, 3 jobs"
+     },
+     {
+      "icon": "lock",
+      "label": "Frozen binary"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The kite acts, about two minutes of a trial match",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Ten seconds of kiting",
+    "caption": "About two minutes a match; of every 10 s, 6 holding, 2 massing, under 1 stepping in.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "2 min a match"
+     },
+     {
+      "icon": "eye",
+      "label": "6 of 10: holding"
+     },
+     {
+      "icon": "people",
+      "label": "2 of 10: massing"
+     },
+     {
+      "icon": "target",
+      "label": "Under 1: stepping in"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The kite stays on (the defaults stand).",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Next: a duel",
+    "caption": "The kite stays on; the hold's numbers go to a duel, where a minute held can be scored.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Kite stays on"
+     },
+     {
+      "icon": "tank",
+      "label": "Next: a duel"
+     },
+     {
+      "icon": "clock",
+      "label": "A held minute scored"
+     },
+     {
+      "icon": "flag",
+      "label": "Backlog 55"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**By whom** (the meter split, new",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Seconds kiting, by whom",
+    "caption": "Three seeds of the census: the kite is the rally's.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "A rally",
+      "value": 1092
+     },
+     {
+      "label": "A wingman",
+      "value": 68
+     },
+     {
+      "label": "An intruder",
+      "value": 27
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The scenario keys** (new): a Commander's `pings = true`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two scenario keys",
+    "caption": "pings lets a scenario's Commander call and answer; outscores holds when it hit more than it was hit.",
+    "panels": [
+     {
+      "icon": "network",
+      "label": "pings: call, answer"
+     },
+     {
+      "icon": "cross",
+      "label": "Before: never rallied"
+     },
+     {
+      "icon": "target",
+      "label": "outscores: by, on"
+     },
+     {
+      "icon": "check",
+      "label": "Held: hits more"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "a-duel-in-the-open.toml",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The duel family",
+    "caption": "Open grass, a Commander with pings against a RuleBot 16 tiles off, 60 s; seed 1 kills at 28.6 s.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Open grass"
+     },
+     {
+      "icon": "tank",
+      "label": "Commander vs RuleBot"
+     },
+     {
+      "icon": "pin",
+      "label": "16 tiles off"
+     },
+     {
+      "icon": "clock",
+      "label": "Seed 1: 28.6 s"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The kite wins a duel 11.5 points more often",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "kite_in, held",
+    "caption": "The step-in distance swept: flat at 7 to 9, worse at 10.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "7",
+      "value": 63.0
+     },
+     {
+      "label": "8",
+      "value": 64.0
+     },
+     {
+      "label": "9, the default",
+      "value": 63.0
+     },
+     {
+      "label": "10",
+      "value": 57.2
+     },
+     {
+      "label": "11",
+      "value": 60.5
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "kite_spare, held",
+    "caption": "The spare time swept: a shorter wait scores the same.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "0",
+      "value": 64.0
+     },
+     {
+      "label": "0.2",
+      "value": 63.2
+     },
+     {
+      "label": "0.4, the default",
+      "value": 63.0
+     },
+     {
+      "label": "0.8",
+      "value": 64.0
+     },
+     {
+      "label": "1.2",
+      "value": 61.0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The census's lean (-0.94 +/- 0.77 at 48 seeds",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Not the duel's lean",
+    "caption": "If the census's lean is real it is in the team's fight; nothing here says it is real.",
+    "panels": [
+     {
+      "icon": "trophy",
+      "label": "Duel: the kite wins"
+     },
+     {
+      "icon": "people",
+      "label": "Census: the team's fight"
+     },
+     {
+      "icon": "search",
+      "label": "18% massing"
+     },
+     {
+      "icon": "cross",
+      "label": "Not shown real"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The weight** (goal 4's rule, every either/or a scalar)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "rookie becomes skill",
+    "caption": "The rookie's yes or no became a skill from 0 to 1, each trait scaled by it.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "rookie: yes or no"
+     },
+     {
+      "icon": "arrow",
+      "label": "skill: 0 to 1"
+     },
+     {
+      "icon": "check",
+      "label": "1: today's bots"
+     },
+     {
+      "icon": "robot",
+      "label": "0: a rookie"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "A Commander takes `skill` in `set_settings`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Spoiled once, at one place",
+    "caption": "The doctrine aims in full; Commander::blunt spoils each shot once, and at 1 touches nothing.",
+    "panels": [
+     {
+      "icon": "brain",
+      "label": "Doctrine aims fully"
+     },
+     {
+      "icon": "target",
+      "label": "blunt spoils once"
+     },
+     {
+      "icon": "dice",
+      "label": "Up to 4 tiles"
+     },
+     {
+      "icon": "check",
+      "label": "At 1: untouched"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The dial for a person**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The dial for a person",
+    "caption": "Every bot not on the person's team, fleet or wing is dealt the skill; allies play in full.",
+    "panels": [
+     {
+      "icon": "person",
+      "label": "--skill, SKILL="
+     },
+     {
+      "icon": "robot",
+      "label": "Every opposing bot"
+     },
+     {
+      "icon": "people",
+      "label": "Allies in full"
+     },
+     {
+      "icon": "tank",
+      "label": "Wingmen in full"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Flat within the noise from 1 to 0.85",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Two shapes tried",
+    "caption": "A direct shot off by a quarter or a tenth; a shot spoiled twice or once: each pair within the noise.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Quarter, at 0.75",
+      "value": 54.5
+     },
+     {
+      "label": "Tenth, at 0.75",
+      "value": 52.0
+     },
+     {
+      "label": "Twice, at 0.5",
+      "value": 7.2
+     },
+     {
+      "label": "Once, at 0.5",
+      "value": 7.8
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Nothing changed at 1**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Families at skill 1",
+    "caption": "Every family's count at skill 1, the same to the seed as before the dial.",
+    "unit": "seeds",
+    "bars": [
+     {
+      "label": "Duel",
+      "value": 252
+     },
+     {
+      "label": "Islet",
+      "value": 400
+     },
+     {
+      "label": "Raid",
+      "value": 342
+     },
+     {
+      "label": "Ready gun",
+      "value": 834
+     },
+     {
+      "label": "Each dodge",
+      "value": 1000
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "- **The held ground** (`TeamBoard::ground`)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The held ground",
+    "caption": "The works' influence alone makes the held ground; a hostile on it past the alarm is an incursion.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "Works only, no tanks"
+     },
+     {
+      "icon": "map",
+      "label": "Held: one work's worth"
+     },
+     {
+      "icon": "target",
+      "label": "Incursion past alarm"
+     },
+     {
+      "icon": "pin",
+      "label": "Guard to that work"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Defend counts it",
+    "caption": "Defend adds the weight times the incursion to the base's threat, and the guard does not rotate.",
+    "panels": [
+     {
+      "icon": "flame",
+      "label": "The base's threat"
+     },
+     {
+      "icon": "lightning",
+      "label": "Plus the incursion"
+     },
+     {
+      "icon": "scale",
+      "label": "Over 0.5: Defend"
+     },
+     {
+      "icon": "loop",
+      "label": "Guard stays put"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "At 0 Defend is the base's alone, as LR 24 left it",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The test's three cases",
+    "caption": "Near an outlying pillbox it is an incursion; inside the alarm the base's; far from every work nobody's.",
+    "panels": [
+     {
+      "icon": "power",
+      "label": "At 0: as before"
+     },
+     {
+      "icon": "target",
+      "label": "9 tiles off: incursion"
+     },
+     {
+      "icon": "house",
+      "label": "In the alarm: base's"
+     },
+     {
+      "icon": "cross",
+      "label": "Far off: nobody's"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "a-raid-on-the-held-ground.toml",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The held-ground raid",
+    "caption": "The Commander is away west taking a depot when a teammate sees a raider by an outlying pillbox.",
+    "panels": [
+     {
+      "icon": "house",
+      "label": "Base in the center"
+     },
+     {
+      "icon": "flag",
+      "label": "Depot 40 west"
+     },
+     {
+      "icon": "eye",
+      "label": "Seen at 25 s"
+     },
+     {
+      "icon": "target",
+      "label": "Held: raider hit"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Three stagings failed first, each a finding.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three stagings that failed",
+    "caption": "A passing raider was met anyway; a fixed spotter missed 31%; the Commander stayed on Guard.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Passing raider met"
+     },
+     {
+      "icon": "eye",
+      "label": "Spotter: 31% unseen"
+     },
+     {
+      "icon": "shield",
+      "label": "On Guard both ways"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The cost in another family**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The raid on a guarded base",
+    "caption": "The guarded-base raid reads 81.8% with the read, 85.5% without: 15 seeds lost, above its floor.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Read at 0",
+      "value": 85.5
+     },
+     {
+      "label": "Read on",
+      "value": 81.8
+     },
+     {
+      "label": "The floor",
+      "value": 75.0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The meter** (new: board seconds with a hostile on the held ground",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Seconds on the held ground",
+    "caption": "Board seconds with a hostile on held ground, and those defended for it alone.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "Trial: on it",
+      "value": 3125
+     },
+     {
+      "label": "Trial: defended",
+      "value": 2694
+     },
+     {
+      "label": "The rest: on it",
+      "value": 6097
+     },
+     {
+      "label": "The rest: defended",
+      "value": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`w_defend_ground` 0; the fair census",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The guard on naval.map",
+    "caption": "The trial team on the defaults against the read at 0; a first run was stopped and run again.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Trial: read on"
+     },
+     {
+      "icon": "power",
+      "label": "The rest: at 0"
+     },
+     {
+      "icon": "dice",
+      "label": "48 seeds"
+     },
+     {
+      "icon": "loop",
+      "label": "Run again once"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The read acts in every census match",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Kept on",
+    "caption": "The read acts every match, at a lean below zero inside the noise, kept by Paul's rule of 20 October.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Acts every match"
+     },
+     {
+      "icon": "scale",
+      "label": "1.3 errors below"
+     },
+     {
+      "icon": "person",
+      "label": "Paul's rule: kept"
+     },
+     {
+      "icon": "gear",
+      "label": "A number to tune"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**First, the families.** At the point the five dodge families hold",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Families at the point",
+    "caption": "At the point the dodge families hold, and the ready gun is level with the defaults.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Four dodges, lowest",
+      "value": 99.9
+     },
+     {
+      "label": "Ready gun, point",
+      "value": 83.5
+     },
+     {
+      "label": "Ready gun, defaults",
+      "value": 83.4
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The census**: the fair census, trial the point, baseline the",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The census",
+    "caption": "The point against the defaults on 192 fresh seeds, four jobs of 48.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "Seeds 96 to 287"
+     },
+     {
+      "icon": "eye",
+      "label": "None read before"
+     },
+     {
+      "icon": "cpu",
+      "label": "Four jobs of 48"
+     },
+     {
+      "icon": "lock",
+      "label": "Frozen binary"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The point dodges about twice as often",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Hit by the shell dodged",
+    "caption": "Ashore the point is hit by the shell it dodged three times as often.",
+    "unit": "hits",
+    "bars": [
+     {
+      "label": "Ashore, the point",
+      "value": 997
+     },
+     {
+      "label": "Ashore, defaults",
+      "value": 316
+     },
+     {
+      "label": "Afloat, the point",
+      "value": 45
+     },
+     {
+      "label": "Afloat, defaults",
+      "value": 36
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Killed after a dodge",
+    "caption": "Level ashore, a quarter higher afloat for the point.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Ashore, the point",
+      "value": 1401
+     },
+     {
+      "label": "Ashore, defaults",
+      "value": 1398
+     },
+     {
+      "label": "Afloat, the point",
+      "value": 1132
+     },
+     {
+      "label": "Afloat, defaults",
+      "value": 899
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The verdict**: not promoted; the defaults stay.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Not promoted",
+    "caption": "One job read +0.88 again, three read nothing; chance or the brain's changes, and the lead is closed.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "One job: +0.88"
+     },
+     {
+      "icon": "cross",
+      "label": "Three: nothing"
+     },
+     {
+      "icon": "scale",
+      "label": "Chance, or changes"
+     },
+     {
+      "icon": "lock",
+      "label": "The lead closed"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Trait methods.** 29 of the 100 were methods",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A trait documents them",
+    "caption": "29 trait methods are listed as the trait's and not counted; a test's impl was misread and is fixed.",
+    "panels": [
+     {
+      "icon": "code",
+      "label": "29 trait methods"
+     },
+     {
+      "icon": "book",
+      "label": "The trait documents"
+     },
+     {
+      "icon": "list",
+      "label": "Listed, not counted"
+     },
+     {
+      "icon": "bug",
+      "label": "Test's impl misread"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "- The trait itself: `Brain::name` and `Brain::think`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What the reading found",
+    "caption": "The trait's two methods, a doc on the wrong function, a rookie's whole meaning, and one engagement's four cases.",
+    "panels": [
+     {
+      "icon": "brain",
+      "label": "name and think"
+     },
+     {
+      "icon": "pin",
+      "label": "run_bots' doc moved"
+     },
+     {
+      "icon": "robot",
+      "label": "A rookie, in full"
+     },
+     {
+      "icon": "shield",
+      "label": "Four cases of defense"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`make brainmap`: 403 functions, 0 with no doc comment",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "make brainmap",
+    "caption": "403 functions, none without a doc comment, 29 a trait's, 98 tests; comments only.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "0 with no doc"
+     },
+     {
+      "icon": "code",
+      "label": "29 a trait's"
+     },
+     {
+      "icon": "list",
+      "label": "98 tests"
+     },
+     {
+      "icon": "check",
+      "label": "Comments only"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The question**: the dodge is the largest part on naval.map",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "One map so far",
+    "caption": "The dodge read 2.45 off in LR 29 and 5.20 on less off in LR 63, both on naval.map.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "naval.map only"
+     },
+     {
+      "icon": "shield",
+      "label": "LR 29: 2.45"
+     },
+     {
+      "icon": "shield",
+      "label": "LR 63: 5.20"
+     },
+     {
+      "icon": "globe",
+      "label": "The other ten?"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "it holds if the pooled difference is",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The rule, first",
+    "caption": "It holds if pooled past two errors with no map past two errors the other way.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Rule written first"
+     },
+     {
+      "icon": "scale",
+      "label": "Pooled past two"
+     },
+     {
+      "icon": "cross",
+      "label": "No map against"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The census**: the fair census, trial the defaults (the dodge on)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The census",
+    "caption": "Every map, 176 seeds, four jobs of 44, each 2 h 45 min.",
+    "panels": [
+     {
+      "icon": "globe",
+      "label": "Eleven maps"
+     },
+     {
+      "icon": "dice",
+      "label": "Seeds 1000 to 1175"
+     },
+     {
+      "icon": "cpu",
+      "label": "Four jobs of 44"
+     },
+     {
+      "icon": "clock",
+      "label": "2 h 45 min"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The reading**: all 176 seeds",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Read part-way, then whole",
+    "caption": "At 123 seeds it read 6.00; all 176 read 5.94, which replaces it.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "123 seeds",
+      "value": 6.0,
+      "note": "± 0.48"
+     },
+     {
+      "label": "176 seeds",
+      "value": 5.94,
+      "note": "± 0.38"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Ten maps of eleven past two errors",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "A team, every match",
+    "caption": "Over 528 trial and 1,056 baseline team-matches: score, kills and deaths a seat, dodge on and off.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Score, on",
+      "value": 15.83,
+      "note": "15.83"
+     },
+     {
+      "label": "Score, off",
+      "value": 9.88
+     },
+     {
+      "label": "Kills, on",
+      "value": 22.78,
+      "note": "22.78"
+     },
+     {
+      "label": "Kills, off",
+      "value": 14.41,
+      "note": "14.41"
+     },
+     {
+      "label": "Deaths, on",
+      "value": 15.27,
+      "note": "15.27"
+     },
+     {
+      "label": "Deaths, off",
+      "value": 20.29,
+      "note": "20.29"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The meter.** The baseline's dodges are counted as dropped",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Dodges dropped",
+    "caption": "The baseline's dodges are counted as dropped: the shells it would have dodged, and what came of them.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "Trial: taken"
+     },
+     {
+      "icon": "cross",
+      "label": "Baseline: dropped"
+     },
+     {
+      "icon": "target",
+      "label": "What came of them"
+     },
+     {
+      "icon": "list",
+      "label": "Summed per match"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Ashore the dodge cuts the dodged shell's hits",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Ashore, after a dodge",
+    "caption": "Ashore the dodge cuts hits by the dodged shell about ninefold and deaths by three fifths.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "By the shell, taken",
+      "value": 2.4
+     },
+     {
+      "label": "By the shell, dropped",
+      "value": 23.0
+     },
+     {
+      "label": "Killed, taken",
+      "value": 4.8
+     },
+     {
+      "label": "Killed, dropped",
+      "value": 12.2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The matches.** How a 900 s match ends",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Ended by elimination, of 48",
+    "caption": "How often a match ended by elimination, by map; none on atlantic or fortressislesx.",
+    "unit": "matches",
+    "bars": [
+     {
+      "label": "constanine",
+      "value": 46
+     },
+     {
+      "label": "fidos-airstrip",
+      "value": 43
+     },
+     {
+      "label": "big-lizard",
+      "value": 40
+     },
+     {
+      "label": "industry",
+      "value": 31
+     },
+     {
+      "label": "island",
+      "value": 26
+     },
+     {
+      "label": "naval",
+      "value": 18
+     },
+     {
+      "label": "generated",
+      "value": 17
+     },
+     {
+      "label": "fortressisles2",
+      "value": 12
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The cost.** 528 matches of 900 s",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The cost",
+    "caption": "Each job had a third of a core: 3.4 CPU-hours, 23 s of CPU a match.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "2 h 45 min"
+     },
+     {
+      "icon": "cpu",
+      "label": "A third core each"
+     },
+     {
+      "icon": "chart",
+      "label": "3.4 CPU-hours"
+     },
+     {
+      "icon": "clock",
+      "label": "23 s a match"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The verdict**: holds, by the rule set before the run.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "It holds",
+    "caption": "Most where the fight is ashore and open, least on the island chains; naval.map is mid-table.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Every map"
+     },
+     {
+      "icon": "tank",
+      "label": "Most: open, ashore"
+     },
+     {
+      "icon": "wave",
+      "label": "Least: island chains"
+     },
+     {
+      "icon": "map",
+      "label": "naval: mid-table"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "- **Most parts are small.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Seeds for a reading",
+    "caption": "Half a point a seat needs about 200 seeds; the dodge was settled by seed 30.",
+    "unit": "seeds",
+    "bars": [
+     {
+      "label": "Half a point a seat",
+      "value": 200
+     },
+     {
+      "label": "The dodge settled",
+      "value": 30
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Three more lessons",
+    "caption": "The tuner finds noise unless the test is strict; one map can mislead; the rule written first.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "Tuner finds noise"
+     },
+     {
+      "icon": "globe",
+      "label": "One map misleads"
+     },
+     {
+      "icon": "document",
+      "label": "Rule written first"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The last two rows are estimates from the measured CPU-hours.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Estimates, for now",
+    "caption": "The last two rows are estimates; a census on the new machine will replace them.",
+    "panels": [
+     {
+      "icon": "chart",
+      "label": "Measured CPU-hours"
+     },
+     {
+      "icon": "graph",
+      "label": "Two rows estimated"
+     },
+     {
+      "icon": "server",
+      "label": "New machine replaces"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The milestone.** With a machine of its own",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The milestone",
+    "caption": "A 200-seed reading on every map in an hour; the switch census, SPSA and round robins routine.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Not a night's wait"
+     },
+     {
+      "icon": "dice",
+      "label": "200 seeds: an hour"
+     },
+     {
+      "icon": "globe",
+      "label": "SPSA, every map"
+     },
+     {
+      "icon": "trophy",
+      "label": "Round robins"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Resuming.** A census stopped part-way",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Resuming",
+    "caption": "A stopped census is finished from its run.env; a job that never ended is replayed whole, line for line.",
+    "panels": [
+     {
+      "icon": "power",
+      "label": "Stopped part-way"
+     },
+     {
+      "icon": "loop",
+      "label": "Job replayed whole"
+     },
+     {
+      "icon": "check",
+      "label": "Line for line"
+     },
+     {
+      "icon": "document",
+      "label": "CLAUDE.md: the rules"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "- **Turtle**: Fortify and Turrets first",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Four profiles",
+    "caption": "A profile is a weights file with a character: turtle, raider, expander, navy.",
+    "panels": [
+     {
+      "icon": "house",
+      "label": "Turtle: fortify"
+     },
+     {
+      "icon": "flag",
+      "label": "Raider: hunt, press"
+     },
+     {
+      "icon": "map",
+      "label": "Expander: take ground"
+     },
+     {
+      "icon": "wave",
+      "label": "Navy: cross early"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "if the profiles are not ordered",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A payoff matrix",
+    "caption": "Each ordered pair on every map gives a cell of the matrix, a difference with its error.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "Each ordered pair"
+     },
+     {
+      "icon": "globe",
+      "label": "On every map"
+     },
+     {
+      "icon": "list",
+      "label": "M[A][B]: Δ ± SE"
+     },
+     {
+      "icon": "scale",
+      "label": "A payoff matrix"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "- **Transitive** if one rating orders it",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Order or cycle",
+    "caption": "Transitive: a best profile to climb toward; a cycle: none best; and it differs by map.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Transitive: a best"
+     },
+     {
+      "icon": "loop",
+      "label": "A cycle: none best"
+     },
+     {
+      "icon": "map",
+      "label": "Differs by map"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Rotation as a meta-strategy.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A mix of profiles",
+    "caption": "With a cycle, mix the profiles by shares solved from the matrix: rotation made a brain.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "Mix the profiles"
+     },
+     {
+      "icon": "scale",
+      "label": "Shares from matrix"
+     },
+     {
+      "icon": "brain",
+      "label": "Nash equilibrium"
+     },
+     {
+      "icon": "loop",
+      "label": "Rotation as a brain"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "1. **Between matches:** draw the profile",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two forms of rotation",
+    "caption": "Between matches, drawn by the shares; within one, read the opponent and switch.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "Between: by shares"
+     },
+     {
+      "icon": "eye",
+      "label": "Within: read them"
+     },
+     {
+      "icon": "arrow",
+      "label": "Switch to its beater"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Both are testable the same way as everything else",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "One more row",
+    "caption": "A rotating brain is one more row; a competition is a league table over the matrix.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "One more row"
+     },
+     {
+      "icon": "trophy",
+      "label": "Ties or beats all?"
+     },
+     {
+      "icon": "chart",
+      "label": "A league table"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The machine and resuming are done (backlog 58).",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The backlog",
+    "caption": "The machine and resuming done; faster reading, profiles and rotation open.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "58: machine, resume"
+     },
+     {
+      "icon": "clock",
+      "label": "59: faster reading"
+     },
+     {
+      "icon": "people",
+      "label": "60: round robin"
+     },
+     {
+      "icon": "loop",
+      "label": "61: rotation"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Each switch alone (backlog 22), as written: nothing to read.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Nothing to read",
+    "caption": "Eleven of the twelve switches were already on, so both sides played the same games; smooth stays off.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Twelve switches added"
+     },
+     {
+      "icon": "check",
+      "label": "Eleven already on"
+     },
+     {
+      "icon": "scale",
+      "label": "Same games: 0.00"
+     },
+     {
+      "icon": "cross",
+      "label": "smooth: stays off"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Each default off.** The same 200 seeds",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Each default off",
+    "caption": "The same 200 seeds, every map, the trial team with one default taken off.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "Seeds 0 to 199"
+     },
+     {
+      "icon": "globe",
+      "label": "Every map"
+     },
+     {
+      "icon": "power",
+      "label": "One default off"
+     },
+     {
+      "icon": "clock",
+      "label": "4 h 6 min"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "about one passes by chance, so a row",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The island site's harm, by map",
+    "caption": "All of the island site's harm is on the two continents (see the correction).",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "atlantic",
+      "value": 3.1,
+      "note": "± 0.59"
+     },
+     {
+      "label": "europe",
+      "value": 2.46,
+      "note": "± 0.71"
+     },
+     {
+      "label": "Nine other maps",
+      "value": 0.0
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The board splits",
+    "caption": "The board splits by map and is left for its own study.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Splits by map"
+     },
+     {
+      "icon": "cross",
+      "label": "Off: island, atlantic"
+     },
+     {
+      "icon": "check",
+      "label": "On: naval, fidos"
+     },
+     {
+      "icon": "search",
+      "label": "Its own study"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The island site, read.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A better site anywhere",
+    "caption": "A tile was a hundredth of a point, so a better site anywhere won, 70 to 275 tiles across the sea.",
+    "panels": [
+     {
+      "icon": "star",
+      "label": "Best site anywhere"
+     },
+     {
+      "icon": "scale",
+      "label": "0.01 a tile"
+     },
+     {
+      "icon": "wave",
+      "label": "70 to 275 tiles"
+     },
+     {
+      "icon": "map",
+      "label": "Across the sea"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "- `site_reach` (30 tiles)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two weights",
+    "caption": "The better site must lie within 30 tiles of the nearest depot; leave a depot only if its site is poor.",
+    "panels": [
+     {
+      "icon": "pin",
+      "label": "Reach: 30 tiles"
+     },
+     {
+      "icon": "scale",
+      "label": "Poor: under 0.5"
+     },
+     {
+      "icon": "arrow",
+      "label": "Before: 1000 and 2"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "on seeds 200 to 399, none read",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The rule, first",
+    "caption": "Fresh seeds 200 to 399, every map, eight jobs an arm, an hour each.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "Seeds 200 to 399"
+     },
+     {
+      "icon": "globe",
+      "label": "Every map"
+     },
+     {
+      "icon": "cpu",
+      "label": "Eight jobs an arm"
+     },
+     {
+      "icon": "clock",
+      "label": "1 h each"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`site_poor` alone moved nothing (the start depots score",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Against the rule before",
+    "caption": "The reach limit takes back the whole loss; the fix reads within the noise of the switch off.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "Poor-site bar alone",
+      "value": 0.03
+     },
+     {
+      "label": "Reach alone",
+      "value": 0.66
+     },
+     {
+      "label": "Both, the defaults",
+      "value": 0.66
+     },
+     {
+      "label": "Island site off",
+      "value": 0.74
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "The continents, fixed",
+    "caption": "On atlantic and europe the fix plays the same games as the island site off.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "atlantic",
+      "value": 1.97,
+      "note": "± 0.48"
+     },
+     {
+      "label": "europe",
+      "value": 4.95,
+      "note": "± 0.48"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The posture, tuned (running).**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The posture, next",
+    "caption": "After the dodge the largest part off, split by map, set by hand and never tuned.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "Posture: 0.58 off"
+     },
+     {
+      "icon": "map",
+      "label": "Splits by map"
+     },
+     {
+      "icon": "wrench",
+      "label": "Set by hand"
+     },
+     {
+      "icon": "gear",
+      "label": "Never tuned"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "- **Intention**: find posture weights",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The SPSA run",
+    "caption": "Seven posture weights, 64 steps of 48 fresh seeds, a rule on 528 unseen seeds.",
+    "panels": [
+     {
+      "icon": "search",
+      "label": "Score more a seat"
+     },
+     {
+      "icon": "gear",
+      "label": "Seven weights"
+     },
+     {
+      "icon": "loop",
+      "label": "64 steps of 48"
+     },
+     {
+      "icon": "document",
+      "label": "528 unseen seeds"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The last four steps read -0.08, -0.46, -0.27 and +0.25",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Flat at the end",
+    "caption": "The last four steps read flat; at 0.98 the posture, not the ladder, picks the rung.",
+    "panels": [
+     {
+      "icon": "chart",
+      "label": "Last four: flat"
+     },
+     {
+      "icon": "gear",
+      "label": "Posture at 0.98"
+     },
+     {
+      "icon": "list",
+      "label": "Posture picks the rung"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "(LR 73): promoted if, on 528 seeds",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The rule from LR 73",
+    "caption": "528 seeds the search did not use, every map, no map past two errors the other way.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Rule from LR 73"
+     },
+     {
+      "icon": "dice",
+      "label": "Seeds 20000 on"
+     },
+     {
+      "icon": "globe",
+      "label": "Every map"
+     },
+     {
+      "icon": "cross",
+      "label": "No map against"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The verdict**: not promoted, on both counts",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Not promoted",
+    "caption": "Nothing over every map, and big-lizard past two errors the other way.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Every map: 0.00"
+     },
+     {
+      "icon": "cross",
+      "label": "big-lizard: against"
+     },
+     {
+      "icon": "lock",
+      "label": "Defaults stay"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The weights moved far, the posture took over",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The maps that gained",
+    "caption": "The point less the defaults on the five maps that gained; six lost, and they average to nothing.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "naval",
+      "value": 0.96
+     },
+     {
+      "label": "fidos-airstrip",
+      "value": 0.84
+     },
+     {
+      "label": "atlantic",
+      "value": 0.77
+     },
+     {
+      "label": "europe",
+      "value": 0.46
+     },
+     {
+      "label": "island",
+      "value": 0.2
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "A posture by map",
+    "caption": "One set of numbers averages the maps away; a posture fitted to a map could keep the gains.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "SPSA by map"
+     },
+     {
+      "icon": "scale",
+      "label": "Each on its map"
+     },
+     {
+      "icon": "people",
+      "label": "Profiles: backlog 60"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The board carries both a cost and a gain",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The board study",
+    "caption": "The board's dependents are worth a little; its front read costs more than a seat.",
+    "panels": [
+     {
+      "icon": "power",
+      "label": "No board: +0.30"
+     },
+     {
+      "icon": "cross",
+      "label": "Bare: −0.21"
+     },
+     {
+      "icon": "target",
+      "label": "No front: +1.11"
+     },
+     {
+      "icon": "search",
+      "label": "Front: the split"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**A fault under both runs.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A broken grid",
+    "caption": "Before 0828d4a the board folded every map into a 16 by 16 grid of 128 tiles.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "16 by 16 grid"
+     },
+     {
+      "icon": "cross",
+      "label": "128 tiles folded"
+     },
+     {
+      "icon": "globe",
+      "label": "Seven larger maps"
+     },
+     {
+      "icon": "bug",
+      "label": "A broken front read"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "an arm passes past two errors over",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The rule applied",
+    "caption": "All three pass; the push wins the tie; the whole front read off reads past two errors above it.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "All three pass"
+     },
+     {
+      "icon": "scale",
+      "label": "Push wins the tie"
+     },
+     {
+      "icon": "arrow",
+      "label": "No front: +0.55 more"
+     },
+     {
+      "icon": "lock",
+      "label": "Past two errors"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The verdict**: `w_front`, `w_front_post` and `w_front_push` are 0",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The front read off",
+    "caption": "The three front weights are 0 by default; the code stays tested by a scenario at 0.5.",
+    "panels": [
+     {
+      "icon": "power",
+      "label": "Three weights: 0"
+     },
+     {
+      "icon": "code",
+      "label": "Code still tested"
+     },
+     {
+      "icon": "flag",
+      "label": "Scenario keeps 0.5"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Fixing the grid made the front read no better",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Front read off, two grids",
+    "caption": "Off read more on the fixed board than on the broken one.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "Broken grid",
+      "value": 0.88
+     },
+     {
+      "label": "Fixed grid",
+      "value": 1.13
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "A depot kept too long",
+    "caption": "In the scenario, w_front at 1 takes no depot in 40 s, where 0 and 0.5 take one.",
+    "panels": [
+     {
+      "icon": "flag",
+      "label": "At 1: no depot"
+     },
+     {
+      "icon": "check",
+      "label": "0 and 0.5: one"
+     },
+     {
+      "icon": "search",
+      "label": "Worth a look"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The board turned.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The board turned",
+    "caption": "Off it read +0.49 in LR 73 and −0.67 now: the board pays on the fixed grid.",
+    "panels": [
+     {
+      "icon": "chart",
+      "label": "LR 73: +0.49"
+     },
+     {
+      "icon": "chart",
+      "label": "Now: −0.67"
+     },
+     {
+      "icon": "map",
+      "label": "Most: fortressislesx"
+     },
+     {
+      "icon": "check",
+      "label": "The board pays"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The posture pays more**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The posture's worth, by map",
+    "caption": "On less off on the maps named past two errors: five named for six (see the correction).",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "big-lizard",
+      "value": 2.6
+     },
+     {
+      "label": "atlantic",
+      "value": 1.86
+     },
+     {
+      "label": "constanine",
+      "value": 1.75
+     },
+     {
+      "label": "industry",
+      "value": 1.23
+     },
+     {
+      "label": "fortressislesx",
+      "value": 1.23
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The island site is fixed**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The island site's harm",
+    "caption": "The island site off read +0.43 in LR 73 and +0.06 now, inside the noise.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "LR 73",
+      "value": 0.43,
+      "note": "± 0.17"
+     },
+     {
+      "label": "Now",
+      "value": 0.06,
+      "note": "± 0.11"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**team_rotate** off reads +0.42 +/- 0.20, 2.1 errors",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "team_rotate's lean",
+    "caption": "Off reads 2.1 errors, atlantic most; twelve rows at two errors, so it is read again first.",
+    "panels": [
+     {
+      "icon": "loop",
+      "label": "Off: 2.1 errors"
+     },
+     {
+      "icon": "map",
+      "label": "atlantic: +2.90"
+     },
+     {
+      "icon": "dice",
+      "label": "One by chance?"
+     },
+     {
+      "icon": "clock",
+      "label": "Read again: 400"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The verdict, so far**: no default changes.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "So far",
+    "caption": "The dodge, the posture, the board and the priced crossing pay; the rest sit inside the noise.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Dodge, posture"
+     },
+     {
+      "icon": "check",
+      "label": "Board, crossing"
+     },
+     {
+      "icon": "scale",
+      "label": "Rest: inside noise"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**team_rotate, read again**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "team_rotate off, read again",
+    "caption": "Off less on over 400 fresh seeds, 3.7 errors, and the two maps past two errors.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "Every map",
+      "value": 0.55,
+      "note": "± 0.15"
+     },
+     {
+      "label": "atlantic",
+      "value": 2.47,
+      "note": "± 0.30"
+     },
+     {
+      "label": "island",
+      "value": 0.92,
+      "note": "± 0.39"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "The raid on a guarded base",
+    "caption": "The family fell at the front read's change, not team_rotate's.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "At 0828d4a",
+      "value": 81.8
+     },
+     {
+      "label": "After 5899e8e",
+      "value": 70.2
+     },
+     {
+      "label": "The floor",
+      "value": 75.0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "(`build/rr/NOTES.txt`): a style is",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The rule, first",
+    "caption": "Better past two errors; any cycle is backlog 61's; a style above the defaults is read again.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "Better: past two"
+     },
+     {
+      "icon": "loop",
+      "label": "A cycle: backlog 61"
+     },
+     {
+      "icon": "dice",
+      "label": "Best: read again"
+     },
+     {
+      "icon": "check",
+      "label": "400 fresh seeds"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The run**: `make roundrobin`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The round robin",
+    "caption": "Every ordered pair of five styles, 110 seeds each, one team against two.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "20 ordered pairs"
+     },
+     {
+      "icon": "dice",
+      "label": "110 seeds each"
+     },
+     {
+      "icon": "globe",
+      "label": "10 a map"
+     },
+     {
+      "icon": "clock",
+      "label": "2 h 1 min"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The two cells of a pair are two censuses",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two cells, one pair",
+    "caption": "One team of A against two of B, and the other way; past two errors, they agree.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "One A, two B"
+     },
+     {
+      "icon": "people",
+      "label": "One B, two A"
+     },
+     {
+      "icon": "check",
+      "label": "Same way round"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**No cycle.** The relations past two errors",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "No cycle",
+    "caption": "An order: turtle first, raider and expander last, and no map has a cycle either.",
+    "panels": [
+     {
+      "icon": "trophy",
+      "label": "Turtle over all"
+     },
+     {
+      "icon": "list",
+      "label": "Defaults over two"
+     },
+     {
+      "icon": "wave",
+      "label": "Navy over raider"
+     },
+     {
+      "icon": "cross",
+      "label": "No ring by map"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Turtle against the defaults**, by map",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Turtle less defaults, by map",
+    "caption": "In the round robin, the four maps past two errors.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "island",
+      "value": 3.66
+     },
+     {
+      "label": "generated",
+      "value": 3.25
+     },
+     {
+      "label": "industry",
+      "value": 2.57
+     },
+     {
+      "label": "europe",
+      "value": 2.28
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Turtle, read again",
+    "caption": "On 400 fresh seeds: every map above zero.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "Every map",
+      "value": 1.4,
+      "note": "± 0.18"
+     },
+     {
+      "label": "generated",
+      "value": 3.56
+     },
+     {
+      "label": "island",
+      "value": 2.44
+     },
+     {
+      "label": "naval",
+      "value": 1.58
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The two changes together.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Turtle with team_rotate off",
+    "caption": "The pair against the old defaults on 400 fresh seeds: 9 errors, no map below zero.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "Every map",
+      "value": 1.75,
+      "note": "± 0.19"
+     },
+     {
+      "label": "atlantic",
+      "value": 5.03
+     },
+     {
+      "label": "island",
+      "value": 2.7
+     },
+     {
+      "label": "europe",
+      "value": 2.25
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The new defaults** (`weights.rs`)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Turtle, the defaults",
+    "caption": "Defend and fortify to 3, expand to 0.4, the castle bigger; the old defaults kept as classic.",
+    "panels": [
+     {
+      "icon": "house",
+      "label": "Defend, fortify: 3"
+     },
+     {
+      "icon": "map",
+      "label": "Expand: 0.4"
+     },
+     {
+      "icon": "shield",
+      "label": "Retreat at 50 armor"
+     },
+     {
+      "icon": "document",
+      "label": "classic: old ones"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Two weights, old and new",
+    "caption": "The posture's weight and the odds to press, before and after.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "w_posture, old",
+      "value": 0.5
+     },
+     {
+      "label": "w_posture, new",
+      "value": 0.95
+     },
+     {
+      "label": "press_odds, old",
+      "value": 1.5
+     },
+     {
+      "label": "press_odds, new",
+      "value": 2.0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The verdict**: the styles are ordered",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Ordered, not a ring",
+    "caption": "Holding what the base has beats going to fight; rotation is shelved until a style beats turtle.",
+    "panels": [
+     {
+      "icon": "trophy",
+      "label": "Styles ordered"
+     },
+     {
+      "icon": "house",
+      "label": "Holding beats fighting"
+     },
+     {
+      "icon": "scale",
+      "label": "Defaults lean home"
+     },
+     {
+      "icon": "lock",
+      "label": "Rotation shelved"
+     }
+    ]
+   }
+  ]
+ }
+]

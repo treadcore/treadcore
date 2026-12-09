@@ -1,0 +1,2620 @@
+[
+ {
+  "after": "**Two steps of sixteen** were outside",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Errors from zero, by step",
+    "caption": "Only steps 9 and 11 passed two errors; in both, the side with the larger margin won.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Step 9",
+      "value": 2.7
+     },
+     {
+      "label": "Step 11",
+      "value": 3.3
+     },
+     {
+      "label": "Step 6",
+      "value": 1.5
+     },
+     {
+      "label": "Step 13",
+      "value": 1.5
+     }
+    ],
+    "ref": {
+     "value": 2,
+     "label": "two errors"
+    }
+   },
+   {
+    "kind": "story",
+    "title": "The end point",
+    "caption": "The end point: start later, count more near misses, and clear further than the defaults of 4, 0.8 and 2.5.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Horizon 2.05 s"
+     },
+     {
+      "icon": "target",
+      "label": "Margin 1.52"
+     },
+     {
+      "icon": "map",
+      "label": "Clear 3.73 tiles"
+     },
+     {
+      "icon": "arrow",
+      "label": "Later, wider, further"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The confirmation**: the end point as the trial team's weights",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Dodges ashore, 48 seeds",
+    "caption": "With the end point a dodging tank is caught by its own shell more often, but hit and killed less often.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Hit: end point",
+      "value": 29.0
+     },
+     {
+      "label": "Hit: defaults",
+      "value": 35.0
+     },
+     {
+      "label": "Own shell: end point",
+      "value": 20.2
+     },
+     {
+      "label": "Own shell: defaults",
+      "value": 16.9
+     },
+     {
+      "label": "Killed: end point",
+      "value": 6.4
+     },
+     {
+      "label": "Killed: defaults",
+      "value": 7.4
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Promising, not confirmed.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Why later may be better",
+    "caption": "A dodge begun 4 seconds out takes a tank off its errand into other fire; begun at 2, it stays until the shell nears.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Start at 2 s"
+     },
+     {
+      "icon": "tank",
+      "label": "Stays on its errand"
+     },
+     {
+      "icon": "shield",
+      "label": "Hit less often"
+     },
+     {
+      "icon": "check",
+      "label": "Killed 6.4%, not 7.4%"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The defaults stay. The decision rule, set before the next reading",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A rule before the reading",
+    "caption": "The rule was set before the second batch ran: 48 more seeds, the 96 pooled must pass two errors, and no seeds added after.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Rule set first"
+     },
+     {
+      "icon": "dice",
+      "label": "Seeds 48 to 95"
+     },
+     {
+      "icon": "scale",
+      "label": "Pool all 96"
+     },
+     {
+      "icon": "lock",
+      "label": "No more seeds"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "On the tuner. SPSA moved three noisy weights",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "On the tuner",
+    "caption": "With A 1.0 the walk was rough and three steps hit the cap; next, A 0.3 and 32 seeds a step.",
+    "panels": [
+     {
+      "icon": "loop",
+      "label": "A rough walk"
+     },
+     {
+      "icon": "cross",
+      "label": "Three hit the cap"
+     },
+     {
+      "icon": "wrench",
+      "label": "Next: A 0.3"
+     },
+     {
+      "icon": "dice",
+      "label": "32 seeds a step"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The second batch** (seeds 48 to 95",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Two batches, in errors",
+    "caption": "The end point's two batches and the pool, in errors from zero: none reaches two.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Seeds 0 to 47",
+      "value": 1.65
+     },
+     {
+      "label": "Seeds 48 to 95",
+      "value": 0.76
+     },
+     {
+      "label": "All 96 pooled",
+      "value": 1.74
+     }
+    ],
+    "ref": {
+     "value": 2,
+     "label": "two errors"
+    }
+   }
+  ]
+ },
+ {
+  "after": "**Not promoted.** By the rule set before it ran",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Not promoted",
+    "caption": "The pool read 1.74 errors, not two: the defaults stay, and backlog 23 closes with the tool built and its lead not held.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "1.74, not 2"
+     },
+     {
+      "icon": "lock",
+      "label": "Defaults stay"
+     },
+     {
+      "icon": "search",
+      "label": "Under a point"
+     },
+     {
+      "icon": "check",
+      "label": "Backlog 23 closes"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The run**: `RESPAWNS=255 JOBS=3 make switches`.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Every switch, alone",
+    "caption": "Every capability off by default, tried alone against today's defaults on 12 seeds of naval.map; three tried with the board on for every team.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Each switch alone"
+     },
+     {
+      "icon": "dice",
+      "label": "12 seeds, 900 s"
+     },
+     {
+      "icon": "map",
+      "label": "naval.map"
+     },
+     {
+      "icon": "people",
+      "label": "Board on for three"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The late parts are no better with time.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What it shows so far",
+    "caption": "The late parts are no better with time, smooth is worse outside the noise, and two parts still never act.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Late parts: no gain"
+     },
+     {
+      "icon": "cross",
+      "label": "smooth: worse"
+     },
+     {
+      "icon": "power",
+      "label": "Two never act"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The side-by-side**: the same run at 3 respawns",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three runs side by side",
+    "caption": "The same twelve switches in three runs: LR 24's, today's defaults at 3 respawns, and today's with unlimited respawns.",
+    "panels": [
+     {
+      "icon": "chart",
+      "label": "LR 24: old defaults"
+     },
+     {
+      "icon": "chart",
+      "label": "3 respawns, today"
+     },
+     {
+      "icon": "chart",
+      "label": "Unlimited, today"
+     },
+     {
+      "icon": "dice",
+      "label": "The same 12 seeds"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Many tests, few findings.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Twenty-four tests, by chance",
+    "caption": "At two errors one reading in twenty falls outside by chance: about one false finding expected, three found, one consistent.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Expected by chance",
+      "value": 1.2
+     },
+     {
+      "label": "Outside two errors",
+      "value": 3
+     },
+     {
+      "label": "Consistent",
+      "value": 1
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Only smooth stands",
+    "caption": "smooth is negative in all four readings on record; bridge_jobs and duck are leads for 48 fresh seeds.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "smooth: four negatives"
+     },
+     {
+      "icon": "search",
+      "label": "bridge_jobs: one pass"
+     },
+     {
+      "icon": "search",
+      "label": "duck: one pass"
+     },
+     {
+      "icon": "dice",
+      "label": "48 fresh seeds next"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Backlog 29 answered.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Backlog 29 answered",
+    "caption": "Given time, the late parts read no differently; the census did not hide them by attrition.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Time given"
+     },
+     {
+      "icon": "cross",
+      "label": "Late parts: no gain"
+     },
+     {
+      "icon": "chart",
+      "label": "Dead share lower"
+     },
+     {
+      "icon": "check",
+      "label": "Backlog 29 answered"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`smooth`: Paul, on reading the first pass",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Paul on smooth",
+    "caption": "Paul first thought smooth should go, then asked for it to stay with an insignificant coefficient: a weight.",
+    "panels": [
+     {
+      "icon": "person",
+      "label": "Remove it?"
+     },
+     {
+      "icon": "person",
+      "label": "Maybe not"
+     },
+     {
+      "icon": "gear",
+      "label": "A tiny coefficient"
+     },
+     {
+      "icon": "arrow",
+      "label": "A weight next"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The part**: `census_bin DIR` (scripts/common.sh)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Built once, copied",
+    "caption": "The brain's tests are built once, the binary found and copied beside the run's logs, and the run plays the code as it began.",
+    "panels": [
+     {
+      "icon": "code",
+      "label": "Build tests once"
+     },
+     {
+      "icon": "search",
+      "label": "Find the binary"
+     },
+     {
+      "icon": "disk",
+      "label": "Copy beside the logs"
+     },
+     {
+      "icon": "lock",
+      "label": "Code as it began"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The proof**: a 1-step SPSA plumbing run",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Edit while it runs",
+    "caption": "Before, no brain code could be edited while a census ran; now a broken edit mid-run leaves the reading unchanged.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Long runs"
+     },
+     {
+      "icon": "cross",
+      "label": "Before: no edits"
+     },
+     {
+      "icon": "code",
+      "label": "Now: edit freely"
+     },
+     {
+      "icon": "check",
+      "label": "The same reading"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The other ways to test faster (LR 44's companion",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Other ways to test faster",
+    "caption": "The other ways to test faster stay on the list: the part's own counts, scenario files, more cores, and rules set in advance.",
+    "panels": [
+     {
+      "icon": "chart",
+      "label": "The part's own counts"
+     },
+     {
+      "icon": "document",
+      "label": "Scenario files"
+     },
+     {
+      "icon": "cpu",
+      "label": "More cores"
+     },
+     {
+      "icon": "list",
+      "label": "Rules set in advance"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The part**: the capability `smooth` is gone",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A switch become a weight",
+    "caption": "The capability smooth is gone, its bit retired, and a weight from 0 to 1, default 0.05, takes its place.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Bit 9 retired"
+     },
+     {
+      "icon": "gear",
+      "label": "w_smooth, 0 to 1"
+     },
+     {
+      "icon": "star",
+      "label": "Default 0.05"
+     },
+     {
+      "icon": "scale",
+      "label": "Blend or threshold"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "A file or census that names `smooth` as a capability",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Old files still work",
+    "caption": "A file that names smooth as a capability reads it as the weight at 1, and minus smooth as 0; two tests prove it.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Old files: smooth"
+     },
+     {
+      "icon": "arrow",
+      "label": "smooth reads as 1"
+     },
+     {
+      "icon": "arrow",
+      "label": "-smooth reads as 0"
+     },
+     {
+      "icon": "check",
+      "label": "Two tests prove it"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The reading**: today's play before the change",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The old play against the new",
+    "caption": "The old play, w_smooth 0, as the trial team against two teams on 0.05, over 48 seeds from a frozen binary.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "0 against 0.05"
+     },
+     {
+      "icon": "dice",
+      "label": "48 seeds"
+     },
+     {
+      "icon": "chart",
+      "label": "+0.47 a seat"
+     },
+     {
+      "icon": "check",
+      "label": "Inside the noise"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Insignificant, as asked.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Each new pull taken",
+    "caption": "At 0.05 only the desire vector acts: a move takes 97% of each new pull rather than all of it.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "w_smooth 0",
+      "value": 100
+     },
+     {
+      "label": "w_smooth 0.05",
+      "value": 97
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Proof: `make test`: brain 74 passed and 8 ignored",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Tests passed, Section 46",
+    "caption": "The tests passed after the change, by crate: the brain's 74 and the simulation's 50 the most.",
+    "unit": "tests",
+    "bars": [
+     {
+      "label": "brain",
+      "value": 74
+     },
+     {
+      "label": "client",
+      "value": 31
+     },
+     {
+      "label": "net",
+      "value": 14
+     },
+     {
+      "label": "proto",
+      "value": 3
+     },
+     {
+      "label": "sim",
+      "value": 50
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Neither lead holds.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Neither lead holds",
+    "caption": "bridge_jobs reads nothing on fresh seeds, and duck reads past two errors the other way: both stay off.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "bridge_jobs: nothing"
+     },
+     {
+      "icon": "loop",
+      "label": "duck: the other way"
+     },
+     {
+      "icon": "dice",
+      "label": "Sign follows seeds"
+     },
+     {
+      "icon": "power",
+      "label": "Both stay off"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The lesson repeats LR 43's",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Four leads, one held",
+    "caption": "Of four leads from a table of tests or a tuner since LR 36, one held on fresh seeds: the landfall's memory.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Leads tested",
+      "value": 4
+     },
+     {
+      "label": "Held",
+      "value": 1
+     },
+     {
+      "label": "Did not hold",
+      "value": 3
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The part**: `scenario.rs`, and `scenarios/*.toml`.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A scenario, part by part",
+    "caption": "A scenario has its form in TOML, its setup of brains and pieces, its checks, and the runners that play it.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "The form: TOML"
+     },
+     {
+      "icon": "gear",
+      "label": "The setup"
+     },
+     {
+      "icon": "check",
+      "label": "The checks"
+     },
+     {
+      "icon": "terminal",
+      "label": "The runners"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The proof** (backlog 24:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Broken on purpose",
+    "caption": "Each Rust test and its scenario, run unchanged and under two deliberate breaks of the code, agree in every case.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Unbroken: all pass"
+     },
+     {
+      "icon": "bug",
+      "label": "A: no dodge"
+     },
+     {
+      "icon": "bug",
+      "label": "B: never moves"
+     },
+     {
+      "icon": "scale",
+      "label": "Rust and scenario agree"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "They agree in every case.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Agreed, in 0.02 seconds",
+    "caption": "They agree in every case, even where the defender hits without moving, and the three run in 0.02 seconds together.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Agree in every case"
+     },
+     {
+      "icon": "shield",
+      "label": "Hits without moving"
+     },
+     {
+      "icon": "lightning",
+      "label": "Three in 0.02 s"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What this changes. A new behavior can be specified",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Specify first, then build",
+    "caption": "A behavior is specified as a scenario before it is built, run in a second, and kept; the census says whether it wins.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Specified first"
+     },
+     {
+      "icon": "lightning",
+      "label": "Run in a second"
+     },
+     {
+      "icon": "check",
+      "label": "Kept as a test"
+     },
+     {
+      "icon": "trophy",
+      "label": "Census: does it win?"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "18 files, 374 functions",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The brain's size, Section 48",
+    "caption": "The brain after scenario files: 18 files and 374 functions, 121 of them undocumented.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Files",
+      "value": 18
+     },
+     {
+      "label": "Functions",
+      "value": 374
+     },
+     {
+      "label": "Undocumented",
+      "value": 121
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "LR 48's next step: scenario placements for the landfall",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The landfall in seconds",
+    "caption": "The next step: placements for the landfall, so its situations are tested in seconds rather than by census.",
+    "panels": [
+     {
+      "icon": "search",
+      "label": "Landfall: census only"
+     },
+     {
+      "icon": "document",
+      "label": "Placements for it"
+     },
+     {
+      "icon": "lightning",
+      "label": "Seconds, not an hour"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The form grows** (`scenario.rs`):",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The form grows",
+    "caption": "Teams, carved terrain, tanks placed afloat, a Commander's weights, new events, and checks of where a seat lands.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "A team per seat"
+     },
+     {
+      "icon": "map",
+      "label": "Terrain carved"
+     },
+     {
+      "icon": "tank",
+      "label": "Tanks placed afloat"
+     },
+     {
+      "icon": "flag",
+      "label": "Where it lands"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Three false starts, each a finding.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three false starts",
+    "caption": "A claim withdrawn, a first choice that binds, and a drone that sees for its tank: why a scenario is run broken first.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "A claim withdrawn"
+     },
+     {
+      "icon": "lock",
+      "label": "First choice binds"
+     },
+     {
+      "icon": "eye",
+      "label": "Drones see too"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "One oddity is kept, not chased",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "An oddity kept",
+    "caption": "At memory 0 the boat first headed west and later turned east; the landing still separates the two cases.",
+    "panels": [
+     {
+      "icon": "arrow",
+      "label": "West first"
+     },
+     {
+      "icon": "loop",
+      "label": "Then east"
+     },
+     {
+      "icon": "flag",
+      "label": "Landing decides"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What this changes. The landfall's memory now has a test",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A test for the memory",
+    "caption": "The memory has a test that runs in a second and fails with it off; a trace must sample faster than what it watches.",
+    "panels": [
+     {
+      "icon": "lightning",
+      "label": "A one-second test"
+     },
+     {
+      "icon": "cross",
+      "label": "Fails at memory 0"
+     },
+     {
+      "icon": "clock",
+      "label": "Sample faster"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**`Commander::new` held the default Settings but did not apply",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Held but not applied",
+    "caption": "Commander::new held the default Settings but its inner RuleBot ran the landfall at 0; one line now applies them.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "Settings: defaults"
+     },
+     {
+      "icon": "cross",
+      "label": "Landfall ran at 0"
+     },
+     {
+      "icon": "people",
+      "label": "Dealt bots fine"
+     },
+     {
+      "icon": "wrench",
+      "label": "set_settings added"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Without memory, a boat circles at the edge of sight.**",
+  "diagrams": [
+   {
+    "kind": "line",
+    "title": "The boat's way, east and west",
+    "caption": "The boat's east-west position each second at memory 0: toward the near beach, away, and toward it again.",
+    "x_label": "seconds",
+    "y_label": "x, tiles",
+    "series": [
+     {
+      "label": "boat's x",
+      "points": [
+       [
+        1.9,
+        68.5
+       ],
+       [
+        3.0,
+        74.2
+       ],
+       [
+        4.0,
+        73.8
+       ],
+       [
+        5.0,
+        68.1
+       ],
+       [
+        6.0,
+        68.6
+       ],
+       [
+        8.0,
+        72.7
+       ]
+      ]
+     },
+     {
+      "label": "near beach, x 76",
+      "points": [
+       [
+        1.9,
+        76
+       ],
+       [
+        8.0,
+        76
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "It sails toward the near beach, sees the gun, turns away",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The mechanism behind the gain",
+    "caption": "Without memory boats circled where the guns could reach them: the mechanism behind the landfall's gain in LR 36.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Sees the gun"
+     },
+     {
+      "icon": "arrow",
+      "label": "Turns away"
+     },
+     {
+      "icon": "loop",
+      "label": "Forgets, turns back"
+     },
+     {
+      "icon": "search",
+      "label": "LR 36's gain"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The test**: `a-commander-boat-does-not-circle.toml`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The circle as a test",
+    "caption": "The Commander form of the scenario holds at the defaults and fails at memory 0, ashore 35.8 tiles from the point.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Holds by default"
+     },
+     {
+      "icon": "cross",
+      "label": "Memory 0: fails"
+     },
+     {
+      "icon": "flag",
+      "label": "35.8 tiles off"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Identical to the hundredth",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Sixteen seeds compared",
+    "caption": "All sixteen per-seed differences identical before and after the fix: the census played Settings applied all along.",
+    "unit": "seeds",
+    "bars": [
+     {
+      "label": "Seeds compared",
+      "value": 16
+     },
+     {
+      "label": "Identical",
+      "value": 16
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Every scenario over 100 seeds**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Every scenario, 100 seeds",
+    "caption": "How often each scenario held over 100 seeds, before the dodge's water fix.",
+    "unit": "held",
+    "bars": [
+     {
+      "label": "Boat remembers",
+      "value": 100
+     },
+     {
+      "label": "Out from under",
+      "value": 97
+     },
+     {
+      "label": "Boat does not circle",
+      "value": 100
+     },
+     {
+      "label": "Defends its depot",
+      "value": 99
+     },
+     {
+      "label": "Takes a pillbox",
+      "value": 100
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The memory's curve**, the circling scenario",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A step, not a slope",
+    "caption": "Any memory longer than the landfall's two-second commitment breaks the circle; matches still argue for a long one.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Two-second commitment"
+     },
+     {
+      "icon": "check",
+      "label": "Longer: no circle"
+     },
+     {
+      "icon": "search",
+      "label": "LR 41 explained"
+     },
+     {
+      "icon": "map",
+      "label": "Matches: long memory"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The dodge into water.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A dodge into water",
+    "caption": "The dodge's point was water, the move refused, the tank under its shell; now it tries four points and takes one it can reach.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Shell coming"
+     },
+     {
+      "icon": "wave",
+      "label": "Point in water"
+     },
+     {
+      "icon": "cross",
+      "label": "Refused: water"
+     },
+     {
+      "icon": "wrench",
+      "label": "Four points tried"
+     },
+     {
+      "icon": "check",
+      "label": "1,000 of 1,000"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Its effect in matches.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Deaths on the same 48 seeds",
+    "caption": "The trial seat's team's deaths before the fix, with water only afloat, and with water or a beach: 175 fewer.",
+    "unit": "deaths",
+    "bars": [
+     {
+      "label": "Before",
+      "value": 2472
+     },
+     {
+      "label": "Water only afloat",
+      "value": 2390
+     },
+     {
+      "label": "Water or a beach",
+      "value": 2297
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Ashore, a third fewer dodges are caught by their own shell.",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Caught by the dodged shell",
+    "caption": "Dodges caught by the shell they dodged, before and after the fix, ashore and afloat.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Ashore: before",
+      "value": 15.7
+     },
+     {
+      "label": "Ashore: water only",
+      "value": 10.6
+     },
+     {
+      "label": "Ashore: or beach",
+      "value": 10.4
+     },
+     {
+      "label": "Afloat: before",
+      "value": 7.1
+     },
+     {
+      "label": "Afloat: water only",
+      "value": 7.9
+     },
+     {
+      "label": "Afloat: or beach",
+      "value": 6.6
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What this changes. The census needed an hour",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A mechanism in seconds",
+    "caption": "The census needed an hour to show the memory's gain; a scenario over 100 seeds shows its mechanism in under two seconds.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Census: an hour"
+     },
+     {
+      "icon": "lightning",
+      "label": "Scenario: seconds"
+     },
+     {
+      "icon": "bug",
+      "label": "A bug found"
+     },
+     {
+      "icon": "scale",
+      "label": "Nulls: before, after"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The instrument.** Two scenario families",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A family of situations",
+    "caption": "Two families draw their situation from the seed: a Commander rolling or standing, a shell landing near it in 1.5 to 3.5 seconds.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Rolling or standing"
+     },
+     {
+      "icon": "target",
+      "label": "Within 2.5 tiles"
+     },
+     {
+      "icon": "clock",
+      "label": "Lands in 1.5–3.5 s"
+     },
+     {
+      "icon": "dice",
+      "label": "Drawn from the seed"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Two failures, traced at a quarter second.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "F1, the turnaround",
+    "caption": "The point across the line was behind a tank rolling the other way; its route looped round, 0.9 tiles from the impact.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Rolling away"
+     },
+     {
+      "icon": "arrow",
+      "label": "Point behind it"
+     },
+     {
+      "icon": "loop",
+      "label": "Loops round"
+     },
+     {
+      "icon": "cross",
+      "label": "0.9 tiles off"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "F2, the release",
+    "caption": "The tank reached its point with 1.65 seconds of flight left, the hold ended, and an errand took it back under the shell.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "At its point"
+     },
+     {
+      "icon": "gear",
+      "label": "Hold ends"
+     },
+     {
+      "icon": "arrow",
+      "label": "Errand back across"
+     },
+     {
+      "icon": "cross",
+      "label": "Shell lands on it"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The parts.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "drive_to, exact and broken",
+    "caption": "drive_to ends 96 drives exactly where the world puts them; broken two ways it misses by 1.7 and 4.7 tiles.",
+    "unit": "tiles off",
+    "bars": [
+     {
+      "label": "drive_to",
+      "value": 0.0,
+      "note": "worst 0.000"
+     },
+     {
+      "label": "No corner braking",
+      "value": 1.7
+     },
+     {
+      "label": "A straight line",
+      "value": 4.7
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Plan and release",
+    "caption": "The plan drives each candidate for the shell's flight and takes the first clear one; the release strikes an errand into the splash.",
+    "panels": [
+     {
+      "icon": "search",
+      "label": "Candidates driven"
+     },
+     {
+      "icon": "check",
+      "label": "First clear one"
+     },
+     {
+      "icon": "cross",
+      "label": "Errand into splash"
+     },
+     {
+      "icon": "clock",
+      "label": "Asked again later"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Two false starts, each a finding. `dodge_plan` driving",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two false starts",
+    "caption": "A plan that foresaw a straight drive changed nothing, and a straight-on point too far ran a tank into a pillbox's reach.",
+    "panels": [
+     {
+      "icon": "arrow",
+      "label": "Straight line: no gain"
+     },
+     {
+      "icon": "map",
+      "label": "World drives a route"
+     },
+     {
+      "icon": "target",
+      "label": "Straight on: 14 tiles"
+     },
+     {
+      "icon": "cross",
+      "label": "Into a pillbox's reach"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Each part mends about half the failures",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "F2 with both on",
+    "caption": "With both parts on, the tank waits at its point, the errand goes at 2.2 seconds, and the shell lands 3.4 tiles off.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Waits from 1.2 s"
+     },
+     {
+      "icon": "arrow",
+      "label": "Errand at 2.2 s"
+     },
+     {
+      "icon": "target",
+      "label": "Lands 3.4 tiles off"
+     },
+     {
+      "icon": "check",
+      "label": "Both mend all"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The tests.** `seed = n` in a scenario file",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A family's case as a test",
+    "caption": "A seed pins a family's case as a test: the turnaround on seed 2, the wait on seed 5, each failing at weight 0.",
+    "panels": [
+     {
+      "icon": "pin",
+      "label": "A seed pins it"
+     },
+     {
+      "icon": "tank",
+      "label": "Turnaround: seed 2"
+     },
+     {
+      "icon": "clock",
+      "label": "The wait: seed 5"
+     },
+     {
+      "icon": "cross",
+      "label": "Fails at weight 0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The census.** The trial team on `dodge_plan` 1",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Ashore, caught by its own shell",
+    "caption": "The trial team with both parts against the rest, on two maps: own-shell catches ashore cut by about 40%.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Trial, naval.map",
+      "value": 5.7
+     },
+     {
+      "label": "Rest, naval.map",
+      "value": 10.1
+     },
+     {
+      "label": "Trial, generated",
+      "value": 6.2
+     },
+     {
+      "label": "Rest, generated",
+      "value": 10.6
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Fresh seeds.** The rule, set before the run",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Three readings, in errors",
+    "caption": "The first 48 seeds, the fresh 48 alone, and the 96 pooled: only the pool reaches two errors.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "First, 0 to 47",
+      "value": 1.94
+     },
+     {
+      "label": "Fresh, 240 to 287",
+      "value": 1.06
+     },
+     {
+      "label": "Pooled, 96",
+      "value": 2.0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**On the score, not confirmed.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Seeds to pass alone",
+    "caption": "A seed's spread is 3.9 a seat, so an effect of 0.8 needs about 95 fresh seeds to pass two errors by itself.",
+    "unit": "seeds",
+    "bars": [
+     {
+      "label": "Needed for 0.8",
+      "value": 95
+     },
+     {
+      "label": "Census seeds",
+      "value": 48
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What this changes. The dodge's last two failures",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Proved in seconds",
+    "caption": "The dodge's last two failures have a cause and a mend, each proved in seconds, and the census shows them acting in matches.",
+    "panels": [
+     {
+      "icon": "bug",
+      "label": "Two failures"
+     },
+     {
+      "icon": "wrench",
+      "label": "Two mends"
+     },
+     {
+      "icon": "lightning",
+      "label": "Proved in seconds"
+     },
+     {
+      "icon": "chart",
+      "label": "Seen in matches"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "382 functions, 121 undocumented, 88",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The brain's size, Section 53",
+    "caption": "The brain after the planned dodge: 382 functions, 121 undocumented, 88 tests.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Functions",
+      "value": 382
+     },
+     {
+      "label": "Undocumented",
+      "value": 121
+     },
+     {
+      "label": "Tests",
+      "value": 88
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`dodge_plan` and `dodge_release` default to 1.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The planned dodge on",
+    "caption": "Both weights default to 1, the old dodge one weight away, and both families hold every seed.",
+    "panels": [
+     {
+      "icon": "power",
+      "label": "Both default to 1"
+     },
+     {
+      "icon": "arrow",
+      "label": "Old dodge: one weight"
+     },
+     {
+      "icon": "check",
+      "label": "1,000 of 1,000"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule changes.** Since LR 11",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The rule changes",
+    "caption": "Before, a part landed off and waited for a census; now it lands on, the census guards, and the tuner follows.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "Before: land off"
+     },
+     {
+      "icon": "power",
+      "label": "Now: land on"
+     },
+     {
+      "icon": "shield",
+      "label": "The census guards"
+     },
+     {
+      "icon": "gear",
+      "label": "The tuner follows"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Two tests compared a part on against `Caps::BASELINE`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two tests renamed",
+    "caption": "Two tests that compared a part on against the baseline now name the part off; no other test moved.",
+    "panels": [
+     {
+      "icon": "code",
+      "label": "Two tests"
+     },
+     {
+      "icon": "arrow",
+      "label": "Name the part off"
+     },
+     {
+      "icon": "check",
+      "label": "No other moved"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The guard.** The trial team on the new defaults",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Brain time a seat-tick",
+    "caption": "Every part on costs more time: 37.8 to 38.9 microseconds a seat-tick, against 26.5 to 29.6 in LR 47.",
+    "unit": "us",
+    "bars": [
+     {
+      "label": "LR 47: low",
+      "value": 26.5
+     },
+     {
+      "label": "LR 47: high",
+      "value": 29.6
+     },
+     {
+      "label": "Every part: low",
+      "value": 37.8
+     },
+     {
+      "label": "Every part: high",
+      "value": 38.9
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "It still works, a little less on the score",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "It still works",
+    "caption": "A little less on the score, inside the noise; the posture and team_rotate are the likely costs, for the tuning phase.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Still works"
+     },
+     {
+      "icon": "scale",
+      "label": "Inside the noise"
+     },
+     {
+      "icon": "gear",
+      "label": "Posture, rotation"
+     },
+     {
+      "icon": "cpu",
+      "label": "5% of a core"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The families**: `scenarios/families/a-rolling-tank-under-two-shells.toml`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two shells at once",
+    "caption": "Two families of two shells from any sides, each landing within 3 tiles of a Commander's tank in 1.5 to 3.5 seconds.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Rolling or standing"
+     },
+     {
+      "icon": "target",
+      "label": "Two shells"
+     },
+     {
+      "icon": "map",
+      "label": "From any sides"
+     },
+     {
+      "icon": "clock",
+      "label": "Within 3 tiles"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The part**: `dodge_every`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Clear of every shell",
+    "caption": "Every threat listed, each tick foreseen, the least clearance taken: a point must be clear of all of them.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Every threat listed"
+     },
+     {
+      "icon": "search",
+      "label": "Each tick foreseen"
+     },
+     {
+      "icon": "scale",
+      "label": "Least clearance"
+     },
+     {
+      "icon": "check",
+      "label": "Clear of all"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "(Without LR 53's two parts the two-shell",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Two rolling shells, three ways",
+    "caption": "The rolling two-shell family without the plan and release, with them on one shell, and on every shell.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Neither part",
+      "value": 67.0
+     },
+     {
+      "label": "On one shell",
+      "value": 76.5
+     },
+     {
+      "label": "On every shell",
+      "value": 100.0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The test**: `a-dodge-clears-two-shells.toml`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two shells as a test",
+    "caption": "Seed 2 of the rolling family, kept as a test: it holds, and with dodge_every at 0 the tank is hit.",
+    "panels": [
+     {
+      "icon": "pin",
+      "label": "Seed 2"
+     },
+     {
+      "icon": "check",
+      "label": "Holds"
+     },
+     {
+      "icon": "cross",
+      "label": "At 0: hit"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The family**: `scenarios/families/a-tank-under-a-ready-gun.toml`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What the trace now shows",
+    "caption": "The trace now shows each tank's ground, speed and heading, every hit with its damage, and the drones in the air.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Ground, speed, heading"
+     },
+     {
+      "icon": "target",
+      "label": "Every hit, damage"
+     },
+     {
+      "icon": "robot",
+      "label": "Drones in the air"
+     },
+     {
+      "icon": "gear",
+      "label": "RuleBot takes SET"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What the traces found.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What the traces found",
+    "caption": "The duck jitters, a tank has no turret so firing turns its hull, and most early failures are a direct shot.",
+    "panels": [
+     {
+      "icon": "loop",
+      "label": "The duck jitters"
+     },
+     {
+      "icon": "tank",
+      "label": "Firing turns the hull"
+     },
+     {
+      "icon": "target",
+      "label": "Direct shots"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "The first failures",
+    "caption": "Of the first 21 failures in 150 seeds, 13 were a direct shot at 1.25 to 1.3 seconds.",
+    "unit": "failures",
+    "bars": [
+     {
+      "label": "First failures",
+      "value": 21
+     },
+     {
+      "label": "Direct shots",
+      "value": 13
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The parts** (both on, LR 54's rule):",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The duck foreseen, the shot held",
+    "caption": "The duck drives its sixteen points to the gun's ready tick; a shot that would turn a clear drive into a splash is struck.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Driven to gun ready"
+     },
+     {
+      "icon": "map",
+      "label": "Out of reach"
+     },
+     {
+      "icon": "lock",
+      "label": "Point held while safe"
+     },
+     {
+      "icon": "cross",
+      "label": "Shot into splash struck"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`duck_plan` takes 29% of the duck's failures",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The duck's failures",
+    "caption": "The share of seeds failed by the duck of LR 21 and by the duck foreseen: 29% of the failures taken.",
+    "unit": "% failed",
+    "bars": [
+     {
+      "label": "Duck of LR 21",
+      "value": 23.4
+     },
+     {
+      "label": "Duck foreseen",
+      "value": 16.6
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The tests**: `a-tank-ducks-out-of-reach-in-time.toml`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Kept only after failing",
+    "caption": "Each test holds and fails with its weight at 0; a test is kept only after it fails broken.",
+    "panels": [
+     {
+      "icon": "pin",
+      "label": "Seed 19: the duck"
+     },
+     {
+      "icon": "pin",
+      "label": "Seed 261: the shot"
+     },
+     {
+      "icon": "cross",
+      "label": "Fails at weight 0"
+     },
+     {
+      "icon": "check",
+      "label": "Then kept"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The guard** (LR 54's rule): the trial team on the new defaults",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Caught by their own shell",
+    "caption": "The guard census: dodges caught by their own shell, trial team against the rest, ashore and afloat.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Ashore: trial",
+      "value": 1.6
+     },
+     {
+      "label": "Ashore: rest",
+      "value": 6.1
+     },
+     {
+      "label": "Afloat: trial",
+      "value": 0.5
+     },
+     {
+      "label": "Afloat: rest",
+      "value": 4.0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The score does not move past the noise; the reflexes do what",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Own shell ashore, since LR 52",
+    "caption": "The share of dodges ashore caught by their own shell, step by step since the water fix.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Before the water fix",
+      "value": 15.7
+     },
+     {
+      "label": "Water or a beach",
+      "value": 10.4
+     },
+     {
+      "label": "Plan and release",
+      "value": 5.7
+     },
+     {
+      "label": "Every shell, duck",
+      "value": 1.6
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The part** (on, LR 54's rule): `w_front`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A depot at the front",
+    "caption": "With the front known, Expand weighs each depot's distance to the base and to the front, and keeps its pick until taken.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Front known"
+     },
+     {
+      "icon": "scale",
+      "label": "Base and front"
+     },
+     {
+      "icon": "pin",
+      "label": "Depot kept"
+     },
+     {
+      "icon": "cross",
+      "label": "Was: turned back"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The scenario**: `an-expanding-tank-takes-the-depot-at-the-front.toml`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The eastern depot",
+    "caption": "A teammate sees a hostile to the east; of two neutral depots the tank must take the eastern one, toward the front.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "Teammate sees hostile"
+     },
+     {
+      "icon": "map",
+      "label": "Depots south, east"
+     },
+     {
+      "icon": "flag",
+      "label": "Takes the eastern"
+     },
+     {
+      "icon": "cross",
+      "label": "At 0: fails"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**First reading: the front is seldom known.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The first 60 matches",
+    "caption": "Expand's fresh picks with a front known in the first 60 matches, and those moved off the nearest depot.",
+    "unit": "picks",
+    "bars": [
+     {
+      "label": "Front known",
+      "value": 151
+     },
+     {
+      "label": "Moved off nearest",
+      "value": 69
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The memory**: `front_memory`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A front remembered",
+    "caption": "A hostile seen is kept where it was for 30 seconds out of sight, dropped if seen dead; the front reads what is known.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Seen: kept"
+     },
+     {
+      "icon": "clock",
+      "label": "Kept 30 s"
+     },
+     {
+      "icon": "cross",
+      "label": "Dead: dropped"
+     },
+     {
+      "icon": "map",
+      "label": "Front from known"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Expand picks few depots, about four a match",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Few picks",
+    "caption": "Expand picks about four depots a match, since each is kept until taken.",
+    "panels": [
+     {
+      "icon": "pin",
+      "label": "About four a match"
+     },
+     {
+      "icon": "lock",
+      "label": "Kept until taken"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "and `front_memory` 0; the fair census",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Mean score a seat, by job",
+    "caption": "The front read's guard census, three jobs of 16 seeds: trial and rest close in every job.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "Job 1: trial",
+      "value": 8.27
+     },
+     {
+      "label": "Job 1: rest",
+      "value": 8.3
+     },
+     {
+      "label": "Job 2: trial",
+      "value": 8.57
+     },
+     {
+      "label": "Job 2: rest",
+      "value": 8.47
+     },
+     {
+      "label": "Job 3: trial",
+      "value": 8.13
+     },
+     {
+      "label": "Job 3: rest",
+      "value": 8.6
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "as a part that changes about one decision a match should not",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Mostly known from sight",
+    "caption": "The memory raised picks with a front known from 2.5 to 3.2 a match; the ones moved stayed 1.2, mostly known from sight.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Still works"
+     },
+     {
+      "icon": "chart",
+      "label": "Picks: 2.5 to 3.2"
+     },
+     {
+      "icon": "eye",
+      "label": "Mostly from sight"
+     },
+     {
+      "icon": "shield",
+      "label": "Next: guard posts"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The floors are set under today's rates",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The ready gun's floor",
+    "caption": "The ready-gun family today, its floor more than two errors below, and the family with the duck's plan broken.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Today",
+      "value": 83.4
+     },
+     {
+      "label": "Floor",
+      "value": 80
+     },
+     {
+      "label": "duck_plan 0",
+      "value": 74.9
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Each family falls under its floor with the part it proves broken",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A floor for each part",
+    "caption": "Each family falls under its floor with the part it proves broken; the standing tank under one shell is the release's.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Five families"
+     },
+     {
+      "icon": "cross",
+      "label": "Part broken: under"
+     },
+     {
+      "icon": "check",
+      "label": "Floors hold today"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Backlog 50, allies' goals (11c).**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Allies' goals",
+    "caption": "A hosting window already shows each ally's rung and target; a joining window needs the wire, which waits on goal 6.",
+    "panels": [
+     {
+      "icon": "computer",
+      "label": "Host: FLEET lines"
+     },
+     {
+      "icon": "network",
+      "label": "Joining: no goals"
+     },
+     {
+      "icon": "lock",
+      "label": "Wire 16 kept"
+     },
+     {
+      "icon": "check",
+      "label": "Host half proven"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**`each_crew_gets_its_own_item_and_a_late_one_is_given_up`**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Crews and their items",
+    "caption": "Two crews get an item each, never the same tile; late once, dropped and failed; late twice, the plan skips the item.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "Two crews ready"
+     },
+     {
+      "icon": "box",
+      "label": "An item each"
+     },
+     {
+      "icon": "clock",
+      "label": "Late: dropped"
+     },
+     {
+      "icon": "cross",
+      "label": "Twice: skipped"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**`a_hop_bridges_a_narrow_gap_and_sails_a_wide_one`**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Bridge or sail",
+    "caption": "Four tiles are bridged, past the longest bridge sailed; priced, 7 tiles bridge and 8 sail; a bare island makes bridges dear.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "4 tiles: bridged"
+     },
+     {
+      "icon": "wave",
+      "label": "Too wide: sailed"
+     },
+     {
+      "icon": "scale",
+      "label": "7 bridge, 8 sail"
+     },
+     {
+      "icon": "cross",
+      "label": "No forest: dear"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Doc comments** for the 21 undocumented functions",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Doc comments",
+    "caption": "Functions without a doc comment, before and after, and the tests the brain map counts.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Undocumented before",
+      "value": 121
+     },
+     {
+      "label": "Undocumented after",
+      "value": 99
+     },
+     {
+      "label": "Tests",
+      "value": 92
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`w_front_push` (0.75): `Rotation::fleet_push`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two leans toward the front",
+    "caption": "The push point leans three quarters of the way to the front; the post leans half, at most 6 tiles, inside the leash.",
+    "panels": [
+     {
+      "icon": "flag",
+      "label": "Push point: 0.75"
+     },
+     {
+      "icon": "shield",
+      "label": "Post: 0.5"
+     },
+     {
+      "icon": "lock",
+      "label": "At most 6 tiles"
+     },
+     {
+      "icon": "map",
+      "label": "Front points shared"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The family**: `scenarios/families/a-raid-on-a-guarded-base.toml`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A raid on a guarded base",
+    "caption": "A raider drives at the base from 40 tiles, seen half a second; held if the guard first hits it past 10 tiles.",
+    "panels": [
+     {
+      "icon": "house",
+      "label": "Base at the center"
+     },
+     {
+      "icon": "tank",
+      "label": "Raider from 40 tiles"
+     },
+     {
+      "icon": "eye",
+      "label": "Seen half a second"
+     },
+     {
+      "icon": "target",
+      "label": "Met beyond 10 tiles"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The first form of the family, 30 tiles",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Seen far, met far",
+    "caption": "With the teammate and drones watching, the raider was met 20 to 23 tiles out whatever the post; so the sight was taken away.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Teammate and drones"
+     },
+     {
+      "icon": "target",
+      "label": "Met 20–23 tiles out"
+     },
+     {
+      "icon": "scale",
+      "label": "Parts made no difference"
+     },
+     {
+      "icon": "cross",
+      "label": "Sight taken away"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The push point does it all; the post nothing here.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The push point does it",
+    "caption": "A guard on rotation goes where the push point sends it; 0.75 was taken over 1, so the tank stays nearer its base.",
+    "panels": [
+     {
+      "icon": "flag",
+      "label": "Push point does it"
+     },
+     {
+      "icon": "cross",
+      "label": "Post: nothing here"
+     },
+     {
+      "icon": "check",
+      "label": "0.75 chosen"
+     },
+     {
+      "icon": "house",
+      "label": "Nearer the base"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The meter** (new: a guard's seconds",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Seconds leaned, first matches",
+    "caption": "In the first matches the push point leaned toward the front in 404 to 537 seconds a match.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "Fewest",
+      "value": 404
+     },
+     {
+      "label": "Most",
+      "value": 537
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "both weights 0; the fair census, naval.map",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Moved toward the front",
+    "caption": "Of the seconds worked out in the guard census, the share moved toward the front: the push point and the post.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Push point",
+      "value": 79
+     },
+     {
+      "label": "Post",
+      "value": 92
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Unlike the front read, the push point acts most of the time",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Seconds a trial match",
+    "caption": "The push point is worked out about 210 seconds a trial match, the post about 8: raids on a guarded base are rare.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "Push point",
+      "value": 210
+     },
+     {
+      "label": "Post",
+      "value": 8
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Proof: `make test`: brain 82 passed",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Every family above its floor",
+    "caption": "The brain's 82 tests pass, and all six families stand above their floors.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "82 tests pass"
+     },
+     {
+      "icon": "list",
+      "label": "Six families"
+     },
+     {
+      "icon": "flag",
+      "label": "Each above its floor"
+     }
+    ]
+   }
+  ]
+ }
+]
