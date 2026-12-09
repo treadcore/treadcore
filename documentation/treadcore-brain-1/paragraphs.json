@@ -1,0 +1,2139 @@
+[
+ {
+  "after": "Part 1 of 12 of *The brain: lab report and design*",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A book in twelve parts",
+    "caption": "The book of 170 sections is cut into twelve parts, each read and filmed in about an hour; this is part 1, sections 1 to 23.",
+    "panels": [
+     {
+      "icon": "book",
+      "label": "170 sections"
+     },
+     {
+      "icon": "list",
+      "label": "Twelve parts"
+     },
+     {
+      "icon": "document",
+      "label": "Part 1: 1–23"
+     },
+     {
+      "icon": "clock",
+      "label": "About an hour each"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "A lab report on the bot AI (`treadcore-brain`) as it stood",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Review, research, design",
+    "caption": "The report: the bot AI as it stood on 18 October, the research it was reviewed against, and the design it is rebuilt to.",
+    "panels": [
+     {
+      "icon": "brain",
+      "label": "The brain, 18 Oct"
+     },
+     {
+      "icon": "book",
+      "label": "The research"
+     },
+     {
+      "icon": "gear",
+      "label": "The design"
+     },
+     {
+      "icon": "flag",
+      "label": "Roadmap step 12"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**How to read it now.** Sections 1 to 10",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "How to read it",
+    "caption": "Sections 1 to 10 review and design; Section 2 is the archived baseline; 11 to 19 build it; Section 20 is the brain then.",
+    "panels": [
+     {
+      "icon": "search",
+      "label": "1–10: review, design"
+     },
+     {
+      "icon": "box",
+      "label": "2: the baseline"
+     },
+     {
+      "icon": "wrench",
+      "label": "11–19: building"
+     },
+     {
+      "icon": "brain",
+      "label": "20: the brain now"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**C1.** The brain is a stack of first-match ladders",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Five conclusions",
+    "caption": "The five conclusions the rest of the book cites: C1 to C5.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "C1: ladders, alone"
+     },
+     {
+      "icon": "ram",
+      "label": "C2: memory first"
+     },
+     {
+      "icon": "star",
+      "label": "C3: one score pattern"
+     },
+     {
+      "icon": "gear",
+      "label": "C4: behaviors as parts"
+     },
+     {
+      "icon": "chart",
+      "label": "C5: weights measured"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "C4: the behaviors asked for",
+    "caption": "C4: fill up and give, road out and escort, a priced crossing, a column on a bridge, forts and rotation.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "Fill up, give"
+     },
+     {
+      "icon": "map",
+      "label": "Road out, escort"
+     },
+     {
+      "icon": "wave",
+      "label": "Boat or bridge"
+     },
+     {
+      "icon": "tank",
+      "label": "Column on a bridge"
+     },
+     {
+      "icon": "flag",
+      "label": "Forts, rotation"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Fleet commander (Leader or Builder)",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "How often each thinks",
+    "caption": "The old brain's rates: the Commander, its ladder and the wingman 20 times a second, the doctrine 4, a rookie's 2.",
+    "unit": "Hz",
+    "bars": [
+     {
+      "label": "Commander",
+      "value": 20
+     },
+     {
+      "label": "Auto ladder",
+      "value": 20
+     },
+     {
+      "label": "Wingman",
+      "value": 20
+     },
+     {
+      "label": "Doctrine",
+      "value": 4
+     },
+     {
+      "label": "Rookie doctrine",
+      "value": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The Commander's branches, in order, first return wins",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "First return wins",
+    "caption": "The Commander's sixteen branches are tried in order, and the first that returns wins.",
+    "panels": [
+     {
+      "icon": "power",
+      "label": "1. Downed"
+     },
+     {
+      "icon": "shield",
+      "label": "2. Dodge"
+     },
+     {
+      "icon": "wrench",
+      "label": "3. Revive"
+     },
+     {
+      "icon": "list",
+      "label": "4–15: twelve more"
+     },
+     {
+      "icon": "people",
+      "label": "16. Alliances"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**L1. Decisions are first-match ladders.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Findings L5 to L8",
+    "caption": "The other four findings: no shared team memory, lists that never forget, uneven commitment, and a reactive economy.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "L5: no team memory"
+     },
+     {
+      "icon": "list",
+      "label": "L6: lists never forget"
+     },
+     {
+      "icon": "loop",
+      "label": "L7: uneven commitment"
+     },
+     {
+      "icon": "box",
+      "label": "L8: a reactive economy"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Also: two resupply latches that disagree",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Also found",
+    "caption": "Also: two resupply latches that disagree, direct fire never dodged, a Hunt target given up for good, and a panic on a NaN.",
+    "panels": [
+     {
+      "icon": "battery",
+      "label": "Two latches disagree"
+     },
+     {
+      "icon": "target",
+      "label": "Direct fire: no dodge"
+     },
+     {
+      "icon": "cross",
+      "label": "Hunt: given up"
+     },
+     {
+      "icon": "bug",
+      "label": "NaN: a panic"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Not opened: the Ontañón et al. 2013 survey",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Read, and not read",
+    "caption": "Twenty-four sources were opened and read; seven were not, among them a survey that was blocked.",
+    "panels": [
+     {
+      "icon": "book",
+      "label": "24 sources read"
+     },
+     {
+      "icon": "lock",
+      "label": "7 not opened"
+     },
+     {
+      "icon": "cross",
+      "label": "A survey blocked"
+     },
+     {
+      "icon": "search",
+      "label": "Marked unverified"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Team brain, 1 Hz (posture, jobs, defence points)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Score, choose, hold, act",
+    "caption": "The design, left to right: features and curves score actions, a challenger must win by 15% for two thinks, the reflex acts.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Features, curves"
+     },
+     {
+      "icon": "star",
+      "label": "Scores, 4 Hz"
+     },
+     {
+      "icon": "scale",
+      "label": "Beat by 15%"
+     },
+     {
+      "icon": "lightning",
+      "label": "Reflex, 20 Hz"
+     },
+     {
+      "icon": "graph",
+      "label": "Ledger tunes"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "U(a) = W[a] * cap[a] * P[posture][a]",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Five factors of a score",
+    "caption": "An action's score is its slider, its capability bit, the posture's multiplier, the mean of its curves, and a bonus if held.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "W: the slider"
+     },
+     {
+      "icon": "key",
+      "label": "cap: 0 or 1"
+     },
+     {
+      "icon": "flag",
+      "label": "P: the posture"
+     },
+     {
+      "icon": "graph",
+      "label": "Mean of curves"
+     },
+     {
+      "icon": "lock",
+      "label": "Held: 1 + m"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "trait Component {",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A component, no allocation",
+    "caption": "A component lists its actions, scores one, and emits its commands, without allocating.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "actions()"
+     },
+     {
+      "icon": "star",
+      "label": "score()"
+     },
+     {
+      "icon": "arrow",
+      "label": "emit()"
+     },
+     {
+      "icon": "ram",
+      "label": "No allocation"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The team level uses the same pattern with postures",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Scored and not scored",
+    "caption": "The team scores postures and the unit scores actions; the reflex is fixed rules, so survival hangs on no slider.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "Team: postures"
+     },
+     {
+      "icon": "tank",
+      "label": "Unit: actions"
+     },
+     {
+      "icon": "lightning",
+      "label": "Reflex: fixed rules"
+     },
+     {
+      "icon": "shield",
+      "label": "Survival: no slider"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Parameters: `Weights([f32; N])` named by a `W` enum",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Parameters, flat",
+    "caption": "One flat array of weights, one bit per capability, 32 features per tank, pure scorers, and one snapshot per team.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "Weights: one array"
+     },
+     {
+      "icon": "key",
+      "label": "Caps: a bit each"
+     },
+     {
+      "icon": "eye",
+      "label": "32 features"
+     },
+     {
+      "icon": "code",
+      "label": "Pure scorers"
+     },
+     {
+      "icon": "camera",
+      "label": "A snapshot a team"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Scratch: each bot reuses its buffers",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Scratch",
+    "caption": "Each bot reuses its buffers, the status strings become codes, and the plan answers without a clone.",
+    "panels": [
+     {
+      "icon": "ram",
+      "label": "Buffers reused"
+     },
+     {
+      "icon": "code",
+      "label": "Status as codes"
+     },
+     {
+      "icon": "cross",
+      "label": "No plan clone"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Measure first: per-layer timers and counters",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Measure first",
+    "caption": "Timers and counters per layer in the census, as microseconds per bot per tick, before and after each change.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Timers per layer"
+     },
+     {
+      "icon": "list",
+      "label": "Thinks, Moves, A*"
+     },
+     {
+      "icon": "ram",
+      "label": "Allocations"
+     },
+     {
+      "icon": "chart",
+      "label": "us a seat-tick"
+     },
+     {
+      "icon": "scale",
+      "label": "Before and after"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Weights `w_fill`, `w_give_item`, `w_give_upgrade`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Five weights, and a skip",
+    "caption": "The cycle's five weights; a threat at base skips the cycle, as it did before.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "w_fill"
+     },
+     {
+      "icon": "check",
+      "label": "w_give_item"
+     },
+     {
+      "icon": "wrench",
+      "label": "w_give_upgrade"
+     },
+     {
+      "icon": "map",
+      "label": "w_connect, w_escort"
+     },
+     {
+      "icon": "flame",
+      "label": "Threat: skip"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "S = w_forest * min(1, F_island / F_need)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A base site's score",
+    "caption": "A site scores for forest enough for the plan, pads and chokes, and loses for a small island.",
+    "panels": [
+     {
+      "icon": "sun",
+      "label": "Forest enough"
+     },
+     {
+      "icon": "pin",
+      "label": "Pads"
+     },
+     {
+      "icon": "lock",
+      "label": "Chokes"
+     },
+     {
+      "icon": "cross",
+      "label": "Small island: less"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "F_need is what the plan will ask for",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What the plan needs",
+    "caption": "F_need counts the trees the plan will need at 4 material each; a small island with few trees scores low.",
+    "panels": [
+     {
+      "icon": "house",
+      "label": "Castle, turrets, yard"
+     },
+     {
+      "icon": "sun",
+      "label": "Trees at 4 material"
+     },
+     {
+      "icon": "map",
+      "label": "A_min: tunable"
+     },
+     {
+      "icon": "cross",
+      "label": "Small, few trees: low"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "C_bridge(L) = L * (1 + s)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two prices",
+    "caption": "A bridge costs its length and a squared extra past 6 tiles; a boat a fixed price and its launch; scarcity raises both.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Bridge: its length"
+     },
+     {
+      "icon": "lightning",
+      "label": "Past 6: squared"
+     },
+     {
+      "icon": "wave",
+      "label": "Boat: fixed, launch"
+     },
+     {
+      "icon": "scale",
+      "label": "Cheaper wins"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "A part-laid bridge is a job on the board, picked",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A bridge left half laid",
+    "caption": "A part-laid bridge stays a job on the board until the next tank with material picks it up.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Part-laid bridge"
+     },
+     {
+      "icon": "list",
+      "label": "A board job"
+     },
+     {
+      "icon": "tank",
+      "label": "Next tank, material"
+     },
+     {
+      "icon": "cross",
+      "label": "Dropped with crossing"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Hold the last command.** The reflex layer",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Five rules of smoothing",
+    "caption": "Hold the last command, smooth the desire vectors, confirm with hysteresis, let survival bypass it, and tune each system's power.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "Hold the command"
+     },
+     {
+      "icon": "arrow",
+      "label": "Desire vectors"
+     },
+     {
+      "icon": "scale",
+      "label": "Confirm, hysteresis"
+     },
+     {
+      "icon": "shield",
+      "label": "Survival bypass"
+     },
+     {
+      "icon": "gear",
+      "label": "Power per system"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "The smoothing constants",
+    "caption": "The starting constants: alpha 0.4, beta 0.3, h 0.15, m 0.1, and the advance band 0.35.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "alpha",
+      "value": 0.4
+     },
+     {
+      "label": "beta",
+      "value": 0.3
+     },
+     {
+      "label": "h, the margin",
+      "value": 0.15
+     },
+     {
+      "label": "m, the bonus",
+      "value": 0.1
+     },
+     {
+      "label": "Advance band",
+      "value": 0.35
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "score = 10 win + k_kill kills",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The match score",
+    "caption": "The ledger's score: ten for a win, kills less deaths, territory over time, items and road, less time starved.",
+    "panels": [
+     {
+      "icon": "trophy",
+      "label": "Win: 10"
+     },
+     {
+      "icon": "target",
+      "label": "Kills less deaths"
+     },
+     {
+      "icon": "flag",
+      "label": "Territory over time"
+     },
+     {
+      "icon": "wrench",
+      "label": "Items, road tiles"
+     },
+     {
+      "icon": "battery",
+      "label": "Less starved time"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Forts are the castle plan and the yard on a favorite site",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Forts and their roads",
+    "caption": "Forts on favorite sites, a second past the first's guns, roads between them as attack lines, chokes as defense points.",
+    "panels": [
+     {
+      "icon": "house",
+      "label": "Castle and yard"
+     },
+     {
+      "icon": "flag",
+      "label": "A second fort"
+     },
+     {
+      "icon": "arrow",
+      "label": "Roads: attack lines"
+     },
+     {
+      "icon": "shield",
+      "label": "Chokes: 2–4 points"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Rotation across the team: each second rank the points",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Rotation across the team",
+    "caption": "Each second the points are ranked by threat and the tanks by readiness; a swap needs a gap of 0.3, confirmed twice.",
+    "panels": [
+     {
+      "icon": "flame",
+      "label": "Points by threat"
+     },
+     {
+      "icon": "tank",
+      "label": "Tanks by readiness"
+     },
+     {
+      "icon": "scale",
+      "label": "Swap past 0.3"
+     },
+     {
+      "icon": "loop",
+      "label": "Two team thinks"
+     },
+     {
+      "icon": "clock",
+      "label": "Dwell 6 s"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Paul's answers, 18 October: every either/or is a scalar",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Paul's answers as weights",
+    "caption": "Paul's answers became weights: the improvement by weight, sliders for one's own team, the castle's rule, roads to bases, the long game.",
+    "panels": [
+     {
+      "icon": "wrench",
+      "label": "Improvement by weight"
+     },
+     {
+      "icon": "gear",
+      "label": "Own team's sliders"
+     },
+     {
+      "icon": "house",
+      "label": "Castle, then posts"
+     },
+     {
+      "icon": "map",
+      "label": "Bases before pillboxes"
+     },
+     {
+      "icon": "clock",
+      "label": "long_game 0.5"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Upgrades and the ways to buy them",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Upgrades, designed",
+    "caption": "Supply earned from what a side holds, twelve base upgrades and four for the tank, installed by the squad, leaned by posture.",
+    "panels": [
+     {
+      "icon": "battery",
+      "label": "Supply from holdings"
+     },
+     {
+      "icon": "list",
+      "label": "12 base, 4 tank"
+     },
+     {
+      "icon": "people",
+      "label": "Squad installs"
+     },
+     {
+      "icon": "pin",
+      "label": "Bought at a depot"
+     },
+     {
+      "icon": "flag",
+      "label": "Posture leans"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The baseline against itself differs by five points",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The first census, a seat",
+    "caption": "The first census: the baseline against itself differed by five points a seat, more than every new bit on.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Baseline vs itself: trial",
+      "value": 13.95,
+      "note": "13.95"
+     },
+     {
+      "label": "Baseline vs itself: rest",
+      "value": 8.93
+     },
+     {
+      "label": "Every new bit: trial",
+      "value": 10.29,
+      "note": "10.29"
+     },
+     {
+      "label": "Every new bit: rest",
+      "value": 11.53,
+      "note": "11.53"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Bridge tiles laid a match",
+    "caption": "The trial team laid fewer bridge tiles, as the crossing price asks, though not yet more than the dice allow.",
+    "unit": "tiles",
+    "bars": [
+     {
+      "label": "Trial team",
+      "value": 4.7
+     },
+     {
+      "label": "Baseline teams",
+      "value": 9.3
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Later the same day, Paul's answers (section 10)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Step 12h",
+    "caption": "Step 12h: twelve more weights and the castle_cap bit; two pillboxes inside, one by the road, posts every 10 tiles.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "68 weights, 14 bits"
+     },
+     {
+      "icon": "house",
+      "label": "Two inside"
+     },
+     {
+      "icon": "map",
+      "label": "One by its road"
+     },
+     {
+      "icon": "pin",
+      "label": "Posts every 10"
+     },
+     {
+      "icon": "clock",
+      "label": "Filled by 371 s"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What this changes in the method (ROADMAP goal 4)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Judged against a null run",
+    "caption": "A part is judged against a null run on the same seeds; the tuner still ranks children fairly, since all meet the same bias.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "Trial vs null run"
+     },
+     {
+      "icon": "dice",
+      "label": "The same seeds"
+     },
+     {
+      "icon": "dna",
+      "label": "Children vs children"
+     },
+     {
+      "icon": "check",
+      "label": "Same bias for all"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Supply.** A side earns a second count",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The proposal's parts",
+    "caption": "The proposal in short: supply, sixteen upgrades, buying, and what must not change.",
+    "panels": [
+     {
+      "icon": "battery",
+      "label": "Supply"
+     },
+     {
+      "icon": "wrench",
+      "label": "16 upgrades"
+     },
+     {
+      "icon": "pin",
+      "label": "Buying"
+     },
+     {
+      "icon": "lock",
+      "label": "Must not change"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "For this report, the proposal ties the brain",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Where the bots spend",
+    "caption": "The improvement slot spends supply, the posture chooses, each upgrade's worth is a weight; until the sim step lands, nothing is bought.",
+    "panels": [
+     {
+      "icon": "wrench",
+      "label": "Improvement slot"
+     },
+     {
+      "icon": "flag",
+      "label": "Posture chooses"
+     },
+     {
+      "icon": "gear",
+      "label": "Worth: a weight"
+     },
+     {
+      "icon": "graph",
+      "label": "Tuner learns"
+     },
+     {
+      "icon": "cross",
+      "label": "Until then: none"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The two methods agree: the old castle is a little behind",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The methods agree",
+    "caption": "The two methods agree, the capped castle stays, and since a fair census costs three times the matches, tuning uses two seeds.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Methods agree"
+     },
+     {
+      "icon": "house",
+      "label": "Capped castle stays"
+     },
+     {
+      "icon": "dice",
+      "label": "Three times the matches"
+     },
+     {
+      "icon": "gear",
+      "label": "make tune: 2 seeds"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Smoothing cost 1.9 a seat over six matches",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Moves a match, all seats",
+    "caption": "Smoothing did not cut the Moves asked of the world: 4,661 a match against the old castle's 4,391.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "smooth on",
+      "value": 4661
+     },
+     {
+      "label": "Old castle's nine",
+      "value": 4391
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The likely reasons",
+    "caption": "The likely reasons: a rung held half a second after its work is done, and a stance a think or two late.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Rung held 0.5 s"
+     },
+     {
+      "icon": "tank",
+      "label": "Stance a think late"
+     },
+     {
+      "icon": "graph",
+      "label": "The tuner tries"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The fair census (two naval seeds, six matches of 900 s)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The escort never acted",
+    "caption": "The escort's census read 7.70 against 7.70: no team reached a far fetch in 900 seconds.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "7.70 against 7.70"
+     },
+     {
+      "icon": "clock",
+      "label": "No far fetch"
+     },
+     {
+      "icon": "power",
+      "label": "The bit never acted"
+     },
+     {
+      "icon": "arrow",
+      "label": "Wait: longer matches"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "A step is one for a rounded weight",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A slider's step",
+    "caption": "A rounded weight steps by one; any other by a tenth of its default, taken to 1, 2 or 5 of its power of ten.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "Rounded: by one"
+     },
+     {
+      "icon": "graph",
+      "label": "Else a tenth"
+     },
+     {
+      "icon": "scale",
+      "label": "1, 2 or 5"
+     },
+     {
+      "icon": "loop",
+      "label": "Three up, three down"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Whose bots, the table of section 10 decided",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Whose bots move",
+    "caption": "The host's file sets every bot; a player's page moves their own side, a remote player's only their own tank.",
+    "panels": [
+     {
+      "icon": "server",
+      "label": "Host file: every bot"
+     },
+     {
+      "icon": "people",
+      "label": "Page: own team"
+     },
+     {
+      "icon": "globe",
+      "label": "Remote: own tank"
+     },
+     {
+      "icon": "disk",
+      "label": "Saved by the keys"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Two changes in the brain made a mid-match change safe",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Safe mid-match",
+    "caption": "The tactician is updated in place, keeping its target; a switch turned off keeps the role's setting to give back.",
+    "panels": [
+     {
+      "icon": "wrench",
+      "label": "Updated in place"
+     },
+     {
+      "icon": "target",
+      "label": "Target kept"
+     },
+     {
+      "icon": "power",
+      "label": "Off: setting kept"
+     },
+     {
+      "icon": "loop",
+      "label": "On: given back"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Before this, no settings ever reached the window's pilot",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The pilot's settings",
+    "caption": "Before, the window's pilot had no settings; now it takes the page's, so a weights file steers a person's own tank on auto.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Before: none"
+     },
+     {
+      "icon": "gear",
+      "label": "Now: the page's"
+     },
+     {
+      "icon": "tank",
+      "label": "Own tank, on auto"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Some switches are read only when a match is dealt",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Read at the deal",
+    "caption": "Some switches are read only when a match is dealt; set on the page, they take hold at the next match.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "Read at the deal"
+     },
+     {
+      "icon": "gear",
+      "label": "Set mid-match"
+     },
+     {
+      "icon": "clock",
+      "label": "Next match"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`a_slider_steps_and_steps_back`;",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The sliders' proof",
+    "caption": "Six tests of the slider and the page, 58 brain tests and 31 client tests, and the window driven and shot.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Slider tests"
+     },
+     {
+      "icon": "check",
+      "label": "Page tests"
+     },
+     {
+      "icon": "list",
+      "label": "Brain 58, client 31"
+     },
+     {
+      "icon": "camera",
+      "label": "Window, driven"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The page measures nothing by itself",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Who can tune",
+    "caption": "The page has no census; it changes who can tune, and a saved file is a genome the ledger can read.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "No census"
+     },
+     {
+      "icon": "person",
+      "label": "A player tunes"
+     },
+     {
+      "icon": "dna",
+      "label": "A file: a genome"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Every member laying a bridge posts it",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A bridge job's life",
+    "caption": "Posted each think, tiles struck off as laid, free three seconds after its layer stops, taken by the nearest, laid from the laid end.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Posted each think"
+     },
+     {
+      "icon": "check",
+      "label": "Tiles struck off"
+     },
+     {
+      "icon": "clock",
+      "label": "Free after 3 s"
+     },
+     {
+      "icon": "tank",
+      "label": "Nearest within 40"
+     },
+     {
+      "icon": "map",
+      "label": "Laid from its end"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Who is free of more pressing work was the step's finding",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Who takes a free bridge",
+    "caption": "First a tank on expand or guard; a counter found none near, only the leader's wingmen; so bridge_wing became a scalar.",
+    "panels": [
+     {
+      "icon": "flag",
+      "label": "First: expand, guard"
+     },
+     {
+      "icon": "search",
+      "label": "A counter: none"
+     },
+     {
+      "icon": "people",
+      "label": "Near: the wingmen"
+     },
+     {
+      "icon": "scale",
+      "label": "bridge_wing: a scalar"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The census gained `CENSUS_BASE_CAPS`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A census for a pair",
+    "caption": "The baseline teams can have a part on, so a part that needs another is tried against it: the board for all, bridge jobs for the trial.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "Board: every team"
+     },
+     {
+      "icon": "map",
+      "label": "Bridge jobs: trial"
+     },
+     {
+      "icon": "clock",
+      "label": "Seat-seconds counted"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`a_part_laid_bridge_waits_for_the_next_tank`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A teammate finishes it",
+    "caption": "A four-tile channel, its first tile laid: a tank with material laid the other three by 9 seconds; with the bit off, nobody did in 240.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "A 4-tile channel"
+     },
+     {
+      "icon": "check",
+      "label": "First tile laid"
+     },
+     {
+      "icon": "tank",
+      "label": "Three more: 9 s"
+     },
+     {
+      "icon": "cross",
+      "label": "Bit off: untouched"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The fair census (naval.map, two seeds, six matches of 900 s, respawns",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Bridge jobs, counted",
+    "caption": "The bit acted in five of six matches; one trial team laid 36 bridge tiles against 15 to 20 in the others.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Acted: 5 of 6"
+     },
+     {
+      "icon": "clock",
+      "label": "69 to 783 seat-s"
+     },
+     {
+      "icon": "map",
+      "label": "36 tiles vs 15–20"
+     },
+     {
+      "icon": "power",
+      "label": "Stays off"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The numbers are against it:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A direct shell's flight",
+    "caption": "A direct shell reaches 10 tiles at 40 tiles a second, so it is in the air five ticks, aimed where the tank will be.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Range: 10 tiles"
+     },
+     {
+      "icon": "lightning",
+      "label": "40 tiles a second"
+     },
+     {
+      "icon": "clock",
+      "label": "5 ticks: 0.25 s"
+     },
+     {
+      "icon": "eye",
+      "label": "Led to its path"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Measured (`a_led_direct_shot_cannot_be_dodged`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Five answers, all hit",
+    "caption": "Five answers to the launch, at 4, 7 and 9.5 tiles: every one was hit at every range.",
+    "panels": [
+     {
+      "icon": "arrow",
+      "label": "Carry on: hit"
+     },
+     {
+      "icon": "loop",
+      "label": "Reverse: hit"
+     },
+     {
+      "icon": "arrow",
+      "label": "Turn away: hit"
+     },
+     {
+      "icon": "target",
+      "label": "Turn toward: hit"
+     },
+     {
+      "icon": "power",
+      "label": "Stop: hit"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "A weave before the shot is no better",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "No weave either",
+    "caption": "A bot leads from the speed and heading at the moment it fires; only what changes in flight counts.",
+    "panels": [
+     {
+      "icon": "wave",
+      "label": "Weave before"
+     },
+     {
+      "icon": "eye",
+      "label": "Led at firing"
+     },
+     {
+      "icon": "clock",
+      "label": "Only flight counts"
+     },
+     {
+      "icon": "cross",
+      "label": "No better"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "So the only defense against direct fire",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Deny the shot",
+    "caption": "The only defense is not being in reach and in line when an enemy gun is ready before one's own.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Out of range"
+     },
+     {
+      "icon": "arrow",
+      "label": "Out of line"
+     },
+     {
+      "icon": "clock",
+      "label": "Its reload, seen"
+     },
+     {
+      "icon": "shield",
+      "label": "Deny the shot"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Settings (weights.rs: 91 weights, 17 switches)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The survival branches now",
+    "caption": "The Commander's survival branches now: downed, the dodge of indirect shells, the duck from direct fire, revive and home.",
+    "panels": [
+     {
+      "icon": "power",
+      "label": "Downed"
+     },
+     {
+      "icon": "shield",
+      "label": "Dodge"
+     },
+     {
+      "icon": "target",
+      "label": "Duck"
+     },
+     {
+      "icon": "wrench",
+      "label": "Revive"
+     },
+     {
+      "icon": "house",
+      "label": "Home"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The findings of section 2, now:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The findings, answered or not",
+    "caption": "L4 and the NaN answered, L3 mostly; L2 unchanged; the ladder and the wingman's priorities still fixed orders.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "L4: answered"
+     },
+     {
+      "icon": "check",
+      "label": "NaN: answered"
+     },
+     {
+      "icon": "check",
+      "label": "L3: mostly"
+     },
+     {
+      "icon": "cross",
+      "label": "L2: unchanged"
+     },
+     {
+      "icon": "list",
+      "label": "L1: orders stay"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The numbers, 18 October evening:",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Weights, as the parts came",
+    "caption": "The weights as the parts came: 76 with the duck, 77 with the posture, 83 with its scores, 87 and 90 on 19 October.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "With the duck",
+      "value": 76
+     },
+     {
+      "label": "With the posture",
+      "value": 77
+     },
+     {
+      "label": "With its scores",
+      "value": 83
+     },
+     {
+      "label": "19 October",
+      "value": 87
+     },
+     {
+      "label": "19 October, evening",
+      "value": 90
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "On by default",
+    "caption": "On by default: kite, pings, dodge, bridges, rotate, the capped castle since 18 October, and the landfall's three since 19 October.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Kite, pings"
+     },
+     {
+      "icon": "shield",
+      "label": "Dodge"
+     },
+     {
+      "icon": "map",
+      "label": "Bridges, rotate"
+     },
+     {
+      "icon": "house",
+      "label": "castle_cap"
+     },
+     {
+      "icon": "wave",
+      "label": "Landfall's three"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What the prototype has not shown yet",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Not shown yet",
+    "caption": "No new part has been shown to win more; six matches cannot see the parts that pay late; next, twelve seeds, then longer matches.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "No part wins yet"
+     },
+     {
+      "icon": "dice",
+      "label": "Six matches: few"
+     },
+     {
+      "icon": "clock",
+      "label": "Late payers unseen"
+     },
+     {
+      "icon": "arrow",
+      "label": "Next: twelve seeds"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The reflex (`Commander::duck`, the bit `duck`, off):",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The duck's rules",
+    "caption": "Guns within 12 tiles, seen or remembered 5 seconds; only with armor at or under w_duck; one of 16 points, held a second.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Guns within 12"
+     },
+     {
+      "icon": "eye",
+      "label": "Seen or remembered"
+     },
+     {
+      "icon": "shield",
+      "label": "Armor at w_duck"
+     },
+     {
+      "icon": "pin",
+      "label": "One of 16 points"
+     },
+     {
+      "icon": "clock",
+      "label": "Held a second"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Proof: `a_tank_ducks_a_gun_ready_before_its_own`.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The rules, proved",
+    "caption": "It ducks when the gun will fire first, and not when its own gun is ready first, not at w_duck 0, not with the bit off.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Gun first: ducks"
+     },
+     {
+      "icon": "cross",
+      "label": "Own gun first: no"
+     },
+     {
+      "icon": "cross",
+      "label": "w_duck 0: no"
+     },
+     {
+      "icon": "cross",
+      "label": "Bit off: no"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Building it took four duels",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Four duels, four findings",
+    "caption": "Four duels, each finding something: a cap on hits, a ready gun's rule, a match over in four seconds, and the unseen gun at 10.3 tiles.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "1. Cap the hits"
+     },
+     {
+      "icon": "lock",
+      "label": "2. Ready gun stays"
+     },
+     {
+      "icon": "clock",
+      "label": "3. Over: 4 s"
+     },
+     {
+      "icon": "eye",
+      "label": "4. Unseen at 10.3"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Fair census (naval.map, two seeds, six matches of 900 s, respawns 3):",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The duck's fair census",
+    "caption": "The fair census of the duck: 7.01 a seat against 7.52, inside the noise; it ducked in all six matches.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Trial team, duck",
+      "value": 7.01
+     },
+     {
+      "label": "Baseline teams",
+      "value": 7.52
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The cost.** One census match (naval.map, 300 s)",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The words' cost, measured",
+    "caption": "One census match as it was and with the why words stubbed out: about 15 microseconds a seat-tick either way, noise.",
+    "unit": "us",
+    "bars": [
+     {
+      "label": "As it was",
+      "value": 14.9
+     },
+     {
+      "label": "As it was, again",
+      "value": 15.0,
+      "note": "15.0"
+     },
+     {
+      "label": "why stubbed",
+      "value": 15.3
+     },
+     {
+      "label": "Stubbed, again",
+      "value": 15.7
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The case.** The brain's own logic",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Words that steered play",
+    "caption": "The brain read its sentences back: a guard idle if its words began on guard, a focus call on called, the census by phrase, the tests by words.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "Guard idle: on guard"
+     },
+     {
+      "icon": "target",
+      "label": "Focus: called"
+     },
+     {
+      "icon": "chart",
+      "label": "Census by phrase"
+     },
+     {
+      "icon": "check",
+      "label": "Tests read words"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The change** (`status.rs`, new):",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Codes and the places set",
+    "caption": "The change in numbers: 48 act codes set at 81 places, the hop's 23 steps at its 28 writes, and eight kiting steps.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Act codes",
+      "value": 48
+     },
+     {
+      "label": "Places Act is set",
+      "value": 81
+     },
+     {
+      "label": "HopAct steps",
+      "value": 23
+     },
+     {
+      "label": "HopAct writes",
+      "value": 28
+     },
+     {
+      "label": "KiteStep steps",
+      "value": 8
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The quad census's diagnostic histograms",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Where words stay",
+    "caption": "The quad census's histograms still read the words: one hop code covers two different sentences.",
+    "panels": [
+     {
+      "icon": "chart",
+      "label": "Histograms read words"
+     },
+     {
+      "icon": "search",
+      "label": "They need detail"
+     },
+     {
+      "icon": "code",
+      "label": "One code, two words"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`every_code_is_its_own`: no two codes the same.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The codes changed nothing",
+    "caption": "No two codes the same; the tests check codes; one census match before and after was identical in every count.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Every code its own"
+     },
+     {
+      "icon": "check",
+      "label": "Tests check codes"
+     },
+     {
+      "icon": "scale",
+      "label": "Before and after"
+     },
+     {
+      "icon": "check",
+      "label": "Identical"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What is left of 12b is the Observation shared per team",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What is left of 12b",
+    "caption": "What is left of 12b is the Observation shared per team, a change to the simulation that must keep the world hash.",
+    "panels": [
+     {
+      "icon": "camera",
+      "label": "A shared Observation"
+     },
+     {
+      "icon": "gear",
+      "label": "A sim change"
+     },
+     {
+      "icon": "lock",
+      "label": "Keep the world hash"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The change.** Every one is now a `total_cmp`",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Where the comparisons were",
+    "caption": "Seventy-four in the brain, five and one in the window's code, eleven and two in the simulation.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "The brain",
+      "value": 74
+     },
+     {
+      "label": "Window: input.rs",
+      "value": 5
+     },
+     {
+      "label": "Window: goal.rs",
+      "value": 1
+     },
+     {
+      "label": "Sim: lib.rs",
+      "value": 11
+     },
+     {
+      "label": "Sim: map.rs",
+      "value": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "A one-off script rewrote each",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The rewrite",
+    "caption": "A script rewrote each call, matching parentheses; a tuple now compares its parts in turn; two that could not panic stay.",
+    "panels": [
+     {
+      "icon": "code",
+      "label": "A script rewrites"
+     },
+     {
+      "icon": "check",
+      "label": "Parentheses matched"
+     },
+     {
+      "icon": "list",
+      "label": "Tuple: in turn"
+     },
+     {
+      "icon": "lock",
+      "label": "Two stay"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`total_cmp` orders the real numbers exactly",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The same order",
+    "caption": "total_cmp orders the real numbers exactly as before, differing only for signed zeros, which are never compared here.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "Same for reals"
+     },
+     {
+      "icon": "arrow",
+      "label": "−0.0 before +0.0"
+     },
+     {
+      "icon": "cross",
+      "label": "No signed zeros"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The bug, shown.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The bug, then the fix",
+    "caption": "A NaN in an observation, forty thinks under seven goals: the old code panics on the first goal, the fixed code passes.",
+    "panels": [
+     {
+      "icon": "bug",
+      "label": "NaN in a view"
+     },
+     {
+      "icon": "loop",
+      "label": "40 thinks, 7 goals"
+     },
+     {
+      "icon": "cross",
+      "label": "Before: a panic"
+     },
+     {
+      "icon": "check",
+      "label": "After: passes"
+     },
+     {
+      "icon": "scale",
+      "label": "Census identical"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "One wrong turn on the way.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "One wrong turn",
+    "caption": "The new test sat ten minutes and looked like a loop; it was the build, and alone the test passed in an instant.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Sat ten minutes"
+     },
+     {
+      "icon": "loop",
+      "label": "Looked like a loop"
+     },
+     {
+      "icon": "gear",
+      "label": "It was the build"
+     },
+     {
+      "icon": "check",
+      "label": "Alone: an instant"
+     }
+    ]
+   }
+  ]
+ }
+]

@@ -1,0 +1,3331 @@
+{
+ "name": "treadcore-brain-1",
+ "category": "the-brain",
+ "series_title": "The Brain, Part 1: Reviewed, Redesigned, Measured",
+ "one_line": "How treadcore's bot brain of 17 October was read and found wanting, redesigned as one weighted pattern on shared team memory, built in a day behind switches, and measured by a census that first had to be made fair.",
+ "prereqs": [
+  "treadcore-lab",
+  "treadcore-pillboys"
+ ],
+ "keywords": [
+  "utility AI",
+  "geometric mean",
+  "hysteresis",
+  "team blackboard",
+  "fair census",
+  "null run",
+  "direct fire",
+  "total_cmp"
+ ],
+ "tldr": "treadcore's bot brain of 17 October, ladders with 22 tunable weights, was reviewed against 24 sources and rebuilt in a day as one weighted design with every part behind a switch. The census that judges it was found biased by about six points a seat and made fair; measured fairly, no new part was outside the noise, so only the capped castle became the default, by Paul's choice.",
+ "question": "What was wrong with treadcore's bot brain on 17 October, what was it rebuilt to, and could a fair census show any of the new parts helping?",
+ "summary": "On 17 October the brain was 8,458 lines in eight files: a stack of first-match ladders, each tank deciding alone, 20 times a second, on its own full copy of the world, with 22 tunable weights, all in combat (findings L1 to L8). Reviewed against 24 sources read in full, from utility systems and Killzone 3 to Spring's AIs and Lanchester's square law, it was redesigned as one scoring pattern on shared team memory: a team board at 1 Hz, a small mind per tank, every number a named weight and every part a switch. It was built the same day as step 12, each part off by default; by the evening the brain was 12,566 lines in 17 files, with 76 weights and 17 switches. A null run showed the trial seat itself worth about six points a seat (12.66 against 6.44), so the census was made fair, every team taking the trial seat once a seed. Measured fairly, the capped castle (+0.72 a seat), smoothing (−1.92), bridge jobs (−0.70) and the duck (−0.51) were all inside the noise; the capped castle became the default by Paul's choice, and the rest stayed off. A dodge of direct fire was shown impossible: a shell is in the air 0.25 s, and a turning tank strays about 0.4 tiles, inside the 0.8-tile hit radius. So the duck denies the shot instead. The status became codes, and 74 comparisons in the brain that would panic on a NaN, and 19 more in the window and the simulation, became total_cmp.",
+ "passes": [
+  {
+   "text": "Our tank game has robot tanks, and each one has a brain: a program that decides what it does. On 17 October we opened that brain and read it. It was a long list of rules, and a tank did the first rule that fit, twenty times a second, each tank working everything out on its own. So we drew a new brain: every choice gets a score, the best score wins, and a tank keeps doing what it chose until something clearly better comes along. Every number in it became a slider. Then robot teams played to test each new piece. First we found the test was unfair: one seat was luckier than the others. We fixed it so every team plays from every seat. No new piece was clearly better yet, so most stayed switched off.",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The brain, read and redrawn",
+     "caption": "The big picture: robot tanks with a list of rules, redrawn as scores and sliders, then tested by teams playing.",
+     "panels": [
+      {
+       "icon": "tank",
+       "label": "Robot tanks"
+      },
+      {
+       "icon": "list",
+       "label": "A list of rules"
+      },
+      {
+       "icon": "star",
+       "label": "Scores, best wins"
+      },
+      {
+       "icon": "gear",
+       "label": "A slider each"
+      },
+      {
+       "icon": "scale",
+       "label": "Tested by playing"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "The test, made fair",
+     "caption": "A second picture: the same game gave one seat more luck, so every team now plays from every seat.",
+     "panels": [
+      {
+       "icon": "dice",
+       "label": "One seat luckier"
+      },
+      {
+       "icon": "loop",
+       "label": "Every team, every seat"
+      },
+      {
+       "icon": "scale",
+       "label": "A fair test"
+      },
+      {
+       "icon": "power",
+       "label": "Most pieces stay off"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "treadcore-brain is the program that drives every bot tank. On 17 October it was a stack of ladders: a fleet commander mustering its fleet every 30 seconds, a Commander in each tank trying about 17 branches in order 20 times a second and taking the first that fit, an inner doctrine aiming the guns 4 times a second, and a tactician scoring targets with 22 weights. The review found eight faults, L1 to L8, among them a full copy of the world for every bot every tick and no shared team memory. Paul's rule turned every either-or into a weight. Step 12 built the new parts the same day, each behind a switch and off: a meter, memory, weights, smoothing, a team board, behaviors and a ledger. The census plays whole matches and scores each team; a part becomes the default only by a fair census or by Paul's choice.",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who uses the brain, and for what",
+     "caption": "UML use cases, the outside: Paul, a player, the census and a bot tank, and what each uses the brain for.",
+     "system": "treadcore-brain",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "player",
+       "label": "A player",
+       "side": "left"
+      },
+      {
+       "id": "census",
+       "label": "The census",
+       "side": "right"
+      },
+      {
+       "id": "bot",
+       "label": "A bot tank",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "decide",
+       "label": "Decide the defaults"
+      },
+      {
+       "id": "slide",
+       "label": "Move the sliders"
+      },
+      {
+       "id": "score",
+       "label": "Score each team"
+      },
+      {
+       "id": "ledger",
+       "label": "Write the ledger"
+      },
+      {
+       "id": "choose",
+       "label": "Choose an action"
+      },
+      {
+       "id": "board",
+       "label": "Share the team board"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "decide"
+      ],
+      [
+       "player",
+       "slide"
+      ],
+      [
+       "census",
+       "score"
+      ],
+      [
+       "census",
+       "ledger"
+      ],
+      [
+       "bot",
+       "choose"
+      ],
+      [
+       "bot",
+       "board"
+      ]
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "A part's road to the default",
+     "caption": "UML activity, one level in: a part is built behind its switch, proved by its tests, and judged by a fair census before it is the default.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A part designed",
+       "kind": "start"
+      },
+      {
+       "id": "b",
+       "label": "Built behind a switch",
+       "kind": "action",
+       "sub": "off by default"
+      },
+      {
+       "id": "t",
+       "label": "Proved by its tests",
+       "kind": "action"
+      },
+      {
+       "id": "c",
+       "label": "Fair census",
+       "kind": "action",
+       "sub": "trial less baseline"
+      },
+      {
+       "id": "d",
+       "label": "Outside the noise?",
+       "kind": "decision"
+      },
+      {
+       "id": "p",
+       "label": "Paul decides",
+       "kind": "action"
+      },
+      {
+       "id": "o",
+       "label": "Stays off",
+       "kind": "action",
+       "sub": "weights to the tuner"
+      },
+      {
+       "id": "e",
+       "label": "The default, or not",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "t"
+      },
+      {
+       "from": "t",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "p",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "o",
+       "label": "no"
+      },
+      {
+       "from": "p",
+       "to": "e"
+      },
+      {
+       "from": "o",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Each unit think, 4 times a second, scores every action a as U(a) = W[a] × cap[a] × P × G × (1 + m), where W[a] is its slider, 0 to 2, cap[a] its capability bit, P the posture's multiplier, G the geometric mean of its n response curves C₁ to Cₙ, the n-th root of their product, and m = 0.1 the bonus for the action held. A challenger b replaces the held a only when U(b) > U(a) × (1 + h), h = 0.15, two thinks in a row. The advance averages the odds x, from −1 to +1: A becomes (1 − β) × A + β × x, β = 0.3, and the tank presses above 0.35. In a direct shell's flight, t = 0.25 s, a tank at v = 4 tiles a second turning at ω = 3 radians a second strays d = v × ω × t² / 2 ≈ 0.4 tiles, inside the 0.8-tile hit radius.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The design's parts, and what each hands on",
+     "caption": "UML components, the parts: features and curves make action scores, the selector holds an intent, the reflex acts, the ledger tunes.",
+     "parts": [
+      {
+       "id": "board",
+       "label": "Team board",
+       "sub": "1 Hz"
+      },
+      {
+       "id": "feat",
+       "label": "Features",
+       "sub": "32 values"
+      },
+      {
+       "id": "cons",
+       "label": "Considerations",
+       "sub": "curves C(x)"
+      },
+      {
+       "id": "score",
+       "label": "Action scores",
+       "sub": "4 Hz"
+      },
+      {
+       "id": "sel",
+       "label": "Selector",
+       "sub": "15%, 2 thinks"
+      },
+      {
+       "id": "reflex",
+       "label": "Reflex",
+       "sub": "20 Hz"
+      },
+      {
+       "id": "ledger",
+       "label": "Ledger, tuner"
+      }
+     ],
+     "links": [
+      {
+       "from": "feat",
+       "to": "cons"
+      },
+      {
+       "from": "cons",
+       "to": "score"
+      },
+      {
+       "from": "board",
+       "to": "score",
+       "label": "posture"
+      },
+      {
+       "from": "score",
+       "to": "sel"
+      },
+      {
+       "from": "sel",
+       "to": "reflex"
+      },
+      {
+       "from": "reflex",
+       "to": "ledger"
+      },
+      {
+       "from": "ledger",
+       "to": "score",
+       "label": "weights"
+      }
+     ],
+     "formulas": [
+      [
+       "U = W · cap · P · G · (1 + m)",
+       "an action's score; m only for the held action"
+      ],
+      [
+       "G = (C1 × C2 × … × Cn)^(1/n)",
+       "the geometric mean of n curves"
+      ],
+      [
+       "U(b) > U(a) · (1 + h), h = 0.15",
+       "a challenger wins two thinks in a row"
+      ]
+     ]
+    },
+    {
+     "kind": "state",
+     "title": "The advance, think by think",
+     "caption": "UML states, the innermost level: the averaged odds press above 0.35, fall back to mass below minus 0.35, and engage between.",
+     "states": [
+      {
+       "id": "engage",
+       "label": "Engage",
+       "initial": true
+      },
+      {
+       "id": "press",
+       "label": "Press"
+      },
+      {
+       "id": "mass",
+       "label": "Mass"
+      }
+     ],
+     "transitions": [
+      {
+       "from": "engage",
+       "to": "press",
+       "label": "A above 0.35"
+      },
+      {
+       "from": "press",
+       "to": "engage",
+       "label": "A under 0.35"
+      },
+      {
+       "from": "engage",
+       "to": "mass",
+       "label": "A below −0.35"
+      },
+      {
+       "from": "mass",
+       "to": "engage",
+       "label": "A over −0.35"
+      }
+     ],
+     "formulas": [
+      [
+       "A ← (1 − β) · A + β · x, β = 0.3",
+       "the odds reading x, averaged each think"
+      ],
+      [
+       "d = v · ω · t² / 2 ≈ 0.4 tiles",
+       "a turning tank's stray in a shell's 0.25 s"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "data": {
+  "text": "Every measurement here is the census's (brain_census in fleet.rs): whole matches played headless on naval.map, 900 s each with respawns 3, the trial team given the part under test and the baseline teams the default, each team's mean score a seat read from the ledger, and the meter counting thinks, Moves, crossings and microseconds a seat-tick. The first census rotated the trial team over three seeds; from Section 14 on, the fair census plays each seed three times, every team in the trial seat once, and a part is read as the trial team less the baseline teams. The checks that the codes and total_cmp changed nothing were single census matches of 600 s, before and after; each part's rules are proved by the brain's tests.",
+  "table": {
+   "head": [
+    "Run (part under test)",
+    "Census",
+    "Trial team, a seat",
+    "Baseline teams, a seat",
+    "Difference a seat"
+   ],
+   "rows": [
+    [
+     "the baseline against itself (first census)",
+     "3 seeds, rotated",
+     "13.95",
+     "8.93",
+     "five points"
+    ],
+    [
+     "the default against itself (null run)",
+     "6 seeds, rotated",
+     "12.66",
+     "6.44",
+     "six points"
+    ],
+    [
+     "old castle, the capped one the default",
+     "3 seeds, fair",
+     "8.36",
+     "9.08",
+     "−0.72"
+    ],
+    [
+     "smooth",
+     "2 seeds, fair",
+     "7.55",
+     "9.47",
+     "−1.92"
+    ],
+    [
+     "escort",
+     "2 seeds, fair",
+     "7.70",
+     "7.70",
+     "even (never acted)"
+    ],
+    [
+     "bridge_jobs, board on for every team",
+     "2 seeds, fair",
+     "7.31",
+     "8.01",
+     "−0.70"
+    ],
+    [
+     "duck",
+     "2 seeds, fair",
+     "7.01",
+     "7.52",
+     "−0.51"
+    ]
+   ]
+  },
+  "charts": [
+   {
+    "kind": "bars",
+    "title": "Each part's fair census, a seat",
+    "caption": "Test data: the trial team and the baseline teams in each part's fair census; every difference is inside the noise of six matches.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "smooth: trial",
+      "value": 7.55
+     },
+     {
+      "label": "smooth: baseline",
+      "value": 9.47
+     },
+     {
+      "label": "escort: trial",
+      "value": 7.7
+     },
+     {
+      "label": "escort: baseline",
+      "value": 7.7
+     },
+     {
+      "label": "bridge jobs: trial",
+      "value": 7.31
+     },
+     {
+      "label": "bridge jobs: baseline",
+      "value": 8.01
+     },
+     {
+      "label": "duck: trial",
+      "value": 7.01
+     },
+     {
+      "label": "duck: baseline",
+      "value": 7.52
+     }
+    ]
+   },
+   {
+    "kind": "line",
+    "title": "A bridge's price less a boat's",
+    "caption": "A simulation of Section 6.2's crossing prices with their starting guesses: below zero the bridge is cheaper; s is the island's scarcity.",
+    "x_label": "bridge length L, tiles",
+    "y_label": "bridge less boat",
+    "series": [
+     {
+      "label": "s = 0",
+      "points": [
+       [
+        4,
+        -4.0
+       ],
+       [
+        5,
+        -3.0
+       ],
+       [
+        6,
+        -2.0
+       ],
+       [
+        7,
+        -0.5
+       ],
+       [
+        8,
+        2.0
+       ],
+       [
+        9,
+        5.5
+       ],
+       [
+        10,
+        10.0
+       ],
+       [
+        11,
+        15.5
+       ],
+       [
+        12,
+        22.0
+       ]
+      ]
+     },
+     {
+      "label": "s = 1",
+      "points": [
+       [
+        4,
+        -5.0
+       ],
+       [
+        5,
+        -3.0
+       ],
+       [
+        6,
+        -1.0
+       ],
+       [
+        7,
+        1.5
+       ],
+       [
+        8,
+        5.0
+       ],
+       [
+        9,
+        9.5
+       ],
+       [
+        10,
+        15.0
+       ],
+       [
+        11,
+        21.5
+       ],
+       [
+        12,
+        29.0
+       ]
+      ]
+     },
+     {
+      "label": "s = 2",
+      "points": [
+       [
+        4,
+        -6.0
+       ],
+       [
+        5,
+        -3.0
+       ],
+       [
+        6,
+        0.0
+       ],
+       [
+        7,
+        3.5
+       ],
+       [
+        8,
+        8.0
+       ],
+       [
+        9,
+        13.5
+       ],
+       [
+        10,
+        20.0
+       ],
+       [
+        11,
+        27.5
+       ],
+       [
+        12,
+        36.0
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "simulation": "The first chart is a replay of the measured numbers in the table above, the fair census of four parts. The second is a simulation: Section 6.2's two prices, C_bridge(L) = L × (1 + s) + k_long × max(0, L − 6)² and C_boat = c_boat × (1 + s) + t_launch, run forward with the report's starting guesses, k_long 0.5, c_boat 5 and t_launch 3, for scarcities s of 0, 1 and 2, and drawn as the bridge's price less the boat's. Every line crosses zero between 6 and 8 tiles: past that the boat is cheaper unless the road is worth the bridge. At 6 tiles and s = 2 the two prices tie, which is the correction in Section 6.2."
+ },
+ "sections": [
+  {
+   "heading": "1. Method",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The brain's eight files, 18 October",
+     "caption": "Section 1's source, read and not run: 8,458 lines in eight files, the Commander's the largest.",
+     "unit": "lines",
+     "bars": [
+      {
+       "label": "commander.rs",
+       "value": 2966
+      },
+      {
+       "label": "lib.rs",
+       "value": 2150
+      },
+      {
+       "label": "hop.rs",
+       "value": 766
+      },
+      {
+       "label": "fleet.rs",
+       "value": 719
+      },
+      {
+       "label": "tactics.rs",
+       "value": 562
+      },
+      {
+       "label": "fortify.rs",
+       "value": 538
+      },
+      {
+       "label": "crew.rs",
+       "value": 486
+      },
+      {
+       "label": "rotation.rs",
+       "value": 271
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Read, not run",
+     "caption": "The method: the code was read and its claims checked; nothing was run, so every number is a constant or a guess.",
+     "panels": [
+      {
+       "icon": "book",
+       "label": "8,458 lines read"
+      },
+      {
+       "icon": "search",
+       "label": "Claims checked"
+      },
+      {
+       "icon": "cross",
+       "label": "Nothing run"
+      },
+      {
+       "icon": "gear",
+       "label": "Constants and guesses"
+      },
+      {
+       "icon": "chart",
+       "label": "Measuring: step 12a"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "2. The brain as it stood on 17 October (archived)",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The brain of 17 October",
+     "caption": "UML components of the archived brain: a fleet commander, a Commander per tank with its ladder and wingman, the doctrine and its tactician.",
+     "parts": [
+      {
+       "id": "fleet",
+       "label": "Fleet commander",
+       "sub": "musters every 30 s"
+      },
+      {
+       "id": "cmd",
+       "label": "Commander, each tank",
+       "sub": "20 Hz, first match"
+      },
+      {
+       "id": "ladder",
+       "label": "Auto ladder",
+       "sub": "6 rungs"
+      },
+      {
+       "id": "wing",
+       "label": "Wingman",
+       "sub": "3 s commit"
+      },
+      {
+       "id": "doc",
+       "label": "Doctrine",
+       "sub": "4 Hz"
+      },
+      {
+       "id": "tac",
+       "label": "Tactician",
+       "sub": "22 weights"
+      },
+      {
+       "id": "router",
+       "label": "Sim router",
+       "sub": "A* per Move"
+      }
+     ],
+     "links": [
+      {
+       "from": "fleet",
+       "to": "cmd",
+       "label": "events"
+      },
+      {
+       "from": "cmd",
+       "to": "ladder"
+      },
+      {
+       "from": "cmd",
+       "to": "wing"
+      },
+      {
+       "from": "cmd",
+       "to": "doc"
+      },
+      {
+       "from": "doc",
+       "to": "tac"
+      },
+      {
+       "from": "cmd",
+       "to": "router",
+       "label": "commands"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Archived, kept as the baseline",
+     "caption": "Section 2 is archived in place: the baseline every later number is measured against, its findings still numbered L1 to L8.",
+     "panels": [
+      {
+       "icon": "brain",
+       "label": "The 17 October brain"
+      },
+      {
+       "icon": "box",
+       "label": "Archived 18 October"
+      },
+      {
+       "icon": "scale",
+       "label": "The census baseline"
+      },
+      {
+       "icon": "list",
+       "label": "Findings L1 to L8"
+      },
+      {
+       "icon": "arrow",
+       "label": "Now: Section 20"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Who runs, how often",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "One tick of the old brain",
+     "caption": "UML sequence of one tick: each Commander gets a full world copy and the fleet's events, and sends commands to the router.",
+     "lifelines": [
+      {
+       "id": "world",
+       "label": "World"
+      },
+      {
+       "id": "fleet",
+       "label": "Fleet commander"
+      },
+      {
+       "id": "cmd",
+       "label": "Commander"
+      },
+      {
+       "id": "doc",
+       "label": "Doctrine"
+      },
+      {
+       "id": "router",
+       "label": "Sim router"
+      }
+     ],
+     "messages": [
+      {
+       "from": "world",
+       "to": "cmd",
+       "label": "a full world copy"
+      },
+      {
+       "from": "fleet",
+       "to": "cmd",
+       "label": "Request events"
+      },
+      {
+       "from": "cmd",
+       "to": "doc",
+       "label": "think, 4 Hz"
+      },
+      {
+       "from": "doc",
+       "to": "cmd",
+       "label": "its Moves dropped",
+       "reply": true
+      },
+      {
+       "from": "cmd",
+       "to": "router",
+       "label": "commands"
+      },
+      {
+       "from": "router",
+       "to": "world",
+       "label": "A* route, kept"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Findings",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Findings L1 to L4",
+     "caption": "The review's first four findings: first-match ladders, a world copy per bot per tick, repeated work, and failed bridge searches never cached.",
+     "panels": [
+      {
+       "icon": "list",
+       "label": "L1: first-match ladders"
+      },
+      {
+       "icon": "computer",
+       "label": "L2: world copied per bot"
+      },
+      {
+       "icon": "loop",
+       "label": "L3: repeated work"
+      },
+      {
+       "icon": "cross",
+       "label": "L4: failures not cached"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "3. Research review",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "What the research gave the design",
+     "caption": "UML use cases: what four kinds of source gave the design, from scoring curves to evolved weights.",
+     "system": "the new brain",
+     "actors": [
+      {
+       "id": "gap",
+       "label": "Game AI Pro",
+       "side": "left"
+      },
+      {
+       "id": "spring",
+       "label": "Spring AIs",
+       "side": "left"
+      },
+      {
+       "id": "rts",
+       "label": "RTS papers",
+       "side": "right"
+      },
+      {
+       "id": "path",
+       "label": "Pathfinders",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "curves",
+       "label": "Scoring curves"
+      },
+      {
+       "id": "board",
+       "label": "Team blackboard"
+      },
+      {
+       "id": "bands",
+       "label": "Resource bands"
+      },
+      {
+       "id": "price",
+       "label": "Priced crossing"
+      },
+      {
+       "id": "evolve",
+       "label": "Evolved weights"
+      },
+      {
+       "id": "odds",
+       "label": "Square-law odds"
+      }
+     ],
+     "links": [
+      [
+       "gap",
+       "curves"
+      ],
+      [
+       "gap",
+       "board"
+      ],
+      [
+       "spring",
+       "bands"
+      ],
+      [
+       "path",
+       "price"
+      ],
+      [
+       "rts",
+       "board"
+      ],
+      [
+       "rts",
+       "evolve"
+      ],
+      [
+       "rts",
+       "odds"
+      ]
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "The review's numbers",
+     "caption": "Five of the review's numbers: nine considerations at 0.9 multiply to 0.39, momentum, Spring's bands, an evolved micro, and a rating.",
+     "panels": [
+      {
+       "icon": "dice",
+       "label": "Nine at 0.9: 0.39"
+      },
+      {
+       "icon": "loop",
+       "label": "Momentum 1.1 to 1.25"
+      },
+      {
+       "icon": "battery",
+       "label": "Stall under 10%"
+      },
+      {
+       "icon": "dna",
+       "label": "GA: 20 for 30 gens"
+      },
+      {
+       "icon": "trophy",
+       "label": "Rank: mu − 3 sigma"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "4. Design: a weighted decision graph of components",
+   "after": "W[a] is the action's slider",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "One scoring pattern",
+     "caption": "UML components of the design: features, curves and weights make action scores, a selector holds the intent, the reflex acts, and the ledger tunes.",
+     "parts": [
+      {
+       "id": "team",
+       "label": "Team brain",
+       "sub": "1 Hz"
+      },
+      {
+       "id": "feat",
+       "label": "Features",
+       "sub": "32 values"
+      },
+      {
+       "id": "cons",
+       "label": "Considerations",
+       "sub": "curves C(x)"
+      },
+      {
+       "id": "score",
+       "label": "Action scores",
+       "sub": "4 Hz"
+      },
+      {
+       "id": "sel",
+       "label": "Selector",
+       "sub": "intent held"
+      },
+      {
+       "id": "reflex",
+       "label": "Reflex",
+       "sub": "20 Hz"
+      },
+      {
+       "id": "ledger",
+       "label": "Ledger, tuner"
+      }
+     ],
+     "links": [
+      {
+       "from": "feat",
+       "to": "cons"
+      },
+      {
+       "from": "cons",
+       "to": "score"
+      },
+      {
+       "from": "team",
+       "to": "score",
+       "label": "posture"
+      },
+      {
+       "from": "score",
+       "to": "sel"
+      },
+      {
+       "from": "sel",
+       "to": "reflex"
+      },
+      {
+       "from": "reflex",
+       "to": "ledger"
+      },
+      {
+       "from": "ledger",
+       "to": "score",
+       "label": "weights"
+      }
+     ],
+     "formulas": [
+      [
+       "U = W · cap · P · G · (1 + m)",
+       "an action's score"
+      ],
+      [
+       "G = (C1 × … × Cn)^(1/n)",
+       "the geometric mean of n curves"
+      ]
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Why the geometric mean",
+     "caption": "The geometric mean keeps a nine-consideration action comparable with a two-consideration one: the product falls to 0.39, the mean stays 0.9.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "Product, nine at 0.9",
+       "value": 0.39
+      },
+      {
+       "label": "Mean, nine at 0.9",
+       "value": 0.9
+      },
+      {
+       "label": "Product, two at 0.9",
+       "value": 0.81
+      },
+      {
+       "label": "Mean, two at 0.9",
+       "value": 0.9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "5. Step one: memory, parameters, compute",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Memory, worked out once",
+     "caption": "UML components of step one: map facts, a team board and a small mind per tank, lent by reference to every think.",
+     "parts": [
+      {
+       "id": "facts",
+       "label": "MapFacts",
+       "sub": "about 40 KB"
+      },
+      {
+       "id": "board",
+       "label": "TeamBoard",
+       "sub": "1 Hz, 8 KB"
+      },
+      {
+       "id": "mind",
+       "label": "TankMind",
+       "sub": "under 1 KB"
+      },
+      {
+       "id": "w",
+       "label": "Weights and Caps",
+       "sub": "array, bits"
+      },
+      {
+       "id": "think",
+       "label": "A unit think",
+       "sub": "4 Hz"
+      }
+     ],
+     "links": [
+      {
+       "from": "facts",
+       "to": "think",
+       "label": "lent"
+      },
+      {
+       "from": "board",
+       "to": "think",
+       "label": "lent"
+      },
+      {
+       "from": "mind",
+       "to": "think"
+      },
+      {
+       "from": "w",
+       "to": "think",
+       "label": "&Weights"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Each layer's rate",
+     "caption": "The four layers' rates, staggered: the reflex twenty a second, the unit four, the team one, the strategy one in five seconds.",
+     "unit": "Hz",
+     "bars": [
+      {
+       "label": "Reflex",
+       "value": 20
+      },
+      {
+       "label": "Unit",
+       "value": 4
+      },
+      {
+       "label": "Team",
+       "value": 1
+      },
+      {
+       "label": "Strategy",
+       "value": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6. Behaviors to add",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Three behaviors to add",
+     "caption": "Section 6's three behaviors: the base cycle, priced crossings between islands, and a column on a bridge.",
+     "panels": [
+      {
+       "icon": "loop",
+       "label": "The base cycle"
+      },
+      {
+       "icon": "map",
+       "label": "Islands, boats, bridges"
+      },
+      {
+       "icon": "tank",
+       "label": "A column on a bridge"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Each one a switch",
+     "caption": "Each behavior is a component behind its own switch, with weights for the tuner, promoted only by a census.",
+     "panels": [
+      {
+       "icon": "gear",
+       "label": "A component each"
+      },
+      {
+       "icon": "key",
+       "label": "Behind a Caps bit"
+      },
+      {
+       "icon": "scale",
+       "label": "Weights to tune"
+      },
+      {
+       "icon": "check",
+       "label": "A census promotes"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6.1 The base cycle (L8)",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The base cycle",
+     "caption": "UML activity of the base cycle: fill, give an item and an improvement, road out, escort a pillbox home; a threat skips it.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "At the base",
+       "kind": "start"
+      },
+      {
+       "id": "t",
+       "label": "Threat at base?",
+       "kind": "decision"
+      },
+      {
+       "id": "f",
+       "label": "Fill",
+       "kind": "action",
+       "sub": "shells, armor"
+      },
+      {
+       "id": "i",
+       "label": "Give one item",
+       "kind": "action"
+      },
+      {
+       "id": "u",
+       "label": "Give one improvement",
+       "kind": "action"
+      },
+      {
+       "id": "c",
+       "label": "Connect",
+       "kind": "action",
+       "sub": "a road out"
+      },
+      {
+       "id": "r",
+       "label": "Road reaches a pillbox?",
+       "kind": "decision"
+      },
+      {
+       "id": "m",
+       "label": "Escort it home",
+       "kind": "action",
+       "sub": "two haulers"
+      },
+      {
+       "id": "e",
+       "label": "Cycle done",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "t"
+      },
+      {
+       "from": "t",
+       "to": "f",
+       "label": "no"
+      },
+      {
+       "from": "t",
+       "to": "e",
+       "label": "yes: skip"
+      },
+      {
+       "from": "f",
+       "to": "i"
+      },
+      {
+       "from": "i",
+       "to": "u"
+      },
+      {
+       "from": "u",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "r"
+      },
+      {
+       "from": "r",
+       "to": "m",
+       "label": "yes"
+      },
+      {
+       "from": "r",
+       "to": "e",
+       "label": "no"
+      },
+      {
+       "from": "m",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6.2 Islands, boats and bridges",
+   "after": "Up to 6 tiles the long term",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Bridge or boat",
+     "caption": "UML activity of a crossing: both ways priced with the island's scarcity, the cheaper taken; a bridge is never over 20 tiles.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A crossing needed",
+       "kind": "start"
+      },
+      {
+       "id": "p",
+       "label": "Price both ways",
+       "kind": "action",
+       "sub": "with scarcity s"
+      },
+      {
+       "id": "l",
+       "label": "Over 20 tiles?",
+       "kind": "decision"
+      },
+      {
+       "id": "d",
+       "label": "Bridge cheaper?",
+       "kind": "decision"
+      },
+      {
+       "id": "b",
+       "label": "Lay a bridge",
+       "kind": "action",
+       "sub": "a job on the board"
+      },
+      {
+       "id": "o",
+       "label": "Take a boat",
+       "kind": "action",
+       "sub": "BOAT_COST 5"
+      },
+      {
+       "id": "e",
+       "label": "Across",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "p"
+      },
+      {
+       "from": "p",
+       "to": "l"
+      },
+      {
+       "from": "l",
+       "to": "o",
+       "label": "yes"
+      },
+      {
+       "from": "l",
+       "to": "d",
+       "label": "no"
+      },
+      {
+       "from": "d",
+       "to": "b",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "o",
+       "label": "no"
+      },
+      {
+       "from": "b",
+       "to": "e"
+      },
+      {
+       "from": "o",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "6.3 Column on a bridge",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "A fleet at a bridge",
+     "caption": "UML states of a fleet at a bridge: a column two tiles apart, the rest waiting their turn, the wedge again past the end.",
+     "states": [
+      {
+       "id": "wedge",
+       "label": "Wedge",
+       "initial": true
+      },
+      {
+       "id": "wait",
+       "label": "Wait at the head"
+      },
+      {
+       "id": "col",
+       "label": "Column"
+      },
+      {
+       "id": "past",
+       "label": "Across"
+      }
+     ],
+     "transitions": [
+      {
+       "from": "wedge",
+       "to": "col",
+       "label": "bridge"
+      },
+      {
+       "from": "wedge",
+       "to": "wait",
+       "label": "on land"
+      },
+      {
+       "from": "wait",
+       "to": "col",
+       "label": "in turn"
+      },
+      {
+       "from": "col",
+       "to": "past",
+       "label": "2 tiles past"
+      },
+      {
+       "from": "past",
+       "to": "wedge",
+       "label": "re-form"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "7. Decision smoothing",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "A held intent",
+     "caption": "UML states of a held intent: a challenger must beat it by 15 percent for two thinks; only dodge and retreat break in.",
+     "states": [
+      {
+       "id": "held",
+       "label": "Intent held",
+       "initial": true
+      },
+      {
+       "id": "chal",
+       "label": "Challenger ahead"
+      },
+      {
+       "id": "new",
+       "label": "New intent"
+      },
+      {
+       "id": "surv",
+       "label": "Dodge or retreat"
+      }
+     ],
+     "transitions": [
+      {
+       "from": "held",
+       "to": "chal",
+       "label": "15% ahead"
+      },
+      {
+       "from": "chal",
+       "to": "held",
+       "label": "falls back"
+      },
+      {
+       "from": "chal",
+       "to": "new",
+       "label": "2 thinks"
+      },
+      {
+       "from": "new",
+       "to": "held"
+      },
+      {
+       "from": "held",
+       "to": "surv",
+       "label": "survival"
+      },
+      {
+       "from": "surv",
+       "to": "held"
+      }
+     ],
+     "formulas": [
+      [
+       "U(b) > U(a) · (1 + h), h = 0.15",
+       "a challenger b must beat the held a"
+      ],
+      [
+       "D ← (1 − α) · D + α · d, α = 0.4",
+       "the desire vector, smoothed each think"
+      ]
+     ]
+    },
+    {
+     "kind": "line",
+     "title": "An average moved from 0 to 1",
+     "caption": "A simulation of the smoothing rule: a desire vector moved by alpha 0.4 and the advance by beta 0.3, think by think.",
+     "x_label": "thinks, four a second",
+     "y_label": "share of the swing",
+     "series": [
+      {
+       "label": "alpha 0.4",
+       "points": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         0.4
+        ],
+        [
+         2,
+         0.64
+        ],
+        [
+         3,
+         0.784
+        ],
+        [
+         4,
+         0.87
+        ],
+        [
+         5,
+         0.922
+        ],
+        [
+         6,
+         0.953
+        ],
+        [
+         7,
+         0.972
+        ],
+        [
+         8,
+         0.983
+        ]
+       ]
+      },
+      {
+       "label": "beta 0.3",
+       "points": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         0.3
+        ],
+        [
+         2,
+         0.51
+        ],
+        [
+         3,
+         0.657
+        ],
+        [
+         4,
+         0.76
+        ],
+        [
+         5,
+         0.832
+        ],
+        [
+         6,
+         0.882
+        ],
+        [
+         7,
+         0.918
+        ],
+        [
+         8,
+         0.942
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "8. Weight seeds and the ledger",
+   "after": "Offline only, on the ignored census tests",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The tuner, offline",
+     "caption": "UML activity of the tuner: the ledger's lines rate genomes, an evolution strategy breeds children, and only a clear win makes a new default.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Census matches",
+       "kind": "start"
+      },
+      {
+       "id": "l",
+       "label": "A line per seat",
+       "kind": "action",
+       "sub": "genome, seed, result"
+      },
+      {
+       "id": "r",
+       "label": "Rate the genomes",
+       "kind": "action",
+       "sub": "a hall of fame of 16"
+      },
+      {
+       "id": "g",
+       "label": "Regress score on weights",
+       "kind": "action"
+      },
+      {
+       "id": "v",
+       "label": "Evolve children",
+       "kind": "action",
+       "sub": "(1 + lambda), CMA-ES"
+      },
+      {
+       "id": "d",
+       "label": "Beats the default?",
+       "kind": "decision"
+      },
+      {
+       "id": "n",
+       "label": "A new default",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Fixed seed sets",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "l"
+      },
+      {
+       "from": "l",
+       "to": "r"
+      },
+      {
+       "from": "r",
+       "to": "g"
+      },
+      {
+       "from": "g",
+       "to": "v"
+      },
+      {
+       "from": "v",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "n",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "v",
+       "label": "no"
+      },
+      {
+       "from": "n",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "One ledger line",
+     "caption": "One record per seat per match: its genome, every weight, the switches, the seed, the role, its parent and its result.",
+     "panels": [
+      {
+       "icon": "key",
+       "label": "genome: a hash"
+      },
+      {
+       "icon": "gear",
+       "label": "weights, caps"
+      },
+      {
+       "icon": "dice",
+       "label": "seed, role"
+      },
+      {
+       "icon": "dna",
+       "label": "parent: lineage"
+      },
+      {
+       "icon": "trophy",
+       "label": "the result"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "9. Territory, fronts, logistics, forts, rotation",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The team's sector maps",
+     "caption": "UML components of the team's sector maps: influence gives the front, favorites place forts, and the road's chokes are the defense points.",
+     "parts": [
+      {
+       "id": "infl",
+       "label": "Influence",
+       "sub": "ours less theirs"
+      },
+      {
+       "id": "supply",
+       "label": "Supply distance",
+       "sub": "to a depot"
+      },
+      {
+       "id": "forest",
+       "label": "Forest left",
+       "sub": "per sector"
+      },
+      {
+       "id": "fav",
+       "label": "Favorites",
+       "sub": "sites"
+      },
+      {
+       "id": "front",
+       "label": "The front",
+       "sub": "influence 0"
+      },
+      {
+       "id": "forts",
+       "label": "Forts",
+       "sub": "castle, yard"
+      },
+      {
+       "id": "points",
+       "label": "Defense points",
+       "sub": "2 to 4 chokes"
+      }
+     ],
+     "links": [
+      {
+       "from": "infl",
+       "to": "front"
+      },
+      {
+       "from": "fav",
+       "to": "forts"
+      },
+      {
+       "from": "forest",
+       "to": "fav"
+      },
+      {
+       "from": "front",
+       "to": "forts"
+      },
+      {
+       "from": "forts",
+       "to": "points"
+      },
+      {
+       "from": "supply",
+       "to": "points"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Five postures",
+     "caption": "The team brain's five postures, each scored high in its own situation, from a starved plan to threat in our territory.",
+     "panels": [
+      {
+       "icon": "box",
+       "label": "Economy"
+      },
+      {
+       "icon": "house",
+       "label": "Fortify"
+      },
+      {
+       "icon": "map",
+       "label": "Connect"
+      },
+      {
+       "icon": "flag",
+       "label": "Expand, Assault"
+      },
+      {
+       "icon": "shield",
+       "label": "Defend, Rotate"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "10. The plan",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Step 12, in order",
+     "caption": "UML activity of step 12, in its order: measure, memory, weights and switches, smoothing, the team board, behaviors, then the ledger and tuner.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Step 12",
+       "kind": "start"
+      },
+      {
+       "id": "a",
+       "label": "12a measure",
+       "kind": "action"
+      },
+      {
+       "id": "b",
+       "label": "12b memory",
+       "kind": "action"
+      },
+      {
+       "id": "c",
+       "label": "12c weights, caps",
+       "kind": "action"
+      },
+      {
+       "id": "d",
+       "label": "12d smoothing",
+       "kind": "action"
+      },
+      {
+       "id": "e2",
+       "label": "12e the team board",
+       "kind": "action"
+      },
+      {
+       "id": "f",
+       "label": "12f behaviors",
+       "kind": "action"
+      },
+      {
+       "id": "g",
+       "label": "12g ledger, tuner",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Each judged by a census",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "a"
+      },
+      {
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "e2"
+      },
+      {
+       "from": "e2",
+       "to": "f"
+      },
+      {
+       "from": "f",
+       "to": "g"
+      },
+      {
+       "from": "g",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Every either-or a scalar",
+     "caption": "Paul's rule: every either-or became a weight whose default is his answer and whose best value the tuner finds.",
+     "panels": [
+      {
+       "icon": "person",
+       "label": "Should it x or y?"
+      },
+      {
+       "icon": "scale",
+       "label": "A weight between"
+      },
+      {
+       "icon": "check",
+       "label": "Default: his answer"
+      },
+      {
+       "icon": "graph",
+       "label": "Best: the tuner's"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "11. Implementation and first measurement, 18 October",
+   "after": "Two departures from the design above.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Step 12, as built",
+     "caption": "UML components of step 12 as built: a module for each part, each behind its switch and off by default.",
+     "parts": [
+      {
+       "id": "meter",
+       "label": "meter.rs",
+       "sub": "12a measure"
+      },
+      {
+       "id": "facts",
+       "label": "facts.rs, memory.rs",
+       "sub": "12b memory"
+      },
+      {
+       "id": "weights",
+       "label": "weights.rs",
+       "sub": "12c weights"
+      },
+      {
+       "id": "intent",
+       "label": "intent.rs",
+       "sub": "12d smoothing"
+      },
+      {
+       "id": "board",
+       "label": "board.rs",
+       "sub": "12e the board"
+      },
+      {
+       "id": "cycle",
+       "label": "cycle.rs",
+       "sub": "12f behaviors"
+      },
+      {
+       "id": "ledger",
+       "label": "ledger.rs",
+       "sub": "12g ledger"
+      }
+     ],
+     "links": [
+      {
+       "from": "weights",
+       "to": "intent"
+      },
+      {
+       "from": "weights",
+       "to": "board"
+      },
+      {
+       "from": "weights",
+       "to": "cycle"
+      },
+      {
+       "from": "facts",
+       "to": "cycle"
+      },
+      {
+       "from": "meter",
+       "to": "ledger"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Two departures",
+     "caption": "Two departures from the design: territory became seconds held, and the turret's confirmation, the desire vector and the bonus were narrowed.",
+     "panels": [
+      {
+       "icon": "flag",
+       "label": "Territory: seconds held"
+      },
+      {
+       "icon": "power",
+       "label": "Board off in the census"
+      },
+      {
+       "icon": "target",
+       "label": "Turret: three picks"
+      },
+      {
+       "icon": "arrow",
+       "label": "Desire: under 3 tiles"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "12. The capped castle made the default, 18 October",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "The castle's two rules",
+     "caption": "UML states of the castle: the capped one fills two inside, one by its road, then road posts; the old is a switch away.",
+     "states": [
+      {
+       "id": "old",
+       "label": "Old castle",
+       "initial": true
+      },
+      {
+       "id": "cap",
+       "label": "Capped castle"
+      },
+      {
+       "id": "road",
+       "label": "Road slot filled"
+      },
+      {
+       "id": "posts",
+       "label": "Road posts"
+      }
+     ],
+     "transitions": [
+      {
+       "from": "old",
+       "to": "cap",
+       "label": "bit on"
+      },
+      {
+       "from": "cap",
+       "to": "old",
+       "label": "bit off"
+      },
+      {
+       "from": "cap",
+       "to": "road",
+       "label": "2 inside"
+      },
+      {
+       "from": "road",
+       "to": "posts",
+       "label": "1 by road"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "The default, by Paul's choice",
+     "caption": "The capped castle made the default the same evening, for every Commander, with the old castle one switch away.",
+     "panels": [
+      {
+       "icon": "person",
+       "label": "Paul: make it so"
+      },
+      {
+       "icon": "gear",
+       "label": "The bit turned on"
+      },
+      {
+       "icon": "tank",
+       "label": "Every Commander"
+      },
+      {
+       "icon": "key",
+       "label": "Old castle: a switch"
+      },
+      {
+       "icon": "check",
+       "label": "55 tests pass"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "The measurement, and what it showed about the census",
+   "after": "The null run plays the same settings",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The null run: the trial seat's luck",
+     "caption": "The null run plays the same settings everywhere, yet its trial team scored six points a seat more: the census was biased.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "Null run: trial team",
+       "value": 12.66,
+       "note": "12.66"
+      },
+      {
+       "label": "Null run: other teams",
+       "value": 6.44
+      },
+      {
+       "label": "Old castle: trial team",
+       "value": 11.7,
+       "note": "11.70"
+      },
+      {
+       "label": "Old castle: other teams",
+       "value": 7.67
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "13. The upgrades proposal, 18 October",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Upgrades: who earns, buys, installs",
+     "caption": "UML use cases of the upgrades proposal: a side earns supply, a commander's bot buys, the squad installs, and allies hand supply on.",
+     "system": "the upgrades",
+     "actors": [
+      {
+       "id": "side",
+       "label": "A side",
+       "side": "left"
+      },
+      {
+       "id": "bot",
+       "label": "A commander's bot",
+       "side": "left"
+      },
+      {
+       "id": "squad",
+       "label": "The squad",
+       "side": "right"
+      },
+      {
+       "id": "ally",
+       "label": "An ally",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "earn",
+       "label": "Earn supply"
+      },
+      {
+       "id": "buy",
+       "label": "Buy at a depot"
+      },
+      {
+       "id": "lean",
+       "label": "Lean by posture"
+      },
+      {
+       "id": "install",
+       "label": "Install the works"
+      },
+      {
+       "id": "hand",
+       "label": "Hand supply on"
+      }
+     ],
+     "links": [
+      [
+       "side",
+       "earn"
+      ],
+      [
+       "bot",
+       "buy"
+      ],
+      [
+       "bot",
+       "lean"
+      ],
+      [
+       "squad",
+       "install"
+      ],
+      [
+       "ally",
+       "hand"
+      ]
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Supply, as proposed",
+     "caption": "The proposed supply: each ten seconds one a pillbox, two a depot; one a powered structure each twenty; ten a kill, five a capture.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "A pillbox, each 10 s",
+       "value": 1
+      },
+      {
+       "label": "A depot, each 10 s",
+       "value": 2
+      },
+      {
+       "label": "Powered, each 20 s",
+       "value": 1
+      },
+      {
+       "label": "A kill",
+       "value": 10
+      },
+      {
+       "label": "A capture",
+       "value": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "14. The fair census, 18 October",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "A fair census of one seed",
+     "caption": "UML activity of the fair census: each seed is played three times, every team in the trial seat once.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A seed",
+       "kind": "start"
+      },
+      {
+       "id": "a",
+       "label": "Team 1 in the trial seat",
+       "kind": "action"
+      },
+      {
+       "id": "b",
+       "label": "Team 2 in the trial seat",
+       "kind": "action"
+      },
+      {
+       "id": "c",
+       "label": "Team 3 in the trial seat",
+       "kind": "action"
+      },
+      {
+       "id": "d",
+       "label": "Trial less baseline",
+       "kind": "action",
+       "sub": "a seat"
+      },
+      {
+       "id": "e",
+       "label": "A fair reading",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "a"
+      },
+      {
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "The two methods agree",
+     "caption": "Both methods put the old castle a little behind the capped one: 0.96 a seat paired, 0.72 fair, inside the noise.",
+     "unit": "a seat",
+     "bars": [
+      {
+       "label": "Old castle behind, paired",
+       "value": 0.96
+      },
+      {
+       "label": "Old castle behind, fair",
+       "value": 0.72
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "15. Smoothing finished: the ladder and the advance, 18 October",
+   "after": "**The Auto ladder confirms a change of rung.**",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "The ladder's rung, confirmed",
+     "caption": "UML states of the ladder: a new rung must win two thinks running, unless the base is threatened or the old rung fails.",
+     "states": [
+      {
+       "id": "old",
+       "label": "Old rung held",
+       "initial": true
+      },
+      {
+       "id": "chal",
+       "label": "New rung winning"
+      },
+      {
+       "id": "new",
+       "label": "New rung"
+      }
+     ],
+     "transitions": [
+      {
+       "from": "old",
+       "to": "chal",
+       "label": "wins a think"
+      },
+      {
+       "from": "chal",
+       "to": "old",
+       "label": "loses one"
+      },
+      {
+       "from": "chal",
+       "to": "new",
+       "label": "confirm thinks"
+      },
+      {
+       "from": "old",
+       "to": "new",
+       "label": "DefendBase, or it fails"
+      },
+      {
+       "from": "new",
+       "to": "old",
+       "label": "held"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Smoothing's fair census",
+     "caption": "The fair census of smoothing: 7.55 a seat against 9.47, about 1.9 behind, so smoothing stays off.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "Trial team, smooth",
+       "value": 7.55
+      },
+      {
+       "label": "Baseline teams",
+       "value": 9.47
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "16. The escort, 18 October",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "A far fetch",
+     "caption": "UML activity of the escort: a fetch past 20 tiles gathers the wingmen first; the wedge goes out and screens the carry home.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Leader at its base",
+       "kind": "start"
+      },
+      {
+       "id": "d",
+       "label": "Fetch over 20 tiles?",
+       "kind": "decision"
+      },
+      {
+       "id": "g",
+       "label": "Gather the wingmen",
+       "kind": "action"
+      },
+      {
+       "id": "w",
+       "label": "Out in the wedge",
+       "kind": "action"
+      },
+      {
+       "id": "l",
+       "label": "The squad lifts it",
+       "kind": "action"
+      },
+      {
+       "id": "h",
+       "label": "Home along the road",
+       "kind": "action",
+       "sub": "road 0.6, grass 1.0"
+      },
+      {
+       "id": "e",
+       "label": "Pillbox home",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "g",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "w",
+       "label": "no"
+      },
+      {
+       "from": "g",
+       "to": "w"
+      },
+      {
+       "from": "w",
+       "to": "l"
+      },
+      {
+       "from": "l",
+       "to": "h"
+      },
+      {
+       "from": "h",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "The escort's proof",
+     "caption": "The proof: with the wingman 45 tiles off, the leader gathered for the fetch and the squad lifted the first pillbox by 324 seconds.",
+     "panels": [
+      {
+       "icon": "tank",
+       "label": "Wingman 45 tiles off"
+      },
+      {
+       "icon": "box",
+       "label": "Pillboxes 26, 30 out"
+      },
+      {
+       "icon": "people",
+       "label": "The leader gathers"
+      },
+      {
+       "icon": "clock",
+       "label": "Lifted by 324 s"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "17. The sliders, 18 October",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "The weights page",
+     "caption": "UML use cases of the weights page: a player moves and saves sliders and switches for their team; the host's file sets every bot.",
+     "system": "the weights page",
+     "actors": [
+      {
+       "id": "player",
+       "label": "A player",
+       "side": "left"
+      },
+      {
+       "id": "host",
+       "label": "The host",
+       "side": "right"
+      },
+      {
+       "id": "bots",
+       "label": "The side's bots",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "open",
+       "label": "Open it with U"
+      },
+      {
+       "id": "move",
+       "label": "Move a slider"
+      },
+      {
+       "id": "flip",
+       "label": "Flip a switch"
+      },
+      {
+       "id": "save",
+       "label": "Save with Enter"
+      },
+      {
+       "id": "file",
+       "label": "A weights file for all"
+      }
+     ],
+     "links": [
+      [
+       "player",
+       "open"
+      ],
+      [
+       "player",
+       "move"
+      ],
+      [
+       "player",
+       "flip"
+      ],
+      [
+       "player",
+       "save"
+      ],
+      [
+       "host",
+       "file"
+      ],
+      [
+       "bots",
+       "move"
+      ]
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "A slider moved mid-match",
+     "caption": "UML sequence of a slider moved mid-match: the page gives its settings to the tank at once, and the tactician keeps its target.",
+     "lifelines": [
+      {
+       "id": "player",
+       "label": "Player"
+      },
+      {
+       "id": "page",
+       "label": "Weights page"
+      },
+      {
+       "id": "cmd",
+       "label": "Commander"
+      },
+      {
+       "id": "tac",
+       "label": "Tactician"
+      }
+     ],
+     "messages": [
+      {
+       "from": "player",
+       "to": "page",
+       "label": "Right: one step"
+      },
+      {
+       "from": "page",
+       "to": "cmd",
+       "label": "set_settings"
+      },
+      {
+       "from": "cmd",
+       "to": "tac",
+       "label": "updated in place"
+      },
+      {
+       "from": "tac",
+       "to": "cmd",
+       "label": "target kept",
+       "reply": true
+      },
+      {
+       "from": "player",
+       "to": "page",
+       "label": "Enter: saved"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "18. Bridge jobs on the team board, 18 October",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "A part-laid bridge on the board",
+     "caption": "UML states of a bridge job: free three seconds after its layer stops posting, taken by the nearest within 40 tiles, gone when laid.",
+     "states": [
+      {
+       "id": "lay",
+       "label": "Being laid",
+       "initial": true
+      },
+      {
+       "id": "free",
+       "label": "Free"
+      },
+      {
+       "id": "taken",
+       "label": "Taken"
+      },
+      {
+       "id": "off",
+       "label": "Off the board",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "lay",
+       "to": "free",
+       "label": "3 s quiet"
+      },
+      {
+       "from": "free",
+       "to": "taken",
+       "label": "nearest"
+      },
+      {
+       "from": "taken",
+       "to": "off",
+       "label": "laid"
+      },
+      {
+       "from": "taken",
+       "to": "free",
+       "label": "given up"
+      },
+      {
+       "from": "free",
+       "to": "off",
+       "label": "180 s"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Bridge jobs' fair census",
+     "caption": "The fair census of bridge jobs: 7.31 a seat against 8.01, a cost of 0.70, about the noise of six matches; it stays off.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "Trial team, bridge jobs",
+       "value": 7.31
+      },
+      {
+       "label": "Baseline teams",
+       "value": 8.01
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "19. A dodge for direct fire, measured first, 18 October",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "A dodge's budget in 0.25 s",
+     "caption": "In the quarter second a direct shell flies, a tank strays at most about 0.4 tiles, inside the 0.8-tile hit radius.",
+     "unit": "tiles",
+     "bars": [
+      {
+       "label": "Hit radius",
+       "value": 0.8
+      },
+      {
+       "label": "Turning tank strays",
+       "value": 0.4
+      },
+      {
+       "label": "Standing tank moves",
+       "value": 0.125
+      },
+      {
+       "label": "Braking gains",
+       "value": 0.125
+      }
+     ],
+     "formulas": [
+      [
+       "t = 10 / 40 = 0.25 s",
+       "a direct shell's flight: five ticks"
+      ],
+      [
+       "d ≈ v · ω · t² / 2 = 4 × 3 × 0.0625 / 2",
+       "a turning tank's stray, about 0.4 tiles"
+      ]
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Three ways on",
+     "caption": "Three ways on, for Paul to choose: a duck reflex, close the item as impossible, or change the rules so a dodge is possible.",
+     "panels": [
+      {
+       "icon": "shield",
+       "label": "1. A duck reflex"
+      },
+      {
+       "icon": "cross",
+       "label": "2. Close: impossible"
+      },
+      {
+       "icon": "wrench",
+       "label": "3. Change the rules"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "20. The brain now: the improved prototype, 18 October",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The improved prototype",
+     "caption": "UML components of the improved prototype: the settings every part reads, the team board, the Commander and ladder, the doctrine, hop and ledger.",
+     "parts": [
+      {
+       "id": "set",
+       "label": "Settings",
+       "sub": "91 weights"
+      },
+      {
+       "id": "board",
+       "label": "Team board",
+       "sub": "1 Hz, off"
+      },
+      {
+       "id": "cmd",
+       "label": "Commander",
+       "sub": "20 Hz"
+      },
+      {
+       "id": "ladder",
+       "label": "Auto ladder",
+       "sub": "confirmed"
+      },
+      {
+       "id": "doc",
+       "label": "Doctrine",
+       "sub": "4 Hz"
+      },
+      {
+       "id": "hop",
+       "label": "Hop",
+       "sub": "cached"
+      },
+      {
+       "id": "ledger",
+       "label": "Ledger, meter",
+       "sub": "per match"
+      }
+     ],
+     "links": [
+      {
+       "from": "set",
+       "to": "board"
+      },
+      {
+       "from": "set",
+       "to": "cmd"
+      },
+      {
+       "from": "board",
+       "to": "cmd"
+      },
+      {
+       "from": "cmd",
+       "to": "ladder"
+      },
+      {
+       "from": "cmd",
+       "to": "doc"
+      },
+      {
+       "from": "doc",
+       "to": "hop"
+      },
+      {
+       "from": "cmd",
+       "to": "ledger"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "The brain's size as it grew",
+     "caption": "The brain's size as it grew: 8,458 lines on the morning of 18 October, 12,566 that evening, 13,566 on the evening of 19 October.",
+     "unit": "lines",
+     "bars": [
+      {
+       "label": "18 Oct, morning",
+       "value": 8458
+      },
+      {
+       "label": "18 Oct, evening",
+       "value": 12566
+      },
+      {
+       "label": "19 Oct",
+       "value": 13193
+      },
+      {
+       "label": "19 Oct, evening",
+       "value": 13566
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "21. The duck: direct fire denied, 18 October",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The duck",
+     "caption": "UML activity of the duck: when a hostile gun is ready first and armor is low, it takes the nearest point out of reach.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A hostile gun in line",
+       "kind": "start"
+      },
+      {
+       "id": "r",
+       "label": "Ready before mine?",
+       "kind": "decision"
+      },
+      {
+       "id": "a",
+       "label": "Armor share low enough?",
+       "kind": "decision"
+      },
+      {
+       "id": "p",
+       "label": "Pick of 16 points",
+       "kind": "action",
+       "sub": "out of reach"
+      },
+      {
+       "id": "h",
+       "label": "Hold a second",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "The errand plans again",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "r"
+      },
+      {
+       "from": "r",
+       "to": "a",
+       "label": "yes"
+      },
+      {
+       "from": "r",
+       "to": "e",
+       "label": "no"
+      },
+      {
+       "from": "a",
+       "to": "p",
+       "label": "yes"
+      },
+      {
+       "from": "a",
+       "to": "e",
+       "label": "no"
+      },
+      {
+       "from": "p",
+       "to": "h"
+      },
+      {
+       "from": "h",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "The duel, over 40 s",
+     "caption": "The proof's duel over forty seconds: hit three times standing, two times ducking.",
+     "unit": "hits",
+     "bars": [
+      {
+       "label": "Standing",
+       "value": 3
+      },
+      {
+       "label": "Ducking",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "22. The status as codes, 18 October",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The status as codes",
+     "caption": "UML components of the status codes: the Commander's act carries the kite, hop and cycle steps; the census counts codes; people still read words.",
+     "parts": [
+      {
+       "id": "kite",
+       "label": "KiteStep",
+       "sub": "8 steps"
+      },
+      {
+       "id": "hop",
+       "label": "HopAct",
+       "sub": "23 steps"
+      },
+      {
+       "id": "cycle",
+       "label": "CycleAct"
+      },
+      {
+       "id": "act",
+       "label": "Act",
+       "sub": "48 codes"
+      },
+      {
+       "id": "why",
+       "label": "Why",
+       "sub": "code, numbers"
+      },
+      {
+       "id": "census",
+       "label": "Census and ledger",
+       "sub": "count by code"
+      },
+      {
+       "id": "words",
+       "label": "Words for people",
+       "sub": "status, screen"
+      }
+     ],
+     "links": [
+      {
+       "from": "kite",
+       "to": "act"
+      },
+      {
+       "from": "hop",
+       "to": "act"
+      },
+      {
+       "from": "cycle",
+       "to": "act"
+      },
+      {
+       "from": "act",
+       "to": "census",
+       "label": "code()"
+      },
+      {
+       "from": "why",
+       "to": "words",
+       "label": "why_text"
+      },
+      {
+       "from": "act",
+       "to": "words"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Codes beside the words",
+     "caption": "The change: a code set beside the words at every place they are written, the census counting codes, the words kept for people.",
+     "panels": [
+      {
+       "icon": "code",
+       "label": "Act: 48 codes"
+      },
+      {
+       "icon": "pin",
+       "label": "Set at 81 places"
+      },
+      {
+       "icon": "chart",
+       "label": "Census counts codes"
+      },
+      {
+       "icon": "document",
+       "label": "Words for people"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "23. No panic on a NaN, 18 October",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The comparisons rewritten",
+     "caption": "The rewrite: 74 calls in the brain, 26 of them in the Commander, and 19 more in the window and the simulation.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "commander.rs",
+       "value": 26
+      },
+      {
+       "label": "lib.rs",
+       "value": 25
+      },
+      {
+       "label": "hop.rs",
+       "value": 10
+      },
+      {
+       "label": "fortify.rs",
+       "value": 8
+      },
+      {
+       "label": "crew.rs",
+       "value": 4
+      },
+      {
+       "label": "rotation.rs",
+       "value": 1
+      },
+      {
+       "label": "window, simulation",
+       "value": 19
+      }
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "The bug, shown",
+     "caption": "UML sequence of the proof: a NaN position makes the old comparison panic on the first goal; on the fixed code the test passes.",
+     "lifelines": [
+      {
+       "id": "test",
+       "label": "The test"
+      },
+      {
+       "id": "obs",
+       "label": "Observation"
+      },
+      {
+       "id": "cmd",
+       "label": "Commander"
+      },
+      {
+       "id": "cmp",
+       "label": "Comparison"
+      }
+     ],
+     "messages": [
+      {
+       "from": "test",
+       "to": "obs",
+       "label": "a tank at NaN"
+      },
+      {
+       "from": "obs",
+       "to": "cmd",
+       "label": "40 thinks, 7 goals"
+      },
+      {
+       "from": "cmd",
+       "to": "cmp",
+       "label": "partial_cmp"
+      },
+      {
+       "from": "cmp",
+       "to": "cmd",
+       "label": "None: unwrap panics",
+       "reply": true
+      },
+      {
+       "from": "cmd",
+       "to": "cmp",
+       "label": "total_cmp"
+      },
+      {
+       "from": "cmp",
+       "to": "cmd",
+       "label": "an order, always",
+       "reply": true
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "corrections": [
+  {
+   "find": "Starting guesses,\nfor the tuner: k_long 0.5, c_boat 5, t_launch 3.",
+   "note": "With these guesses a short bridge does not win at 6 tiles at every scarcity: a 6-tile bridge costs 6 × (1 + s) and a boat 5 × (1 + s) + 3, so they tie at s = 2 and the boat is cheaper above it. Only up to 5 tiles, 5 × (1 + s) against 5 × (1 + s) + 3, does the bridge win at every s."
+  },
+  {
+   "find": "are built, proven and measured but wait for a census to promote them.",
+   "note": "This section was kept current after 18 October, and its LR numbers are the book's sections: LR 21 to 23 are in this part; LR 24, 25, 27, 29, 31 to 36 and 38 are in part 2 (sections 24 to 42, 18 to 19 October); LR 46 is in part 3 (sections 43 to 61, 19 to 21 October)."
+  },
+  {
+   "find": "`duck` stays off, and its four weights are for the\ntuner.",
+   "note": "The duck added three weights, not four. Section 21 names three, duck_ready, duck_memory and w_duck; Section 17's page had 70 weights, Section 18 added bridge_wing, bridge_reach and bridge_keep (73), and Section 20 counts 76 with the duck: 76 less 73 is 3. weights.rs at the duck's commit holds 76."
+  }
+ ],
+ "bridges": [
+  {
+   "after": "**How to read it now.**",
+   "done": "where this part sits and how to read it",
+   "next": "the five conclusions the rest cites",
+   "icon": "book"
+  },
+  {
+   "after": "W[a] is the action's slider",
+   "done": "the score of one action",
+   "next": "a component, in code",
+   "icon": "code"
+  },
+  {
+   "after": "Scratch: each bot reuses its buffers",
+   "done": "memory, parameters and scratch",
+   "next": "how often each layer thinks",
+   "icon": "clock"
+  },
+  {
+   "after": "F_need is what the plan will ask for",
+   "done": "where a base should go",
+   "next": "pricing a crossing both ways",
+   "icon": "map"
+  },
+  {
+   "after": "Forts are the castle plan and the yard",
+   "done": "forts, fronts and defense points",
+   "next": "rotation across the team",
+   "icon": "loop"
+  },
+  {
+   "after": "Two departures from the design above.",
+   "done": "step 12 built, with two departures",
+   "next": "the first census",
+   "icon": "chart"
+  },
+  {
+   "after": "The baseline against itself differs by five points",
+   "done": "three seeds measure the dice",
+   "next": "Paul's answers built in as 12h",
+   "icon": "person"
+  },
+  {
+   "after": "The null run plays the same settings on every team",
+   "done": "the trial seat is the lucky one",
+   "next": "what that changes in the method",
+   "icon": "scale"
+  },
+  {
+   "after": "**Supply.** A side earns a second count",
+   "done": "the upgrades proposal, in short",
+   "next": "what it means for the brain",
+   "icon": "box"
+  },
+  {
+   "after": "A step is one for a rounded weight",
+   "done": "the page and its steps",
+   "next": "whose bots the sliders move",
+   "icon": "people"
+  },
+  {
+   "after": "Under the new bit `bridge_jobs`, which needs `board`:",
+   "done": "how a bridge becomes a job",
+   "next": "who is free to take one",
+   "icon": "people"
+  },
+  {
+   "after": "The numbers are against it:",
+   "done": "the arithmetic of a dodge",
+   "next": "the dodge measured",
+   "icon": "target"
+  },
+  {
+   "after": "A weave before the shot is no better",
+   "done": "no dodge and no weave",
+   "next": "denying the shot instead",
+   "icon": "shield"
+  },
+  {
+   "after": "The numbers, 18 October evening:",
+   "done": "the prototype in numbers",
+   "next": "what it has not shown yet",
+   "icon": "chart"
+  },
+  {
+   "after": "Proof: `a_tank_ducks_a_gun_ready_before_its_own`.",
+   "done": "the duck's rules and its duel",
+   "next": "four duels, each finding something",
+   "icon": "bug"
+  },
+  {
+   "after": "Rewording any of those sentences would have changed",
+   "done": "words that steered play and counts",
+   "next": "the codes that replace them",
+   "icon": "code"
+  },
+  {
+   "after": "`total_cmp` orders the real numbers exactly",
+   "done": "the change, and why it is safe",
+   "next": "the proof",
+   "icon": "check"
+  }
+ ],
+ "update": "Later sections of the book changed much of what this part set. On 19 October the (1 + lambda) tuner of Section 8 was found to select noise, and SPSA was recommended in its place (Section 40, part 2). On 20 October the switch smooth was retired for a weight, w_smooth, 0.05 by default (Section 46, part 3), later split into four choices of its own (Section 157, part 12, 13 November); and under Section 54's new rule that a part lands on, Section 55 turned on the eleven parts this part left off, from the team board and the base cycle to the escort, bridge jobs, the duck and the posture: every switch on by default (part 3). On 24 October team_rotate went off again (Section 76) and the front read's weights went to 0 (Section 75, both part 4). On 2 November the wingman's five constants became weights (Section 127, part 9), answering part of finding L1. On 2 December the capped castle's road pillboxes moved to where the placement planner puts them, with no measurable effect over 55 seeds (Section 161, part 12). And the scripted brain no longer plays alone: a small learned net drives beside it, and on 4 December the book locked the net M0083 and its 71 senses as the anchor (Section 168, part 12), as orrery's *The Net, Explained* (7 December 2026) tells."
+}
