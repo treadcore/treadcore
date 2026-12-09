@@ -1,0 +1,1855 @@
+{
+ "name": "treadcore-brain-10",
+ "category": "the-brain",
+ "series_title": "The Brain, Part 10: The Squad Learns to Mine",
+ "one_line": "How game 7 and game 8 gave the tanks oil, workers and trade, how the learned net was wired and trained to mine, why no clone would, and what the Quartermaster did among sixteen seats.",
+ "prereqs": [
+  "treadcore-brain-9",
+  "economy"
+ ],
+ "keywords": [
+  "logistics gauntlets",
+  "squad head",
+  "evolution strategies",
+  "behavior cloning",
+  "rare labels",
+  "Quartermaster census",
+  "first-minute course",
+  "game economy"
+ ],
+ "tldr": "On 2 and 3 November the game gained oil, workers, supply and trade, and the learned net could mine only once its squad head was wired and zeroed: then nets/logistics.bin passed G13, G14 and G17 ten of ten. Among sixteen seats it mined and did not deliver: a team of Quartermasters read −30.71 ± 0.68 a seat, and one Quartermaster in a team of the rules −5.05 ± 0.47.",
+ "question": "Once the game has oil, workers and trade, can a learned tank be taught to mine and deliver, and does what it learns in a small course hold in a full match?",
+ "summary": "Game 7 added oil, refineries that fuel the depots, workers that carry a smelter's shells along the map's route, supply spent on a depot's stores, and the guard as quartermaster; game 8 added convoys between a side's depots, a raider and its cover, seventeen economy senses (160 in all) and five logistics gauntlets, G13 to G17, which the scripted brain passed ten of ten and the nets passed none that needs the squad. NetBrain had never acted on its squad head. Wired, the search still found no mine, since hold outscored mine by about two hundred (map7: −8.9 against −237.6); with the head zeroed, 300 generations made nets/logistics.bin, held out 19, 20 and 20 of 20 on G13, G14 and G17. Clones would not mine: forty dealt matches held 169 mines in 1,708,039 samples, and the squad head read 95.8% against an always-hold floor of 96.6%; bc5 mined G17 nine of ten and lost the fight. Among sixteen seats a team of Quartermasters read −30.71 ± 0.68 a seat, its ore up (7.78 for 6.01) and smelted a tenth (0.46 for 5.08); one Quartermaster in a team of the rules read −5.05 ± 0.47. After 400 generations the first-minute course read seven of ten on industry and island, as before, and the logistics net delivered ore 10, 6 and 0 of 10 from 24, 40 and 60 tiles.",
+ "passes": [
+  {
+   "text": "In this game, tanks need shells to fight, and every shell starts as ore that a small team of helpers digs out of the ground. A furnace turns the ore into shells, and walkers carry the shells to the base. This part adds oil, the walkers, points to spend, and trucks that drive between bases. The game's own robot knew how to dig and deliver. The learning tank never dug at all, because one wire was not connected. With the wire connected and that part of its brain started fresh, it learned to dig and deliver in a small practice field, every time. Copying the robot did not teach it, because the robot almost never dug. And in a big match, the learner dug ore but did not bring it to a furnace, so its team lost.",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Every shell starts as ore",
+     "caption": "The big picture: helpers dig ore, a furnace makes shells, walkers carry them to the base, and the tanks fight with them.",
+     "panels": [
+      {
+       "icon": "map",
+       "label": "Ore in the ground"
+      },
+      {
+       "icon": "people",
+       "label": "Helpers dig it"
+      },
+      {
+       "icon": "flame",
+       "label": "Furnace makes shells"
+      },
+      {
+       "icon": "box",
+       "label": "Walkers carry them"
+      },
+      {
+       "icon": "tank",
+       "label": "Tanks fight"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "The learner, before and after",
+     "caption": "A second picture: the learner never dug; one wire connected, it dug in practice; in a big match it dug and did not deliver.",
+     "panels": [
+      {
+       "icon": "cross",
+       "label": "Never dug"
+      },
+      {
+       "icon": "wrench",
+       "label": "A wire connected"
+      },
+      {
+       "icon": "check",
+       "label": "Digs in practice"
+      },
+      {
+       "icon": "people",
+       "label": "Big match: no delivery"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "treadcore's game grew a supply chain in one evening. Game 7 added oil from wells, refineries that fuel the depots, workers who carry a smelter's shells along the map's roads, supply points a side earns and spends, and the guard as quartermaster, building the base's city when nothing threatens. Game 8 added trade convoys between a side's depots, a raider and its cover, seventeen senses so a net could see the economy, and five gauntlets, G13 to G17, single-decision tests of each leg. The scripted brain passed them all; the learned nets passed none that needs the squad, because the net's squad head was never wired. Wired and zeroed, the evolutionary search made the logistics net, ten of ten. Imitation, the clone, could not learn to mine from matches where mining is rare. And in the census, the fleet's full matches, the logistics net mined and did not deliver.",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who uses the supply chain, and for what",
+     "caption": "UML use cases, the outside: Paul asks and reads; the scripted brain runs the chain and is copied; the net learns it by reward.",
+     "system": "the supply chain",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "rules",
+       "label": "Scripted brain",
+       "side": "right"
+      },
+      {
+       "id": "net",
+       "label": "Learned net",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "ask",
+       "label": "Ask for each stage"
+      },
+      {
+       "id": "gaunt",
+       "label": "Read the gauntlet"
+      },
+      {
+       "id": "census",
+       "label": "Read the census"
+      },
+      {
+       "id": "run",
+       "label": "Run the supply chain"
+      },
+      {
+       "id": "clone",
+       "label": "Learn by imitation"
+      },
+      {
+       "id": "reward",
+       "label": "Learn by reward"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "ask"
+      ],
+      [
+       "paul",
+       "gaunt"
+      ],
+      [
+       "paul",
+       "census"
+      ],
+      [
+       "rules",
+       "run"
+      ],
+      [
+       "rules",
+       "clone"
+      ],
+      [
+       "net",
+       "clone"
+      ],
+      [
+       "net",
+       "reward"
+      ]
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "From the gauntlets to the census",
+     "caption": "UML activity, one level in: the squad head wired, a search from map7, and only with the head zeroed does the net mine.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Gauntlets G13 to G17",
+       "kind": "start"
+      },
+      {
+       "id": "w",
+       "label": "Wire the squad head",
+       "kind": "action",
+       "sub": "NetBrain::squad"
+      },
+      {
+       "id": "d",
+       "label": "Squad head zeroed?",
+       "kind": "decision"
+      },
+      {
+       "id": "n",
+       "label": "Drive only",
+       "kind": "action",
+       "sub": "G13 0 of 20"
+      },
+      {
+       "id": "y",
+       "label": "Drive and mine",
+       "kind": "action",
+       "sub": "G13 19 of 20"
+      },
+      {
+       "id": "e",
+       "label": "Read held out",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "w"
+      },
+      {
+       "from": "w",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "n",
+       "label": "no"
+      },
+      {
+       "from": "d",
+       "to": "y",
+       "label": "yes"
+      },
+      {
+       "from": "n",
+       "to": "e"
+      },
+      {
+       "from": "y",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "The squad head takes the highest of its seven scores, so the margin m = H − M decides, H being hold's score and M mine's. For map7 at G13's start H = −8.9 and M = −237.6, so m = 228.7, which a search step of σ = 0.05 on each of the net's N = 160 × 64 + 64 + 64 × 64 + 64 + 64 × 47 + 47 = 17,519 weights seldom crosses; a zeroed head has m = 0, a tie. For a clone, with hold a share f = h ÷ n of n samples, an agreement under f learned nothing past hold (95.8 < 96.6). RARE weights a label by w = min(c, k ÷ q), k the commonest label's count, q this label's, c the cap. A census line reads D = T − B, T the trial team's and B the default teams', kills to smelted each summed over a team's five seats.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The learner's parts",
+     "caption": "UML components, the parts: the senses feed the net; the search and the clone trainer each make one; the census reads it among sixteen.",
+     "parts": [
+      {
+       "id": "world",
+       "label": "The world",
+       "sub": "game 8"
+      },
+      {
+       "id": "senses",
+       "label": "senses.rs",
+       "sub": "160 inputs"
+      },
+      {
+       "id": "net",
+       "label": "NetBrain",
+       "sub": "7 squad choices"
+      },
+      {
+       "id": "train",
+       "label": "train",
+       "sub": "the search"
+      },
+      {
+       "id": "bc",
+       "label": "tools/bc",
+       "sub": "the clone"
+      },
+      {
+       "id": "bin",
+       "label": "nets/logistics.bin",
+       "sub": "17,519 weights"
+      },
+      {
+       "id": "census",
+       "label": "The census",
+       "sub": "16 seats"
+      }
+     ],
+     "links": [
+      {
+       "from": "world",
+       "to": "senses"
+      },
+      {
+       "from": "senses",
+       "to": "net"
+      },
+      {
+       "from": "train",
+       "to": "bin"
+      },
+      {
+       "from": "bc",
+       "to": "net"
+      },
+      {
+       "from": "bin",
+       "to": "net"
+      },
+      {
+       "from": "net",
+       "to": "census"
+      }
+     ],
+     "formulas": [
+      [
+       "N = 160·64+64 + 64·64+64 + 64·47+47",
+       "17,519 weights"
+      ],
+      [
+       "w = min(c, k ÷ q)",
+       "a rare label's weight in the clone's loss"
+      ],
+      [
+       "D = T − B",
+       "a census line: trial team less the defaults"
+      ]
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "A G13 episode, in time",
+     "caption": "UML sequence of a G13 episode: the net senses the deposit, orders the mine, drives the ore west, and a shell is smelted.",
+     "lifelines": [
+      {
+       "id": "course",
+       "label": "G13"
+      },
+      {
+       "id": "net",
+       "label": "The net"
+      },
+      {
+       "id": "squad",
+       "label": "The squad"
+      },
+      {
+       "id": "smelter",
+       "label": "The smelter"
+      }
+     ],
+     "messages": [
+      {
+       "from": "course",
+       "to": "net",
+       "label": "a deposit 8 ahead"
+      },
+      {
+       "from": "net",
+       "to": "squad",
+       "label": "5: mine"
+      },
+      {
+       "from": "squad",
+       "to": "net",
+       "label": "ore aboard",
+       "reply": true
+      },
+      {
+       "from": "net",
+       "to": "smelter",
+       "label": "drive west, unload"
+      },
+      {
+       "from": "smelter",
+       "to": "course",
+       "label": "a shell smelted"
+      },
+      {
+       "from": "course",
+       "to": "net",
+       "label": "reward: way, ore, shell",
+       "reply": true
+      }
+     ],
+     "formulas": [
+      [
+       "m = H − M = −8.9 + 237.6",
+       "map7's margin at G13's start: 228.7"
+      ],
+      [
+       "m = 0 after zero_head",
+       "a tie: hold is taken, and a step decides"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "data": {
+  "text": "The reads are the gauntlet's, ten seeds a cell, each run a pass or a fail against its file's expectations; the search's held-out courses, twenty seeds each, with their pass counts and mean rewards; the clone trainer's agreement on held-out seeds, each head against the floor of always giving its commonest label; the recordings' label counts; and two censuses of 400 seeds on the fleet's maps, r0155 and r0159, each pooled over 1,200 matches' team lines and read as the trial team against the two default teams in the same matches.",
+  "table": {
+   "head": [
+    "Measurement",
+    "Reading"
+   ],
+   "rows": [
+    [
+     "G13, G14 and G17 before the squad head acted, every net",
+     "0 of 10"
+    ],
+    [
+     "nets/logistics.bin on G13, G14 and G17, ten seeds",
+     "10 of 10 each"
+    ],
+    [
+     "map7's squad head at G13's start",
+     "hold −8.9, mine −237.6"
+    ],
+    [
+     "Mines in forty dealt matches",
+     "169 of 1,708,039 samples"
+    ],
+    [
+     "bc3's squad head, held out",
+     "95.8% against a floor of 96.6%"
+    ],
+    [
+     "r0155, a team of Quartermasters",
+     "−30.71 ± 0.68 a seat"
+    ],
+    [
+     "r0159, one Quartermaster in a team of the rules",
+     "−5.05 ± 0.47 a seat"
+    ],
+    [
+     "The delivery course at 24, 40 and 60 tiles",
+     "10, 6 and 0 of 10"
+    ]
+   ]
+  },
+  "charts": [
+   {
+    "kind": "bars",
+    "title": "G17, the chain to the city, by net",
+    "caption": "Test data, G17 passed of ten: the reward-trained nets 10, bc5 9, bc4 2, and every other clone 0.",
+    "unit": "of 10",
+    "bars": [
+     {
+      "label": "map7",
+      "value": 0
+     },
+     {
+      "label": "bc3",
+      "value": 0
+     },
+     {
+      "label": "bc4",
+      "value": 2
+     },
+     {
+      "label": "bc5",
+      "value": 9
+     },
+     {
+      "label": "bc6",
+      "value": 0
+     },
+     {
+      "label": "bc7",
+      "value": 0
+     },
+     {
+      "label": "logistics",
+      "value": 10
+     },
+     {
+      "label": "first minute",
+      "value": 10
+     }
+    ]
+   },
+   {
+    "kind": "line",
+    "title": "The first-minute reward, run forward",
+    "caption": "A simulation of Section 133's reward, a pass share of 0.7 and a tank dead by ninety seconds: 0.64 at 76 points of damage.",
+    "x_label": "mean damage taken, points",
+    "y_label": "mean reward",
+    "series": [
+     {
+      "label": "pass share 0.7, dead at 90 s",
+      "points": [
+       [
+        0,
+        1.4
+       ],
+       [
+        20,
+        1.2
+       ],
+       [
+        40,
+        1.0
+       ],
+       [
+        60,
+        0.8
+       ],
+       [
+        76,
+        0.64
+       ],
+       [
+        100,
+        0.4
+       ],
+       [
+        120,
+        0.2
+       ],
+       [
+        140,
+        -0.0
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "simulation": "The first chart is a replay of the measured numbers in the tables of Sections 131 to 136: G17, the chain to the city, passed of ten for each net and clone of the part. The second is a simulation: Section 133's first-minute reward, two for a pillbox taken, one for being alive at the end and a hundredth back for each point of damage, run forward as the mean reward R = 2 × p + a − 0.01 × d for a pass share p of 0.7, a tank dead by ninety seconds (a = 0), and a mean damage d from 0 to 140 points. At the 76 points the section measured on island it gives 1.4 − 0.76 = 0.64, the reward the section read; the line reaches zero at 140 points. At Section 134's two hundredths a point the same terms reach zero at 70 points."
+ },
+ "sections": [
+  {
+   "heading": "129. Game 7: oil, the workers, supply and the quartermaster, 2 November",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Game 7's base, in parts",
+     "caption": "UML components of game 7: oil from a well to a refinery that fuels the depot, and shells from the smelter carried on workers.",
+     "parts": [
+      {
+       "id": "well",
+       "label": "Well",
+       "sub": "120 oil"
+      },
+      {
+       "id": "ref",
+       "label": "Refinery",
+       "sub": "an oil a stop"
+      },
+      {
+       "id": "smelt",
+       "label": "Smelter",
+       "sub": "its own store"
+      },
+      {
+       "id": "work",
+       "label": "Worker",
+       "sub": "up to 5 shells"
+      },
+      {
+       "id": "depot",
+       "label": "Depot",
+       "sub": "fuel and shells"
+      },
+      {
+       "id": "tank",
+       "label": "Tank"
+      }
+     ],
+     "links": [
+      {
+       "from": "well",
+       "to": "ref"
+      },
+      {
+       "from": "ref",
+       "to": "depot"
+      },
+      {
+       "from": "smelt",
+       "to": "work"
+      },
+      {
+       "from": "work",
+       "to": "depot"
+      },
+      {
+       "from": "depot",
+       "to": "tank"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "129. Game 7: oil, the workers, supply and the quartermaster, 2 November",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The quartermaster's next item",
+     "caption": "UML activity of the quartermaster: when nothing threatens, the guard reads the base's next item and sends its squad, as far as city_plan allows.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Nothing threatens",
+       "kind": "start"
+      },
+      {
+       "id": "r",
+       "label": "Read what stands",
+       "kind": "action",
+       "sub": "city.rs"
+      },
+      {
+       "id": "d",
+       "label": "Within city_plan?",
+       "kind": "decision"
+      },
+      {
+       "id": "y",
+       "label": "Drive near, send squad",
+       "kind": "action",
+       "sub": "city_run"
+      },
+      {
+       "id": "n",
+       "label": "Rotate as before",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Ask again",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "r"
+      },
+      {
+       "from": "r",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "y",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "n",
+       "label": "no"
+      },
+      {
+       "from": "y",
+       "to": "e"
+      },
+      {
+       "from": "n",
+       "to": "e"
+      }
+     ]
+    }
+   ],
+   "after": "**The quartermaster.** `city.rs`: the next item a base wants"
+  },
+  {
+   "heading": "130. Game 8: trade, the raider, the logistics gauntlets and the economy's senses, 2 November",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who game 8 serves",
+     "caption": "UML use cases of game 8: Paul asks and reads; the scripted brain covers and raids; a net is to learn each leg.",
+     "system": "game 8's economy",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "rules",
+       "label": "Scripted brain",
+       "side": "right"
+      },
+      {
+       "id": "net",
+       "label": "A net",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "ask",
+       "label": "Ask for gauntlets"
+      },
+      {
+       "id": "gaunt",
+       "label": "Read the gauntlet"
+      },
+      {
+       "id": "census",
+       "label": "Read the census"
+      },
+      {
+       "id": "cover",
+       "label": "Cover its convoys"
+      },
+      {
+       "id": "raid",
+       "label": "Raid another's"
+      },
+      {
+       "id": "learn",
+       "label": "Learn each leg"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "ask"
+      ],
+      [
+       "paul",
+       "gaunt"
+      ],
+      [
+       "paul",
+       "census"
+      ],
+      [
+       "rules",
+       "cover"
+      ],
+      [
+       "rules",
+       "raid"
+      ],
+      [
+       "net",
+       "learn"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "130. Game 8: trade, the raider, the logistics gauntlets and the economy's senses, 2 November",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "G17, the chain to the city",
+     "caption": "UML components of G17: a deposit, the smelter as the factory, a depot on the shore as the port, one inland as the city.",
+     "parts": [
+      {
+       "id": "dep",
+       "label": "Deposit",
+       "sub": "ore"
+      },
+      {
+       "id": "smelt",
+       "label": "Smelter",
+       "sub": "the factory"
+      },
+      {
+       "id": "port",
+       "label": "Depot on the shore",
+       "sub": "the port"
+      },
+      {
+       "id": "city",
+       "label": "Depot inland",
+       "sub": "the city"
+      }
+     ],
+     "links": [
+      {
+       "from": "dep",
+       "to": "smelt"
+      },
+      {
+       "from": "smelt",
+       "to": "port"
+      },
+      {
+       "from": "port",
+       "to": "city"
+      }
+     ]
+    }
+   ],
+   "after": "**The gauntlets.** Five files in `scenarios/gauntlet/`"
+  },
+  {
+   "heading": "130. Game 8: trade, the raider, the logistics gauntlets and the economy's senses, 2 November",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "G16, the raider, ten seeds",
+     "caption": "Test data, G16 the raider takes the convoy: every brain passes most, because any tank near a road meets a convoy.",
+     "unit": "of 10",
+     "bars": [
+      {
+       "label": "Scripted",
+       "value": 10
+      },
+      {
+       "label": "Untrained",
+       "value": 7
+      },
+      {
+       "label": "phase1",
+       "value": 10
+      },
+      {
+       "label": "phase3",
+       "value": 9
+      },
+      {
+       "label": "map4",
+       "value": 10
+      },
+      {
+       "label": "map5",
+       "value": 8
+      },
+      {
+       "label": "map7",
+       "value": 9
+      },
+      {
+       "label": "map7a",
+       "value": 10
+      }
+     ]
+    }
+   ],
+   "after": "The scripted brain passes all five; the nets pass none"
+  },
+  {
+   "heading": "131. The nets on the logistics gauntlets: the squad head wired, and what the search found, 2 November",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "The squad head, from scored to trained",
+     "caption": "UML states of the squad head: scored and never acted on, then wired to its orders, then zeroed, then trained to mine.",
+     "states": [
+      {
+       "id": "scored",
+       "label": "Scored, never acted",
+       "initial": true
+      },
+      {
+       "id": "wired",
+       "label": "Wired to orders"
+      },
+      {
+       "id": "zero",
+       "label": "Zeroed"
+      },
+      {
+       "id": "mines",
+       "label": "Trained: it mines",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "scored",
+       "to": "wired"
+      },
+      {
+       "from": "wired",
+       "to": "zero"
+      },
+      {
+       "from": "zero",
+       "to": "mines"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "131. The nets on the logistics gauntlets: the squad head wired, and what the search found, 2 November",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Held-out rewards, three searches",
+     "caption": "Held out, G13's reward: 0.78 from map7, 0.82 at sigma 0.1, 8.93 with the head zeroed; G17's: 4.73, 4.88 and 17.41.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "G13, from map7",
+       "value": 0.78
+      },
+      {
+       "label": "G13, sigma 0.1",
+       "value": 0.82
+      },
+      {
+       "label": "G13, head zeroed",
+       "value": 8.93
+      },
+      {
+       "label": "G17, from map7",
+       "value": 4.73
+      },
+      {
+       "label": "G17, sigma 0.1",
+       "value": 4.88
+      },
+      {
+       "label": "G17, head zeroed",
+       "value": 17.41
+      }
+     ]
+    }
+   ],
+   "after": "From `bc2` (the clone): flat from generation 6"
+  },
+  {
+   "heading": "131. The nets on the logistics gauntlets: the squad head wired, and what the search found, 2 November",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "How far hold outscores mine",
+     "caption": "At G13's start hold outscores mine by 228.7 for map7, 197 for its 300th net, 302 for the 600th; the clone prefers mine.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "map7",
+       "value": 228.7
+      },
+      {
+       "label": "300th net",
+       "value": 197
+      },
+      {
+       "label": "600th net",
+       "value": 302
+      }
+     ]
+    }
+   ],
+   "after": "**The cause, measured.** A probe"
+  },
+  {
+   "heading": "132. The squad head cloned, a course on the fleet's maps, and the Quartermaster's census, 3 November",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The clone's road, in parts",
+     "caption": "UML components of the clone: dealt matches recorded with a squad mask byte, trained by tools/bc, checked by Rust's forward pass.",
+     "parts": [
+      {
+       "id": "match",
+       "label": "Dealt matches",
+       "sub": "40 of 600 s"
+      },
+      {
+       "id": "rec",
+       "label": "The recorder",
+       "sub": "TCBC3"
+      },
+      {
+       "id": "bc",
+       "label": "tools/bc",
+       "sub": "on the CPU"
+      },
+      {
+       "id": "bin",
+       "label": "nets/bc3.bin"
+      },
+      {
+       "id": "rust",
+       "label": "Net::forward",
+       "sub": "agrees"
+      }
+     ],
+     "links": [
+      {
+       "from": "match",
+       "to": "rec"
+      },
+      {
+       "from": "rec",
+       "to": "bc"
+      },
+      {
+       "from": "bc",
+       "to": "bin"
+      },
+      {
+       "from": "bin",
+       "to": "rust"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "132. The squad head cloned, a course on the fleet's maps, and the Quartermaster's census, 3 November",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The squad labels, hold aside",
+     "caption": "Test data, the squad head's labels in 1.7 million samples, hold aside: home 37,992, mend 17,698, build 13,053, fell 7,106, capture 1,861, mine 169.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "Home",
+       "value": 37992
+      },
+      {
+       "label": "Mend",
+       "value": 17698
+      },
+      {
+       "label": "Build",
+       "value": 13053
+      },
+      {
+       "label": "Fell",
+       "value": 7106
+      },
+      {
+       "label": "Capture",
+       "value": 1861
+      },
+      {
+       "label": "Mine",
+       "value": 169
+      }
+     ]
+    }
+   ],
+   "after": "**What the clone's squad head learned: the floor.**"
+  },
+  {
+   "heading": "132. The squad head cloned, a course on the fleet's maps, and the Quartermaster's census, 3 November",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "How the learner dies on industry",
+     "caption": "UML sequence of a trace on industry: the learner drives into a neutral pillbox's ring, is shelled three times, and is found.",
+     "lifelines": [
+      {
+       "id": "net",
+       "label": "The learner"
+      },
+      {
+       "id": "box",
+       "label": "Neutral pillbox"
+      },
+      {
+       "id": "foe",
+       "label": "A hostile tank"
+      }
+     ],
+     "messages": [
+      {
+       "from": "net",
+       "to": "box",
+       "label": "drives into its ring"
+      },
+      {
+       "from": "box",
+       "to": "net",
+       "label": "shelled for 15, three times",
+       "reply": true
+      },
+      {
+       "from": "foe",
+       "to": "net",
+       "label": "finds it at 24 s"
+      }
+     ]
+    }
+   ],
+   "after": "**A course on the fleet's maps.** A scenario file may now say"
+  },
+  {
+   "heading": "133. The first minute, the rare labels, the short guard, and the Quartermaster's census read, 3 November",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Three asks and a census",
+     "caption": "Section 133 in four: the Quartermaster's census read, the guard kept short, the courses on the record, and rare labels weighted.",
+     "panels": [
+      {
+       "icon": "chart",
+       "label": "Census r0155 read"
+      },
+      {
+       "icon": "gear",
+       "label": "The guard kept short"
+      },
+      {
+       "icon": "document",
+       "label": "Courses on the record"
+      },
+      {
+       "icon": "scale",
+       "label": "Rare labels weighted"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "133. The first minute, the rare labels, the short guard, and the Quartermaster's census read, 3 November",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "r0155, the Quartermasters' team",
+     "caption": "Test data, r0155: the Quartermasters' team mines more ore and pumps oil, and smelts a tenth, building 0.49 a match to 23.89.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "Ore, Quartermasters",
+       "value": 7.78
+      },
+      {
+       "label": "Ore, rules",
+       "value": 6.01
+      },
+      {
+       "label": "Smelted, Quartermasters",
+       "value": 0.46
+      },
+      {
+       "label": "Smelted, rules",
+       "value": 5.08
+      },
+      {
+       "label": "Oil, Quartermasters",
+       "value": 5.05
+      },
+      {
+       "label": "Oil, rules",
+       "value": 0.01
+      },
+      {
+       "label": "Built, Quartermasters",
+       "value": 0.49
+      },
+      {
+       "label": "Built, rules",
+       "value": 23.89
+      }
+     ]
+    }
+   ],
+   "after": "| pillboxes taken | 1.92 | 2.62 |"
+  },
+  {
+   "heading": "133. The first minute, the rare labels, the short guard, and the Quartermaster's census read, 3 November",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "A course on the record",
+     "caption": "UML components of a course on the record: the file's Commander inside a Recorder, a window every decision, written as the match recorder writes.",
+     "parts": [
+      {
+       "id": "file",
+       "label": "Course file",
+       "sub": "g13, g14, g17"
+      },
+      {
+       "id": "cmd",
+       "label": "course_brain",
+       "sub": "its Commander"
+      },
+      {
+       "id": "rec",
+       "label": "Recorder",
+       "sub": "open_window"
+      },
+      {
+       "id": "out",
+       "label": "The record",
+       "sub": "write_sample"
+      }
+     ],
+     "links": [
+      {
+       "from": "file",
+       "to": "cmd"
+      },
+      {
+       "from": "cmd",
+       "to": "rec"
+      },
+      {
+       "from": "rec",
+       "to": "out"
+      }
+     ]
+    }
+   ],
+   "after": "**The courses on the record.** `RECORD_COURSE=g13,g14,g17`"
+  },
+  {
+   "heading": "133. The first minute, the rare labels, the short guard, and the Quartermaster's census read, 3 November",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The first-minute course, paid",
+     "caption": "UML activity of the first-minute course: ninety seconds, a hundredth back a point of damage, two for a pillbox, one for being alive.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Nine seats, 90 s",
+       "kind": "start"
+      },
+      {
+       "id": "dm",
+       "label": "Damage paid back",
+       "kind": "action",
+       "sub": "0.01 a point"
+      },
+      {
+       "id": "d",
+       "label": "Pillbox taken?",
+       "kind": "decision"
+      },
+      {
+       "id": "y",
+       "label": "Passed, +2",
+       "kind": "action"
+      },
+      {
+       "id": "n",
+       "label": "Not passed",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Alive: +1",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "dm"
+      },
+      {
+       "from": "dm",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "y",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "n",
+       "label": "no"
+      },
+      {
+       "from": "y",
+       "to": "e"
+      },
+      {
+       "from": "n",
+       "to": "e"
+      }
+     ]
+    }
+   ],
+   "after": "**The first-minute course.** `scenarios/training/12-the-first-minute"
+  },
+  {
+   "heading": "134. The armor as a potential, the courses in proportion, and a mixed team for the census, 3 November",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "Three asks, two runs and a clone",
+     "caption": "UML sequence of section 134: two runs go to the fleet, and the clone with the courses in proportion is made on the Mac.",
+     "lifelines": [
+      {
+       "id": "paul",
+       "label": "Paul"
+      },
+      {
+       "id": "mac",
+       "label": "This Mac"
+      },
+      {
+       "id": "fleet",
+       "label": "The fleet"
+      }
+     ],
+     "messages": [
+      {
+       "from": "paul",
+       "to": "mac",
+       "label": "three asks"
+      },
+      {
+       "from": "mac",
+       "to": "fleet",
+       "label": "r0158: train, 400 gens"
+      },
+      {
+       "from": "mac",
+       "to": "fleet",
+       "label": "r0159: a mixed census"
+      },
+      {
+       "from": "mac",
+       "to": "paul",
+       "label": "bc5: mines, loses fight",
+       "reply": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "134. The armor as a potential, the courses in proportion, and a mixed team for the census, 3 November",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "bc5 mines, and pays in the fight",
+     "caption": "Test data: bc5 mines, G17 9 of 10, G14 3, G13 2, and pays in the fight, G3 0 where bc4 had 10.",
+     "unit": "of 10",
+     "bars": [
+      {
+       "label": "G17, bc4",
+       "value": 2
+      },
+      {
+       "label": "G17, bc5",
+       "value": 9
+      },
+      {
+       "label": "G14, bc5",
+       "value": 3
+      },
+      {
+       "label": "G13, bc5",
+       "value": 2
+      },
+      {
+       "label": "G3, bc4",
+       "value": 10
+      },
+      {
+       "label": "G3, bc5",
+       "value": 0
+      },
+      {
+       "label": "G1, bc5",
+       "value": 6
+      }
+     ]
+    }
+   ],
+   "after": "| G17 the chain to the city | 10 | 0 | 2 | **9** | 10 |"
+  },
+  {
+   "heading": "135. The clone: the courses with an enemy in them, and the squad head trained apart, 3 November",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Two levers for the clone",
+     "caption": "UML components of the two levers: courses with an enemy beside the matches make bc6; the squad head trained apart makes bc7.",
+     "parts": [
+      {
+       "id": "enemy",
+       "label": "Enemy courses",
+       "sub": "1,000 runs"
+      },
+      {
+       "id": "fleet",
+       "label": "Fleet-map courses",
+       "sub": "300 runs"
+      },
+      {
+       "id": "match",
+       "label": "Forty matches"
+      },
+      {
+       "id": "bc",
+       "label": "tools/bc",
+       "sub": "fights weighted 5"
+      },
+      {
+       "id": "bc6",
+       "label": "bc6"
+      },
+      {
+       "id": "apart",
+       "label": "TRAIN_HEADS=squad",
+       "sub": "from bc3"
+      },
+      {
+       "id": "bc7",
+       "label": "bc7"
+      }
+     ],
+     "links": [
+      {
+       "from": "enemy",
+       "to": "bc"
+      },
+      {
+       "from": "fleet",
+       "to": "bc"
+      },
+      {
+       "from": "match",
+       "to": "bc"
+      },
+      {
+       "from": "bc",
+       "to": "bc6"
+      },
+      {
+       "from": "apart",
+       "to": "bc7"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "135. The clone: the courses with an enemy in them, and the squad head trained apart, 3 November",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The four clones, fight and mine",
+     "caption": "Test data, the four clones of the day: G1 for the fight, G17 for the mine; bc5 alone mines, and no clone has both.",
+     "unit": "of 10",
+     "bars": [
+      {
+       "label": "bc3, G1",
+       "value": 8
+      },
+      {
+       "label": "bc3, G17",
+       "value": 0
+      },
+      {
+       "label": "bc5, G1",
+       "value": 6
+      },
+      {
+       "label": "bc5, G17",
+       "value": 9
+      },
+      {
+       "label": "bc6, G1",
+       "value": 6
+      },
+      {
+       "label": "bc6, G17",
+       "value": 0
+      },
+      {
+       "label": "bc7, G1",
+       "value": 10
+      },
+      {
+       "label": "bc7, G17",
+       "value": 0
+      }
+     ]
+    }
+   ],
+   "after": "**The reading of the four clones of the day.**"
+  },
+  {
+   "heading": "136. The fleet's two reads: the first minute at 400 generations, and one Quartermaster beside two of the rules, 3 November",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "Two runs come back",
+     "caption": "UML sequence of section 136: r0158 trains on saskatchewan for 3 hours 57 minutes, r0159 plays on macmini, and both are back by afternoon.",
+     "lifelines": [
+      {
+       "id": "queue",
+       "label": "The queue"
+      },
+      {
+       "id": "sask",
+       "label": "saskatchewan"
+      },
+      {
+       "id": "mini",
+       "label": "macmini"
+      },
+      {
+       "id": "paul",
+       "label": "Paul"
+      }
+     ],
+     "messages": [
+      {
+       "from": "queue",
+       "to": "sask",
+       "label": "r0158: train"
+      },
+      {
+       "from": "queue",
+       "to": "mini",
+       "label": "r0159: census"
+      },
+      {
+       "from": "sask",
+       "to": "queue",
+       "label": "first-minute.bin",
+       "reply": true
+      },
+      {
+       "from": "mini",
+       "to": "queue",
+       "label": "400 seeds pooled",
+       "reply": true
+      },
+      {
+       "from": "queue",
+       "to": "paul",
+       "label": "both read"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "136. The fleet's two reads: the first minute at 400 generations, and one Quartermaster beside two of the rules, 3 November",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "r0158, the population's mean",
+     "caption": "Test data, r0158: the population's mean, 4.66 at generation 0, 6.21 at 350 and 5.43 at 399, within a point of its start.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "Generation 0",
+       "value": 4.66
+      },
+      {
+       "label": "Generation 100",
+       "value": 5.83
+      },
+      {
+       "label": "Generation 200",
+       "value": 5.46
+      },
+      {
+       "label": "Generation 300",
+       "value": 5.3
+      },
+      {
+       "label": "Generation 350",
+       "value": 6.21
+      },
+      {
+       "label": "Generation 399",
+       "value": 5.43
+      }
+     ]
+    }
+   ],
+   "after": "| 12 the first minute, naval | 0 | 1.00 | 0 |"
+  },
+  {
+   "heading": "136. The fleet's two reads: the first minute at 400 generations, and one Quartermaster beside two of the rules, 3 November",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "What the one seat changes",
+     "caption": "Test data, r0159 against the default teams, a match: 3.2 kills and 3.1 builds fewer, 2.3 deaths more, 1.2 shells less smelted.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "Kills, fewer",
+       "value": 3.2
+      },
+      {
+       "label": "Built, fewer",
+       "value": 3.1
+      },
+      {
+       "label": "Deaths, more",
+       "value": 2.3
+      },
+      {
+       "label": "Road tiles, fewer",
+       "value": 2.1
+      },
+      {
+       "label": "Smelted, fewer",
+       "value": 1.2
+      },
+      {
+       "label": "Oil, more",
+       "value": 0.6
+      }
+     ]
+    }
+   ],
+   "after": "The question of section 134 was whether a Quartermaster"
+  },
+  {
+   "heading": "137. The three follow-ups of 136: the first minute reshaped, the delivery course, and the census seat by seat, 3 November",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Three follow-ups, in files",
+     "caption": "UML components of the follow-ups: the first-minute courses reshaped, the placer taught a boat, the delivery course, the seat lines, then three runs.",
+     "parts": [
+      {
+       "id": "fm",
+       "label": "First-minute courses",
+       "sub": "alive_time"
+      },
+      {
+       "id": "place",
+       "label": "The pillbox placer",
+       "sub": "afloat"
+      },
+      {
+       "id": "del",
+       "label": "14-the-delivery",
+       "sub": "ore = 8"
+      },
+      {
+       "id": "seat",
+       "label": "fleet.rs",
+       "sub": "seat lines"
+      },
+      {
+       "id": "fleet",
+       "label": "The fleet",
+       "sub": "r0163 to r0165"
+      }
+     ],
+     "links": [
+      {
+       "from": "fm",
+       "to": "fleet"
+      },
+      {
+       "from": "place",
+       "to": "fleet"
+      },
+      {
+       "from": "del",
+       "to": "fleet"
+      },
+      {
+       "from": "seat",
+       "to": "fleet"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "137. The three follow-ups of 136: the first minute reshaped, the delivery course, and the census seat by seat, 3 November",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The delivery course, by distance",
+     "caption": "Test data, the delivery course: the net delivers 10 of 10 at twenty-four tiles, 6 at forty, 0 at sixty; the scripted brain, 10.",
+     "unit": "of 10",
+     "bars": [
+      {
+       "label": "24 tiles, net",
+       "value": 10
+      },
+      {
+       "label": "40 tiles, net",
+       "value": 6
+      },
+      {
+       "label": "60 tiles, net",
+       "value": 0
+      },
+      {
+       "label": "Scripted, each",
+       "value": 10
+      }
+     ]
+    }
+   ],
+   "after": "**The delivery course.** `scenarios/training/14-the-delivery`"
+  },
+  {
+   "heading": "137. The three follow-ups of 136: the first minute reshaped, the delivery course, and the census seat by seat, 3 November",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "The census, seat by seat",
+     "caption": "UML sequence of the seat lines: the census writes the trial team's line, then a line a seat, which orrery's readers pass by.",
+     "lifelines": [
+      {
+       "id": "census",
+       "label": "The census"
+      },
+      {
+       "id": "log",
+       "label": "The census log"
+      },
+      {
+       "id": "orrery",
+       "label": "orrery's readers"
+      }
+     ],
+     "messages": [
+      {
+       "from": "census",
+       "to": "log",
+       "label": "the trial team's line"
+      },
+      {
+       "from": "census",
+       "to": "log",
+       "label": "a line a seat"
+      },
+      {
+       "from": "orrery",
+       "to": "log",
+       "label": "read team lines"
+      },
+      {
+       "from": "log",
+       "to": "orrery",
+       "label": "seat lines passed",
+       "reply": true
+      }
+     ]
+    }
+   ],
+   "after": "**The census seat by seat.** `fleet.rs` prints"
+  }
+ ],
+ "update": "Later sections and reports read none of this part's last three runs and changed little of what it left open. r0163, r0164 and r0165 finished on the fleet by the early morning of 4 November and are read in no later section or report; the fleet's register records the second first-minute net passing 14 of 20 on industry and on island (rewards 0.43 and 0.47), the delivery net 19 of 20 on the delivery course at sixty tiles (reward 10.4), and r0165, the census seat by seat, pooled −5.06 ± 0.46 a seat. The one-seat census became how a clone is judged: Section 140 (4 November, part 11) puts the clone on the team's last seat, its leader and guard the rules, because \"A whole team of nets loses forty a seat for want of building and crews.\" No clone shipped: *Old Decisions, Reopened* (13 November 2026) counts fifteen clone rounds and none shipped, and says a clone that mines and fights still wants a frozen trunk in the trainer; the Scholar is still bc2, and style 16 still the logistics net. The economy grew: game 9 on 6 November (Section 154, part 12), then game 10's metal and forge, game 11's bounty, game 12's alarm and game 13's crates, which carry a destroyed tank's ore and oil, by 3 December (Sections 162 to 165, part 12); no later section makes fuel zero-sum. And *Winning Scalars* (20 November 2026) found halving ore_reach from 40 tiles to 20 the one scalar that won, +0.43 ± 0.03 a seat a halving, held back because G17's ore sat 28 tiles from the base; on 8 December the change was still not on main.",
+ "corrections": [
+  {
+   "find": "as a net trained on one course does (LR 102).",
+   "note": "LR N is the book's Section N. This part holds Sections 129 to 137; the others it cites are in part 7 (Section 102, 26 to 27 October) and part 9 (Section 127, 2 November)."
+  },
+  {
+   "find": "400 seeds on the twelve maps, finished on saskatchewan by 06:49.",
+   "note": "The census plays eleven maps, not twelve: the census script at this commit says \"MAP=all stays the eleven maps of LR 71\", the ten map files under maps/ (world.map left out) and a map generated from each seed, and Section 136's by-map list for r0159 names those eleven."
+  },
+  {
+   "find": "every frequent-label head agrees less, as it must when a shot counts twenty.",
+   "note": "The gun head agrees more, not less: 76.4 with the labels weighted against 67.5 without (Section 132). The drive, mortar, drone and squad heads agree less."
+  },
+  {
+   "find": "making a seventh of the samples.",
+   "note": "The courses' 119,700 samples are 6.5% of the 1,827,739 together, about a fifteenth, not a seventh; Section 134 calls the same three hundred runs a fourteenth of the forty matches' 1,708,039."
+  },
+  {
+   "find": "| pillboxes taken | 2.45 |",
+   "note": "A census team has five seats (fleet.rs's TEAMS: three teams of five, and the aggro seat), and bot_mix = one gives the style to the team's last seat alone, so r0159's trial team was one Quartermaster beside four of the rules, not two; r0165's seat lines in the fleet's results list the five. Every line but score and held is the team's sum, so the seat's share is the difference, as read below; the score line is the team's mean a seat, so its −5.05 is spread over five seats."
+  },
+  {
+   "find": "and loses a point on G5 (0 for 1) and G7 (1 for 3).",
+   "note": "G5 falls one, from 1 to 0, and G7 two, from 3 to 1."
+  },
+  {
+   "find": "island 7 at 0.58 (was −1.51);",
+   "note": "The −1.61 and −1.51 are Section 136's reads of nets/first-minute.bin on twenty seeds, not the logistics net's; this part gives no reward for the logistics net under Section 134's payment."
+  }
+ ],
+ "bridges": [
+  {
+   "after": "**Supply.** PROPOSAL-UPGRADES 1.1 as it had it",
+   "done": "oil, the workers and supply",
+   "next": "the quartermaster builds the city",
+   "icon": "house"
+  },
+  {
+   "after": "**The raider and the cover.** The scripted brain on Auto",
+   "done": "trade, the raider and the cover",
+   "next": "five gauntlets for both brains",
+   "icon": "flag"
+  },
+  {
+   "after": "**The senses.** Seventeen more",
+   "done": "the gauntlets and seventeen senses",
+   "next": "what the brains passed",
+   "icon": "chart"
+  },
+  {
+   "after": "**The courses.** G13, G14 and G17 pay the drive as a potential",
+   "done": "the squad head wired, the drive paid",
+   "next": "three searches, and what they found",
+   "icon": "loop"
+  },
+  {
+   "after": "**The reset.** `Net::zero_head(head)`",
+   "done": "the margin and the reset",
+   "next": "the whole gauntlet, read again",
+   "icon": "chart"
+  },
+  {
+   "after": "**The mask byte.** A recording is `TCBC3`",
+   "done": "the mask byte, proved",
+   "next": "what forty matches teach a clone",
+   "icon": "document"
+  },
+  {
+   "after": "Thirty epochs at half the step on the same forty matches",
+   "done": "the clone learns to hold",
+   "next": "a course on the fleet's maps",
+   "icon": "map"
+  },
+  {
+   "after": "The trained squad head does among sixteen what it learned",
+   "done": "the Quartermasters' census, read",
+   "next": "why no clone mines",
+   "icon": "chart"
+  },
+  {
+   "after": "**The rare labels weighted.** `RARE=cap` in `tools/bc`",
+   "done": "the guard, the courses, the weights",
+   "next": "the matches and courses together",
+   "icon": "scale"
+  },
+  {
+   "after": "(G6, G7, G9 to G12 and G15 as in the table above",
+   "done": "the first clone that mines",
+   "next": "the first-minute course",
+   "icon": "flag"
+  },
+  {
+   "after": "(G5 0, 0, 1, 0, 1; G6, G9 to G12 0 for every net",
+   "done": "a clone that mines and loses the fight",
+   "next": "a mixed team for the census",
+   "icon": "people"
+  },
+  {
+   "after": "**The courses with an enemy in them.**",
+   "done": "the first lever, an enemy",
+   "next": "the second, the squad apart",
+   "icon": "scale"
+  },
+  {
+   "after": "Four hundred generations read what forty read",
+   "done": "the first minute at 400 generations",
+   "next": "one Quartermaster in a mixed team",
+   "icon": "people"
+  },
+  {
+   "after": "The question of section 134 was whether a Quartermaster",
+   "done": "what the one seat costs",
+   "next": "two notes on the read",
+   "icon": "eye"
+  },
+  {
+   "after": "**Naval's pillbox.** Naval's starts are at sea",
+   "done": "the first minute and naval",
+   "next": "the delivery course at sixty tiles",
+   "icon": "tank"
+  }
+ ]
+}
