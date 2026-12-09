@@ -1,0 +1,2806 @@
+{
+ "name": "treadcore-brain-3",
+ "category": "the-brain",
+ "series_title": "The Brain, Part 3: Scenarios, the Dodge, Every Part On",
+ "one_line": "How every lead from the census and the tuner failed on fresh seeds, how scenario files that answer in seconds found and mended the dodge, and why every built part of the brain went on by default.",
+ "prereqs": [
+  "treadcore-brain-2"
+ ],
+ "keywords": [
+  "SPSA",
+  "fresh seeds",
+  "scenario files",
+  "binomial error",
+  "dodge planning",
+  "drive_to",
+  "every part on",
+  "the front read"
+ ],
+ "tldr": "In three days every lead from the census and the tuner failed on fresh seeds, so single behaviors moved into scenario files that answer in seconds. They found and mended the dodge, cutting the share of dodges ashore caught by their own shell from 15.7% to 1.6%, and on Paul's word every built part went on by default, the census guarding only that the brain still works.",
+ "question": "When a census of 48 seeds cannot see a part's effect past its noise, how can the brain's parts be proved, and what did proving them that way change?",
+ "summary": "SPSA walked the dodge's three numbers for 16 steps of 24 fresh seeds to dodge_horizon 2.05 s, dodge_margin 1.52 and dodge_clear 3.73 tiles; the end point read +1.24 ± 0.75 a seat on 48 unseen seeds, and with 48 more, under a rule set before they ran, +0.88 ± 0.51 pooled, 1.74 errors, so the defaults stayed. Each switch alone with unlimited respawns showed the late parts no better given time; of three readings past two errors in 24 tests, where about one is expected by chance, only smooth's was consistent, and it became a weight, w_smooth, 0.05 by default. The two other leads failed on fresh seeds: bridge_jobs read +0.07 ± 0.41, and duck +1.25 ± 0.52, past two errors the other way. A frozen census binary let code change while a census ran, and scenario files, small situations written in TOML, made a single behavior a test that runs in seconds. Over 100 seeds they showed the landfall's memory as a step (no memory holds 0 times, 2 s or more 100 times) and found a dodge into water, fixed to hold on 1,000 of 1,000 seeds. Families drawn from the seed found two more failures: a dodge planned by the tank's own motion and a release of errands that cross the impact took a rolling tank under one shell from 89.6% to 100.0%, and a dodge against every shell in flight took two to four shells from between 56.6% and 79.9% to between 99.7% and 100%. Dodges ashore caught by their own shell fell from 15.7% to 1.6%. Then Paul's rule: a part lands on, and the census guards that the brain still works. Every Caps bit went on (−0.85 ± 0.59 a seat, inside the noise), and the duck foreseen (a ready-gun family from 76.6% to 83.4%), the front read and the guard posts at the front (a raid met beyond 10 tiles from 50.5% to 85.5%) followed, each guard census inside the noise.",
+ "passes": [
+  {
+   "text": "Our robot tanks each have a brain, and we keep teaching it new tricks. To check a trick, we let robot teams play whole games, but games are full of luck, and a small trick gets lost in it: a trick that looked good in one batch of games did nothing in the next. So we built tiny practice rooms: one tank, one falling shell, a few seconds. A practice room answers one question fast, like \"does the tank get out of the way?\", and it can be played over and over with new dice. The rooms caught the tank running into water and turning back under its own shell, and we fixed both. Then Paul said: keep every trick switched on, as long as the tanks still play well. So every trick went on, and the big games now check that nothing broke.",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Tricks lost in the luck",
+     "caption": "The big picture: robot tanks learn tricks, whole games are too lucky to judge small ones, so tiny practice rooms test them.",
+     "panels": [
+      {
+       "icon": "tank",
+       "label": "Robot tanks"
+      },
+      {
+       "icon": "star",
+       "label": "New tricks"
+      },
+      {
+       "icon": "dice",
+       "label": "Games full of luck"
+      },
+      {
+       "icon": "box",
+       "label": "Tiny practice rooms"
+      },
+      {
+       "icon": "power",
+       "label": "Every trick on"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "What a practice room caught",
+     "caption": "A second picture: one tank and one shell, played over and over, caught the tank driving into water and turning back under its shell.",
+     "panels": [
+      {
+       "icon": "target",
+       "label": "One falling shell"
+      },
+      {
+       "icon": "wave",
+       "label": "Ran into water"
+      },
+      {
+       "icon": "loop",
+       "label": "Turned back under it"
+      },
+      {
+       "icon": "wrench",
+       "label": "Both fixed"
+      },
+      {
+       "icon": "check",
+       "label": "Out of the way"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "treadcore's bots are judged by the census: whole matches of 900 seconds on naval.map, the trial team given a part and the others not, each scored a seat. Here its limit showed. The SPSA tuner walked the dodge's three numbers to a point that read well on 48 unseen seeds, and 48 more, under a rule set before they ran, did not confirm it; two leads from a table of 24 tests failed on fresh seeds the same way. So the testing changed. A frozen copy of the census program lets code change while a census runs, and scenario files, small situations written as text, play in a fraction of a second over a thousand seeds. They traced and mended the dodge: a point in water, a turn back under the shell, an errand routed across the impact, a second shell. Then Paul set a new rule: a part lands on, and the census guards that the brain still works.",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who proves the brain's parts",
+     "caption": "UML use cases, the outside: Paul, the SPSA tuner, the census and the scenario families, and what each does for the brain.",
+     "system": "treadcore-brain, proved",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "tuner",
+       "label": "SPSA tuner",
+       "side": "left"
+      },
+      {
+       "id": "census",
+       "label": "The census",
+       "side": "right"
+      },
+      {
+       "id": "fam",
+       "label": "Scenario families",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "rule",
+       "label": "Set the rule"
+      },
+      {
+       "id": "tune",
+       "label": "Tune the numbers"
+      },
+      {
+       "id": "fresh",
+       "label": "Confirm on fresh seeds"
+      },
+      {
+       "id": "guard",
+       "label": "Guard: still works"
+      },
+      {
+       "id": "seconds",
+       "label": "Test one behavior"
+      },
+      {
+       "id": "floor",
+       "label": "Hold a floor"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "rule"
+      ],
+      [
+       "tuner",
+       "tune"
+      ],
+      [
+       "census",
+       "fresh"
+      ],
+      [
+       "census",
+       "guard"
+      ],
+      [
+       "fam",
+       "seconds"
+      ],
+      [
+       "fam",
+       "floor"
+      ]
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "A part's road under the new rule",
+     "caption": "UML activity, one level in: a part proved by its family, on by default, guarded by a census, and tuned later.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A part built",
+       "kind": "start"
+      },
+      {
+       "id": "f",
+       "label": "Its scenario family",
+       "kind": "action",
+       "sub": "1,000 seeds"
+      },
+      {
+       "id": "d",
+       "label": "Fails when broken?",
+       "kind": "decision"
+      },
+      {
+       "id": "k",
+       "label": "Kept as a test",
+       "kind": "action",
+       "sub": "a pinned seed"
+      },
+      {
+       "id": "r",
+       "label": "Run broken again",
+       "kind": "action",
+       "sub": "a new form"
+      },
+      {
+       "id": "o",
+       "label": "On by default",
+       "kind": "action",
+       "sub": "Section 54"
+      },
+      {
+       "id": "g",
+       "label": "Guard census",
+       "kind": "action",
+       "sub": "48 seeds"
+      },
+      {
+       "id": "e",
+       "label": "Tuner follows",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "f"
+      },
+      {
+       "from": "f",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "k",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "r",
+       "label": "no"
+      },
+      {
+       "from": "r",
+       "to": "f"
+      },
+      {
+       "from": "k",
+       "to": "o"
+      },
+      {
+       "from": "o",
+       "to": "g"
+      },
+      {
+       "from": "g",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "A census reading is d, the trial team's mean score a seat less the baselines', with standard error e; it counts when z = d / e passes 2. Two batches pool as d = (d₁ + d₂) / 2 with e = √(e₁² + e₂²) / 2: SPSA's end point read 1.24 ± 0.75 and 0.53 ± 0.69, pooled 0.88 ± 0.51, so z = 1.74. With σ = 3.9, one seed's spread, an effect δ passes alone only on n = (2 × σ / δ)² seeds: 95 for δ = 0.8. A scenario holding a share p of n seeds has error √(p(1 − p) / n). The planned dodge drives each candidate through drive_to, the simulation's own motion, and takes the first whose clearance c = dᵢ − r − m stays positive at its least, where dᵢ is the tank's distance from shell i's impact at that shell's landing, r the splash and m the margin.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The proving parts, and what each hands on",
+     "caption": "UML components, the parts: a frozen binary for the census, scenario files run over many seeds, and drive_to foreseeing the dodge.",
+     "parts": [
+      {
+       "id": "bin",
+       "label": "census_bin",
+       "sub": "a frozen copy"
+      },
+      {
+       "id": "census",
+       "label": "The census",
+       "sub": "d ± e, 48 seeds"
+      },
+      {
+       "id": "file",
+       "label": "Scenario file",
+       "sub": "TOML"
+      },
+      {
+       "id": "many",
+       "label": "scenario::many",
+       "sub": "p ± its error"
+      },
+      {
+       "id": "drive",
+       "label": "drive_to",
+       "sub": "the sim's motion"
+      },
+      {
+       "id": "dodge",
+       "label": "Dodge",
+       "sub": "plan, release"
+      },
+      {
+       "id": "brain",
+       "label": "The brain's defaults"
+      }
+     ],
+     "links": [
+      {
+       "from": "bin",
+       "to": "census"
+      },
+      {
+       "from": "file",
+       "to": "many"
+      },
+      {
+       "from": "drive",
+       "to": "dodge"
+      },
+      {
+       "from": "dodge",
+       "to": "many",
+       "label": "families"
+      },
+      {
+       "from": "many",
+       "to": "brain",
+       "label": "floors"
+      },
+      {
+       "from": "census",
+       "to": "brain",
+       "label": "guard"
+      }
+     ],
+     "formulas": [
+      [
+       "z = d / e, counted past 2",
+       "a census reading, in errors from zero"
+      ],
+      [
+       "n = (2 × σ / δ)², σ = 3.9",
+       "seeds an effect δ needs to pass alone"
+      ],
+      [
+       "e = √(p (1 − p) / n)",
+       "a scenario's error over n seeds"
+      ]
+     ]
+    },
+    {
+     "kind": "state",
+     "title": "A tank under a shell, think by think",
+     "caption": "UML states, the innermost level: the dodge drives to a point foreseen clear, waits, and lets an errand go only if it keeps clear.",
+     "states": [
+      {
+       "id": "errand",
+       "label": "On its errand",
+       "initial": true
+      },
+      {
+       "id": "dodge",
+       "label": "Driving to its point"
+      },
+      {
+       "id": "wait",
+       "label": "Waiting at its point"
+      },
+      {
+       "id": "struck",
+       "label": "Errand struck"
+      }
+     ],
+     "transitions": [
+      {
+       "from": "errand",
+       "to": "dodge",
+       "label": "shell near"
+      },
+      {
+       "from": "dodge",
+       "to": "wait",
+       "label": "arrived"
+      },
+      {
+       "from": "wait",
+       "to": "struck",
+       "label": "errand into splash"
+      },
+      {
+       "from": "struck",
+       "to": "wait",
+       "label": "asked next think"
+      },
+      {
+       "from": "wait",
+       "to": "errand",
+       "label": "errand keeps clear"
+      }
+     ],
+     "formulas": [
+      [
+       "c = dᵢ − r − m, at its least",
+       "a point's clearance over every shell i"
+      ],
+      [
+       "cost = (1 − w)·d_base + w·d_front",
+       "Expand's cost of a depot, w = 0.5"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "data": {
+  "text": "Two instruments measure everything in this part. The census plays whole matches headless, on naval.map for 900 s with 3 respawns unless a section says otherwise, the trial team given the part under test and the baseline teams the defaults, every team taking the trial seat once a seed, from a frozen binary since Section 45; a reading is the trial team's mean score a seat less the baselines', with its standard error, and counts past two errors. The scenario runner plays a small situation written in TOML, a few tanks for a few seconds, over 100 to 1,000 seeds, and reports how often it held with its binomial error; a family draws its situation from the seed. The meter counts each part's own acts beside the score: dodges begun, hit, caught by their own shell and killed; Expand's picks; a guard's seconds.",
+  "table": {
+   "head": [
+    "Reading",
+    "Seeds",
+    "Result"
+   ],
+   "rows": [
+    [
+     "SPSA's dodge end point, pooled",
+     "96 (census)",
+     "+0.88 ± 0.51, 1.74 errors: not promoted"
+    ],
+    [
+     "bridge_jobs on fresh seeds",
+     "48 (census)",
+     "+0.07 ± 0.41: not confirmed"
+    ],
+    [
+     "duck on fresh seeds",
+     "48 (census)",
+     "+1.25 ± 0.52: past two errors the other way"
+    ],
+    [
+     "A rolling tank under a shell, plan and release",
+     "1,000 (family)",
+     "89.6% to 100.0%"
+    ],
+    [
+     "Four shells within 2.5 tiles, every shell",
+     "1,000 (family)",
+     "56.6% to 99.7%"
+    ],
+    [
+     "A tank under a ready gun, the duck foreseen",
+     "1,000 (family)",
+     "76.6% to 83.4%"
+    ],
+    [
+     "A raid met beyond 10 tiles, w_front_push 0.75",
+     "400 (family)",
+     "50.5% to 85.5%"
+    ],
+    [
+     "Every part on, the guard",
+     "48 (census)",
+     "−0.85 ± 0.59, inside the noise"
+    ]
+   ]
+  },
+  "charts": [
+   {
+    "kind": "bars",
+    "title": "Four guard censuses, in errors",
+    "caption": "Test data: every guard census in this part read inside the noise; each difference's size in errors from zero, all under two.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Every part on",
+      "value": 1.44
+     },
+     {
+      "label": "Dodge, duck foreseen",
+      "value": 0.31
+     },
+     {
+      "label": "The front read",
+      "value": 0.33
+     },
+     {
+      "label": "The guard posts",
+      "value": 0.42
+     }
+    ],
+    "ref": {
+     "value": 2,
+     "label": "two errors"
+    }
+   },
+   {
+    "kind": "line",
+    "title": "Seeds a reading needs",
+    "caption": "A simulation of Section 53's rule: the seeds an effect needs to pass two errors alone, with a seed's spread of 3.9 a seat.",
+    "x_label": "effect, a seat",
+    "y_label": "seeds",
+    "series": [
+     {
+      "label": "seeds needed",
+      "points": [
+       [
+        0.5,
+        243.4
+       ],
+       [
+        0.75,
+        108.2
+       ],
+       [
+        0.8,
+        95.1
+       ],
+       [
+        1.0,
+        60.8
+       ],
+       [
+        1.25,
+        38.9
+       ],
+       [
+        1.5,
+        27.0
+       ],
+       [
+        1.75,
+        19.9
+       ],
+       [
+        2.0,
+        15.2
+       ]
+      ]
+     },
+     {
+      "label": "the census's 48",
+      "points": [
+       [
+        0.5,
+        48
+       ],
+       [
+        2.0,
+        48
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "simulation": "The first chart is a replay of the measured numbers: the four guard censuses of Sections 55, 57, 58 and 61, each difference divided by its error (−0.85 ± 0.59, +0.21 ± 0.68, −0.14 ± 0.42 and −0.27 ± 0.64), drawn as sizes. The second is a simulation: Section 53's rule for the seeds a reading needs to pass two errors by itself, n = (2 × σ / δ)², run forward with the part's own seed spread, σ = 3.9 a seat, for effects δ from 0.5 to 2 a seat, beside the census's 48 seeds. At δ = 0.8 it is 95 seeds, as Section 53 says; at the census's 48 seeds only an effect of about 1.1 a seat or more can pass two errors alone."
+ },
+ "sections": [
+  {
+   "heading": "43. The dodge's numbers by SPSA, 19 October",
+   "after": "Step 9 is the first outside its error",
+   "diagrams": [
+    {
+     "kind": "line",
+     "title": "SPSA's walk, step by step",
+     "caption": "The dodge's three numbers after each of SPSA's sixteen steps, from the defaults: the horizon walked down, the clearance up and back.",
+     "x_label": "step",
+     "y_label": "value",
+     "series": [
+      {
+       "label": "horizon, s",
+       "points": [
+        [
+         0,
+         4
+        ],
+        [
+         1,
+         3.41
+        ],
+        [
+         2,
+         2.61
+        ],
+        [
+         3,
+         3.07
+        ],
+        [
+         4,
+         3.77
+        ],
+        [
+         5,
+         2.54
+        ],
+        [
+         6,
+         1.54
+        ],
+        [
+         7,
+         1.94
+        ],
+        [
+         8,
+         1.56
+        ],
+        [
+         9,
+         2.58
+        ],
+        [
+         10,
+         2.4
+        ],
+        [
+         11,
+         1.46
+        ],
+        [
+         12,
+         1.45
+        ],
+        [
+         13,
+         2.24
+        ],
+        [
+         14,
+         1.89
+        ],
+        [
+         15,
+         1.72
+        ],
+        [
+         16,
+         2.05
+        ]
+       ]
+      },
+      {
+       "label": "margin",
+       "points": [
+        [
+         0,
+         0.8
+        ],
+        [
+         1,
+         0.94
+        ],
+        [
+         2,
+         0.72
+        ],
+        [
+         3,
+         0.61
+        ],
+        [
+         4,
+         0.75
+        ],
+        [
+         5,
+         0.5
+        ],
+        [
+         6,
+         0.83
+        ],
+        [
+         7,
+         1.05
+        ],
+        [
+         8,
+         0.84
+        ],
+        [
+         9,
+         1.39
+        ],
+        [
+         10,
+         1.3
+        ],
+        [
+         11,
+         2.14
+        ],
+        [
+         12,
+         2.14
+        ],
+        [
+         13,
+         1.39
+        ],
+        [
+         14,
+         1.65
+        ],
+        [
+         15,
+         1.81
+        ],
+        [
+         16,
+         1.52
+        ]
+       ]
+      },
+      {
+       "label": "clearance, tiles",
+       "points": [
+        [
+         0,
+         2.5
+        ],
+        [
+         1,
+         2.13
+        ],
+        [
+         2,
+         1.63
+        ],
+        [
+         3,
+         1.92
+        ],
+        [
+         4,
+         2.36
+        ],
+        [
+         5,
+         3.51
+        ],
+        [
+         6,
+         5.78
+        ],
+        [
+         7,
+         7.28
+        ],
+        [
+         8,
+         5.87
+        ],
+        [
+         9,
+         3.56
+        ],
+        [
+         10,
+         3.82
+        ],
+        [
+         11,
+         6.3
+        ],
+        [
+         12,
+         6.3
+        ],
+        [
+         13,
+         4.08
+        ],
+        [
+         14,
+         3.44
+        ],
+        [
+         15,
+         3.13
+        ],
+        [
+         16,
+         3.73
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "The end point's road to a default",
+     "caption": "UML activity of the rule set before each reading: 48 unseen seeds, then 48 more, pooled; past two errors, or not promoted.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "SPSA's end point",
+       "kind": "start"
+      },
+      {
+       "id": "a",
+       "label": "48 unseen seeds",
+       "kind": "action",
+       "sub": "1.65 errors"
+      },
+      {
+       "id": "r",
+       "label": "A rule set first",
+       "kind": "action",
+       "sub": "seeds 48 to 95"
+      },
+      {
+       "id": "b",
+       "label": "48 more seeds",
+       "kind": "action",
+       "sub": "0.76 errors"
+      },
+      {
+       "id": "p",
+       "label": "Pool all 96",
+       "kind": "action",
+       "sub": "1.74 errors"
+      },
+      {
+       "id": "d",
+       "label": "Past two errors?",
+       "kind": "decision"
+      },
+      {
+       "id": "y",
+       "label": "Promote it",
+       "kind": "action"
+      },
+      {
+       "id": "n",
+       "label": "Defaults stay",
+       "kind": "action",
+       "sub": "4 s, 0.8, 2.5"
+      },
+      {
+       "id": "e",
+       "label": "Lead closed",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "a"
+      },
+      {
+       "from": "a",
+       "to": "r"
+      },
+      {
+       "from": "r",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "p"
+      },
+      {
+       "from": "p",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "y",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "n",
+       "label": "no"
+      },
+      {
+       "from": "y",
+       "to": "e"
+      },
+      {
+       "from": "n",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "44. Each switch alone, without running out of tanks, 20 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Every switch alone, respawns unlimited",
+     "caption": "Section 44's run: every switch alone, with 255 respawns so no team runs out of tanks, every match the full 900 seconds.",
+     "panels": [
+      {
+       "icon": "tank",
+       "label": "3 respawns: 46.7% dead"
+      },
+      {
+       "icon": "loop",
+       "label": "255 respawns"
+      },
+      {
+       "icon": "clock",
+       "label": "Every match 900 s"
+      },
+      {
+       "icon": "list",
+       "label": "Each switch alone"
+      },
+      {
+       "icon": "search",
+       "label": "Do late parts pay?"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Each switch alone, in errors",
+     "caption": "With unlimited respawns, each reading's size in errors: only smooth passes two, and it is worse; the rest are inside the noise.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "smooth, worse",
+       "value": 2.26
+      },
+      {
+       "label": "forget, better",
+       "value": 1.82
+      },
+      {
+       "label": "posture, worse",
+       "value": 1.35
+      },
+      {
+       "label": "cycle, worse",
+       "value": 1.3
+      },
+      {
+       "label": "bridge_jobs, better",
+       "value": 1.16
+      },
+      {
+       "label": "priced_crossing, better",
+       "value": 1.11
+      },
+      {
+       "label": "escort, worse",
+       "value": 1.0
+      },
+      {
+       "label": "team_rotate, better",
+       "value": 0.91
+      }
+     ],
+     "ref": {
+      "value": 2,
+      "label": "two errors"
+     }
+    }
+   ]
+  },
+  {
+   "heading": "45. A frozen census binary, 20 October",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The frozen census binary",
+     "caption": "UML components: census_bin builds the brain's tests once and copies the binary beside the run's logs, and the scripts run the copy.",
+     "parts": [
+      {
+       "id": "src",
+       "label": "The source",
+       "sub": "free to edit"
+      },
+      {
+       "id": "cargo",
+       "label": "cargo test",
+       "sub": "builds once"
+      },
+      {
+       "id": "bin",
+       "label": "census_bin DIR",
+       "sub": "scripts/common.sh"
+      },
+      {
+       "id": "copy",
+       "label": "DIR/census-bin",
+       "sub": "the frozen copy"
+      },
+      {
+       "id": "run",
+       "label": "The scripts",
+       "sub": "three scripts"
+      },
+      {
+       "id": "logs",
+       "label": "The run's logs",
+       "sub": "binary beside"
+      }
+     ],
+     "links": [
+      {
+       "from": "src",
+       "to": "cargo"
+      },
+      {
+       "from": "cargo",
+       "to": "bin"
+      },
+      {
+       "from": "bin",
+       "to": "copy"
+      },
+      {
+       "from": "copy",
+       "to": "run"
+      },
+      {
+       "from": "run",
+       "to": "logs"
+      }
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "The proof: an edit mid-run",
+     "caption": "UML sequence of the proof: a line not in Rust is added 20 seconds in, and the run still finishes with LR 40's reading.",
+     "lifelines": [
+      {
+       "id": "me",
+       "label": "The tester"
+      },
+      {
+       "id": "run",
+       "label": "SPSA run"
+      },
+      {
+       "id": "src",
+       "label": "fleet.rs"
+      },
+      {
+       "id": "git",
+       "label": "git diff"
+      }
+     ],
+     "messages": [
+      {
+       "from": "me",
+       "to": "run",
+       "label": "start: 3 seeds of 120 s"
+      },
+      {
+       "from": "me",
+       "to": "src",
+       "label": "20 s in: a line not Rust"
+      },
+      {
+       "from": "run",
+       "to": "me",
+       "label": "d −0.4567 ± 0.4054",
+       "reply": true
+      },
+      {
+       "from": "me",
+       "to": "src",
+       "label": "restored from a copy"
+      },
+      {
+       "from": "me",
+       "to": "git",
+       "label": "diff"
+      },
+      {
+       "from": "git",
+       "to": "me",
+       "label": "the tree clean",
+       "reply": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "46. `smooth` as a weight, 20 October",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "One weight over six behaviors",
+     "caption": "UML components: w_smooth, 0 to 1, default 0.05, blends two behaviors and turns four on above one half.",
+     "parts": [
+      {
+       "id": "w",
+       "label": "w_smooth",
+       "sub": "0 to 1, 0.05"
+      },
+      {
+       "id": "go",
+       "label": "Commander::go",
+       "sub": "desire vector"
+      },
+      {
+       "id": "home",
+       "label": "needs_home",
+       "sub": "retreat thresholds"
+      },
+      {
+       "id": "auto",
+       "label": "Commander::auto",
+       "sub": "rung confirmed"
+      },
+      {
+       "id": "conf",
+       "label": "Tactician.confirm",
+       "sub": "turret confirmed"
+      },
+      {
+       "id": "stance",
+       "label": "Tactician.smooth",
+       "sub": "advance scalar"
+      },
+      {
+       "id": "res",
+       "label": "own_resupply",
+       "sub": "doctrine resupply"
+      }
+     ],
+     "links": [
+      {
+       "from": "w",
+       "to": "go",
+       "label": "blend"
+      },
+      {
+       "from": "w",
+       "to": "home",
+       "label": "blend"
+      },
+      {
+       "from": "w",
+       "to": "auto",
+       "label": "> 0.5"
+      },
+      {
+       "from": "w",
+       "to": "conf",
+       "label": "> 0.5"
+      },
+      {
+       "from": "w",
+       "to": "stance",
+       "label": "> 0.5"
+      },
+      {
+       "from": "w",
+       "to": "res",
+       "label": "> 0.5"
+      }
+     ]
+    },
+    {
+     "kind": "line",
+     "title": "The desire vector's share",
+     "caption": "A simulation of the blend: a move's share of each new pull, from 1 at w_smooth 0 to alpha, 0.4, at 1.",
+     "x_label": "w_smooth",
+     "y_label": "share taken",
+     "series": [
+      {
+       "label": "share of a new pull",
+       "points": [
+        [
+         0,
+         1.0
+        ],
+        [
+         0.05,
+         0.97
+        ],
+        [
+         0.25,
+         0.85
+        ],
+        [
+         0.5,
+         0.7
+        ],
+        [
+         0.75,
+         0.55
+        ],
+        [
+         1.0,
+         0.4
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "47. The two leads on fresh seeds, 20 October",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "A lead on fresh seeds",
+     "caption": "UML activity of the rule set before the run: a lead is confirmed only past two errors, the same way, on 48 fresh seeds.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A lead from LR 44",
+       "kind": "start"
+      },
+      {
+       "id": "f",
+       "label": "48 fresh seeds",
+       "kind": "action",
+       "sub": "seeds 96 to 143"
+      },
+      {
+       "id": "d",
+       "label": "Same way, past two?",
+       "kind": "decision"
+      },
+      {
+       "id": "c",
+       "label": "Confirmed",
+       "kind": "action"
+      },
+      {
+       "id": "o",
+       "label": "Not confirmed",
+       "kind": "action",
+       "sub": "stays off"
+      },
+      {
+       "id": "e",
+       "label": "The verdict",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "f"
+      },
+      {
+       "from": "f",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "c",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "o",
+       "label": "no"
+      },
+      {
+       "from": "c",
+       "to": "e"
+      },
+      {
+       "from": "o",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "The duck's five readings",
+     "caption": "The duck's readings on record: its sign changes with the seeds, an effect smaller than the census resolves at 12 seeds.",
+     "panels": [
+      {
+       "icon": "chart",
+       "label": "LR 21: −0.51"
+      },
+      {
+       "icon": "chart",
+       "label": "LR 24: +0.39"
+      },
+      {
+       "icon": "chart",
+       "label": "LR 44: −0.51"
+      },
+      {
+       "icon": "chart",
+       "label": "LR 44: −2.26"
+      },
+      {
+       "icon": "chart",
+       "label": "Fresh: +1.25"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "48. Scenario files, 20 October",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Scenario files",
+     "caption": "UML components: a TOML file, read in the brain with no new crate, sets up a small world, plays it, and checks every expectation.",
+     "parts": [
+      {
+       "id": "toml",
+       "label": "scenarios/*.toml",
+       "sub": "text"
+      },
+      {
+       "id": "parse",
+       "label": "scenario.rs",
+       "sub": "TOML, no crate"
+      },
+      {
+       "id": "setup",
+       "label": "The setup",
+       "sub": "brains, pillboxes"
+      },
+      {
+       "id": "world",
+       "label": "The world",
+       "sub": "two tanks"
+      },
+      {
+       "id": "expect",
+       "label": "[expect]",
+       "sub": "every failed check"
+      },
+      {
+       "id": "run",
+       "label": "The runners",
+       "sub": "cargo test, make"
+      }
+     ],
+     "links": [
+      {
+       "from": "toml",
+       "to": "parse"
+      },
+      {
+       "from": "parse",
+       "to": "setup"
+      },
+      {
+       "from": "setup",
+       "to": "world"
+      },
+      {
+       "from": "world",
+       "to": "expect",
+       "label": "outcome"
+      },
+      {
+       "from": "run",
+       "to": "parse"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "A question in seconds",
+     "caption": "A census answers whether a part wins in 25 minutes; a scenario answers one behavior in seconds, and stays as a test.",
+     "panels": [
+      {
+       "icon": "clock",
+       "label": "Census: 25 minutes"
+      },
+      {
+       "icon": "document",
+       "label": "A behavior as text"
+      },
+      {
+       "icon": "lightning",
+       "label": "Three in 0.02 s"
+      },
+      {
+       "icon": "check",
+       "label": "Kept as a test"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "49. The landfall as a scenario, 20 October",
+   "after": "**The scenario**, `a-boat-remembers-the-gun-on-the-near-beach.toml`",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "A boat between two coasts",
+     "caption": "The landfall's scenario: a RuleBot sees the gun ashore, is put to sea, loses sight of it, and must land by the far coast.",
+     "panels": [
+      {
+       "icon": "tank",
+       "label": "Sees the gun ashore"
+      },
+      {
+       "icon": "wave",
+       "label": "Put to sea"
+      },
+      {
+       "icon": "eye",
+       "label": "Gun out of sight"
+      },
+      {
+       "icon": "map",
+       "label": "Near 12, far 22"
+      },
+      {
+       "icon": "flag",
+       "label": "Land by the far coast"
+      }
+     ]
+    },
+    {
+     "kind": "state",
+     "title": "Where the boat lands",
+     "caption": "UML states of the scenario: with the default memory the boat lands on the far coast; at memory 0, by the gun.",
+     "states": [
+      {
+       "id": "ashore",
+       "label": "Ashore, gun seen",
+       "initial": true
+      },
+      {
+       "id": "sea",
+       "label": "At sea, gun lost"
+      },
+      {
+       "id": "far",
+       "label": "Far coast: holds",
+       "final": true
+      },
+      {
+       "id": "near",
+       "label": "Near coast: fails",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "ashore",
+       "to": "sea"
+      },
+      {
+       "from": "sea",
+       "to": "far",
+       "label": "memory 30"
+      },
+      {
+       "from": "sea",
+       "to": "near",
+       "label": "memory 0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "50. The circle at the edge of sight, 20 October",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "When the boat comes ashore",
+     "caption": "Without memory the boat circles at the edge of sight and lands at 40 seconds, by the gun; with the default memory, at 6.",
+     "unit": "s",
+     "bars": [
+      {
+       "label": "landfall_memory 0",
+       "value": 40
+      },
+      {
+       "label": "landfall_memory 30",
+       "value": 6
+      }
+     ]
+    },
+    {
+     "kind": "state",
+     "title": "The circle at the edge of sight",
+     "caption": "UML states of the boat at memory 0: for the near beach, the gun seen, away, the gun lost and forgotten, and back.",
+     "states": [
+      {
+       "id": "near",
+       "label": "For the near beach",
+       "initial": true
+      },
+      {
+       "id": "seen",
+       "label": "Gun seen"
+      },
+      {
+       "id": "far",
+       "label": "For the far beach"
+      },
+      {
+       "id": "lost",
+       "label": "Gun lost, forgotten"
+      },
+      {
+       "id": "ashore",
+       "label": "Ashore at 40 s",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "near",
+       "to": "seen",
+       "label": "closing"
+      },
+      {
+       "from": "seen",
+       "to": "far"
+      },
+      {
+       "from": "far",
+       "to": "lost"
+      },
+      {
+       "from": "lost",
+       "to": "near"
+      },
+      {
+       "from": "near",
+       "to": "ashore",
+       "label": "drifting south"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "51. Dealt play unchanged by the Settings fix, 20 October",
+   "diagrams": [
+    {
+     "kind": "line",
+     "title": "Sixteen seeds, before and after",
+     "caption": "The sixteen per-seed differences before the fix and after it: the two lines lie on each other, identical to the hundredth.",
+     "x_label": "seed",
+     "y_label": "difference a seat",
+     "series": [
+      {
+       "label": "before the fix",
+       "points": [
+        [
+         0,
+         -1.68
+        ],
+        [
+         1,
+         -0.58
+        ],
+        [
+         2,
+         -0.18
+        ],
+        [
+         3,
+         1.76
+        ],
+        [
+         4,
+         -3.31
+        ],
+        [
+         5,
+         1.45
+        ],
+        [
+         6,
+         -0.59
+        ],
+        [
+         7,
+         -5.96
+        ],
+        [
+         8,
+         -0.6
+        ],
+        [
+         9,
+         2.52
+        ],
+        [
+         10,
+         -4.61
+        ],
+        [
+         11,
+         4.94
+        ],
+        [
+         12,
+         2.74
+        ],
+        [
+         13,
+         -0.95
+        ],
+        [
+         14,
+         6.65
+        ],
+        [
+         15,
+         5.81
+        ]
+       ]
+      },
+      {
+       "label": "after the fix",
+       "points": [
+        [
+         0,
+         -1.68
+        ],
+        [
+         1,
+         -0.58
+        ],
+        [
+         2,
+         -0.18
+        ],
+        [
+         3,
+         1.76
+        ],
+        [
+         4,
+         -3.31
+        ],
+        [
+         5,
+         1.45
+        ],
+        [
+         6,
+         -0.59
+        ],
+        [
+         7,
+         -5.96
+        ],
+        [
+         8,
+         -0.6
+        ],
+        [
+         9,
+         2.52
+        ],
+        [
+         10,
+         -4.61
+        ],
+        [
+         11,
+         4.94
+        ],
+        [
+         12,
+         2.74
+        ],
+        [
+         13,
+         -0.95
+        ],
+        [
+         14,
+         6.65
+        ],
+        [
+         15,
+         5.81
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Who the fix touched",
+     "caption": "Dealt bots had their Settings applied by equip all along; only Commanders built outside a deal ran the landfall at 0.",
+     "panels": [
+      {
+       "icon": "people",
+       "label": "Dealt bots: equip"
+      },
+      {
+       "icon": "check",
+       "label": "Census unchanged"
+      },
+      {
+       "icon": "code",
+       "label": "Tests and scenarios"
+      },
+      {
+       "icon": "bug",
+       "label": "Built directly"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "52. Scenarios over many seeds, and a dodge into water, 20 October",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "A scenario over many seeds",
+     "caption": "UML components of scenario::many: the world's and every brain's seeds vary, a weight is set on all, and the share held returns.",
+     "parts": [
+      {
+       "id": "file",
+       "label": "A scenario file"
+      },
+      {
+       "id": "seeds",
+       "label": "The seeds",
+       "sub": "world, each brain"
+      },
+      {
+       "id": "set",
+       "label": "SCENARIO_SET",
+       "sub": "a weight on all"
+      },
+      {
+       "id": "many",
+       "label": "scenario::many",
+       "sub": "n seeds"
+      },
+      {
+       "id": "out",
+       "label": "The share held",
+       "sub": "and its error"
+      }
+     ],
+     "links": [
+      {
+       "from": "file",
+       "to": "many"
+      },
+      {
+       "from": "seeds",
+       "to": "many"
+      },
+      {
+       "from": "set",
+       "to": "many"
+      },
+      {
+       "from": "many",
+       "to": "out"
+      }
+     ],
+     "formulas": [
+      [
+       "e = √(p (1 − p) / n)",
+       "the binomial error of a share p of n seeds"
+      ]
+     ]
+    },
+    {
+     "kind": "line",
+     "title": "The memory's curve",
+     "caption": "The circling scenario at each memory over 100 seeds: no memory holds none; every memory from 2 to 60 seconds holds all 100.",
+     "x_label": "landfall_memory, s",
+     "y_label": "held of 100",
+     "series": [
+      {
+       "label": "held",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         2,
+         100
+        ],
+        [
+         4,
+         100
+        ],
+        [
+         6,
+         100
+        ],
+        [
+         8,
+         100
+        ],
+        [
+         10,
+         100
+        ],
+        [
+         15,
+         100
+        ],
+        [
+         20,
+         100
+        ],
+        [
+         30,
+         100
+        ],
+        [
+         60,
+         100
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "53. The dodge planned by the tank's own motion, and a hold that lets go, 20 October",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Foreseeing the tank's own motion",
+     "caption": "UML components: drive_to runs the sim's rules of motion; the plan drives each candidate through it, and the release strikes errands into the splash.",
+     "parts": [
+      {
+       "id": "route",
+       "label": "route_by",
+       "sub": "the world's route"
+      },
+      {
+       "id": "drive",
+       "label": "drive_to",
+       "sub": "n ticks ahead"
+      },
+      {
+       "id": "plan",
+       "label": "dodge_plan",
+       "sub": "candidates"
+      },
+      {
+       "id": "cmd",
+       "label": "Commander",
+       "sub": "think_released"
+      },
+      {
+       "id": "rel",
+       "label": "dodge_release",
+       "sub": "strikes an errand"
+      },
+      {
+       "id": "move",
+       "label": "The tank's Move"
+      }
+     ],
+     "links": [
+      {
+       "from": "route",
+       "to": "drive"
+      },
+      {
+       "from": "drive",
+       "to": "plan"
+      },
+      {
+       "from": "drive",
+       "to": "rel"
+      },
+      {
+       "from": "cmd",
+       "to": "rel"
+      },
+      {
+       "from": "plan",
+       "to": "move"
+      },
+      {
+       "from": "rel",
+       "to": "move"
+      }
+     ],
+     "formulas": [
+      [
+       "c = d − splash − margin > 0",
+       "a candidate ends clear of the shell"
+      ]
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Two families, 1,000 seeds each",
+     "caption": "The share held, rolling and standing: today's dodge, each part alone, and both, which hold every seed.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "Rolling: today",
+       "value": 89.6
+      },
+      {
+       "label": "Rolling: plan",
+       "value": 94.5
+      },
+      {
+       "label": "Rolling: release",
+       "value": 95.0
+      },
+      {
+       "label": "Rolling: both",
+       "value": 100.0
+      },
+      {
+       "label": "Standing: today",
+       "value": 96.2
+      },
+      {
+       "label": "Standing: plan",
+       "value": 97.0
+      },
+      {
+       "label": "Standing: release",
+       "value": 99.2
+      },
+      {
+       "label": "Standing: both",
+       "value": 100.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "54. The planned dodge on by default, and a new rule, 20 October",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The new rule",
+     "caption": "UML activity of Section 54's rule: a part lands on, its numbers set by a family or a sweep, the census guarding the brain.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A part built",
+       "kind": "start"
+      },
+      {
+       "id": "n",
+       "label": "Starting numbers",
+       "kind": "action",
+       "sub": "family, sweep"
+      },
+      {
+       "id": "o",
+       "label": "Lands on",
+       "kind": "action"
+      },
+      {
+       "id": "g",
+       "label": "The census guards",
+       "kind": "action",
+       "sub": "48 seeds"
+      },
+      {
+       "id": "t",
+       "label": "The tuner follows",
+       "kind": "action",
+       "sub": "later"
+      },
+      {
+       "id": "e",
+       "label": "The brain written",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "n"
+      },
+      {
+       "from": "n",
+       "to": "o"
+      },
+      {
+       "from": "o",
+       "to": "g"
+      },
+      {
+       "from": "g",
+       "to": "t"
+      },
+      {
+       "from": "t",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Eighteen parts built off",
+     "caption": "Of the eighteen parts built off since LR 11, six were promoted in three decisions, one became a weight, and eleven waited.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "Built off",
+       "value": 18
+      },
+      {
+       "label": "Promoted",
+       "value": 6
+      },
+      {
+       "label": "Became a weight",
+       "value": 1
+      },
+      {
+       "label": "Still off",
+       "value": 11
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "55. Every part on, and the guard, 20 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Eleven parts go on",
+     "caption": "By the new rule the eleven parts built and still off go on; each old method is one switch away.",
+     "panels": [
+      {
+       "icon": "power",
+       "label": "Eleven switches on"
+      },
+      {
+       "icon": "key",
+       "label": "Every Caps bit on"
+      },
+      {
+       "icon": "arrow",
+       "label": "Old way: one switch"
+      },
+      {
+       "icon": "shield",
+       "label": "The guard census"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "The guard census, by job",
+     "caption": "Every part on against Section 54's defaults: each job's mean score a seat, trial and baseline; overall −0.85, inside the noise.",
+     "unit": "a seat",
+     "bars": [
+      {
+       "label": "Job 1: trial",
+       "value": 7.33
+      },
+      {
+       "label": "Job 1: baseline",
+       "value": 9.26
+      },
+      {
+       "label": "Job 2: trial",
+       "value": 7.3
+      },
+      {
+       "label": "Job 2: baseline",
+       "value": 9.11
+      },
+      {
+       "label": "Job 3: trial",
+       "value": 9.32
+      },
+      {
+       "label": "Job 3: baseline",
+       "value": 8.12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "56. A dodge against every shell in flight, 20 October",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Every shell in flight",
+     "caption": "The share held over 1,000 seeds, the plan and release on the one shell dodged against every shell in flight.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "Two rolling: one",
+       "value": 76.5
+      },
+      {
+       "label": "Two rolling: every",
+       "value": 100.0
+      },
+      {
+       "label": "Two standing: one",
+       "value": 79.9
+      },
+      {
+       "label": "Two standing: every",
+       "value": 100.0
+      },
+      {
+       "label": "Three: one",
+       "value": 67.7
+      },
+      {
+       "label": "Three: every",
+       "value": 100.0
+      },
+      {
+       "label": "Four: one",
+       "value": 56.6
+      },
+      {
+       "label": "Four: every",
+       "value": 99.7
+      }
+     ]
+    },
+    {
+     "kind": "component",
+     "title": "The dodge against every shell",
+     "caption": "UML components: threats lists every hostile shell landing within the horizon, drive_path foresees each tick, and clearance takes the least.",
+     "parts": [
+      {
+       "id": "threats",
+       "label": "Dodge::threats",
+       "sub": "shells in flight"
+      },
+      {
+       "id": "path",
+       "label": "drive_path",
+       "sub": "every tick"
+      },
+      {
+       "id": "clear",
+       "label": "Dodge::clearance",
+       "sub": "least over landings"
+      },
+      {
+       "id": "planned",
+       "label": "planned",
+       "sub": "first clear point"
+      },
+      {
+       "id": "release",
+       "label": "release",
+       "sub": "strikes an errand"
+      }
+     ],
+     "links": [
+      {
+       "from": "threats",
+       "to": "clear"
+      },
+      {
+       "from": "path",
+       "to": "clear"
+      },
+      {
+       "from": "clear",
+       "to": "planned"
+      },
+      {
+       "from": "clear",
+       "to": "release"
+      }
+     ],
+     "formulas": [
+      [
+       "c = dᵢ − r − m, at its least",
+       "the clearance over every shell i"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "57. The duck foreseen, and a shot that waits, 20 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "A tank under a ready gun",
+     "caption": "The ready-gun family: a Commander at rest, its gun reloading, and a hostile RuleBot 9 tiles off whose gun is ready first.",
+     "panels": [
+      {
+       "icon": "tank",
+       "label": "At rest, reloading"
+      },
+      {
+       "icon": "target",
+       "label": "RuleBot 9 tiles off"
+      },
+      {
+       "icon": "clock",
+       "label": "Its gun ready first"
+      },
+      {
+       "icon": "shield",
+       "label": "Held: not hit in 3 s"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "The ready-gun family, 1,000 seeds",
+     "caption": "The share held: no duck, the duck of LR 21, with the held shot, and with the duck foreseen too, today's defaults.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "No duck",
+       "value": 63.7
+      },
+      {
+       "label": "Duck of LR 21",
+       "value": 76.6
+      },
+      {
+       "label": "With dodge_fire",
+       "value": 76.7
+      },
+      {
+       "label": "With duck_plan too",
+       "value": 83.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "58. The front read, and a front remembered, 20 October",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The front read",
+     "caption": "UML components: sightings remembered for 30 seconds make the front; Expand costs each depot by base and front, and keeps its pick.",
+     "parts": [
+      {
+       "id": "board",
+       "label": "TeamBoard",
+       "sub": "1 Hz"
+      },
+      {
+       "id": "seen",
+       "label": "TeamBoard::seen",
+       "sub": "30 s memory"
+      },
+      {
+       "id": "known",
+       "label": "The known influence"
+      },
+      {
+       "id": "front",
+       "label": "TeamBoard::front",
+       "sub": "by sector"
+      },
+      {
+       "id": "expand",
+       "label": "Commander::expand",
+       "sub": "w_front 0.5"
+      },
+      {
+       "id": "keep",
+       "label": "depot_target",
+       "sub": "kept"
+      }
+     ],
+     "links": [
+      {
+       "from": "board",
+       "to": "seen"
+      },
+      {
+       "from": "seen",
+       "to": "known"
+      },
+      {
+       "from": "known",
+       "to": "front"
+      },
+      {
+       "from": "front",
+       "to": "expand"
+      },
+      {
+       "from": "expand",
+       "to": "keep"
+      }
+     ],
+     "formulas": [
+      [
+       "cost = (1 − w)·d_base + w·d_front",
+       "Expand's cost of an open depot"
+      ]
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Picks with a front known",
+     "caption": "Expand's fresh picks with a front known, a trial match: 2.5 without the memory and 3.2 with it; those moved stayed 1.2.",
+     "unit": "a match",
+     "bars": [
+      {
+       "label": "Known, no memory",
+       "value": 2.5
+      },
+      {
+       "label": "Known, memory",
+       "value": 3.2
+      },
+      {
+       "label": "Moved, no memory",
+       "value": 1.2
+      },
+      {
+       "label": "Moved, memory",
+       "value": 1.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "59. The families held to floors, and allies' goals on the screen, 20 October",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Dodge families, the part broken",
+     "caption": "The four dodge families, floor 99%, each with the part it proves set to 0: every one falls under its floor.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "The floor",
+       "value": 99
+      },
+      {
+       "label": "Rolling, one shell",
+       "value": 95.0
+      },
+      {
+       "label": "Rolling, two shells",
+       "value": 76.4
+      },
+      {
+       "label": "Standing, one shell",
+       "value": 97.0
+      },
+      {
+       "label": "Standing, two shells",
+       "value": 84.2
+      }
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "Allies' goals on the screen",
+     "caption": "UML sequence: a hosting window shows each allied bot's rung and target; a joining window gets no goals until the wire changes.",
+     "lifelines": [
+      {
+       "id": "test",
+       "label": "Client test"
+      },
+      {
+       "id": "bot",
+       "label": "Allied bot"
+      },
+      {
+       "id": "host",
+       "label": "Hosting window"
+      },
+      {
+       "id": "join",
+       "label": "Joining window"
+      }
+     ],
+     "messages": [
+      {
+       "from": "test",
+       "to": "bot",
+       "label": "Auto for 3 s"
+      },
+      {
+       "from": "bot",
+       "to": "host",
+       "label": "status, rung, target"
+      },
+      {
+       "from": "host",
+       "to": "test",
+       "label": "its line, rung named",
+       "reply": true
+      },
+      {
+       "from": "host",
+       "to": "join",
+       "label": "Observation, no goals"
+      },
+      {
+       "from": "join",
+       "to": "host",
+       "label": "waits on goal 6",
+       "reply": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "60. The crews and the hop tested, and the map documented, 20 October",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "A crew late twice",
+     "caption": "UML sequence of the crew test: two crews take an item each, are dropped when late, and late twice, their items are skipped.",
+     "lifelines": [
+      {
+       "id": "c1",
+       "label": "Crew 1"
+      },
+      {
+       "id": "fc",
+       "label": "FleetCommand"
+      },
+      {
+       "id": "c2",
+       "label": "Crew 2"
+      },
+      {
+       "id": "plan",
+       "label": "Castle plan"
+      }
+     ],
+     "messages": [
+      {
+       "from": "c1",
+       "to": "fc",
+       "label": "Ready"
+      },
+      {
+       "from": "c2",
+       "to": "fc",
+       "label": "Ready"
+      },
+      {
+       "from": "fc",
+       "to": "c1",
+       "label": "muster, Build"
+      },
+      {
+       "from": "fc",
+       "to": "c2",
+       "label": "muster, Build"
+      },
+      {
+       "from": "fc",
+       "to": "plan",
+       "label": "late: item failed"
+      },
+      {
+       "from": "c1",
+       "to": "fc",
+       "label": "Ready again"
+      },
+      {
+       "from": "fc",
+       "to": "c1",
+       "label": "the same item"
+      },
+      {
+       "from": "fc",
+       "to": "plan",
+       "label": "late twice: skip"
+      },
+      {
+       "from": "fc",
+       "to": "c1",
+       "label": "the next item"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "A crossing priced",
+     "caption": "The hop test's prices, 200 forest tiles behind: a 7-tile bridge at 7.9 beats a boat's 8.3; 8 tiles cost 10.5: they sail.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "Bridge, 7 tiles",
+       "value": 7.9
+      },
+      {
+       "label": "Boat",
+       "value": 8.3
+      },
+      {
+       "label": "Bridge, 8 tiles",
+       "value": 10.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "61. The guard posts at the front, 21 October",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The guard posts at the front",
+     "caption": "UML components: the front's sector centers go to the rotation and the guard's post, each leaning toward the front by its weight.",
+     "parts": [
+      {
+       "id": "board",
+       "label": "Team board",
+       "sub": "front sectors"
+      },
+      {
+       "id": "fp",
+       "label": "front_points",
+       "sub": "sector centers"
+      },
+      {
+       "id": "rot",
+       "label": "Rotation::fleet_push",
+       "sub": "w_front_push 0.75"
+      },
+      {
+       "id": "post",
+       "label": "guard_post",
+       "sub": "w_front_post 0.5"
+      },
+      {
+       "id": "exp",
+       "label": "Expand's front read"
+      },
+      {
+       "id": "guard",
+       "label": "The guard",
+       "sub": "defend_base"
+      }
+     ],
+     "links": [
+      {
+       "from": "board",
+       "to": "fp"
+      },
+      {
+       "from": "fp",
+       "to": "rot"
+      },
+      {
+       "from": "fp",
+       "to": "post"
+      },
+      {
+       "from": "fp",
+       "to": "exp"
+      },
+      {
+       "from": "rot",
+       "to": "guard",
+       "label": "push point"
+      },
+      {
+       "from": "post",
+       "to": "guard",
+       "label": "post"
+      }
+     ],
+     "formulas": [
+      [
+       "q = p + w · (f − p)",
+       "a point moved share w toward the front f"
+      ],
+      [
+       "post moved at most 6 tiles",
+       "FRONT_POST_REACH keeps the ring in the leash"
+      ]
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "A raid met beyond 10 tiles",
+     "caption": "The raid family over 400 seeds: the share met beyond 10 tiles by the push point's weight; the post's weight changed nothing.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "Both 0",
+       "value": 50.5
+      },
+      {
+       "label": "Push 0.25",
+       "value": 50.5
+      },
+      {
+       "label": "Push 0.5, post 0",
+       "value": 69.8
+      },
+      {
+       "label": "Push 0.75",
+       "value": 85.5
+      },
+      {
+       "label": "Push 1",
+       "value": 89.5
+      },
+      {
+       "label": "Post varied",
+       "value": 68.2
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "corrections": [
+  {
+   "find": "A 1.0, C 0.5.",
+   "note": "The LR numbers in this part are the book's sections. LR 6.2, 11, 20 and 21 are in part 1 (sections 1 to 23, 17 to 18 October); LR 24 to 26, 28, 35, 36 and 38 to 42 are in part 2 (sections 24 to 42, 18 to 19 October); LR 43 to 61 are in this part."
+  },
+  {
+   "find": "(steps 5 and 6 hit it).",
+   "note": "By spsa.sh's update run forward, the steps that hit the cap of 0.5 in log space were 6, 9 and 11, not 5. A step moves each weight by a × d / (2c), with a = 1.0 / (k + 1) to the power 0.602 and c = 0.5 / k to the power 0.101: step 5's 0.340 × 0.99 / (2 × 0.425) is 0.40, under the cap (the horizon went from 3.77 to 2.54, a log step of 0.39), while step 9's 0.250 × 2.49 / (2 × 0.400) is 0.78, cut to 0.5 (1.56 to 2.58, a log step of 0.50). Run this way from the defaults, all sixteen After rows reproduce to within 0.01."
+  },
+  {
+   "find": "and steps 5, 6 and 11 hit\nthe cap.",
+   "note": "By the same arithmetic, steps 6, 9 and 11 hit the cap; step 5 moved 0.40 of the 0.5 allowed."
+  },
+  {
+   "find": "It becomes a weight (LR 45).",
+   "note": "The weight is made in Section 46, not 45: Section 45 is the frozen census binary, and Section 46, smooth as a weight, opens with these words of Paul's."
+  },
+  {
+   "find": "| LR 46, before the fix |",
+   "note": "These sixteen differences average +0.46 with a standard error of 0.89, which is the second of Section 46's three ranges (+0.46 ± 0.89), not the first (−0.96 ± 1.21). The check itself stands: the two rows are identical."
+  },
+  {
+   "find": "the rest wait at the noise floor that 48 seeds cannot see past (LR 24,\n47, 53).",
+   "note": "Counted as parts, six were promoted, in three decisions: castle_cap, the landfall's three and the dodge's two, 1 + 3 + 2. Eighteen less those six, and less smooth, now a weight, leaves the eleven still off that Section 55 turns on: 18 − 6 − 1 = 11."
+  }
+ ],
+ "bridges": [
+  {
+   "after": "**Two steps of sixteen** were outside",
+   "done": "SPSA's sixteen steps and its end point",
+   "next": "the end point on unseen seeds",
+   "icon": "dice"
+  },
+  {
+   "after": "On the tuner. SPSA moved three noisy weights",
+   "done": "promising, not confirmed",
+   "next": "the second batch, by a rule set first",
+   "icon": "scale"
+  },
+  {
+   "after": "**The late parts are no better with time.**",
+   "done": "each switch alone, respawns unlimited",
+   "next": "the same run at 3 respawns, side by side",
+   "icon": "chart"
+  },
+  {
+   "after": "**Backlog 29 answered.**",
+   "done": "late parts read no differently given time",
+   "next": "what Paul said about smooth",
+   "icon": "person"
+  },
+  {
+   "after": "**The part**: `census_bin DIR`",
+   "done": "a copy of the census that cannot change",
+   "next": "the proof that it holds",
+   "icon": "check"
+  },
+  {
+   "after": "A file or census that names `smooth` as a capability",
+   "done": "one switch become one weight",
+   "next": "the weight measured at 0.05",
+   "icon": "chart"
+  },
+  {
+   "after": "**Neither lead holds.**",
+   "done": "both leads fail on fresh seeds",
+   "next": "the lesson of four leads",
+   "icon": "book"
+  },
+  {
+   "after": "**The part**: `scenario.rs`, and `scenarios/*.toml`.",
+   "done": "the form, setup, checks and runners",
+   "next": "three Rust tests rewritten as scenarios",
+   "icon": "document"
+  },
+  {
+   "after": "**Three false starts, each a finding.**",
+   "done": "three false starts, each a finding",
+   "next": "what the scenario changes",
+   "icon": "flag"
+  },
+  {
+   "after": "It sails toward the near beach, sees the gun, turns away",
+   "done": "the circle traced second by second",
+   "next": "the circle kept as a test",
+   "icon": "check"
+  },
+  {
+   "after": "**The memory's curve**, the circling scenario",
+   "done": "every scenario over 100 seeds",
+   "next": "three seeds the dodge failed",
+   "icon": "bug"
+  },
+  {
+   "after": "Ashore, a third fewer dodges are caught by their own shell.",
+   "done": "the water fix measured in matches",
+   "next": "what scenarios over many seeds change",
+   "icon": "lightning"
+  },
+  {
+   "after": "**Two failures, traced at a quarter second.**",
+   "done": "two failures, traced",
+   "next": "the parts that mend them",
+   "icon": "wrench"
+  },
+  {
+   "after": "Each part mends about half the failures",
+   "done": "each part mends half; together, all",
+   "next": "the tests and the census",
+   "icon": "chart"
+  },
+  {
+   "after": "**On the score, not confirmed.**",
+   "done": "the mechanism repeats; the score does not pass",
+   "next": "what this changes",
+   "icon": "flag"
+  },
+  {
+   "after": "`dodge_plan` and `dodge_release` default to 1.",
+   "done": "the planned dodge on by default",
+   "next": "the new rule for every part",
+   "icon": "list"
+  },
+  {
+   "after": "Two tests compared a part on against `Caps::BASELINE`",
+   "done": "eleven parts switched on",
+   "next": "the guard census",
+   "icon": "shield"
+  },
+  {
+   "after": "**The part**: `dodge_every`",
+   "done": "every shell in flight foreseen",
+   "next": "the families measured",
+   "icon": "chart"
+  },
+  {
+   "after": "**What the traces found.**",
+   "done": "three things the traces found",
+   "next": "two parts that mend them",
+   "icon": "wrench"
+  },
+  {
+   "after": "**The tests**: `a-tank-ducks-out-of-reach-in-time.toml`",
+   "done": "the parts measured and kept as tests",
+   "next": "the guard census",
+   "icon": "shield"
+  },
+  {
+   "after": "**The scenario**: `an-expanding-tank-takes-the-depot-at-the-front.toml`",
+   "done": "the front read and its scenario",
+   "next": "how often the front is known",
+   "icon": "eye"
+  },
+  {
+   "after": "Expand picks few depots, about four a match",
+   "done": "a front remembered for 30 seconds",
+   "next": "the guard census",
+   "icon": "shield"
+  },
+  {
+   "after": "Each family falls under its floor with the part it proves broken",
+   "done": "every family held to a floor",
+   "next": "allies' goals on the screen",
+   "icon": "eye"
+  },
+  {
+   "after": "**`each_crew_gets_its_own_item_and_a_late_one_is_given_up`**",
+   "done": "the crews tested",
+   "next": "the hop tested",
+   "icon": "map"
+  },
+  {
+   "after": "The first form of the family, 30 tiles",
+   "done": "a raid seen far out is met far out",
+   "next": "the family with sight taken away",
+   "icon": "eye"
+  },
+  {
+   "after": "**The meter** (new: a guard's seconds",
+   "done": "the push point does it all",
+   "next": "the guard census",
+   "icon": "shield"
+  }
+ ],
+ "update": "Later sections of the book changed much of what this part found. Section 43's end point was read once more on 21 October and again not promoted: \"Backlog 23's lead is closed\" (Section 69, part 4). The dodge's numbers moved anyway: dodge_horizon became 2 on Paul's \"Accept the new defaults\" (Section 97, part 7, 26 October) and to 1.083 in the first auto promotion (Section 119, part 9, 28 October), and treadcore's weights hold dodge_clear at 1.25 today, the value of a promotion that orrery's *Read for Another Session* (2 and 3 December) records. w_smooth read −0.92 ± 0.31 and stayed near off (Section 73, part 4, 22 to 23 October); on 13 November it was split into four choices (Section 157, part 12), and its rise to 0.525, +3.46 a seat held out, was refused 13 times by orrery's trade rule until Paul let it through, then went on to 0.7625 (orrery's *Always Forward* and *The Loop Closed*, 13 November, and *Winning Scalars*, 20 November). The duck's own fresh seeds, 144 to 239, are not mentioned again; the next day, at 48 seeds, the duck and the held shot fell to nothing and the defaults stood (Section 64, part 4). Of Section 55's eleven parts only team_rotate went off again, on 24 October (Section 76, part 4); the same day the front read's three weights, w_front, w_front_post and w_front_push, went to 0 (Section 75, part 4). Section 54's rule gave way: on 26 October a part shipped at 0, \"against the habit since 20 October of shipping on\" (Section 93, part 6), and from 28 October a value is promoted only past two errors on both held-out reads and the families: \"A promotion is Paul's, by Approve\" (Section 117, part 9). And the brain's time, about 60 microseconds a seat-tick at this part's end, fell from 64.5 to 20.2 on 26 October (Section 91, part 6)."
+}
