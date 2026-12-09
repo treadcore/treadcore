@@ -1,0 +1,2601 @@
+{
+ "name": "treadcore-brain-12",
+ "category": "the-brain",
+ "series_title": "The Brain, Part 12: One Set of Rules",
+ "one_line": "How the game and its GPU learner came to share walls, senses and pillbox rules, how the learner learned to rearm and to route faster, and what the locked anchor net relies on.",
+ "prereqs": [
+  "treadcore-brain-11",
+  "treadcore-deployables",
+  "attention"
+ ],
+ "keywords": [
+  "maze net",
+  "wall rule",
+  "probe seeds",
+  "floors that give",
+  "deployables",
+  "placement planner",
+  "sense census",
+  "attention"
+ ],
+ "tldr": "From 6 November to 4 December treadcore and its GPU learner crucible were brought to one set of rules: walls that fall to two direct hits, maze nets the game can read, and pillboxes placed, upgraded, rewarded and alarmed, with crates where tanks fall. The anchor net M0083 was then locked at 71 senses; taken apart, it lost most without its body group (0.337 of the mean share), and an attention version played exactly as it at 1.37 times the cost.",
+ "question": "As treadcore and crucible were brought to one set of rules, what did each new rule and sense change, and what does the locked anchor net actually rely on?",
+ "summary": "The Gladiator now reads crucible's 64-input maze net (5,766 floats) through nav_senses, and played eight games without a fault, −2.61 ± 1.05 against the defaults; w_breach became an intrusion dial, 0 by default; and in game 9 a wall falls to two direct hits of 45 against its 90, as crucible's walls do. The census began every candidate on eight probe seeds, and the two new maps cost 18% more seeds for the same confidence. w_smooth was split into four switches, and a floor gives 0.05 before it refuses. The deployables plan was built in phases: the placement planner's regret was 0.044 and 0.045 for one pillbox and 0.247 and 0.269 for a pair, and its road sites read −0.01 ± 0.02; then metal, the forge and pillbox mods (game 10), kill bounties (game 11), the base's alarm, answered 91.5% ± 2.0% on G37 (game 12), and crates (game 13), whose detour read +2.71 ± 1.73 when turned off. In crucible, READY took P3's house in 80 runs of 96, from none, and the route's test kept near the line cut a generation from 194.3 s to 108.1 s with the same answers. Then M0083 was locked at 71 senses (6,102 of 6,144 weights). Taking its senses away cost 0.337 of the mean share for the body group, 0.183 for its memory and 0.153 for its rays, and nothing for the whiskers it never learned; ATTEND, expanded from it, passed the same 24 files of 24 at 1.37 times the play time.",
+ "passes": [
+  {
+   "text": "Two games are played here. One is the real game of tanks. The other is a practice arena inside a computer's graphics card, where thousands of practice tanks learn by trying, and the best are kept. This part makes the two games alike: walls that fall after two shots in both, the same eyes for finding the way round a wall, and the practice tank's brain able to play in the real game. The pillboxes, the little forts, got new toys: upgrades bought with metal, a prize for each tank they stop, an alarm that calls friends, and boxes of supplies left where a tank falls. Last, the best practice tank was kept as a yardstick. Covering its eyes one at a time showed which ones it really uses, and a new way of looking played exactly as it did.",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Two games, made alike",
+     "caption": "The big picture: the real game and the practice arena on the card were given the same walls and the same eyes.",
+     "panels": [
+      {
+       "icon": "tank",
+       "label": "The real game"
+      },
+      {
+       "icon": "gpu",
+       "label": "Practice on the card"
+      },
+      {
+       "icon": "wrench",
+       "label": "Same walls, same eyes"
+      },
+      {
+       "icon": "check",
+       "label": "Its brain plays here"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "New toys, and a yardstick",
+     "caption": "A second picture: the pillboxes got upgrades, prizes, an alarm and crates, and the best practice tank's eyes were covered one at a time.",
+     "panels": [
+      {
+       "icon": "shield",
+       "label": "Pillbox upgrades"
+      },
+      {
+       "icon": "trophy",
+       "label": "A prize a kill"
+      },
+      {
+       "icon": "flag",
+       "label": "An alarm calls"
+      },
+      {
+       "icon": "box",
+       "label": "Crates where tanks fall"
+      },
+      {
+       "icon": "eye",
+       "label": "One eye covered"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "treadcore is the game; crucible is its learner on the graphics card; orrery runs the fleet that trains and tests both. In November the game learned to read crucible's maze nets, which see the way round a wall, and took crucible's rule that a wall falls to two direct shots (game 9). The census, the fleet's full matches, began every candidate on the same eight probe seeds; w_smooth was split into four switches; and a test's floor gave a little instead of refusing a whole brain. In December the deployables plan was built in phases: a placement planner, then metal and pillbox upgrades, kill bounties, the base's alarm and crates, games 10 to 13. In crucible the learner went home to rearm before a fight, and its route became 44% cheaper. Then the champion M0083 was locked as the anchor, its senses taken away a group at a time, and an attention version built that plays exactly as it.",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who uses the one set of rules",
+     "caption": "UML use cases, the outside: Paul decides each step; crucible trains, orrery runs censuses and trials, and the rules brain plays the game.",
+     "system": "treadcore, crucible and orrery",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "cru",
+       "label": "crucible",
+       "side": "right"
+      },
+      {
+       "id": "orr",
+       "label": "orrery",
+       "side": "right"
+      },
+      {
+       "id": "rules",
+       "label": "Rules brain",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "decide",
+       "label": "Decide each step"
+      },
+      {
+       "id": "lock",
+       "label": "Lock the anchor"
+      },
+      {
+       "id": "accept",
+       "label": "Accept a promotion"
+      },
+      {
+       "id": "train",
+       "label": "Train nets on the card"
+      },
+      {
+       "id": "read",
+       "label": "Run censuses and trials"
+      },
+      {
+       "id": "play",
+       "label": "Play the game's rules"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "decide"
+      ],
+      [
+       "paul",
+       "lock"
+      ],
+      [
+       "paul",
+       "accept"
+      ],
+      [
+       "cru",
+       "train"
+      ],
+      [
+       "orr",
+       "read"
+      ],
+      [
+       "rules",
+       "play"
+      ]
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "From a question to a section",
+     "caption": "UML activity, one level in: Paul decides, the change is built behind a switch, and a build that answers as main is read on.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A question from orrery",
+       "kind": "start"
+      },
+      {
+       "id": "p",
+       "label": "Paul decides",
+       "kind": "action"
+      },
+      {
+       "id": "b",
+       "label": "Built behind a switch",
+       "kind": "action"
+      },
+      {
+       "id": "d",
+       "label": "Off: same as main?",
+       "kind": "decision"
+      },
+      {
+       "id": "r",
+       "label": "Read it on",
+       "kind": "action",
+       "sub": "census or trial"
+      },
+      {
+       "id": "n",
+       "label": "Not shipped",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Written as a section",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "p"
+      },
+      {
+       "from": "p",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "r",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "n",
+       "label": "no"
+      },
+      {
+       "from": "r",
+       "to": "e"
+      },
+      {
+       "from": "n",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "A net of I inputs, two hidden layers of 48 and O outputs holds N = 48 × (I + 1) + 48 × 49 + O × 49 weights, biases counted: the maze champion, I = 64 and O = 6, holds 5,766; the anchor at SENSES-71 holds 6,102, under the 6,144 two nets may keep in 48 KB at 4 bytes each. Game 9's wall has health 90 and a direct shell takes 45, so 90 ÷ 45 = 2 hits open it. The census reads a variant's loss L, the mean share of the gauntlet it gives up, with its standard error e, as the score z = L ÷ e: the body group's 0.3372 ÷ 0.0061 = 55. Cost is the ratio r = t₁ ÷ t₀ of a generation's play time with a change, t₁, to that without, t₀: the route near the line, 108.1 ÷ 194.3 = 0.56; ATTEND, 85.4 ÷ 62.4 = 1.37.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The anchor and where it goes",
+     "caption": "UML components, the parts: crucible makes the anchor, orrery keeps it and censuses it on the bench, and the game reads a maze net.",
+     "parts": [
+      {
+       "id": "cru",
+       "label": "crucible",
+       "sub": "the GPU learner"
+      },
+      {
+       "id": "m",
+       "label": "M0083",
+       "sub": "6,102 weights"
+      },
+      {
+       "id": "vault",
+       "label": "orrery's vault",
+       "sub": "TCNET2 spec 1"
+      },
+      {
+       "id": "bench",
+       "label": "orrery's bench",
+       "sub": "between segments"
+      },
+      {
+       "id": "census",
+       "label": "Census build",
+       "sub": "R_CENSUS=1"
+      },
+      {
+       "id": "glad",
+       "label": "The Gladiator",
+       "sub": "style 17"
+      }
+     ],
+     "links": [
+      {
+       "from": "cru",
+       "to": "m"
+      },
+      {
+       "from": "m",
+       "to": "vault"
+      },
+      {
+       "from": "bench",
+       "to": "census"
+      },
+      {
+       "from": "census",
+       "to": "m"
+      },
+      {
+       "from": "cru",
+       "to": "glad"
+      }
+     ],
+     "formulas": [
+      [
+       "N = 48 × (I + 1) + 48 × 49 + O × 49",
+       "a net's weights: I in, two layers of 48, O out"
+      ],
+      [
+       "6,102 ≤ 49,152 ÷ 8 = 6,144",
+       "two nets of 4-byte weights in 48 KB"
+      ],
+      [
+       "z = L ÷ e",
+       "a census row: its loss over its standard error"
+      ]
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "The anchor's census, in time",
+     "caption": "UML sequence of the census: the bench sends the card a job, the build is accepted, and each group is taken away in turn.",
+     "lifelines": [
+      {
+       "id": "bench",
+       "label": "orrery's bench"
+      },
+      {
+       "id": "card",
+       "label": "boburner's card"
+      },
+      {
+       "id": "gaunt",
+       "label": "The gauntlet"
+      },
+      {
+       "id": "anchor",
+       "label": "M0083"
+      }
+     ],
+     "messages": [
+      {
+       "from": "bench",
+       "to": "card",
+       "label": "a job between segments"
+      },
+      {
+       "from": "card",
+       "to": "gaunt",
+       "label": "no switch: 24 of 24"
+      },
+      {
+       "from": "card",
+       "to": "anchor",
+       "label": "a group taken away"
+      },
+      {
+       "from": "anchor",
+       "to": "gaunt",
+       "label": "6,144 runs, paired"
+      },
+      {
+       "from": "gaunt",
+       "to": "card",
+       "label": "runs lost, by file",
+       "reply": true
+      },
+      {
+       "from": "card",
+       "to": "bench",
+       "label": "loss L, error e",
+       "reply": true
+      }
+     ],
+     "formulas": [
+      [
+       "z = L ÷ e",
+       "loss over its standard error"
+      ],
+      [
+       "0.3372 ÷ 0.0061 = 55",
+       "the body group, the largest loss"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "data": {
+  "text": "The part's measurements are of five kinds. A gauntlet file is played by the rules on 200 seeds and read as a pass share. A census plays 55 seeds by 3 of 900 s on every map, a trial team against the defaults, read a seat with its standard error. The placement oracle plays every candidate site, 20 seeds a site on a 2-tile grid, and reads the planner's regret against the best. orrery's trials of crucible's maze home play twelve generations, 8 runs each. And the bench's census of the anchor plays the 24 gauntlet files, 256 runs each, run for run against the net as it is. Timings are one generation of the islands' own run on one card.",
+  "table": {
+   "head": [
+    "Measurement",
+    "Reading"
+   ],
+   "rows": [
+    [
+     "The maze champion as the Gladiator, eight games of 300 s",
+     "−2.61 ± 1.05 against the defaults"
+    ],
+    [
+     "The placement planner's regret, P1, P3 and P2's pair",
+     "0.044, 0.045; 0.247 and 0.269"
+    ],
+    [
+     "G37, the base calls, the rules on 200 seeds",
+     "91.5% ± 2.0% answered; 2.5% ± 1.1% with answer_base = 0"
+    ],
+    [
+     "The census crate_reach = 0, 55 seeds",
+     "+2.71 ± 1.73"
+    ],
+    [
+     "P3, runs that took the house, of 96",
+     "0 with READY off; 80 with READY"
+    ],
+    [
+     "One generation, boburner and whitewolf",
+     "194.3 s to 108.1 s; 160.3 s to 90.5 s"
+    ],
+    [
+     "The anchor's first census: body, memory, rays",
+     "0.3372, 0.1833, 0.1530 of the mean share"
+    ],
+    [
+     "ATTEND on the card, play a generation",
+     "85.4 s against 62.4 s: 1.37 times"
+    ]
+   ]
+  },
+  "charts": [
+   {
+    "kind": "bars",
+    "title": "The anchor's first census, by group",
+    "caption": "Test data: the mean share of the gauntlet M0083 loses with each group of senses taken away, from 0.337 to none.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Body (24 to 31)",
+      "value": 0.3372
+     },
+     {
+      "label": "Memory",
+      "value": 0.1833
+     },
+     {
+      "label": "Rays",
+      "value": 0.153
+     },
+     {
+      "label": "Arcs",
+      "value": 0.1017
+     },
+     {
+      "label": "Rules",
+      "value": 0.0999
+     },
+     {
+      "label": "Compass",
+      "value": 0.0931
+     },
+     {
+      "label": "Pillbox rays",
+      "value": 0.0257
+     },
+     {
+      "label": "Whiskers",
+      "value": 0.0
+     }
+    ]
+   },
+   {
+    "kind": "line",
+    "title": "A floor walked down by small drops",
+    "caption": "A simulation of Section 158's rule: a floor falls six points a step at the most, four for three-point drops (see the correction).",
+    "x_label": "small drops in a row",
+    "y_label": "the file's floor, %",
+    "series": [
+     {
+      "label": "drops of 5 points, the most that passes",
+      "points": [
+       [
+        0,
+        60
+       ],
+       [
+        1,
+        54
+       ],
+       [
+        2,
+        48
+       ],
+       [
+        3,
+        42
+       ],
+       [
+        4,
+        36
+       ],
+       [
+        5,
+        30
+       ],
+       [
+        6,
+        24
+       ],
+       [
+        7,
+        18
+       ],
+       [
+        8,
+        12
+       ]
+      ]
+     },
+     {
+      "label": "drops of 3 points, as in the section's test",
+      "points": [
+       [
+        0,
+        60
+       ],
+       [
+        1,
+        56
+       ],
+       [
+        2,
+        52
+       ],
+       [
+        3,
+        48
+       ],
+       [
+        4,
+        44
+       ],
+       [
+        5,
+        40
+       ],
+       [
+        6,
+        36
+       ],
+       [
+        7,
+        32
+       ],
+       [
+        8,
+        28
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "simulation": "The first chart is a replay of the measured numbers in Section 169's first table: the mean share of the gauntlet M0083 loses with each group of its senses taken away. The second is a simulation: Section 158's rule run forward. A file's score s passes its floor f when s ≥ f − 0.05, and the floor is then written as f′ = s − 0.01, where f′ is the new floor. Drops each the most the give allows move a floor of 0.60 six points a step, to 0.12 after eight; drops of three points, as in the section's own test, move it four points a step, to 0.28. That is the arithmetic behind the correction in Section 158."
+ },
+ "sections": [
+  {
+   "heading": "152. The Gladiator reads a maze net: nav_senses, the two kept numbers, and the rules' answer round a wall, 6 November",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The Gladiator reads a maze net",
+     "caption": "UML components: crucible's maze champion is read by its size, nav senses add nine inputs, and the duelist keeps two numbers.",
+     "parts": [
+      {
+       "id": "cru",
+       "label": "crucible's maze build",
+       "sub": "64 in, 6 out"
+      },
+      {
+       "id": "bin",
+       "label": "A maze champion",
+       "sub": "5,766 floats"
+      },
+      {
+       "id": "champ",
+       "label": "Champion",
+       "sub": "styles.rs"
+      },
+      {
+       "id": "senses",
+       "label": "nav_senses",
+       "sub": "55 and 9 more"
+      },
+      {
+       "id": "duel",
+       "label": "Duelist",
+       "sub": "slot 17"
+      },
+      {
+       "id": "bridge",
+       "label": "orrery's bridge",
+       "sub": "bridge_ready"
+      }
+     ],
+     "links": [
+      {
+       "from": "cru",
+       "to": "bin"
+      },
+      {
+       "from": "bin",
+       "to": "champ"
+      },
+      {
+       "from": "senses",
+       "to": "champ"
+      },
+      {
+       "from": "champ",
+       "to": "duel"
+      },
+      {
+       "from": "duel",
+       "to": "bridge"
+      }
+     ],
+     "formulas": [
+      [
+       "64 × 48 + 48 + 48 × 48 + 48 + 48 × 6 + 6",
+       "= 5,766 floats, the maze champion"
+      ]
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "A duel's decision, in time",
+     "caption": "UML sequence of one decision: an enemy in reach, the senses read, six numbers back, and the two kept numbers held to the next.",
+     "lifelines": [
+      {
+       "id": "game",
+       "label": "The game"
+      },
+      {
+       "id": "duel",
+       "label": "Duelist"
+      },
+      {
+       "id": "senses",
+       "label": "nav_senses"
+      },
+      {
+       "id": "net",
+       "label": "The maze net"
+      }
+     ],
+     "messages": [
+      {
+       "from": "game",
+       "to": "duel",
+       "label": "an enemy within RANGE"
+      },
+      {
+       "from": "duel",
+       "to": "senses",
+       "label": "read the 64"
+      },
+      {
+       "from": "senses",
+       "to": "net",
+       "label": "55, the way, arcs, kept"
+      },
+      {
+       "from": "net",
+       "to": "duel",
+       "label": "six numbers",
+       "reply": true
+      },
+      {
+       "from": "duel",
+       "to": "game",
+       "label": "turn, throttle, fire"
+      },
+      {
+       "from": "duel",
+       "to": "net",
+       "label": "the two kept, next time"
+      },
+      {
+       "from": "game",
+       "to": "duel",
+       "label": "no enemy: forget them"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "153. The intrusion dial: w_breach, a wall shelled by choice, the press temper moving it, 6 November",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "When a storming tank breaches",
+     "caption": "UML activity: a storming tank finds the first wall on its line, and shells it when the way in is shut or too long.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Storming, no gun to shell",
+       "kind": "start"
+      },
+      {
+       "id": "f",
+       "label": "First wall on the line",
+       "kind": "action",
+       "sub": "breach_wall"
+      },
+      {
+       "id": "d",
+       "label": "Way shut or too long?",
+       "kind": "decision"
+      },
+      {
+       "id": "b",
+       "label": "Shell it from reach",
+       "kind": "action",
+       "sub": "then through"
+      },
+      {
+       "id": "w",
+       "label": "Drive the way in",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Into the base",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "f"
+      },
+      {
+       "from": "f",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "b",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "w",
+       "label": "no"
+      },
+      {
+       "from": "b",
+       "to": "e"
+      },
+      {
+       "from": "w",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "component",
+     "title": "The dial and the temper",
+     "caption": "UML components: the dial in the weights and the press row of the temperament set the breach bar the way in is held to.",
+     "parts": [
+      {
+       "id": "dial",
+       "label": "w_breach",
+       "sub": "0 to 4, pinned 0"
+      },
+      {
+       "id": "temper",
+       "label": "The press row",
+       "sub": "commander.rs"
+      },
+      {
+       "id": "bar",
+       "label": "The breach bar",
+       "sub": "a multiple of the line"
+      },
+      {
+       "id": "wall",
+       "label": "breach_wall",
+       "sub": "lib.rs"
+      },
+      {
+       "id": "mortar",
+       "label": "Mortar's splash",
+       "sub": "fells the wall"
+      }
+     ],
+     "links": [
+      {
+       "from": "dial",
+       "to": "bar"
+      },
+      {
+       "from": "temper",
+       "to": "bar"
+      },
+      {
+       "from": "bar",
+       "to": "wall"
+      },
+      {
+       "from": "wall",
+       "to": "mortar"
+      }
+     ],
+     "formulas": [
+      [
+       "breach = w_breach × row(press)",
+       "the bar a pressing mood lowers or raises"
+      ],
+      [
+       "way > breach × line",
+       "shell the wall: the way in is too long"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "154. A wall takes the gun: two direct hits open a gap, as crucible's walls do; the breach by the gun in range; game 9, 6 November",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "A shot at a wall tile, in game 9",
+     "caption": "UML activity of game 9's wall: a mortar's splash fells it at once; a direct shot takes 45 from it and its neighbor.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A shell meets a wall",
+       "kind": "start"
+      },
+      {
+       "id": "d",
+       "label": "Mortar's splash?",
+       "kind": "decision"
+      },
+      {
+       "id": "m",
+       "label": "Rubble at once",
+       "kind": "action",
+       "sub": "as before"
+      },
+      {
+       "id": "g",
+       "label": "45 from two tiles",
+       "kind": "action",
+       "sub": "aimed: wall_shot"
+      },
+      {
+       "id": "e",
+       "label": "Two hits: a gap",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "m",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "g",
+       "label": "no"
+      },
+      {
+       "from": "m",
+       "to": "e"
+      },
+      {
+       "from": "g",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Tank width and the gap it needs",
+     "caption": "Test data: crucible's tank is two tiles wide and its gap three; treadcore's is one and a half, so its gap is two.",
+     "unit": "tiles",
+     "bars": [
+      {
+       "label": "treadcore's tank",
+       "value": 1.5
+      },
+      {
+       "label": "treadcore's gap",
+       "value": 2
+      },
+      {
+       "label": "crucible's tank",
+       "value": 2
+      },
+      {
+       "label": "crucible's gap",
+       "value": 3
+      }
+     ]
+    }
+   ],
+   "after": "**Crucible matches** (crucible, the forest branch)"
+  },
+  {
+   "heading": "155. The census's probe seeds: eight seeds the same for every candidate, on the maps that tell a verdict soonest, played first, 6 November",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "A census with probe seeds",
+     "caption": "UML activity: a census of every map first plays eight probe seeds, the same for every candidate, then its own.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A census of every map",
+       "kind": "start"
+      },
+      {
+       "id": "d",
+       "label": "PROBE above 0?",
+       "kind": "decision"
+      },
+      {
+       "id": "p",
+       "label": "Eight probes, then its own",
+       "kind": "action",
+       "sub": "telling maps first"
+      },
+      {
+       "id": "o",
+       "label": "Its own seeds only",
+       "kind": "action",
+       "sub": "as before"
+      },
+      {
+       "id": "e",
+       "label": "Pooled by map",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "p",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "o",
+       "label": "no"
+      },
+      {
+       "from": "p",
+       "to": "e"
+      },
+      {
+       "from": "o",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "What the two new maps cost",
+     "caption": "Test data: the two new maps take fifteen percent of the seeds, so a verdict needs eighteen percent more, its error 8.6 percent wider.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "Seeds the two take",
+       "value": 15
+      },
+      {
+       "label": "More seeds, same confidence",
+       "value": 18
+      },
+      {
+       "label": "Wider standard error",
+       "value": 8.6
+      },
+      {
+       "label": "Proving ground: beats defaults",
+       "value": 27
+      },
+      {
+       "label": "Elsewhere: beats defaults",
+       "value": 40
+      }
+     ]
+    }
+   ],
+   "after": "**The thirteen maps.** `MAP=all` is every map file"
+  },
+  {
+   "heading": "156. Two client tests read what they expect from the game, not from the day they were written, 6 November",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Two old client tests",
+     "caption": "Two client tests had failed since before Section 152: one took the last action for key setup, the other a default since moved.",
+     "panels": [
+      {
+       "icon": "cross",
+       "label": "Key test: last row"
+      },
+      {
+       "icon": "cross",
+       "label": "Tune test: 0.45"
+      },
+      {
+       "icon": "wrench",
+       "label": "Read from the game"
+      },
+      {
+       "icon": "check",
+       "label": "34 passed"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Alpha's default, then and now",
+     "caption": "Test data: the tuning test expected alpha's default of 0.4; a promotion had since moved it to about 0.15.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "Default the test assumed",
+       "value": 0.4
+      },
+      {
+       "label": "Default after promotion",
+       "value": 0.1495,
+       "note": "0.1495"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "157. `w_smooth` split: each yes-or-no part of smoothing a choice of its own, 13 November",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "One number, five things",
+     "caption": "UML components: one setting drives the blend and four yes-or-no behaviors; now each behavior has a choice of its own.",
+     "parts": [
+      {
+       "id": "w",
+       "label": "w_smooth",
+       "sub": "one number"
+      },
+      {
+       "id": "blend",
+       "label": "The blend",
+       "sub": "desire and retreat"
+      },
+      {
+       "id": "tur",
+       "label": "Turret confirmation",
+       "sub": "smooth_turret"
+      },
+      {
+       "id": "sta",
+       "label": "Stance's advance",
+       "sub": "smooth_stance"
+      },
+      {
+       "id": "sup",
+       "label": "Doctrine resupply",
+       "sub": "smooth_supply"
+      },
+      {
+       "id": "rung",
+       "label": "Rung confirmation",
+       "sub": "smooth_rung"
+      }
+     ],
+     "links": [
+      {
+       "from": "w",
+       "to": "blend"
+      },
+      {
+       "from": "w",
+       "to": "tur"
+      },
+      {
+       "from": "w",
+       "to": "sta"
+      },
+      {
+       "from": "w",
+       "to": "sup"
+      },
+      {
+       "from": "w",
+       "to": "rung"
+      }
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "A part of smoothing, asked",
+     "caption": "UML activity: each of the four places asks its part's own choice: follow the setting, or off, or on.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A place asks its part",
+       "kind": "start"
+      },
+      {
+       "id": "d",
+       "label": "The part's choice?",
+       "kind": "decision"
+      },
+      {
+       "id": "f",
+       "label": "On above a half",
+       "kind": "action",
+       "sub": "with w_smooth"
+      },
+      {
+       "id": "off",
+       "label": "Off",
+       "kind": "action"
+      },
+      {
+       "id": "on",
+       "label": "On",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "The behavior",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "f",
+       "label": "0"
+      },
+      {
+       "from": "d",
+       "to": "off",
+       "label": "1"
+      },
+      {
+       "from": "d",
+       "to": "on",
+       "label": "2"
+      },
+      {
+       "from": "f",
+       "to": "e"
+      },
+      {
+       "from": "off",
+       "to": "e"
+      },
+      {
+       "from": "on",
+       "to": "e"
+      }
+     ]
+    }
+   ],
+   "after": "**What changed.** Four choices at the table's end"
+  },
+  {
+   "heading": "158. A small drop passes and moves its floor; a collapse does not, 13 November",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "A file against its floor",
+     "caption": "UML activity: a file on its floor passes; within the give it passes and its floor moves; under by more, a collapse.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A file's score",
+       "kind": "start"
+      },
+      {
+       "id": "d",
+       "label": "Under its floor by?",
+       "kind": "decision"
+      },
+      {
+       "id": "on",
+       "label": "Passes",
+       "kind": "action",
+       "sub": "on its floor"
+      },
+      {
+       "id": "small",
+       "label": "Passes, floor moves",
+       "kind": "action",
+       "sub": "within the give"
+      },
+      {
+       "id": "more",
+       "label": "Collapse, exit 1",
+       "kind": "action",
+       "sub": "nothing written"
+      },
+      {
+       "id": "e",
+       "label": "The verdict",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "on",
+       "label": "none"
+      },
+      {
+       "from": "d",
+       "to": "small",
+       "label": "small"
+      },
+      {
+       "from": "d",
+       "to": "more",
+       "label": "more"
+      },
+      {
+       "from": "on",
+       "to": "e"
+      },
+      {
+       "from": "small",
+       "to": "e"
+      },
+      {
+       "from": "more",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "floors.py, tried",
+     "caption": "Test data: a family at 52 percent of a 55 percent floor passes, its floor moved to 51; the raid, at zero, collapses.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "A family's floor",
+       "value": 55
+      },
+      {
+       "label": "It scored",
+       "value": 52
+      },
+      {
+       "label": "Its floor moved to",
+       "value": 51
+      },
+      {
+       "label": "The raid scored",
+       "value": 0
+      }
+     ]
+    }
+   ],
+   "after": "**Proved.** `floors.py` on a family at 52.0%"
+  },
+  {
+   "heading": "159. Deployables, settlements and loadouts: a plan in phases, 2 December",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "What Paul asked of the deployables",
+     "caption": "UML use cases: Paul asked for pillboxes upgraded, rewarded and placed well, and for tanks that answer calls, carry metal and tow.",
+     "system": "deployables, settlements, loadouts",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "tank",
+       "label": "Tanks",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "up",
+       "label": "Upgrade pillboxes"
+      },
+      {
+       "id": "rew",
+       "label": "Reward their kills"
+      },
+      {
+       "id": "place",
+       "label": "Place them well"
+      },
+      {
+       "id": "call",
+       "label": "Answer base calls"
+      },
+      {
+       "id": "carry",
+       "label": "Carry metal"
+      },
+      {
+       "id": "tow",
+       "label": "Tow a trailer"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "up"
+      ],
+      [
+       "paul",
+       "rew"
+      ],
+      [
+       "paul",
+       "place"
+      ],
+      [
+       "tank",
+       "call"
+      ],
+      [
+       "tank",
+       "carry"
+      ],
+      [
+       "tank",
+       "tow"
+      ]
+     ]
+    },
+    {
+     "kind": "component",
+     "title": "The plan's architecture",
+     "caption": "UML components of the plan: metal and the forge feed pillbox mods; kill credit pays bounties; the alarm calls; carriers and settlements around them.",
+     "parts": [
+      {
+       "id": "forge",
+       "label": "Metal and the Forge"
+      },
+      {
+       "id": "mods",
+       "label": "Pillbox mods",
+       "sub": "with upkeep"
+      },
+      {
+       "id": "credit",
+       "label": "Kill credit",
+       "sub": "bounties"
+      },
+      {
+       "id": "alarm",
+       "label": "BaseAlarm",
+       "sub": "Job::Upgrade"
+      },
+      {
+       "id": "carry",
+       "label": "Carriers",
+       "sub": "crawler and quad"
+      },
+      {
+       "id": "settle",
+       "label": "Settlements",
+       "sub": "refugees"
+      },
+      {
+       "id": "class",
+       "label": "Classes",
+       "sub": "Line as today"
+      }
+     ],
+     "links": [
+      {
+       "from": "forge",
+       "to": "mods"
+      },
+      {
+       "from": "credit",
+       "to": "mods"
+      },
+      {
+       "from": "alarm",
+       "to": "mods"
+      },
+      {
+       "from": "carry",
+       "to": "forge"
+      },
+      {
+       "from": "settle",
+       "to": "class"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "160. The placement planner and its oracle (D4a): one pillbox within 5% of the best, a pair not, 2 December",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The planner and its oracle",
+     "caption": "UML components: the greedy planner places by a site's worth; the oracle plays every candidate site and writes each site's terms for a fit.",
+     "parts": [
+      {
+       "id": "siting",
+       "label": "Greedy planner",
+       "sub": "siting.rs"
+      },
+      {
+       "id": "scen",
+       "label": "Placement scenarios",
+       "sub": "P1 to P3"
+      },
+      {
+       "id": "orr",
+       "label": "orrery's harness",
+       "sub": "kind placement"
+      },
+      {
+       "id": "oracle",
+       "label": "The oracle",
+       "sub": "PLACEMENT=1"
+      },
+      {
+       "id": "tsv",
+       "label": "Sites and terms",
+       "sub": "a table"
+      },
+      {
+       "id": "fit",
+       "label": "The fit",
+       "sub": "fit-siting.py"
+      }
+     ],
+     "links": [
+      {
+       "from": "siting",
+       "to": "scen"
+      },
+      {
+       "from": "scen",
+       "to": "oracle"
+      },
+      {
+       "from": "orr",
+       "to": "oracle"
+      },
+      {
+       "from": "oracle",
+       "to": "tsv"
+      },
+      {
+       "from": "tsv",
+       "to": "fit"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Regret by file",
+     "caption": "Test data: regret 0.044 and 0.045 for one pillbox, 0.247 and 0.269 for P2's pair, against the rule's bar of 0.25.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "P1, one pillbox",
+       "value": 0.044
+      },
+      {
+       "label": "P3, one pillbox",
+       "value": 0.045
+      },
+      {
+       "label": "P2's pair",
+       "value": 0.247
+      },
+      {
+       "label": "P2's pair, again",
+       "value": 0.269
+      },
+      {
+       "label": "The rule's bar",
+       "value": 0.25
+      }
+     ]
+    }
+   ],
+   "after": "**Proved.** On the fleet (20 seeds a site"
+  },
+  {
+   "heading": "161. The castle's road pillboxes where the placement planner puts them (D4b), 2 December",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "The road sites, scored once",
+     "caption": "UML sequence: with the map in hand the Commander has the plan score its road sites once, where the planner would put each.",
+     "lifelines": [
+      {
+       "id": "cmd",
+       "label": "Commander"
+      },
+      {
+       "id": "plan",
+       "label": "The castle plan"
+      },
+      {
+       "id": "siting",
+       "label": "The planner"
+      },
+      {
+       "id": "map",
+       "label": "The map"
+      }
+     ],
+     "messages": [
+      {
+       "from": "cmd",
+       "to": "plan",
+       "label": "think on, map in hand"
+      },
+      {
+       "from": "plan",
+       "to": "siting",
+       "label": "score the road sites"
+      },
+      {
+       "from": "siting",
+       "to": "map",
+       "label": "threat, tiles off the plan"
+      },
+      {
+       "from": "siting",
+       "to": "plan",
+       "label": "a site for each",
+       "reply": true
+      },
+      {
+       "from": "plan",
+       "to": "cmd",
+       "label": "road pillboxes placed",
+       "reply": true
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Two censuses, little to read",
+     "caption": "Test data: the planner's sites changed two seeds of 55 in the first census and were exercised in one in the castle census.",
+     "unit": "seeds",
+     "bars": [
+      {
+       "label": "Seeds a census",
+       "value": 55
+      },
+      {
+       "label": "Changed, first census",
+       "value": 2
+      },
+      {
+       "label": "Exercised, castle census",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "after": "**The castle census (r0363, boburner, 1800 s"
+  },
+  {
+   "heading": "162. Metal, the forge and the pillbox's mods (D1, game 10), 2 December",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Game 10's metal",
+     "caption": "UML components of game 10: a tank unloads ore at a forge, the forge makes metal, and metal buys a pillbox's mods.",
+     "parts": [
+      {
+       "id": "dep",
+       "label": "A deposit"
+      },
+      {
+       "id": "tank",
+       "label": "A tank",
+       "sub": "unloads ore"
+      },
+      {
+       "id": "forge",
+       "label": "The forge",
+       "sub": "2 ore, every 3 s"
+      },
+      {
+       "id": "metal",
+       "label": "Player's metal"
+      },
+      {
+       "id": "buy",
+       "label": "Command::Buy",
+       "sub": "within MOD_REACH"
+      },
+      {
+       "id": "box",
+       "label": "A pillbox's mods",
+       "sub": "level 1 or 2"
+      }
+     ],
+     "links": [
+      {
+       "from": "dep",
+       "to": "tank"
+      },
+      {
+       "from": "tank",
+       "to": "forge"
+      },
+      {
+       "from": "forge",
+       "to": "metal"
+      },
+      {
+       "from": "metal",
+       "to": "buy"
+      },
+      {
+       "from": "buy",
+       "to": "box"
+      }
+     ],
+     "formulas": [
+      [
+       "1 metal = 2 ore, one each 3 s",
+       "the forge's rate"
+      ],
+      [
+       "price(level 2) = 2 × price(level 1)",
+       "a mod's second level"
+      ]
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Five mods",
+     "caption": "The five mods: caliber adds range, plating health, the autoloader speeds reloads, flak doubles air reach, the magazine doubles shells.",
+     "panels": [
+      {
+       "icon": "target",
+       "label": "Caliber: +1 range"
+      },
+      {
+       "icon": "shield",
+       "label": "Plating: +15 health"
+      },
+      {
+       "icon": "loop",
+       "label": "Autoloader: reload 0.7"
+      },
+      {
+       "icon": "cloud",
+       "label": "Flak: air reach 2"
+      },
+      {
+       "icon": "box",
+       "label": "Magazine: 2 shells"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "163. A pillbox's kills: credit, veterancy and the bounty (D2, game 11), 3 December",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "A pillbox's kill, in time",
+     "caption": "UML sequence of game 11's kill: the finishing shot, the event, a level of veterancy, and the bounty for a modded pillbox's owner.",
+     "lifelines": [
+      {
+       "id": "box",
+       "label": "Pillbox"
+      },
+      {
+       "id": "tank",
+       "label": "Hostile tank"
+      },
+      {
+       "id": "sim",
+       "label": "The game"
+      },
+      {
+       "id": "owner",
+       "label": "Its owner"
+      }
+     ],
+     "messages": [
+      {
+       "from": "box",
+       "to": "tank",
+       "label": "the finishing shot"
+      },
+      {
+       "from": "tank",
+       "to": "sim",
+       "label": "destroyed"
+      },
+      {
+       "from": "sim",
+       "to": "box",
+       "label": "the kill, veterancy +1"
+      },
+      {
+       "from": "sim",
+       "to": "owner",
+       "label": "kill supply, as before"
+      },
+      {
+       "from": "sim",
+       "to": "owner",
+       "label": "bounty 8, if modded"
+      },
+      {
+       "from": "sim",
+       "to": "owner",
+       "label": "the newswire"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Damage by veterancy",
+     "caption": "Test data: each level of veterancy adds five percent of damage, up to three levels: a veteran of three does fifteen percent more.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "Level 0",
+       "value": 100
+      },
+      {
+       "label": "Level 1",
+       "value": 105
+      },
+      {
+       "label": "Level 2",
+       "value": 110
+      },
+      {
+       "label": "Level 3",
+       "value": 115
+      }
+     ],
+     "formulas": [
+      [
+       "damage × (1 + 0.05 × v), v ≤ 3",
+       "a pillbox's shot at veterancy v"
+      ]
+     ]
+    }
+   ],
+   "after": "**Proved.** `a_pillbox_kill_pays_its_side`"
+  },
+  {
+   "heading": "164. The base calls: the alarm and its answer (D3a, game 12), 3 December",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "The base calls",
+     "caption": "UML sequence of game 12's alarm: a hostile hits a pillbox, its side's alarm sounds, and the Commander answers it as a defend call.",
+     "lifelines": [
+      {
+       "id": "host",
+       "label": "A hostile"
+      },
+      {
+       "id": "box",
+       "label": "A pillbox"
+      },
+      {
+       "id": "side",
+       "label": "Its side"
+      },
+      {
+       "id": "cmd",
+       "label": "The Commander"
+      }
+     ],
+     "messages": [
+      {
+       "from": "host",
+       "to": "box",
+       "label": "a hit"
+      },
+      {
+       "from": "box",
+       "to": "side",
+       "label": "base alarm, level 1 to 3"
+      },
+      {
+       "from": "side",
+       "to": "cmd",
+       "label": "heard as Defend"
+      },
+      {
+       "from": "cmd",
+       "to": "box",
+       "label": "comes, within reach"
+      }
+     ],
+     "formulas": [
+      [
+       "reach = answer_base × ping_defend_reach",
+       "how far the call is answered"
+      ]
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "G37, the base calls, 200 seeds",
+     "caption": "Test data: the rules answered 91.5 percent of G37's calls, and 2.5 percent with the answer turned off; the floor is 0.88.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "Answered",
+       "value": 91.5
+      },
+      {
+       "label": "Answered, answer_base 0",
+       "value": 2.5
+      },
+      {
+       "label": "The floor",
+       "value": 88
+      }
+     ]
+    }
+   ],
+   "after": "**Proved.** `a_hit_pillbox_raises_its_sides_alarm`"
+  },
+  {
+   "heading": "165. Crates: what a destroyed tank carried, left where it fell (game 13); and crucible's endless files, 3 December",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "A crate's life",
+     "caption": "UML states of game 13's crate: a tank destroyed on land leaves one, a tank near takes it, or it lies a minute.",
+     "states": [
+      {
+       "id": "alive",
+       "label": "A tank",
+       "initial": true
+      },
+      {
+       "id": "crate",
+       "label": "A crate"
+      },
+      {
+       "id": "taken",
+       "label": "Taken",
+       "final": true
+      },
+      {
+       "id": "gone",
+       "label": "Gone"
+      },
+      {
+       "id": "sunk",
+       "label": "Sunk, no crate"
+      }
+     ],
+     "transitions": [
+      {
+       "from": "alive",
+       "to": "crate",
+       "label": "destroyed on land"
+      },
+      {
+       "from": "crate",
+       "to": "taken",
+       "label": "a tank within reach"
+      },
+      {
+       "from": "crate",
+       "to": "gone",
+       "label": "after 60 s"
+      },
+      {
+       "from": "alive",
+       "to": "sunk",
+       "label": "sunk at sea"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "The detour off: six maps outside the noise",
+     "caption": "Test data: turning the crate detour off read +2.71 overall, inside the noise; five maps leaned to off, atlantic to on.",
+     "unit": "a seat",
+     "bars": [
+      {
+       "label": "fortressislesx, for off",
+       "value": 14.2
+      },
+      {
+       "label": "europe, for off",
+       "value": 14.0
+      },
+      {
+       "label": "fortressisles2, for off",
+       "value": 10.5
+      },
+      {
+       "label": "proving, for off",
+       "value": 9.4
+      },
+      {
+       "label": "generated, for off",
+       "value": 4.5
+      },
+      {
+       "label": "atlantic, for on",
+       "value": 9.4
+      }
+     ]
+    }
+   ],
+   "after": "**Read: the census `crate_reach = 0`"
+  },
+  {
+   "heading": "166. Ready before the fight: the empty gun's house taken, 3 December",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "READY: home first, then the pillbox",
+     "caption": "UML activity of READY: out of a fight, a learner one shell from death or short of shells goes home to rearm first.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Going for a pillbox",
+       "kind": "start"
+      },
+      {
+       "id": "f",
+       "label": "In a fight?",
+       "kind": "decision"
+      },
+      {
+       "id": "fight",
+       "label": "Fight on",
+       "kind": "action"
+      },
+      {
+       "id": "d",
+       "label": "One shell ends it, or low?",
+       "kind": "decision"
+      },
+      {
+       "id": "home",
+       "label": "Home: mend, rearm",
+       "kind": "action",
+       "sub": "to 90%, a full gun"
+      },
+      {
+       "id": "on",
+       "label": "On to the pillbox",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "At the pillbox",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "f"
+      },
+      {
+       "from": "f",
+       "to": "fight",
+       "label": "yes"
+      },
+      {
+       "from": "f",
+       "to": "d",
+       "label": "no"
+      },
+      {
+       "from": "d",
+       "to": "home",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "on",
+       "label": "no"
+      },
+      {
+       "from": "fight",
+       "to": "e"
+      },
+      {
+       "from": "home",
+       "to": "e"
+      },
+      {
+       "from": "on",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Runs that took the house, of 96",
+     "caption": "Test data: on P3 READY took the house in 80 runs of 96, from none; on P4, 15 runs both ways.",
+     "unit": "runs",
+     "bars": [
+      {
+       "label": "P3, READY off",
+       "value": 0
+      },
+      {
+       "label": "P3, READY",
+       "value": 80
+      },
+      {
+       "label": "P4, READY off",
+       "value": 15
+      },
+      {
+       "label": "P4, READY",
+       "value": 15
+      }
+     ]
+    }
+   ],
+   "after": "| P3 the empty gun (180 s)"
+  },
+  {
+   "heading": "167. The route's cost: the same answers in 44% less time, 3 December",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "What the hull's test asks now",
+     "caption": "UML components: a route reading calls the hull test, and each sample now asks only the walls near its stretch of the line.",
+     "parts": [
+      {
+       "id": "route",
+       "label": "A route reading",
+       "sub": "57.3 million"
+      },
+      {
+       "id": "hull",
+       "label": "The hull test",
+       "sub": "694 million"
+      },
+      {
+       "id": "sample",
+       "label": "Samples",
+       "sub": "20.9 billion"
+      },
+      {
+       "id": "near",
+       "label": "Walls near the line",
+       "sub": "a box grown"
+      },
+      {
+       "id": "edge",
+       "label": "The arena's edge",
+       "sub": "first and last"
+      },
+      {
+       "id": "bend",
+       "label": "NEAR's bend",
+       "sub": "when it changed"
+      }
+     ],
+     "links": [
+      {
+       "from": "route",
+       "to": "hull"
+      },
+      {
+       "from": "hull",
+       "to": "sample"
+      },
+      {
+       "from": "sample",
+       "to": "near"
+      },
+      {
+       "from": "sample",
+       "to": "edge"
+      },
+      {
+       "from": "route",
+       "to": "bend"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "One generation, before and after",
+     "caption": "Test data: boburner from 194.3 to 108.1 seconds, whitewolf from 160.3 to 90.5, the same scores; 49.6 without the hull's route.",
+     "unit": "s",
+     "bars": [
+      {
+       "label": "boburner, main",
+       "value": 194.3,
+       "note": "194.3 s"
+      },
+      {
+       "label": "boburner, near only",
+       "value": 108.1,
+       "note": "108.1 s"
+      },
+      {
+       "label": "whitewolf, main",
+       "value": 160.3,
+       "note": "160.3 s"
+      },
+      {
+       "label": "whitewolf, near only",
+       "value": 90.5
+      },
+      {
+       "label": "whitewolf, no CLEARANCE",
+       "value": 49.6
+      }
+     ]
+    }
+   ],
+   "after": "**Proved.** The 24 gauntlet files in the islands' build"
+  },
+  {
+   "heading": "168. The lock: SENSES-71, the anchor and the challenger, 4 December",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who the lock serves",
+     "caption": "UML use cases: Paul names the anchor and challenger, locks the senses and pins the source; orrery registers, keeps and measures.",
+     "system": "SENSES-71 and the vault",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "orr",
+       "label": "orrery",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "name",
+       "label": "Name anchor, challenger"
+      },
+      {
+       "id": "lock",
+       "label": "Lock the 71 senses"
+      },
+      {
+       "id": "pin",
+       "label": "Pin crucible's source"
+      },
+      {
+       "id": "reg",
+       "label": "Register milestones"
+      },
+      {
+       "id": "keep",
+       "label": "Keep nets in the vault"
+      },
+      {
+       "id": "meas",
+       "label": "Measure from a fixed point"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "name"
+      ],
+      [
+       "paul",
+       "lock"
+      ],
+      [
+       "paul",
+       "pin"
+      ],
+      [
+       "orr",
+       "reg"
+      ],
+      [
+       "orr",
+       "keep"
+      ],
+      [
+       "orr",
+       "meas"
+      ]
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Shared memory, in weights",
+     "caption": "Test data: two nets may have 6,144 weights in shared memory; the 71 senses use 6,102, the 64 of the maze 5,766.",
+     "unit": "weights",
+     "bars": [
+      {
+       "label": "Two nets may have",
+       "value": 6144
+      },
+      {
+       "label": "The 71 senses use",
+       "value": 6102
+      },
+      {
+       "label": "The 64 senses used",
+       "value": 5766
+      }
+     ],
+     "formulas": [
+      [
+       "49,152 B ÷ (2 × 4 B) = 6,144",
+       "48 KB, two nets, 4 bytes a weight"
+      ]
+     ]
+    }
+   ],
+   "after": "**Why lock.** The world ladder has held M0083"
+  },
+  {
+   "heading": "169. The census's switches, and the anchor's first census, 4 December",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The census build",
+     "caption": "UML components: a census build plays a champion with a group of its senses altered, through the gauntlet, paired run for run.",
+     "parts": [
+      {
+       "id": "cru",
+       "label": "crucible",
+       "sub": "census builds only"
+      },
+      {
+       "id": "champ",
+       "label": "--champions",
+       "sub": "net@group:op"
+      },
+      {
+       "id": "groups",
+       "label": "SENSES-71 groups",
+       "sub": "or index ranges"
+      },
+      {
+       "id": "gaunt",
+       "label": "The gauntlet",
+       "sub": "24 files, 256 runs"
+      },
+      {
+       "id": "pair",
+       "label": "Paired reads",
+       "sub": "loss and its error"
+      }
+     ],
+     "links": [
+      {
+       "from": "cru",
+       "to": "champ"
+      },
+      {
+       "from": "groups",
+       "to": "champ"
+      },
+      {
+       "from": "champ",
+       "to": "gaunt"
+      },
+      {
+       "from": "gaunt",
+       "to": "pair"
+      }
+     ],
+     "formulas": [
+      [
+       "z = L ÷ e",
+       "loss over its standard error"
+      ]
+     ]
+    },
+    {
+     "kind": "state",
+     "title": "A sense, as the switch leaves it",
+     "caption": "UML states of a sense under the census switches: as read, or zeroed, held, scaled, offset, noisy, stale, masked, turned or mirrored.",
+     "states": [
+      {
+       "id": "as",
+       "label": "As read",
+       "initial": true
+      },
+      {
+       "id": "zero",
+       "label": "Zeroed or held"
+      },
+      {
+       "id": "bent",
+       "label": "Scaled, offset, noisy"
+      },
+      {
+       "id": "late",
+       "label": "Stale, up to 10"
+      },
+      {
+       "id": "moved",
+       "label": "Turned, shuffled, mirrored"
+      }
+     ],
+     "transitions": [
+      {
+       "from": "as",
+       "to": "zero"
+      },
+      {
+       "from": "as",
+       "to": "bent"
+      },
+      {
+       "from": "as",
+       "to": "late"
+      },
+      {
+       "from": "as",
+       "to": "moved"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "170. ATTEND on the card: the anchor expanded plays as itself, 1.37 times the cost, 4 December",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "ATTEND, in parts",
+     "caption": "UML components of ATTEND: senses as tokens, a latent each, turned by bearing; four heads read them with a cache, and the tail decides.",
+     "parts": [
+      {
+       "id": "tok",
+       "label": "23 tokens",
+       "sub": "71 senses"
+      },
+      {
+       "id": "lat",
+       "label": "A latent of 8",
+       "sub": "a matrix a kind"
+      },
+      {
+       "id": "turn",
+       "label": "Turned by bearing",
+       "sub": "angle-sum rule"
+      },
+      {
+       "id": "heads",
+       "label": "Four heads",
+       "sub": "query: own 11"
+      },
+      {
+       "id": "cache",
+       "label": "A cache of 8",
+       "sub": "moments"
+      },
+      {
+       "id": "tail",
+       "label": "The tail",
+       "sub": "71+32-48-48-6"
+      }
+     ],
+     "links": [
+      {
+       "from": "tok",
+       "to": "lat"
+      },
+      {
+       "from": "lat",
+       "to": "turn"
+      },
+      {
+       "from": "turn",
+       "to": "heads"
+      },
+      {
+       "from": "cache",
+       "to": "heads"
+      },
+      {
+       "from": "heads",
+       "to": "tail"
+      },
+      {
+       "from": "tok",
+       "to": "tail"
+      }
+     ],
+     "formulas": [
+      [
+       "71 + 4 × 8 = 103 inputs to the tail",
+       "the senses and the heads' reads"
+      ],
+      [
+       "8,298 × 4 B = 33,192 B",
+       "the learner in shared memory, 32.4 KB"
+      ]
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Play, a generation, on boburner",
+     "caption": "Test data: two generations from boburner's own state played 85.4 seconds each with ATTEND against 62.4 without: 1.37 times.",
+     "unit": "s",
+     "bars": [
+      {
+       "label": "Training build",
+       "value": 62.4
+      },
+      {
+       "label": "ATTEND",
+       "value": 85.4
+      }
+     ]
+    }
+   ],
+   "after": "| A6: two generations from boburner's own state"
+  }
+ ],
+ "update": "Later reports read what this part left open, and changed some of it. The maze nets reached the game: the bridge credited M0030, a maze-sized net, at +2.28 ± 0.98 a seat over the shipped Gladiator on 192 seeds, a size check in the bridge refused to ship it, and on 13 November it shipped as style 17 (*Where the Seeds Went*, 13 November 2026); on 15 November the game refused M0049, 8.84 ± 1.22 a seat worse than M0030, which the game still ships (*The Net, Explained*, 7 December 2026). `w_smooth = 0.525` was let through on Paul's word and promoted on 13 November, +3.46 ± 0.54 held out, and 0.7625 the next day; the split's first reads (*The Loop Closed*, 13 November 2026) found that \"No part carries the gain alone. Resupply by the doctrine carries about half of it and more than all of the fights lost; the turret's confirmation costs by itself.\" That report says a floor walks five points at a time too, and its own correction makes it six, as here. The alarm's census, `answer_base = 0`, read +0.98 ± 1.31 over 55 seeds and changed 52 of them, and the families on the D3a commit held (*Read for Another Session*, 3 December 2026). `crate_reach` did not stay at 10: orrery's auto mode promoted 2.5 on the evening of 3 December (census +2.64 ± 1.00, held out +2.06 ± 0.65), moving G37's floor from 0.88 to 0.85 with it, and orrery's plan leaves 2.5 for Paul to confirm. By 8 December `w_breach` was still 0, the probe seeds had not been read as exam items, and D3b, the rules brain buying mods, was still the roadmap's next phase. brain-3 pinned crucible's source on 4 December, minutes after Section 168 (*Where the Tank Looks*). And ATTEND's trial on boburner read 0.811, 0.805, 0.809 and 0.802 on the gauntlet in its first four segments, flat to falling, under M0083's 0.843; the read at equal generations is due about 21 December (*The Net, Explained*).",
+ "corrections": [
+  {
+   "find": "from this Mac, whose census plays one map of eleven.",
+   "note": "Thirteen, not eleven, by this section's own time: Section 155 counts thirteen maps since Section 151 (part 11), which added the proving ground and A Flame War Modified, and at this section's commit MAP=all names twelve map files under maps/, the world left out, and a map generated from each seed. Eleven was the count before Section 151."
+  },
+  {
+   "find": "And keep a history and a pass rate.\"",
+   "note": "LR N is the book's Section N. This part holds Sections 152 to 170; LR 151 is in part 11 (Sections 138 to 151, 4 to 6 November). The section numbers of LAB-REPORT-DEPLOYABLES.md (4.2 to 4.5, 5.2b, 12 and 13) and of orrery's report Where the Tank Looks (XIII and XVII) are those reports' own."
+  },
+  {
+   "find": "a run of small drops can walk a floor a long way, five points at a time.",
+   "note": "Up to six points at a time: a score under its floor by up to the give, five points, passes, and floors.py writes the floor as the score less a hundredth, so a floor of 0.60 scored at 0.55 becomes 0.54. This section's own example moved a 55% floor to 51% for a drop of three points."
+  },
+  {
+   "find": "255 runs of 256 for seven of the groups, the compass masked by sight among them.",
+   "note": "Six, by the table: rays, rules, route, compass, slot and compass by sight each cost T3 255 runs of 256; memory costs it 238 and arcs 176, and the bench's record of this census (census-anchor-1) has the body group at 120."
+  },
+  {
+   "find": "all its lost runs are on B1 (256), so elsewhere M0083 has learned left as right.",
+   "note": "Most, not all: the bench's record of this census (census-anchor-2) has the mirrored net fail 302 runs that M0083 passes, 256 on B1, 18 on K1, 16 on C7, 9 on T2, 2 on F3 and 1 on C8, and pass 29 that M0083 fails."
+  }
+ ],
+ "bridges": [
+  {
+   "after": "**Tests**, six new: a maze champion read by its size",
+   "done": "the maze net's senses, tested",
+   "next": "the champion played in the game",
+   "icon": "tank"
+  },
+  {
+   "after": "A dial, `w_breach` (`weights.rs`",
+   "done": "the dial and the temper",
+   "next": "its tests, and what is unmeasured",
+   "icon": "scale"
+  },
+  {
+   "after": "**The brain.** The breach (`w_breach`, LR 153) uses the gun",
+   "done": "one wall rule in both games",
+   "next": "the tests, game 9 and the guides",
+   "icon": "check"
+  },
+  {
+   "after": "**What changed** (`scripts/census.sh`): with `MAP=all`",
+   "done": "the probe seeds, played first",
+   "next": "what the thirteen maps cost",
+   "icon": "map"
+  },
+  {
+   "after": "**Why.** `w_smooth` is one number doing five things.",
+   "done": "one number doing five things",
+   "next": "four choices, each read alone",
+   "icon": "gear"
+  },
+  {
+   "after": "**Why.** A floor was a wall.",
+   "done": "a floor that refused a brain whole",
+   "next": "a give, and floors that move",
+   "icon": "scale"
+  },
+  {
+   "after": "**What changed.** A subject report of its own",
+   "done": "the plan's goals and phases",
+   "next": "what it proves, and what it answers",
+   "icon": "list"
+  },
+  {
+   "after": "**What changed.** `siting.rs`: a greedy planner",
+   "done": "the planner and its oracle",
+   "next": "what the fleet measured",
+   "icon": "chart"
+  },
+  {
+   "after": "**What it says.** It does no harm and seldom runs",
+   "done": "a census that saw no harm",
+   "next": "the castle maps alone, 1800 s",
+   "icon": "house"
+  },
+  {
+   "after": "**What changed (game 10, `GAME_VERSION` 10).**",
+   "done": "the forge, metal and five mods",
+   "next": "the tests and the families",
+   "icon": "check"
+  },
+  {
+   "after": "**crucible** (switches, off in a file that names none of them)",
+   "done": "crates in both games",
+   "next": "what the tests and trials read",
+   "icon": "chart"
+  },
+  {
+   "after": "**Two forms that failed.** Turning for home whenever low",
+   "done": "the rule, and two that failed",
+   "next": "twelve generations, read by trial",
+   "icon": "flag"
+  },
+  {
+   "after": "With `R_READY=0` the trials replay the earlier ones",
+   "done": "the house taken a life at a time",
+   "next": "the route's cost, found on the way",
+   "icon": "clock"
+  },
+  {
+   "after": "**What changed (crucible `ROUTE_NEAR_ONLY`, on",
+   "done": "where the time went, and the fix",
+   "next": "the same answers, timed",
+   "icon": "clock"
+  },
+  {
+   "after": "**What changed.** `SPEC-BRAIN-2.md` gains SENSES-71",
+   "done": "the senses locked, the nets kept",
+   "next": "what the lock still lacks",
+   "icon": "lock"
+  },
+  {
+   "after": "**Proved.** On boburner, through orrery's bench",
+   "done": "the census build, accepted",
+   "next": "the anchor's first census",
+   "icon": "eye"
+  },
+  {
+   "after": "The prediction written in orrery's report before the test held",
+   "done": "the rays turned, shuffled and mirrored",
+   "next": "the challenger against the anchor",
+   "icon": "scale"
+  },
+  {
+   "after": "**What changed (crucible, `R_ATTEND=1` builds only",
+   "done": "ATTEND's tokens, heads and cache",
+   "next": "what the card proved",
+   "icon": "gpu"
+  }
+ ]
+}

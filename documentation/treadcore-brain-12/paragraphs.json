@@ -1,0 +1,2294 @@
+[
+ {
+  "after": "Part 12 of 12 of *The brain: lab report and design*",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Part 12 of twelve",
+    "caption": "Part 12 holds sections 152 to 170, 6 November to 4 December; the book is the record and still grows.",
+    "panels": [
+     {
+      "icon": "book",
+      "label": "One book, 170 sections"
+     },
+     {
+      "icon": "list",
+      "label": "Sections 152 to 170"
+     },
+     {
+      "icon": "clock",
+      "label": "Four weeks"
+     },
+     {
+      "icon": "film",
+      "label": "The last part"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Why.** Crucible's maze build",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Nine inputs more, two read back",
+    "caption": "The maze build gives a net nine inputs more and two outputs it reads back; the game read only crucible's 55.",
+    "panels": [
+     {
+      "icon": "gpu",
+      "label": "64 in, 6 out"
+     },
+     {
+      "icon": "tank",
+      "label": "Gladiator read 55"
+     },
+     {
+      "icon": "cross",
+      "label": "Generations held unread"
+     },
+     {
+      "icon": "check",
+      "label": "Now reads all 64"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Inputs a net reads",
+    "caption": "A world net reads 55 inputs; a maze net 64, nine of the way and its memory.",
+    "unit": "inputs",
+    "bars": [
+     {
+      "label": "World net",
+      "value": 55
+     },
+     {
+      "label": "Maze net",
+      "value": 64
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`Champion` reads a maze champion by its size",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What styles.rs reads now",
+    "caption": "The Champion is read by its size; nav senses add the way round, three arcs and two kept numbers.",
+    "panels": [
+     {
+      "icon": "net",
+      "label": "Read by its size"
+     },
+     {
+      "icon": "map",
+      "label": "The way round"
+     },
+     {
+      "icon": "eye",
+      "label": "Three arcs ahead"
+     },
+     {
+      "icon": "ram",
+      "label": "Two kept numbers"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Tests**, six new: a maze champion read by its size",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Six tests, 174 passed",
+    "caption": "Six new tests: read by size, a widened net answers as before, the way round a wall, the walled flag, the memory.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Read by its size"
+     },
+     {
+      "icon": "loop",
+      "label": "Widened: same answers"
+     },
+     {
+      "icon": "map",
+      "label": "Round a wall"
+     },
+     {
+      "icon": "check",
+      "label": "174 passed"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Read in the game.** Crucible's trained maze champion",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Eight games as the Gladiator",
+    "caption": "The maze champion played eight games of 300 s without a fault: a check that it plays, not a read of how well.",
+    "panels": [
+     {
+      "icon": "gpu",
+      "label": "Errand arm, 30 generations"
+     },
+     {
+      "icon": "tank",
+      "label": "Eight games, 300 s"
+     },
+     {
+      "icon": "check",
+      "label": "No fault"
+     },
+     {
+      "icon": "chart",
+      "label": "Census: the real read"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Not built here.** The Gladiator's net still has its say",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Still the Commander's mazes",
+    "caption": "The net speaks only in a duel; mazes away from an enemy stay the Commander's; the kept numbers update five times a second.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Net speaks in duels"
+     },
+     {
+      "icon": "map",
+      "label": "Mazes: the Commander"
+     },
+     {
+      "icon": "clock",
+      "label": "Kept five a second"
+     },
+     {
+      "icon": "cross",
+      "label": "Not every step"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Why.** The rules already breach, but only as a side effect",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Breaching only by accident",
+    "caption": "The rules breached only as a side effect: the mortar aimed at a pillbox brings the wall between down, as in G33.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Mortar at a pillbox"
+     },
+     {
+      "icon": "house",
+      "label": "The wall between falls"
+     },
+     {
+      "icon": "check",
+      "label": "G33: 95.5%"
+     },
+     {
+      "icon": "cross",
+      "label": "Never by choice"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "A dial, `w_breach` (`weights.rs`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The dial at work",
+    "caption": "The tank finds the first impassable tile on its line, and shells a wall when the way in is shut or too long.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "First wall on line"
+     },
+     {
+      "icon": "scale",
+      "label": "Way too long?"
+     },
+     {
+      "icon": "lightning",
+      "label": "Shell from reach"
+     },
+     {
+      "icon": "arrow",
+      "label": "Through when it falls"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The temper moves it",
+    "caption": "Where the press row is set it scales the dial, so a pressing tank goes through sooner; at 0 the brain plays as before.",
+    "panels": [
+     {
+      "icon": "person",
+      "label": "Press row set"
+     },
+     {
+      "icon": "scale",
+      "label": "Dial times the row"
+     },
+     {
+      "icon": "tank",
+      "label": "Pressing: sooner"
+     },
+     {
+      "icon": "gear",
+      "label": "0: as before"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Tests**, two new (`lib.rs`)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two tests",
+    "caption": "A shut base is breached at the first wall, never without a map; a far gate is worth a breach at 1.5, not 4.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Shut base: breached"
+     },
+     {
+      "icon": "cross",
+      "label": "No map: no breach"
+     },
+     {
+      "icon": "arrow",
+      "label": "Gate on line: drive"
+     },
+     {
+      "icon": "scale",
+      "label": "Far gate: 1.5 breaches"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Not measured.** A storm begins after long contact",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Read by the census",
+    "caption": "A storm begins only after long contact, so no single scenario shows the dial; the census does, and the line may now try it.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Storms come late"
+     },
+     {
+      "icon": "cross",
+      "label": "No one scenario"
+     },
+     {
+      "icon": "chart",
+      "label": "The census reads it"
+     },
+     {
+      "icon": "loop",
+      "label": "The line may try"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Why.** The two games felled walls differently.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two games, two walls",
+    "caption": "treadcore's walls fell only to a mortar's splash; crucible has no mortar, and its walled base broke to its gun.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "treadcore: mortar only"
+     },
+     {
+      "icon": "gpu",
+      "label": "crucible: no mortar"
+     },
+     {
+      "icon": "house",
+      "label": "B1 broke by gun"
+     },
+     {
+      "icon": "check",
+      "label": "Now the same walls"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "A direct shot aimed at a wall tile",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Game 9's wall rule",
+    "caption": "A shot aimed at a wall takes 45 from the tile and its neighbor; two hits open a gap two wide; concrete is unhurt.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Aimed at the wall"
+     },
+     {
+      "icon": "lightning",
+      "label": "45 from two tiles"
+     },
+     {
+      "icon": "box",
+      "label": "Two hits: a gap"
+     },
+     {
+      "icon": "cross",
+      "label": "Concrete unhurt"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "A wall tile's health",
+    "caption": "A wall tile starts at 90; a direct hit takes 45; the second leaves nothing, and the tile is rubble.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Before",
+      "value": 90
+     },
+     {
+      "label": "After one hit",
+      "value": 45
+     },
+     {
+      "label": "After two hits",
+      "value": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The brain.** The breach (`w_breach`, LR 153) uses the gun",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The breach picks its weapon",
+    "caption": "The breach uses the gun for a wall in range and in sight, the mortar beyond; at 0 the defaults play as before.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "In sight: the gun"
+     },
+     {
+      "icon": "flame",
+      "label": "Beyond: the mortar"
+     },
+     {
+      "icon": "arrow",
+      "label": "Else move closer"
+     },
+     {
+      "icon": "gear",
+      "label": "Default 0: as before"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Tests**, three new: two direct hits open a wall",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three new tests",
+    "caption": "Two hits open a wall two wide, a shot behind a wall is refused, and only the wall on the line is in sight.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Two hits: two wide"
+     },
+     {
+      "icon": "cross",
+      "label": "Behind a wall: refused"
+     },
+     {
+      "icon": "eye",
+      "label": "Sight: the line's wall"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Game 9.** `GAME_VERSION` 8 to 9",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Game 9 starts fresh",
+    "caption": "Game 9's census does not count game 8's; queued game 8 jobs are stopped, and the running transform canceled when it ships.",
+    "panels": [
+     {
+      "icon": "flag",
+      "label": "GAME_VERSION 9"
+     },
+     {
+      "icon": "cross",
+      "label": "Game 8 apart"
+     },
+     {
+      "icon": "queue",
+      "label": "Old jobs stopped"
+     },
+     {
+      "icon": "loop",
+      "label": "Transform canceled"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The guides say it.** `HOW-TO-PLAY.md` (the wall tool)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The guides say it",
+    "caption": "The player's guides state game 9's rule, and the brain's map is written again: 636 functions and 194 tests.",
+    "panels": [
+     {
+      "icon": "book",
+      "label": "HOW-TO-PLAY.md"
+     },
+     {
+      "icon": "map",
+      "label": "MAPS.md terrain"
+     },
+     {
+      "icon": "document",
+      "label": "BRAIN-MAP.md again"
+     },
+     {
+      "icon": "list",
+      "label": "636 functions"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Why.** Every census plays fresh seeds",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Fresh seeds tell nothing alone",
+    "caption": "No seed is played by two candidates, so a seed's telling cannot be read; a map's can, over 10,793 censuses.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "Every seed fresh"
+     },
+     {
+      "icon": "cross",
+      "label": "None played twice"
+     },
+     {
+      "icon": "map",
+      "label": "A map's telling"
+     },
+     {
+      "icon": "chart",
+      "label": "10,793 censuses"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "A seed's worth, in europe seeds",
+    "caption": "A naval seed is worth about fourteen of europe's toward the verdict.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Naval seed",
+      "value": 14
+     },
+     {
+      "label": "Europe seed",
+      "value": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What changed** (`scripts/census.sh`): with `MAP=all`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The same probes for every candidate",
+    "caption": "Eight probe seeds, on the maps that tell soonest, are the same for every candidate, played first, far past any census's own seeds.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Eight probe seeds"
+     },
+     {
+      "icon": "map",
+      "label": "Telling maps first"
+     },
+     {
+      "icon": "people",
+      "label": "Same for everyone"
+     },
+     {
+      "icon": "clock",
+      "label": "One seed's time more"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Tried.** `MAP=all PROBE=3 SEEDS=6 SEED0=5`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Tried on this Mac",
+    "caption": "Three probes played naval, constanine and island; seeds 5 to 7 three other maps; all pooled by map as before.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "Three probes"
+     },
+     {
+      "icon": "map",
+      "label": "Naval, constanine, island"
+     },
+     {
+      "icon": "dice",
+      "label": "Seeds 5 to 7"
+     },
+     {
+      "icon": "check",
+      "label": "Pooled by map"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What it will tell.** Once a few hundred candidates",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Seeds read like exam items",
+    "caption": "Once hundreds of candidates have played them, each probe's difficulty and discrimination can be read, and the most telling played next.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "Hundreds of candidates"
+     },
+     {
+      "icon": "list",
+      "label": "Each seed's difficulty"
+     },
+     {
+      "icon": "target",
+      "label": "Its discrimination"
+     },
+     {
+      "icon": "star",
+      "label": "Most telling next"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Why.** `treadcore-client`'s `keys::key_setup_shows_the_pick_and_the_wait`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Why they failed",
+    "caption": "The key test took the last action, and fleet messages came after it; the tune test expected a default that had moved.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Actions added after"
+     },
+     {
+      "icon": "cross",
+      "label": "Last: not key setup"
+     },
+     {
+      "icon": "chart",
+      "label": "Default moved"
+     },
+     {
+      "icon": "cross",
+      "label": "0.45 expected"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What changed.** The key test asks for `key-setup`'s own row",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Asked of the game itself",
+    "caption": "The key test asks for key setup's own row; the tune test expects the default plus one step, rounded as the game rounds.",
+    "panels": [
+     {
+      "icon": "search",
+      "label": "Key setup's own row"
+     },
+     {
+      "icon": "gear",
+      "label": "Default plus a step"
+     },
+     {
+      "icon": "check",
+      "label": "Rounded as nudge"
+     },
+     {
+      "icon": "check",
+      "label": "34 passed"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Why.** `w_smooth` is one number doing five things.",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "w_smooth = 0.525, held out",
+    "caption": "Held out thirteen times: +2.00 to +4.32 a seat on the score, and 0.30 to 1.33 kills less deaths a seat given up.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "Score gained, least",
+      "value": 2.0
+     },
+     {
+      "label": "Score gained, most",
+      "value": 4.32
+     },
+     {
+      "label": "Fights given up, least",
+      "value": 0.3
+     },
+     {
+      "label": "Fights given up, most",
+      "value": 1.33
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Refused thirteen times",
+    "caption": "Each time the trade rule refused it, and nothing could say which of the five carried the gain and which the loss.",
+    "panels": [
+     {
+      "icon": "chart",
+      "label": "A gain on score"
+     },
+     {
+      "icon": "cross",
+      "label": "Fights lost"
+     },
+     {
+      "icon": "scale",
+      "label": "Trade rule refused"
+     },
+     {
+      "icon": "search",
+      "label": "Which of five?"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Proved.** `each_part_of_smoothing_follows_w_smooth_until_its_own_choice_says`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The test, part by part",
+    "caption": "As built all follow the setting; past a half all are on; off and on each move that part alone; 178 passed.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "As built: follow"
+     },
+     {
+      "icon": "check",
+      "label": "Past a half: on"
+     },
+     {
+      "icon": "gear",
+      "label": "Off, on: alone"
+     },
+     {
+      "icon": "check",
+      "label": "178 passed"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Still open.** Which part carries the +3",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Left for the fleet",
+    "caption": "Which part carries the gain and which the lost fights is for the fleet's reads; the blend itself is still one number.",
+    "panels": [
+     {
+      "icon": "search",
+      "label": "Which part gains?"
+     },
+     {
+      "icon": "chart",
+      "label": "The fleet's reads"
+     },
+     {
+      "icon": "scale",
+      "label": "Blend not split"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Why.** A floor was a wall.",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "G20, seven candidates refused",
+    "caption": "Seven candidates in a week were refused whole on G20, at 58% against a 60% floor.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "G20's floor",
+      "value": 60
+     },
+     {
+      "label": "They scored",
+      "value": 58
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "A test that broke a promotion",
+    "caption": "The day's own test expected w_smooth off, true only while the default is under a half: the promotion of 0.525 failed on it.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "smooth_turret = 2"
+     },
+     {
+      "icon": "cross",
+      "label": "Expected w_smooth off"
+     },
+     {
+      "icon": "tank",
+      "label": "Default past a half"
+     },
+     {
+      "icon": "cross",
+      "label": "Promotion failed"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What changed.** `every_family_holds_its_floor` reads `FLOOR_GIVE`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The give",
+    "caption": "A family under its floor by no more than the give holds; floors.py moves each small drop's floor down; raising one is a person's.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "FLOOR_GIVE, a share"
+     },
+     {
+      "icon": "check",
+      "label": "A small drop holds"
+     },
+     {
+      "icon": "arrow",
+      "label": "Floor moves down"
+     },
+     {
+      "icon": "person",
+      "label": "Raising: a person's"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Still open.** A floor moved down stays down",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A floor can walk",
+    "caption": "A floor moved down stays down until a person raises it, and small drops in a row walk it down (see the correction).",
+    "panels": [
+     {
+      "icon": "arrow",
+      "label": "Drops in a row"
+     },
+     {
+      "icon": "chart",
+      "label": "The floor walks"
+     },
+     {
+      "icon": "person",
+      "label": "Raised by a person"
+     },
+     {
+      "icon": "eye",
+      "label": "orrery's watch"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What changed.** A subject report of its own",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A plan built on what exists",
+    "caption": "The plan has nine goals, an inventory of what exists, the architecture, a placement scorer with an oracle, and phases D0 to D9.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Goals D-G1 to D-G9"
+     },
+     {
+      "icon": "box",
+      "label": "Inventory first"
+     },
+     {
+      "icon": "target",
+      "label": "site_value, the oracle"
+     },
+     {
+      "icon": "flag",
+      "label": "Phases D0 to D9"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "The plan, counted",
+    "caption": "The plan's goals, gauntlets, phases, sense block and build head, counted.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Goals",
+      "value": 9
+     },
+     {
+      "label": "Gauntlets, G34 to G43",
+      "value": 10
+     },
+     {
+      "label": "Phases, D0 to D9",
+      "value": 10
+     },
+     {
+      "label": "DEPLOY senses",
+      "value": 32
+     },
+     {
+      "label": "Build head",
+      "value": 6
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Answered the same day.** Weapons stack",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three answers",
+    "caption": "Weapons stack on hardpoints within the base's feed; a crew not revived in 20 s becomes refugees; a greedy planner, checked by an oracle.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "Weapons stack"
+     },
+     {
+      "icon": "clock",
+      "label": "20 s, then refugees"
+     },
+     {
+      "icon": "scale",
+      "label": "Greedy, value per cost"
+     },
+     {
+      "icon": "check",
+      "label": "Oracle plays the best"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Still open.** Two questions in its section 12",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Left for Paul",
+    "caption": "Two questions remain, classes in the census and the order of the phases, and the go for D1.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Classes in the census?"
+     },
+     {
+      "icon": "list",
+      "label": "The phases' order?"
+     },
+     {
+      "icon": "flag",
+      "label": "The go for D1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What changed.** `siting.rs`: a greedy planner",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A site's worth",
+    "caption": "A site's worth over the attackers' routes: cover to 0.8, support and sight, fed within reach, less exposure, and a guard near home.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "Cover, up to 0.8"
+     },
+     {
+      "icon": "eye",
+      "label": "Support and sight"
+     },
+     {
+      "icon": "plug",
+      "label": "Fed within reach"
+     },
+     {
+      "icon": "house",
+      "label": "Guard near home"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The oracle plays every site",
+    "caption": "The oracle plays every candidate, finds the optimum and the regret, measures the planner's top three, and writes every site's terms.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Every candidate"
+     },
+     {
+      "icon": "dice",
+      "label": "Played out"
+     },
+     {
+      "icon": "chart",
+      "label": "Optimum, regret"
+     },
+     {
+      "icon": "list",
+      "label": "Terms to a table"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Still open.** A pair, which does best",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Still open",
+    "caption": "A pair, which does best clustered deep by home; D4b; and whether the planner or the oracle's labels teach the brain.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "A pair: deep, clustered"
+     },
+     {
+      "icon": "flag",
+      "label": "D4b next"
+     },
+     {
+      "icon": "search",
+      "label": "Who teaches the brain?"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What changed.** `Plan::score_road_sites` (fortify.rs)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Where the road pillboxes stand",
+    "caption": "The road pillboxes stood every four tiles out; now where the planner puts a single pillbox, outside the wall.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Before: by the road"
+     },
+     {
+      "icon": "target",
+      "label": "Now: the planner's"
+     },
+     {
+      "icon": "shield",
+      "label": "Outside the wall"
+     },
+     {
+      "icon": "gear",
+      "label": "place_scored: planner"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Proved.** The census (r0361-00, jaguaribe",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Within the noise, confirmed",
+    "caption": "The census read −0.01 ± 0.02, the nine families hold, 185 tests pass: confirmed by the rule written first.",
+    "panels": [
+     {
+      "icon": "chart",
+      "label": "−0.01 ± 0.02"
+     },
+     {
+      "icon": "people",
+      "label": "Nine families hold"
+     },
+     {
+      "icon": "check",
+      "label": "185 tests pass"
+     },
+     {
+      "icon": "seal",
+      "label": "Confirmed"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What it says.** It does no harm and seldom runs",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Seeds, identical or not",
+    "caption": "In 53 of 55 seeds the games are bit-identical either way: the road pillboxes are a castle's last work.",
+    "unit": "seeds",
+    "bars": [
+     {
+      "label": "Bit-identical",
+      "value": 53
+     },
+     {
+      "label": "Differed",
+      "value": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What changed (game 10, `GAME_VERSION` 10).**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Buying a mod",
+    "caption": "A tank within reach buys the pillbox's next level, paid in supply and metal from its side.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Within MOD_REACH"
+     },
+     {
+      "icon": "gear",
+      "label": "Command::Buy"
+     },
+     {
+      "icon": "scale",
+      "label": "Supply and metal"
+     },
+     {
+      "icon": "shield",
+      "label": "The next level"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Upkeep, a shell a level",
+    "caption": "The gun's mods work while the pillbox holds a shell, and each shot burns a shell a level; a starved pillbox's mods go dark.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Gun mods need shells"
+     },
+     {
+      "icon": "lightning",
+      "label": "A shell a level"
+     },
+     {
+      "icon": "cross",
+      "label": "Starved: dark"
+     },
+     {
+      "icon": "box",
+      "label": "Lifting dismantles"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Proved.** Four new sim tests",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The workspace's tests",
+    "caption": "The whole workspace passes: the sim's 72, the brain's 185, and the client's and server's 52.",
+    "unit": "passed",
+    "bars": [
+     {
+      "label": "Sim",
+      "value": 72
+     },
+     {
+      "label": "Brain",
+      "value": 185
+     },
+     {
+      "label": "Client and server",
+      "value": 52
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What it says.** Nothing a bot does changes",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Nothing a bot does changes",
+    "caption": "No bot builds a forge or buys a mod until D3; the nine families hold with every count identical.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "No bot buys yet"
+     },
+     {
+      "icon": "check",
+      "label": "Bare pillbox: same"
+     },
+     {
+      "icon": "people",
+      "label": "Nine families hold"
+     },
+     {
+      "icon": "flag",
+      "label": "Mods measured in D3"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What changed (game 11, `GAME_VERSION` 11).**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The kill is the pillbox's",
+    "caption": "The pillbox that finishes a hostile tank has the kill, gains veterancy, and if modded pays its owner a bounty of 8.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "The finishing shot"
+     },
+     {
+      "icon": "star",
+      "label": "Veterancy, up to 3"
+     },
+     {
+      "icon": "trophy",
+      "label": "Bounty 8 if modded"
+     },
+     {
+      "icon": "list",
+      "label": "The ledger counts it"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Confirmed.** Veterancy changes bot games",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The families, the guard",
+    "caption": "Veterancy changes bot games, so the families guarded it: all nine hold with every count identical.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "Families the guard"
+     },
+     {
+      "icon": "check",
+      "label": "All nine hold"
+     },
+     {
+      "icon": "list",
+      "label": "Counts identical"
+     },
+     {
+      "icon": "search",
+      "label": "Second kills rare"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What changed (game 12, `GAME_VERSION` 12).**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The alarm and its answer",
+    "caption": "A hit pillbox raises its side's alarm, one each 5 s at a level by the hostiles near; the Commander answers within reach.",
+    "panels": [
+     {
+      "icon": "lightning",
+      "label": "A pillbox hit"
+     },
+     {
+      "icon": "flag",
+      "label": "Its side's alarm"
+     },
+     {
+      "icon": "clock",
+      "label": "One each 5 s"
+     },
+     {
+      "icon": "tank",
+      "label": "The Commander comes"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Still to read.** The census `answer_base = 0`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Still to read",
+    "caption": "Two reads wait: the census of answer_base at 0 against the defaults, and the families on the D3a commit.",
+    "panels": [
+     {
+      "icon": "chart",
+      "label": "Census, answer at 0"
+     },
+     {
+      "icon": "people",
+      "label": "Families on D3a"
+     },
+     {
+      "icon": "clock",
+      "label": "Still to read"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What changed (game 13, `GAME_VERSION` 13).**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A destroyed tank's crate",
+    "caption": "A tank destroyed on land leaves its shells, material, ore and oil in a crate; any tank within 1.2 tiles takes what it can.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Destroyed on land"
+     },
+     {
+      "icon": "box",
+      "label": "Crate where it fell"
+     },
+     {
+      "icon": "people",
+      "label": "Any tank, 1.2 tiles"
+     },
+     {
+      "icon": "clock",
+      "label": "Lies 60 s"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The Commander takes one",
+    "caption": "The Commander takes a crate in sight within its reach of 10 tiles, when no hostile is near, before the road home.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "A crate in sight"
+     },
+     {
+      "icon": "box",
+      "label": "Room for something"
+     },
+     {
+      "icon": "shield",
+      "label": "No fight near"
+     },
+     {
+      "icon": "target",
+      "label": "Within 10 tiles"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**crucible** (switches, off in a file that names none of them)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Crucible's endless siege",
+    "caption": "Once the camp's stages are done the taken pillbox pays, a new one rises at the next site, and the learner rises too.",
+    "panels": [
+     {
+      "icon": "flag",
+      "label": "Stages done"
+     },
+     {
+      "icon": "house",
+      "label": "Taken pillbox pays"
+     },
+     {
+      "icon": "loop",
+      "label": "A new one rises"
+     },
+     {
+      "icon": "tank",
+      "label": "The learner rises"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Proved.** `a_destroyed_tank_leaves_a_crate_that_a_tank_takes`",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "crate_count, 8 seeds of naval",
+    "caption": "Over eight naval matches: 28 to 39 kills a match and 18 to 29 crates.",
+    "unit": "a match",
+    "bars": [
+     {
+      "label": "Kills, most",
+      "value": 39
+     },
+     {
+      "label": "Kills, fewest",
+      "value": 28
+     },
+     {
+      "label": "Crates, most",
+      "value": 29
+     },
+     {
+      "label": "Crates, fewest",
+      "value": 18
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "P5, the endless siege",
+    "caption": "Before the rise and mend-first no run took a second pillbox; after, 32 takes in all, up to four in a run.",
+    "unit": "pillboxes",
+    "bars": [
+     {
+      "label": "Most in one run",
+      "value": 4
+     },
+     {
+      "label": "Takes, all runs",
+      "value": 32
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Decided (Paul, 3 December",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "First to the wreck",
+    "caption": "The crate goes to the first tank to reach the wreck, of any side, the reviver included; the revived tank keeps nothing.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "Crate at the wreck"
+     },
+     {
+      "icon": "tank",
+      "label": "First to reach it"
+     },
+     {
+      "icon": "people",
+      "label": "Any side, reviver too"
+     },
+     {
+      "icon": "cross",
+      "label": "Revived: nothing"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Why none took it.** A trace of every run",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Why the house stood",
+    "caption": "The learner delivered from 2.9 tiles, never mended, and drove to the gate with 40 armor, which the castle's first shell ended.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "Delivered from 2.9"
+     },
+     {
+      "icon": "cross",
+      "label": "Never mended"
+     },
+     {
+      "icon": "shield",
+      "label": "40 armor at gate"
+     },
+     {
+      "icon": "lightning",
+      "label": "First shell: 45"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Armor against one shell",
+    "caption": "The learner reached the gate with 40 armor; the castle's first shell takes 45.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Learner's armor",
+      "value": 40
+     },
+     {
+      "label": "One castle shell",
+      "value": 45
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What changed (crucible `READY`, on",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Home first",
+    "caption": "Home first when one shell would end it or it has 4 shells or fewer; on when mended to 90% with a full gun.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "Armor 45 or less"
+     },
+     {
+      "icon": "box",
+      "label": "Four shells or fewer"
+     },
+     {
+      "icon": "house",
+      "label": "Home: mend to 90%"
+     },
+     {
+      "icon": "tank",
+      "label": "Then on"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Two forms that failed.** Turning for home whenever low",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Two forms that failed, on P4",
+    "caption": "Turning home whenever low took P4's house in no run of 96; out of a fight only, 12; 15 before either.",
+    "unit": "runs",
+    "bars": [
+     {
+      "label": "Home whenever low",
+      "value": 0
+     },
+     {
+      "label": "Out of a fight only",
+      "value": 12
+     },
+     {
+      "label": "Before either",
+      "value": 15
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "With `R_READY=0` the trials replay the earlier ones",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A life at a time",
+    "caption": "The learner and the castle trade down to 10 armor; the learner falls, rises and rearms; the castle, which does not mend, falls.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Trade to 10 armor"
+     },
+     {
+      "icon": "loop",
+      "label": "Fall, rise, rearm"
+     },
+     {
+      "icon": "house",
+      "label": "Castle never mends"
+     },
+     {
+      "icon": "star",
+      "label": "Falls to one shell"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Found on the way: the route's cost.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "One generation on calber's card",
+    "caption": "One generation on calber's card: 30.9 s before crucible-pac, 31.7 s without CLEARANCE, 90.8 s as built, 118.9 s with NEAR.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "Before crucible-pac",
+      "value": 30.9
+     },
+     {
+      "label": "No CLEARANCE",
+      "value": 31.7
+     },
+     {
+      "label": "As built",
+      "value": 90.8
+     },
+     {
+      "label": "With NEAR",
+      "value": 118.9,
+      "note": "118.9 s"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The hull's route triples it",
+    "caption": "The hull's route triples a generation's cost and NEAR's bend adds a third; the fix: work it out again only when needed.",
+    "panels": [
+     {
+      "icon": "gpu",
+      "label": "Before: 14-15 s"
+     },
+     {
+      "icon": "clock",
+      "label": "Now: 55-85 s"
+     },
+     {
+      "icon": "map",
+      "label": "Hull's route: triple"
+     },
+     {
+      "icon": "wrench",
+      "label": "Work it out less"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Still open.** P1 to P5 into training is Paul's word",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Still open",
+    "caption": "Training on P1 to P5 is Paul's word; the castle never mends, so the lesson is attrition; and the route's cost.",
+    "panels": [
+     {
+      "icon": "person",
+      "label": "Training: Paul's word"
+     },
+     {
+      "icon": "house",
+      "label": "Castle never mends"
+     },
+     {
+      "icon": "clock",
+      "label": "The route's cost"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Where the time went.** A counting build",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "One generation, counted",
+    "caption": "One generation counted: 57.3 million route readings, 36.5 million routes, 16.6 million bends, 18.2 million with no cell cleared.",
+    "unit": "million",
+    "bars": [
+     {
+      "label": "Route readings",
+      "value": 57.3
+     },
+     {
+      "label": "Routes worked out",
+      "value": 36.5
+     },
+     {
+      "label": "No cell cleared",
+      "value": 18.2
+     },
+     {
+      "label": "Bends",
+      "value": 16.6
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Where the samples went",
+    "caption": "The path tested about five cells from its far end before one cleared, and each sample asked every wall, pillar and grove.",
+    "panels": [
+     {
+      "icon": "search",
+      "label": "Five cells from end"
+     },
+     {
+      "icon": "cross",
+      "label": "18.2 million: none"
+     },
+     {
+      "icon": "eye",
+      "label": "Then cells in sight"
+     },
+     {
+      "icon": "lightning",
+      "label": "Every wall, each sample"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What changed (crucible `ROUTE_NEAR_ONLY`, on",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Ask only what is near",
+    "caption": "Each wall is asked only along its stretch of the line, the edge at the ends, and NEAR's bend only when it changed.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Walls near the line"
+     },
+     {
+      "icon": "box",
+      "label": "Edge at the ends"
+     },
+     {
+      "icon": "eye",
+      "label": "Arcs: walls in reach"
+     },
+     {
+      "icon": "loop",
+      "label": "Bend when changed"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Tried and dropped: the route kept.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The route kept, on the pac-maze",
+    "caption": "Keeping the route was faster but drove to a stale waypoint: speed through turns and fitness both fell.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Through turns, main",
+      "value": 3.0
+     },
+     {
+      "label": "Through turns, kept",
+      "value": 1.5
+     },
+     {
+      "label": "Fitness, main",
+      "value": 1.51
+     },
+     {
+      "label": "Fitness, kept",
+      "value": 0.9
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Still open.** The rest of the hull route's cost",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The rest of the cost",
+    "caption": "The rest of the hull route's cost, 90.5 s against 49.6: the path's far cells and cells in sight that do not clear.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "90.5 s against 49.6"
+     },
+     {
+      "icon": "map",
+      "label": "The path's far cells"
+     },
+     {
+      "icon": "eye",
+      "label": "Cells in sight"
+     },
+     {
+      "icon": "check",
+      "label": "OneNetBrain: nothing"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What changed.** `SPEC-BRAIN-2.md` gains SENSES-71",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What the lock writes",
+    "caption": "SENSES-71 writes the 71 inputs by index and the flags that feed them; orrery keeps M0083 and calber 4348 byte for byte.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "71 inputs by index"
+     },
+     {
+      "icon": "gear",
+      "label": "Flags that feed them"
+     },
+     {
+      "icon": "disk",
+      "label": "Two nets in vault"
+     },
+     {
+      "icon": "seal",
+      "label": "Byte for byte"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Still open.** brain-3 (L3): each segment ships",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What the lock lacks",
+    "caption": "Each segment ships the live source, so the lock holds by convention until brain-3 pins it; E1 and E4 need M1.",
+    "panels": [
+     {
+      "icon": "code",
+      "label": "Live source ships"
+     },
+     {
+      "icon": "lock",
+      "label": "Lock by convention"
+     },
+     {
+      "icon": "pin",
+      "label": "brain-3 pins it"
+     },
+     {
+      "icon": "search",
+      "label": "E1, E4 need M1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What changed (crucible, `R_CENSUS=1` builds only).**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A net with its senses altered",
+    "caption": "The switches zero, hold, scale, offset, add noise, make stale, mask by sight, or turn, shuffle and mirror the ray slots.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Zero, hold, scale"
+     },
+     {
+      "icon": "clock",
+      "label": "Stale up to 10"
+     },
+     {
+      "icon": "loop",
+      "label": "Rays turned, shuffled"
+     },
+     {
+      "icon": "arrow",
+      "label": "Mirrored, turn back"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Proved.** On boburner, through orrery's bench",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The acceptance first",
+    "caption": "With no switch the census build passes the anchor as the training build does, 24 of 24; the switches were checked on the Mac.",
+    "panels": [
+     {
+      "icon": "gpu",
+      "label": "boburner, a bench job"
+     },
+     {
+      "icon": "check",
+      "label": "No switch: 24/24"
+     },
+     {
+      "icon": "laptop",
+      "label": "Checked on the Mac"
+     },
+     {
+      "icon": "seal",
+      "label": "Accepted"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The body group (24-31) holds the enemy's compass",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "T3's runs lost, by group",
+    "caption": "T3, build a base, loses 255 runs of 256 in six groups by the table (see the correction).",
+    "unit": "of 256",
+    "bars": [
+     {
+      "label": "Rays",
+      "value": 255
+     },
+     {
+      "label": "Rules",
+      "value": 255
+     },
+     {
+      "label": "Route",
+      "value": 255
+     },
+     {
+      "label": "Compass",
+      "value": 255
+     },
+     {
+      "label": "Slot",
+      "value": 255
+     },
+     {
+      "label": "Compass by sight",
+      "value": 255
+     },
+     {
+      "label": "Memory",
+      "value": 238
+     },
+     {
+      "label": "Arcs",
+      "value": 176
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "The compass, masked or zeroed",
+    "caption": "Masking the compass by sight costs 0.083, nearly all of zeroing it, 0.093: the bearing is used mostly out of sight.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Zeroed",
+      "value": 0.093
+     },
+     {
+      "label": "Masked by sight",
+      "value": 0.083
+     },
+     {
+      "label": "Whiskers zeroed",
+      "value": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The prediction written in orrery's report before the test held",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "E3: the rays moved, on M0083",
+    "caption": "A turn and a shuffle cost the net as predicted; the mirror is nearly passed, its loss mostly B1's (see the correction).",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Turned 90 deg",
+      "value": 0.104
+     },
+     {
+      "label": "Shuffled",
+      "value": 0.075
+     },
+     {
+      "label": "Turned 30 deg",
+      "value": 0.064
+     },
+     {
+      "label": "Mirrored",
+      "value": 0.044
+     },
+     {
+      "label": "Rays 1 s late",
+      "value": 0.038
+     },
+     {
+      "label": "Route 1 s late",
+      "value": 0.03
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "N1's answer: the challenger holds C7",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Anchor and challenger, loss by group",
+    "caption": "Taken away, each group costs the challenger less than the anchor but the arcs, which cost it more.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Own state, M0083",
+      "value": 0.216
+     },
+     {
+      "label": "Own state, calber",
+      "value": 0.061
+     },
+     {
+      "label": "Memory, M0083",
+      "value": 0.183
+     },
+     {
+      "label": "Memory, calber",
+      "value": 0.042
+     },
+     {
+      "label": "Rays, M0083",
+      "value": 0.153
+     },
+     {
+      "label": "Rays, calber",
+      "value": 0.064
+     },
+     {
+      "label": "Arcs, M0083",
+      "value": 0.102
+     },
+     {
+      "label": "Arcs, calber",
+      "value": 0.124
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "C7 and T3 held, by net",
+    "caption": "The challenger holds C7 in 0.37 of its runs and T3 in 0.79, against M0083's 0.93 and 1.00.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "C7, calber 4348",
+      "value": 0.37
+     },
+     {
+      "label": "C7, M0083",
+      "value": 0.93
+     },
+     {
+      "label": "T3, calber 4348",
+      "value": 0.79
+     },
+     {
+      "label": "T3, M0083",
+      "value": 1.0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Still open.** E2 (Paul's moderate ranges",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "E2, Paul's ranges",
+    "caption": "E2 waits on calber and whitewolf: noise, scale, offset and delay within Paul's moderate ranges; sight and NEAR's range need a build flag.",
+    "panels": [
+     {
+      "icon": "wave",
+      "label": "Noise sd 0.05-0.3"
+     },
+     {
+      "icon": "scale",
+      "label": "Scale 0.5-1.5"
+     },
+     {
+      "icon": "clock",
+      "label": "Delay 1-10 steps"
+     },
+     {
+      "icon": "gpu",
+      "label": "calber, whitewolf"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What changed (crucible, `R_ATTEND=1` builds only",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "23 tokens, four heads",
+    "caption": "The 71 senses become 23 tokens with bearings; four heads, each with its own temperature, read them through a cache of moments.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "71 senses, 23 tokens"
+     },
+     {
+      "icon": "net",
+      "label": "A latent of 8"
+     },
+     {
+      "icon": "target",
+      "label": "Four heads choose"
+     },
+     {
+      "icon": "ram",
+      "label": "Cache of 8 moments"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Expanded, it plays as before",
+    "caption": "Every net such a build reads is expanded with the heads' columns zero, so it answers exactly as before.",
+    "panels": [
+     {
+      "icon": "disk",
+      "label": "Any net read"
+     },
+     {
+      "icon": "gear",
+      "label": "Heads' columns zero"
+     },
+     {
+      "icon": "check",
+      "label": "Answers as before"
+     },
+     {
+      "icon": "gpu",
+      "label": "Learner in shared memory"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The forward pass had already been held to attend.py",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Held to the reference",
+    "caption": "Off the card the forward pass held to attend.py within 2.05e-6, and M0083 expanded played 300 steps bit for bit.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Within 2.05e-6"
+     },
+     {
+      "icon": "tank",
+      "label": "300 steps, bit-exact"
+     },
+     {
+      "icon": "loop",
+      "label": "Rebased on census"
+     },
+     {
+      "icon": "code",
+      "label": "One source"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Decided the same afternoon** (Paul, 4 December",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The heads' temperatures",
+    "caption": "The heads' temperatures start at 4 and breeding holds them between 1 and 16.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Least",
+      "value": 1
+     },
+     {
+      "label": "Start",
+      "value": 4
+     },
+     {
+      "label": "Most",
+      "value": 16
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The trial's island",
+    "caption": "At 1 a head attends almost evenly, at 16 almost only to its best token; the trial's island is boburner.",
+    "panels": [
+     {
+      "icon": "thermometer",
+      "label": "Start at 4"
+     },
+     {
+      "icon": "scale",
+      "label": "Held 1 to 16"
+     },
+     {
+      "icon": "gpu",
+      "label": "boburner: the trial"
+     },
+     {
+      "icon": "tank",
+      "label": "Others: NEAR"
+     }
+    ]
+   }
+  ]
+ }
+]
