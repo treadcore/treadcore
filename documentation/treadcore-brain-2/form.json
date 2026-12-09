@@ -1,0 +1,2615 @@
+{
+ "name": "treadcore-brain-2",
+ "category": "the-brain",
+ "series_title": "The Brain, Part 2: Noise, Deaths, Memory, a Tuner",
+ "one_line": "How the census learned to print its noise and found every switch inside it, traced half the team's deaths to the dodge and the run for the beach, proved the dodge pays, gained 2.31 a seat by remembering guns at the landfall, and tested SPSA on that weight.",
+ "prereqs": [
+  "treadcore-brain-1"
+ ],
+ "keywords": [
+  "standard error",
+  "paired census",
+  "team posture",
+  "the dodge",
+  "landfall",
+  "remembered guns",
+  "SPSA",
+  "planted test"
+ ],
+ "tldr": "Measured with its noise as a number, no switch alone was outside two standard errors, and half the team's time was dead, 63% of the deaths in the dodge or the run for the beach. Turning the dodge off cost 2.45 a seat; remembering seen guns for the landfall gained 2.31 a seat and became the default; and SPSA, tested on that weight, climbed toward it only slowly.",
+ "question": "With the census's noise as a number, which of the brain's parts change the score, what kills half the team, and can a tuner find a weight's better value?",
+ "summary": "On 18 October the census learned to print its noise: a seed's three matches are one paired reading, and a difference inside two standard errors is noise. Eleven switches measured alone at twelve seeds, 396 matches, were all inside it, and two never acted at all, among them the team board, drawn and read by nothing. Leaning the Auto ladder by the board's posture read +1.21 on twelve seeds and −0.81 ± 0.65 on 48, so it stayed off; scoring the posture instead of laddering it changed nothing measurable (−0.23 ± 0.74). The ladder decides only 5.6% of a team's seat-seconds; 46.7% are dead. Of 819 deaths in 16 seeds, the dodge was held last at 43.2% and the run for the beach at 20.1%. With the dodge off the team lost 2.45 ± 0.67 a seat: it more than halves the hits ashore and cuts the kills afloat by a fifth. Three landfall parts that priced the guns a boat sees found nothing, since a gun is seen only once it is in range; but in 46% of landfall deaths the team had seen the killer 10 to 60 s before and lost it. Remembering those guns for 30 s, with the run's exposure and the stand-off, gained 2.31 ± 0.58 a seat and halved the landfall deaths, 165 to 82; Paul made all three the default. With every team on them, the deaths moved ashore rather than fell. Last, SPSA on the paired census, with landfall_memory planted at 5 s, walked noise at C 0.4 and at C 1.0 climbed to 11.8 s in eight steps of 12 seeds: the right way, slowly.",
+ "passes": [
+  {
+   "text": "Robot tanks play a game of islands and boats, and each tank has a brain that chooses what to do. We wanted to know which parts of that brain really help. So the same games were played many times, once with a part and once without, and we counted which side did better. Most parts made no clear difference. Then we asked what makes the tanks lose. Half the time a tank was out of the game, waiting, and most were knocked out while dodging a shell or sailing a boat to a beach. Dodging turned out to save tanks. The boats were sunk by guns the team had seen a little earlier and then forgot. So we taught the tanks to remember those guns, and their team did much better. Last, we tried a helper that turns a knob by itself: it turned the right way, but slowly.",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Which parts help?",
+     "caption": "The big picture: robot tanks play the same games with a part and without it, and the scores say whether it helps.",
+     "panels": [
+      {
+       "icon": "tank",
+       "label": "Robot tanks"
+      },
+      {
+       "icon": "power",
+       "label": "A part on, a part off"
+      },
+      {
+       "icon": "loop",
+       "label": "The same games again"
+      },
+      {
+       "icon": "scale",
+       "label": "Which side did better?"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Why the tanks lose",
+     "caption": "A second picture: tanks die dodging shells and sailing to beaches, and remembering the guns they saw saves the boats.",
+     "panels": [
+      {
+       "icon": "shield",
+       "label": "Dodging a shell"
+      },
+      {
+       "icon": "wave",
+       "label": "Sailing to a beach"
+      },
+      {
+       "icon": "eye",
+       "label": "A gun seen, then lost"
+      },
+      {
+       "icon": "ram",
+       "label": "Remember the gun"
+      },
+      {
+       "icon": "trophy",
+       "label": "The team does better"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "treadcore's census plays whole matches on naval.map, 900 seconds with three respawns, and plays each seed three times so that every team takes the trial seat once. The trial team's score less the others', a seat, is one paired reading a seed; its standard error over the seeds is the noise, and only a difference past two errors counts. Every switch alone was inside it. Counting what each tank was doing showed half the time dead and two killers: the dodge and the run for the beach. Turning the dodge off cost 2.45 a seat, so it stays. Pricing the guns a boat sees did nothing; remembering guns the team saw and lost gained 2.31 a seat, and Paul made it the default. SPSA, a tuner that nudges a weight by one paired census at a time, was tested on that weight and climbed slowly.",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who uses the census, and for what",
+     "caption": "UML use cases, the outside: Paul, the census, a bot tank and the tuner, and what each uses the fair census for.",
+     "system": "the fair census",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "tuner",
+       "label": "The tuner",
+       "side": "left"
+      },
+      {
+       "id": "census",
+       "label": "The census",
+       "side": "right"
+      },
+      {
+       "id": "bot",
+       "label": "A bot tank",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "defaults",
+       "label": "Set the defaults"
+      },
+      {
+       "id": "nudge",
+       "label": "Nudge a weight"
+      },
+      {
+       "id": "read",
+       "label": "Read the difference"
+      },
+      {
+       "id": "play",
+       "label": "Play each seed 3 times"
+      },
+      {
+       "id": "codes",
+       "label": "Count codes at death"
+      },
+      {
+       "id": "act",
+       "label": "Act on its weights"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "defaults"
+      ],
+      [
+       "tuner",
+       "nudge"
+      ],
+      [
+       "tuner",
+       "read"
+      ],
+      [
+       "census",
+       "play"
+      ],
+      [
+       "census",
+       "read"
+      ],
+      [
+       "census",
+       "codes"
+      ],
+      [
+       "bot",
+       "act"
+      ]
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "A part, from question to default",
+     "caption": "UML activity, one level in: a question is counted first, a part built at zero, and only a reading past two errors reaches Paul.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A question",
+       "kind": "start"
+      },
+      {
+       "id": "i",
+       "label": "Count it first",
+       "kind": "action",
+       "sub": "an instrument"
+      },
+      {
+       "id": "p",
+       "label": "A part at 0",
+       "kind": "action",
+       "sub": "play unchanged"
+      },
+      {
+       "id": "c",
+       "label": "Fair census",
+       "kind": "action",
+       "sub": "48 seeds"
+      },
+      {
+       "id": "d",
+       "label": "Past two errors?",
+       "kind": "decision"
+      },
+      {
+       "id": "u",
+       "label": "Paul decides",
+       "kind": "action"
+      },
+      {
+       "id": "o",
+       "label": "Stays at 0",
+       "kind": "action",
+       "sub": "read why"
+      },
+      {
+       "id": "e",
+       "label": "The default, or not",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "i"
+      },
+      {
+       "from": "i",
+       "to": "p"
+      },
+      {
+       "from": "p",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "u",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "o",
+       "label": "no"
+      },
+      {
+       "from": "u",
+       "to": "e"
+      },
+      {
+       "from": "o",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Seed i gives one paired reading, dᵢ, the trial team's mean score a seat less the baseline teams'. Over n seeds the estimate is D = (Σ dᵢ) ÷ n, with standard error se = σ / √n, σ the spread of the dᵢ; a part counts only when D is over 2 se from zero. To see an effect m takes n = (2 × σ ÷ m)² seeds: for the duck σ = 3.6, so half a point needs about 200. The posture's lean scores a rung r as (1 − w) × order(r) + w × lean(r), so a leaned rung passes fewer than 5w ÷ (1 − w) rungs above it. SPSA, at step k, plays θ × e^(c δ) against θ × e^(−c δ), θ the weight, δ a random sign, c = C ÷ k^0.101, then moves the log of θ by a × D ÷ (2 c δ), with a = A ÷ (k + 1)^0.602.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The census and the tuner, in parts",
+     "caption": "UML components, the parts: the tuner writes both sides' weights, the census plays them, and the ledger gives a mean and its error.",
+     "parts": [
+      {
+       "id": "spsa",
+       "label": "SPSA script",
+       "sub": "make spsa"
+      },
+      {
+       "id": "w",
+       "label": "Weights files",
+       "sub": "trial, baseline"
+      },
+      {
+       "id": "census",
+       "label": "The census",
+       "sub": "fair, paired"
+      },
+      {
+       "id": "map",
+       "label": "Matches",
+       "sub": "naval.map, 900 s"
+      },
+      {
+       "id": "acts",
+       "label": "Codes and meter",
+       "sub": "CENSUS_ACTS"
+      },
+      {
+       "id": "se",
+       "label": "Mean and error",
+       "sub": "ledger"
+      },
+      {
+       "id": "tsv",
+       "label": "Steps file",
+       "sub": "every step"
+      }
+     ],
+     "links": [
+      {
+       "from": "spsa",
+       "to": "w"
+      },
+      {
+       "from": "w",
+       "to": "census"
+      },
+      {
+       "from": "census",
+       "to": "map"
+      },
+      {
+       "from": "map",
+       "to": "acts"
+      },
+      {
+       "from": "map",
+       "to": "se"
+      },
+      {
+       "from": "se",
+       "to": "spsa",
+       "label": "D and se"
+      },
+      {
+       "from": "spsa",
+       "to": "tsv"
+      }
+     ],
+     "formulas": [
+      [
+       "se = σ / √n; counts if |D| > 2 se",
+       "a reading over n seeds and its noise"
+      ],
+      [
+       "n = (2σ / m)²",
+       "seeds to see an effect m"
+      ],
+      [
+       "(1 − w) order(r) + w lean(r)",
+       "the posture's lean on a rung r"
+      ]
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "One SPSA step",
+     "caption": "UML sequence, the innermost level: one step plays the weight nudged up against the weight nudged down, and moves it by the difference.",
+     "lifelines": [
+      {
+       "id": "spsa",
+       "label": "SPSA script"
+      },
+      {
+       "id": "census",
+       "label": "Census"
+      },
+      {
+       "id": "games",
+       "label": "Matches"
+      },
+      {
+       "id": "tsv",
+       "label": "Steps file"
+      }
+     ],
+     "messages": [
+      {
+       "from": "spsa",
+       "to": "census",
+       "label": "θ·exp(+cδ) vs θ·exp(−cδ)"
+      },
+      {
+       "from": "census",
+       "to": "games",
+       "label": "12 seeds, 3 matches each"
+      },
+      {
+       "from": "games",
+       "to": "census",
+       "label": "scores a seat",
+       "reply": true
+      },
+      {
+       "from": "census",
+       "to": "spsa",
+       "label": "D and its error",
+       "reply": true
+      },
+      {
+       "from": "spsa",
+       "to": "tsv",
+       "label": "the step, kept"
+      },
+      {
+       "from": "spsa",
+       "to": "census",
+       "label": "next step, fresh seeds"
+      }
+     ],
+     "formulas": [
+      [
+       "c = C / k^0.101, a = A / (k + 1)^0.602",
+       "the probe's width and the step's gain"
+      ],
+      [
+       "ln θ += a · D / (2 c δ)",
+       "the move, capped at 0.5"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "data": {
+  "text": "Every number here is the fair census's: whole matches on naval.map, 900 s each with respawns 3, each seed played three times so that every team takes the trial seat once. A part is read as the trial team's mean score a seat less the baseline teams', seed by seed, with its standard error over 12 or 48 seeds, the 48 in three ranges of 16 run side by side. With CENSUS_ACTS on, the census also kept each trial seat's status code every second, the code held last at each death and what took the tank; the meter counted the dodges, ashore and afloat, those hit and those killed. A null run, every team on the defaults, reads 0 on every seed. SPSA's planted test ran eight steps of 12 fresh seeds each.",
+  "table": {
+   "head": [
+    "Part, against the null run",
+    "Seeds",
+    "Difference a seat",
+    "Error",
+    "Reading"
+   ],
+   "rows": [
+    [
+     "the posture's lean, w_posture 0.5",
+     "48",
+     "−0.81",
+     "0.65",
+     "inside the noise; stays off"
+    ],
+    [
+     "dodge_hold 1",
+     "48",
+     "−1.18",
+     "0.55",
+     "just outside, worse"
+    ],
+    [
+     "the dodge off",
+     "48",
+     "−2.45",
+     "0.67",
+     "3.7 errors: the dodge pays"
+    ],
+    [
+     "landfall_shy 1",
+     "48",
+     "+0.65",
+     "0.69",
+     "inside the noise"
+    ],
+    [
+     "landfall_wait 10",
+     "48",
+     "−0.51",
+     "0.63",
+     "inside the noise"
+    ],
+    [
+     "the landfall's three together",
+     "48",
+     "+2.31",
+     "0.58",
+     "four errors: confirmed"
+    ],
+    [
+     "shy and wait, memory off",
+     "48",
+     "−1.08",
+     "0.53",
+     "just outside, worse"
+    ],
+    [
+     "reverse: old defaults among the new",
+     "48",
+     "−0.08",
+     "0.45",
+     "inside the noise"
+    ]
+   ]
+  },
+  "charts": [
+   {
+    "kind": "bars",
+    "title": "What a seat was doing when it died",
+    "caption": "Test data: the trial team's 819 deaths in sixteen seeds, by the code held last; the dodge and the landfall make 63 percent.",
+    "unit": "deaths",
+    "bars": [
+     {
+      "label": "Dodge",
+      "value": 354
+     },
+     {
+      "label": "Landfall",
+      "value": 165
+     },
+     {
+      "label": "Sailing",
+      "value": 65
+     },
+     {
+      "label": "Resupply",
+      "value": 32
+     },
+     {
+      "label": "Holding the launch",
+      "value": 28
+     },
+     {
+      "label": "Bridging",
+      "value": 24
+     },
+     {
+      "label": "By sea",
+      "value": 22
+     },
+     {
+      "label": "Everything else",
+      "value": 129
+     }
+    ]
+   },
+   {
+    "kind": "line",
+    "title": "Seeds needed to see an effect",
+    "caption": "A simulation of Section 24's rule: the seeds a reading needs to put an effect past two errors, for three measured spreads.",
+    "x_label": "effect to see, points a seat",
+    "y_label": "seeds needed",
+    "series": [
+     {
+      "label": "duck, spread 3.6",
+      "points": [
+       [
+        0.5,
+        207.4
+       ],
+       [
+        0.75,
+        92.2
+       ],
+       [
+        1.0,
+        51.8
+       ],
+       [
+        1.25,
+        33.2
+       ],
+       [
+        1.5,
+        23.0
+       ],
+       [
+        1.75,
+        16.9
+       ],
+       [
+        2.0,
+        13.0
+       ]
+      ]
+     },
+     {
+      "label": "team_rotate, 3.0",
+      "points": [
+       [
+        0.5,
+        144.0
+       ],
+       [
+        0.75,
+        64.0
+       ],
+       [
+        1.0,
+        36.0
+       ],
+       [
+        1.25,
+        23.0
+       ],
+       [
+        1.5,
+        16.0
+       ],
+       [
+        1.75,
+        11.8
+       ],
+       [
+        2.0,
+        9.0
+       ]
+      ]
+     },
+     {
+      "label": "forget, 0.8",
+      "points": [
+       [
+        0.5,
+        10.2
+       ],
+       [
+        0.75,
+        4.6
+       ],
+       [
+        1.0,
+        2.6
+       ],
+       [
+        1.25,
+        1.6
+       ],
+       [
+        1.5,
+        1.1
+       ],
+       [
+        1.75,
+        0.8
+       ],
+       [
+        2.0,
+        0.6
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "simulation": "The first chart is a replay of the measured numbers in Section 27's table: the trial team's 819 deaths in sixteen seeds, by the code held last. The second is a simulation: Section 24's rule for the seeds a reading needs, n = (2 × σ ÷ m)², where σ is the spread of a seed's difference and m the effect to be put past two errors, run forward for three spreads the report measured, 3.6 for the duck, 3.0 for team_rotate and 0.8 for forget, at effects from half a point to two points. At half a point it gives about the report's 200, 140 and 10 seeds, and a whole point takes a quarter of that. One more check was run and is drawn in Section 42: SPSA's own update, run forward with each step's difference and the report's gains, gives every value of Sections 41 and 42 to within a hundredth."
+ },
+ "sections": [
+  {
+   "heading": "24. Each switch alone, twelve seeds; the posture read, 18 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Each switch, alone",
+     "caption": "Section 24's question: every switch that is off, turned on alone and measured at twelve seeds, with the noise as a number.",
+     "panels": [
+      {
+       "icon": "list",
+       "label": "Eleven switches off"
+      },
+      {
+       "icon": "power",
+       "label": "Each on, alone"
+      },
+      {
+       "icon": "dice",
+       "label": "Twelve seeds each"
+      },
+      {
+       "icon": "scale",
+       "label": "Past two errors?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "24. Each switch alone, twelve seeds; the posture read, 18 October",
+   "after": "**The posture read** (`posture`, off; needs `board`).",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The posture read",
+     "caption": "UML activity of the posture read: each rung that holds is scored by its order and the posture's lean, and the best is taken.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A think reaches the ladder",
+       "kind": "start"
+      },
+      {
+       "id": "h",
+       "label": "Rungs on that hold",
+       "kind": "action"
+      },
+      {
+       "id": "d",
+       "label": "DefendBase holds?",
+       "kind": "decision"
+      },
+      {
+       "id": "b",
+       "label": "Take DefendBase",
+       "kind": "action"
+      },
+      {
+       "id": "sc",
+       "label": "Score each rung",
+       "kind": "action",
+       "sub": "order and lean"
+      },
+      {
+       "id": "t",
+       "label": "Take the best",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "The rung taken",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "h"
+      },
+      {
+       "from": "h",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "b",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "sc",
+       "label": "no"
+      },
+      {
+       "from": "sc",
+       "to": "t"
+      },
+      {
+       "from": "b",
+       "to": "e"
+      },
+      {
+       "from": "t",
+       "to": "e"
+      }
+     ],
+     "formulas": [
+      [
+       "(1 − w) order(r) + w lean(r)",
+       "a rung's score; order 1 to 0 in steps of 0.2"
+      ],
+      [
+       "passes fewer than 5w / (1 − w) rungs",
+       "how far a leaned rung climbs"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "25. The posture as scores, 18 October",
+   "after": "**The change** (`board.rs`, `fortify.rs`, `weights.rs`).",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The posture as scores",
+     "caption": "UML components of the scored posture: the board and the home plan give five scores, blended with the ladder's pick.",
+     "parts": [
+      {
+       "id": "board",
+       "label": "Team board",
+       "sub": "hostiles seen"
+      },
+      {
+       "id": "home",
+       "label": "Home",
+       "sub": "the plan"
+      },
+      {
+       "id": "scores",
+       "label": "Five scores",
+       "sub": "0 to 1 each"
+      },
+      {
+       "id": "ladder",
+       "label": "Ladder's pick",
+       "sub": "the old rule"
+      },
+      {
+       "id": "blend",
+       "label": "The blend",
+       "sub": "k is 1"
+      },
+      {
+       "id": "post",
+       "label": "The posture"
+      }
+     ],
+     "links": [
+      {
+       "from": "board",
+       "to": "scores"
+      },
+      {
+       "from": "home",
+       "to": "scores"
+      },
+      {
+       "from": "scores",
+       "to": "blend"
+      },
+      {
+       "from": "ladder",
+       "to": "blend"
+      },
+      {
+       "from": "blend",
+       "to": "post"
+      }
+     ],
+     "formulas": [
+      [
+       "value(p) = (1 − k) [ladder's] + k w_p score_p",
+       "each posture's value; the highest wins"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "25. The posture as scores, 18 October",
+   "after": "**The measurement** (the fair census as in LR 24, `posture` at",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Postures read, ladder and scored",
+     "caption": "How often each posture was read: scored, Economy rises from 16 to 37 percent and Connect falls from 19 to 6.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "Economy, ladder",
+       "value": 16
+      },
+      {
+       "label": "Economy, scored",
+       "value": 37
+      },
+      {
+       "label": "Fortify, ladder",
+       "value": 47
+      },
+      {
+       "label": "Fortify, scored",
+       "value": 43
+      },
+      {
+       "label": "Connect, ladder",
+       "value": 19
+      },
+      {
+       "label": "Connect, scored",
+       "value": 6
+      },
+      {
+       "label": "Expand, ladder",
+       "value": 18
+      },
+      {
+       "label": "Expand, scored",
+       "value": 15
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "26. Which rungs the lean moves, and where the time goes, 18 October",
+   "after": "**The instruments** (no change to play):",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The instruments of Section 26",
+     "caption": "UML components of the instruments: the rung a think took, counted by the census, the picks the posture moved, and every seat-second by code.",
+     "parts": [
+      {
+       "id": "rung",
+       "label": "The rung taken",
+       "sub": "or none"
+      },
+      {
+       "id": "cmd",
+       "label": "The Commander",
+       "sub": "rung now"
+      },
+      {
+       "id": "meter",
+       "label": "The meter",
+       "sub": "moved, 6 by 6"
+      },
+      {
+       "id": "census",
+       "label": "The census",
+       "sub": "time a rung"
+      },
+      {
+       "id": "acts",
+       "label": "Codes, every second",
+       "sub": "dead seats apart"
+      }
+     ],
+     "links": [
+      {
+       "from": "rung",
+       "to": "cmd"
+      },
+      {
+       "from": "cmd",
+       "to": "census"
+      },
+      {
+       "from": "cmd",
+       "to": "meter"
+      },
+      {
+       "from": "cmd",
+       "to": "acts"
+      },
+      {
+       "from": "meter",
+       "to": "census"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "26. Which rungs the lean moves, and where the time goes, 18 October",
+   "after": "**Where the time goes** (`CENSUS_ACTS`, 16 seeds, null run, the trial",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Where the time goes",
+     "caption": "Where the trial team's seat-seconds go: nearly half dead, the island hop next, and the Auto ladder only 5.6 percent.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "Dead",
+       "value": 46.7
+      },
+      {
+       "label": "Island hop",
+       "value": 18.9
+      },
+      {
+       "label": "Rotation",
+       "value": 7.3
+      },
+      {
+       "label": "Auto ladder",
+       "value": 5.6
+      },
+      {
+       "label": "Dodging",
+       "value": 4.5
+      },
+      {
+       "label": "The fleet",
+       "value": 4.2
+      },
+      {
+       "label": "Rallies, kiting",
+       "value": 3.9
+      },
+      {
+       "label": "Depots, pillboxes",
+       "value": 2.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "27. What kills half the team, 19 October",
+   "after": "**The instruments** (no change to play):",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "A death, counted",
+     "caption": "UML sequence of the instruments: a seat's codes are kept each second; at its death the census counts its last code and killer.",
+     "lifelines": [
+      {
+       "id": "seat",
+       "label": "Trial seat"
+      },
+      {
+       "id": "acts",
+       "label": "Code keeper"
+      },
+      {
+       "id": "sim",
+       "label": "Simulation"
+      },
+      {
+       "id": "census",
+       "label": "Census"
+      }
+     ],
+     "messages": [
+      {
+       "from": "seat",
+       "to": "acts",
+       "label": "a code each second"
+      },
+      {
+       "from": "sim",
+       "to": "acts",
+       "label": "tank destroyed"
+      },
+      {
+       "from": "acts",
+       "to": "census",
+       "label": "code held last"
+      },
+      {
+       "from": "acts",
+       "to": "census",
+       "label": "codes in 5 s before"
+      },
+      {
+       "from": "sim",
+       "to": "census",
+       "label": "killed by: weapon, sank"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "27. What kills half the team, 19 October",
+   "after": "The dodge's own meter (the same run):",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The dodge's own meter",
+     "caption": "The dodge's own meter: ashore a third of dodges are hit, a sixth by the dodged shell; afloat a hit is nearly always fatal.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "Ashore: hit",
+       "value": 34.0
+      },
+      {
+       "label": "Ashore: by the shell",
+       "value": 16.6
+      },
+      {
+       "label": "Ashore: killed",
+       "value": 7.4
+      },
+      {
+       "label": "Afloat: hit",
+       "value": 18.2
+      },
+      {
+       "label": "Afloat: by the shell",
+       "value": 7.6
+      },
+      {
+       "label": "Afloat: killed",
+       "value": 16.6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "28. Holding out of the splash, 19 October",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "A dodge, held or not",
+     "caption": "UML activity of a dodge: the tank drives to its point, and the hold weight decides whether it waits there until the shell lands.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A shell on the tank",
+       "kind": "start"
+      },
+      {
+       "id": "d",
+       "label": "Drive to the point",
+       "kind": "action"
+      },
+      {
+       "id": "h",
+       "label": "Hold weight 1?",
+       "kind": "decision"
+      },
+      {
+       "id": "w",
+       "label": "Stay until it lands",
+       "kind": "action"
+      },
+      {
+       "id": "b",
+       "label": "Back at once",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Back to its errand",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "h"
+      },
+      {
+       "from": "h",
+       "to": "w",
+       "label": "yes"
+      },
+      {
+       "from": "h",
+       "to": "b",
+       "label": "no"
+      },
+      {
+       "from": "w",
+       "to": "e"
+      },
+      {
+       "from": "b",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "28. Holding out of the splash, 19 October",
+   "after": "The meter counts every Commander's dodges, the two baseline teams' as",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Held out, and hit anyway",
+     "caption": "Holding at the point changed nothing ashore: the dodged shell still hit about a sixth; afloat the rates fell a little.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "Ashore, by the shell: null",
+       "value": 16.6
+      },
+      {
+       "label": "Ashore, by the shell: hold",
+       "value": 16.7
+      },
+      {
+       "label": "Afloat, killed: null",
+       "value": 16.6
+      },
+      {
+       "label": "Afloat, killed: hold",
+       "value": 13.9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "29. The dodge off, 19 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Does the dodge save tanks?",
+     "caption": "Section 29's question: the dodge is held last in 43 percent of deaths; turned off, does the team lose more or fewer?",
+     "panels": [
+      {
+       "icon": "shield",
+       "label": "Dodge: 43% of deaths"
+      },
+      {
+       "icon": "cross",
+       "label": "Holding it: costs"
+      },
+      {
+       "icon": "power",
+       "label": "Turn it off"
+      },
+      {
+       "icon": "search",
+       "label": "Saves, or walks in?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "29. The dodge off, 19 October",
+   "after": "**The dodge pays: -2.45 +/- 0.67 a seat**",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Lost with the dodge off",
+     "caption": "With the dodge off the trial team lost 2.45 a seat, 3.7 errors out, and every range of sixteen seeds lost.",
+     "unit": "a seat",
+     "bars": [
+      {
+       "label": "All 48 seeds",
+       "value": 2.45
+      },
+      {
+       "label": "Range 1",
+       "value": 4.11
+      },
+      {
+       "label": "Range 2",
+       "value": 1.39
+      },
+      {
+       "label": "Range 3",
+       "value": 1.84
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "30. The meter by team, and LR 29 corrected, 19 October",
+   "after": "**The instrument** (no change to play):",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The meter by team",
+     "caption": "UML components of the meter by team: each dodge is counted by the seat's group, taken or dropped, ashore or afloat.",
+     "parts": [
+      {
+       "id": "trial",
+       "label": "Trial mask",
+       "sub": "the census marks"
+      },
+      {
+       "id": "seat",
+       "label": "The seat now",
+       "sub": "named each tick"
+      },
+      {
+       "id": "drop",
+       "label": "Dropped dodge",
+       "sub": "the dodge off"
+      },
+      {
+       "id": "table",
+       "label": "Dodge counts",
+       "sub": "group, taken, where"
+      },
+      {
+       "id": "total",
+       "label": "Census total",
+       "sub": "summed"
+      }
+     ],
+     "links": [
+      {
+       "from": "trial",
+       "to": "table"
+      },
+      {
+       "from": "seat",
+       "to": "table"
+      },
+      {
+       "from": "drop",
+       "to": "table"
+      },
+      {
+       "from": "table",
+       "to": "total"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "30. The meter by team, and LR 29 corrected, 19 October",
+   "after": "**The reading**: `-dodge`, seeds 0 to 15 (LR 29's first range).",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Taken and dropped dodges",
+     "caption": "Measured by team: dropped dodges are hit and killed far more ashore, and afloat the dodge still cuts the kills by a fifth.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "Ashore hit: taken",
+       "value": 15.5
+      },
+      {
+       "label": "Ashore hit: dropped",
+       "value": 34.0
+      },
+      {
+       "label": "Ashore killed: taken",
+       "value": 6.6
+      },
+      {
+       "label": "Ashore killed: dropped",
+       "value": 15.0
+      },
+      {
+       "label": "Afloat hit: taken",
+       "value": 6.9
+      },
+      {
+       "label": "Afloat hit: dropped",
+       "value": 10.1
+      },
+      {
+       "label": "Afloat killed: taken",
+       "value": 14.7
+      },
+      {
+       "label": "Afloat killed: dropped",
+       "value": 18.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "31. The run for the beach, 19 October",
+   "after": "**The part**: `landfall_shy` (weights.rs, 0 by Paul's choice, so play",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "A beach priced by its run",
+     "caption": "UML activity of the shy landfall: each run cut into tiles, a tile in a gun's reach costs four more, the cheapest beach wins.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Afloat, no hop",
+       "kind": "start"
+      },
+      {
+       "id": "c",
+       "label": "Cut each run in tiles",
+       "kind": "action"
+      },
+      {
+       "id": "d",
+       "label": "In a gun's reach?",
+       "kind": "decision"
+      },
+      {
+       "id": "a",
+       "label": "Add four times shy",
+       "kind": "action"
+      },
+      {
+       "id": "n",
+       "label": "Add nothing",
+       "kind": "action"
+      },
+      {
+       "id": "b",
+       "label": "Score each beach",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Run for the best",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "a",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "n",
+       "label": "no"
+      },
+      {
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "from": "n",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "31. The run for the beach, 19 October",
+   "after": "**The reading**: `landfall_shy = 1` for the trial team, 48 seeds,",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The deaths it aimed at",
+     "caption": "The shy landfall did not move the deaths it was aimed at: on landfall 165 to 169, sunk by direct fire 132 to 133.",
+     "unit": "deaths",
+     "bars": [
+      {
+       "label": "Landfall: null",
+       "value": 165
+      },
+      {
+       "label": "Landfall: shy",
+       "value": 169
+      },
+      {
+       "label": "Sunk, direct: null",
+       "value": 132
+      },
+      {
+       "label": "Sunk, direct: shy",
+       "value": 133
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "32. Who saw the gun that sank the boat, 19 October",
+   "after": "**The instrument** (no change to play):",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Who saw the killer",
+     "caption": "UML activity of the instrument: at each landfall death with a named killer, the last ten seconds say who had seen it.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A landfall death",
+       "kind": "start"
+      },
+      {
+       "id": "k",
+       "label": "Killer named?",
+       "kind": "decision"
+      },
+      {
+       "id": "l",
+       "label": "Look back 10 s",
+       "kind": "action"
+      },
+      {
+       "id": "c",
+       "label": "Class the sighting",
+       "kind": "action",
+       "sub": "four classes"
+      },
+      {
+       "id": "x",
+       "label": "Not counted",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Counted",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "k"
+      },
+      {
+       "from": "k",
+       "to": "l",
+       "label": "yes"
+      },
+      {
+       "from": "k",
+       "to": "x",
+       "label": "no"
+      },
+      {
+       "from": "l",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "e"
+      },
+      {
+       "from": "x",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "32. Who saw the gun that sank the boat, 19 October",
+   "after": "**The reading** (16 seeds, null run, in ranges of 6, 5 and 5; 0.00 on",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Seen in the ten seconds before",
+     "caption": "Who had seen the killer: boat and teammate in 128 deaths of 164, neither in 35; Section 35 found the split says nothing.",
+     "unit": "deaths",
+     "bars": [
+      {
+       "label": "Both",
+       "value": 128
+      },
+      {
+       "label": "Neither",
+       "value": 35
+      },
+      {
+       "label": "A teammate only",
+       "value": 1
+      },
+      {
+       "label": "The boat only",
+       "value": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "33. Standing off a covered beach, 19 October",
+   "after": "**The part**: `landfall_wait` (weights.rs; 0 by Paul's choice, so play",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "Standing off a covered beach",
+     "caption": "UML states of the stand-off: a gun near the chosen beach sends the boat to sixteen tiles off until its wait is spent.",
+     "states": [
+      {
+       "id": "run",
+       "label": "Running for the beach",
+       "initial": true
+      },
+      {
+       "id": "off",
+       "label": "Standing off"
+      },
+      {
+       "id": "land",
+       "label": "Landing"
+      },
+      {
+       "id": "ashore",
+       "label": "Ashore",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "run",
+       "to": "off",
+       "label": "covered"
+      },
+      {
+       "from": "off",
+       "to": "land",
+       "label": "spent"
+      },
+      {
+       "from": "land",
+       "to": "ashore"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "33. Standing off a covered beach, 19 October",
+   "after": "**The reading**: `landfall_wait = 10` for the trial team, 48 seeds,",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The stand-off's reading",
+     "caption": "The stand-off did not save boats: on landfall 184 against the null's 165, all deaths 798 against 819.",
+     "unit": "deaths",
+     "bars": [
+      {
+       "label": "Null: all deaths",
+       "value": 819
+      },
+      {
+       "label": "Wait: all deaths",
+       "value": 798
+      },
+      {
+       "label": "Null: on landfall",
+       "value": 165
+      },
+      {
+       "label": "Wait: on landfall",
+       "value": 184
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "34. Where the gun that sinks the boat stands, 19 October",
+   "after": "**The instrument** (no change to play): `Brain::beach`, the beach a",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Where the gun stood",
+     "caption": "The instrument: at each landfall death, the killer's distance to the boat and the beach, the boat's to its beach, whether the killer floats.",
+     "panels": [
+      {
+       "icon": "target",
+       "label": "Killer to boat"
+      },
+      {
+       "icon": "pin",
+       "label": "Killer to beach"
+      },
+      {
+       "icon": "wave",
+       "label": "Boat to beach"
+      },
+      {
+       "icon": "eye",
+       "label": "Killer afloat?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "34. Where the gun that sinks the boat stands, 19 October",
+   "after": "**The reading** (16 seeds, null run, in ranges of 6, 5 and 5; 0.00 on",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The medians, in tiles",
+     "caption": "The medians: the killer about 8 tiles from the boat, inside its range of 10, and about 29 from the beach the boat chose.",
+     "unit": "tiles",
+     "bars": [
+      {
+       "label": "Killer to boat",
+       "value": 8
+      },
+      {
+       "label": "Gun's range",
+       "value": 10
+      },
+      {
+       "label": "Boat to beach",
+       "value": 20
+      },
+      {
+       "label": "Killer to beach",
+       "value": 29
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "35. Known earlier, and lost, 19 October",
+   "after": "**What the code says first.** Two facts, read before measuring:",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "What the team knows, and for how long",
+     "caption": "UML components of what the team knows: sight is shared, the board is rebuilt each second, and only the duck remembers, for five seconds.",
+     "parts": [
+      {
+       "id": "sight",
+       "label": "Shared sight",
+       "sub": "allies' view"
+      },
+      {
+       "id": "board",
+       "label": "Team board",
+       "sub": "each second"
+      },
+      {
+       "id": "duck",
+       "label": "The duck",
+       "sub": "remembers 5 s"
+      },
+      {
+       "id": "land",
+       "label": "The landfall",
+       "sub": "sees now"
+      }
+     ],
+     "links": [
+      {
+       "from": "sight",
+       "to": "board",
+       "label": "now"
+      },
+      {
+       "from": "sight",
+       "to": "duck"
+      },
+      {
+       "from": "sight",
+       "to": "land",
+       "label": "now"
+      },
+      {
+       "from": "board",
+       "to": "land",
+       "label": "unread"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "35. Known earlier, and lost, 19 October",
+   "after": "**The reading** (16 seeds, null run; 0.00 on every seed):",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Was the killer seen before?",
+     "caption": "Was the killer seen ten seconds to a minute before? Near there in 76 deaths of 164, elsewhere in 26, never in 62.",
+     "unit": "deaths",
+     "bars": [
+      {
+       "label": "Seen, near there",
+       "value": 76
+      },
+      {
+       "label": "Seen, elsewhere",
+       "value": 26
+      },
+      {
+       "label": "Not seen",
+       "value": 62
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "36. Guns remembered for the landfall, 19 October",
+   "after": "**The part**: `landfall_memory` (weights.rs; 0 by Paul's choice, so",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Guns remembered",
+     "caption": "UML activity of the memory: a lost gun stays where last seen until its time is up or its spot is seen empty.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Each tick",
+       "kind": "start"
+      },
+      {
+       "id": "k",
+       "label": "Keep the guns seen",
+       "kind": "action"
+      },
+      {
+       "id": "l",
+       "label": "Lost: its last spot",
+       "kind": "action"
+      },
+      {
+       "id": "d",
+       "label": "Time up, or spot empty?",
+       "kind": "decision"
+      },
+      {
+       "id": "f",
+       "label": "Forget it",
+       "kind": "action"
+      },
+      {
+       "id": "r",
+       "label": "Remember it",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Priced",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "k"
+      },
+      {
+       "from": "k",
+       "to": "l"
+      },
+      {
+       "from": "l",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "f",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "r",
+       "label": "no"
+      },
+      {
+       "from": "f",
+       "to": "e"
+      },
+      {
+       "from": "r",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "36. Guns remembered for the landfall, 19 October",
+   "after": "**The reading**: the three landfall weights on together for the trial",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Landfall deaths, seeds 0 to 15",
+     "caption": "With all three on, landfall deaths halved, 165 to 82, and those whose killer was seen near there earlier fell from 76 to 16.",
+     "unit": "deaths",
+     "bars": [
+      {
+       "label": "On landfall: null",
+       "value": 165
+      },
+      {
+       "label": "On landfall: all three",
+       "value": 82
+      },
+      {
+       "label": "Seen earlier: null",
+       "value": 76
+      },
+      {
+       "label": "Seen earlier: all three",
+       "value": 16
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "37. Which landfall weight carries the gain, 19 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Each taken back in turn",
+     "caption": "Section 37's method: each of the three is set back to zero in turn, forty-eight seeds each, against the null run.",
+     "panels": [
+      {
+       "icon": "ram",
+       "label": "Memory off"
+      },
+      {
+       "icon": "map",
+       "label": "Shy off"
+      },
+      {
+       "icon": "clock",
+       "label": "Wait off"
+      },
+      {
+       "icon": "dice",
+       "label": "48 seeds each"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "37. Which landfall weight carries the gain, 19 October",
+   "after": "**All three carry part of it, and the memory is the base.**",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "What each is worth, a seat",
+     "caption": "What each is worth: all three 2.31 a seat, memory about 3.4 to the other two, the stand-off about 1.6, the exposure about 0.8.",
+     "unit": "a seat",
+     "bars": [
+      {
+       "label": "All three",
+       "value": 2.31
+      },
+      {
+       "label": "Memory, to the others",
+       "value": 3.4
+      },
+      {
+       "label": "The stand-off",
+       "value": 1.6
+      },
+      {
+       "label": "The run's exposure",
+       "value": 0.8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "38. The landfall's three on by default, and the reverse reading, 19 October",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "The landfall's three, by default",
+     "caption": "UML use cases of the new defaults: Paul turns all three on, a Commander takes them, a plain bot keeps zero, the census reverses.",
+     "system": "the landfall's three",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "cmd",
+       "label": "A Commander",
+       "side": "left"
+      },
+      {
+       "id": "rule",
+       "label": "A plain RuleBot",
+       "side": "right"
+      },
+      {
+       "id": "census",
+       "label": "The census",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "on",
+       "label": "All three on"
+      },
+      {
+       "id": "take",
+       "label": "Take them from Settings"
+      },
+      {
+       "id": "keep",
+       "label": "Keep zero"
+      },
+      {
+       "id": "rev",
+       "label": "Read in reverse"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "on"
+      ],
+      [
+       "cmd",
+       "take"
+      ],
+      [
+       "rule",
+       "keep"
+      ],
+      [
+       "census",
+       "rev"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "38. The landfall's three on by default, and the reverse reading, 19 October",
+   "after": "**The two do not mirror.**",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Forward and reverse",
+     "caption": "The two readings do not mirror: with the memory among teams without it, plus 2.31; without it among teams with it, nothing seen.",
+     "panels": [
+      {
+       "icon": "check",
+       "label": "Forward: +2.31"
+      },
+      {
+       "icon": "scale",
+       "label": "Reverse: about 0"
+      },
+      {
+       "icon": "cross",
+       "label": "Not a mirror"
+      },
+      {
+       "icon": "map",
+       "label": "Coasts change for all"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "39. The landfall's three when every team has them, 19 October",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Every team on the new defaults",
+     "caption": "UML activity of the method: two null runs on the same sixteen seeds, old defaults and new, compared by absolute counts.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Seeds 0 to 15",
+       "kind": "start"
+      },
+      {
+       "id": "o",
+       "label": "Null run, old defaults",
+       "kind": "action",
+       "sub": "Section 27"
+      },
+      {
+       "id": "n",
+       "label": "Null run, new defaults",
+       "kind": "action"
+      },
+      {
+       "id": "c",
+       "label": "Compare the counts",
+       "kind": "action",
+       "sub": "deaths, time alive"
+      },
+      {
+       "id": "e",
+       "label": "No standard error",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "o"
+      },
+      {
+       "from": "o",
+       "to": "n"
+      },
+      {
+       "from": "n",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "39. The landfall's three when every team has them, 19 October",
+   "after": "**The deaths move; they do not fall.**",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The deaths move",
+     "caption": "The deaths move: on landfall 165 to 89, in a dodge 354 to 434, at the same rate a living second.",
+     "unit": "deaths",
+     "bars": [
+      {
+       "label": "Landfall: old",
+       "value": 165
+      },
+      {
+       "label": "Landfall: new",
+       "value": 89
+      },
+      {
+       "label": "Dodge: old",
+       "value": 354
+      },
+      {
+       "label": "Dodge: new",
+       "value": 434
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "40. SPSA on the paired census, 19 October",
+   "after": "**The parts**:",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "SPSA on the paired census",
+     "caption": "UML activity of SPSA: each step draws signs, plays up against down, and moves the weights; a result must then win on unseen seeds.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Start: planted values",
+       "kind": "start"
+      },
+      {
+       "id": "g",
+       "label": "Draw a sign each",
+       "kind": "action"
+      },
+      {
+       "id": "p",
+       "label": "Trial up, baselines down",
+       "kind": "action"
+      },
+      {
+       "id": "c",
+       "label": "One fair census",
+       "kind": "action",
+       "sub": "fresh seeds"
+      },
+      {
+       "id": "m",
+       "label": "Move each weight",
+       "kind": "action",
+       "sub": "capped at 0.5"
+      },
+      {
+       "id": "l",
+       "label": "Last step?",
+       "kind": "decision"
+      },
+      {
+       "id": "h",
+       "label": "48 unseen seeds",
+       "kind": "action",
+       "sub": "beat the defaults"
+      },
+      {
+       "id": "e",
+       "label": "Promoted, or not",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "g"
+      },
+      {
+       "from": "g",
+       "to": "p"
+      },
+      {
+       "from": "p",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "m"
+      },
+      {
+       "from": "m",
+       "to": "l"
+      },
+      {
+       "from": "l",
+       "to": "g",
+       "label": "no"
+      },
+      {
+       "from": "l",
+       "to": "h",
+       "label": "yes"
+      },
+      {
+       "from": "h",
+       "to": "e"
+      }
+     ],
+     "formulas": [
+      [
+       "a = A / (k + 1)^0.602, c = C / k^0.101",
+       "Spall's gains, A 0.6, C 0.4"
+      ],
+      [
+       "ln θ += a · D / (2 c δ)",
+       "each weight's move, capped at 0.5"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "40. SPSA on the paired census, 19 October",
+   "after": "**The planted test** (CI-001 VI.D):",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The planted test",
+     "caption": "The planted test: a weight known to matter, the landfall memory, set to five seconds, which a working tuner must move back up.",
+     "panels": [
+      {
+       "icon": "target",
+       "label": "Known: about 3.4"
+      },
+      {
+       "icon": "cross",
+       "label": "Planted at 5 s"
+      },
+      {
+       "icon": "graph",
+       "label": "Tuned alone"
+      },
+      {
+       "icon": "dice",
+       "label": "8 steps of 12"
+      },
+      {
+       "icon": "check",
+       "label": "Must climb back"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "41. The planted test, first run: a flat slope, 19 October",
+   "diagrams": [
+    {
+     "kind": "line",
+     "title": "The first run's walk",
+     "caption": "The first run's walk: from five seconds the weight wandered and ended at 3.69, no step outside its error.",
+     "x_label": "step",
+     "y_label": "landfall memory, s",
+     "series": [
+      {
+       "label": "C 0.4",
+       "points": [
+        [
+         0,
+         5
+        ],
+        [
+         1,
+         4.69
+        ],
+        [
+         2,
+         3.27
+        ],
+        [
+         3,
+         3.99
+        ],
+        [
+         4,
+         2.68
+        ],
+        [
+         5,
+         3.21
+        ],
+        [
+         6,
+         4.05
+        ],
+        [
+         7,
+         4.45
+        ],
+        [
+         8,
+         3.69
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "41. The planted test, first run: a flat slope, 19 October",
+   "after": "**Why, most likely: the plant sat on a flat.**",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "A plant on a flat",
+     "caption": "Why, most likely: the two sides played about 3.4 and 7.5 seconds, below where memory acts, so each step read only noise.",
+     "panels": [
+      {
+       "icon": "clock",
+       "label": "Sides: 3.4 and 7.5 s"
+      },
+      {
+       "icon": "eye",
+       "label": "Acts on 10 to 60 s"
+      },
+      {
+       "icon": "graph",
+       "label": "Slope near zero"
+      },
+      {
+       "icon": "target",
+       "label": "Plant where it acts"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "42. The planted test, second run: it climbs, slowly, 19 October",
+   "diagrams": [
+    {
+     "kind": "line",
+     "title": "Both runs' walks",
+     "caption": "Both walks: with C 0.4 the weight ended below its start; with C 1.0 it climbed from 5 to 11.8 seconds, toward better.",
+     "x_label": "step",
+     "y_label": "landfall memory, s",
+     "series": [
+      {
+       "label": "C 0.4",
+       "points": [
+        [
+         0,
+         5
+        ],
+        [
+         1,
+         4.69
+        ],
+        [
+         2,
+         3.27
+        ],
+        [
+         3,
+         3.99
+        ],
+        [
+         4,
+         2.68
+        ],
+        [
+         5,
+         3.21
+        ],
+        [
+         6,
+         4.05
+        ],
+        [
+         7,
+         4.45
+        ],
+        [
+         8,
+         3.69
+        ]
+       ]
+      },
+      {
+       "label": "C 1.0",
+       "points": [
+        [
+         0,
+         5
+        ],
+        [
+         1,
+         3.38
+        ],
+        [
+         2,
+         5.34
+        ],
+        [
+         3,
+         6.48
+        ],
+        [
+         4,
+         6.76
+        ],
+        [
+         5,
+         8.21
+        ],
+        [
+         6,
+         9.37
+        ],
+        [
+         7,
+         12.99
+        ],
+        [
+         8,
+         11.79
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "42. The planted test, second run: it climbs, slowly, 19 October",
+   "after": "**Partly passed.**",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Less than halfway",
+     "caption": "In log terms the weight climbed 0.86 of the 1.79 from five to thirty seconds: less than halfway after 96 seeds.",
+     "unit": "log",
+     "bars": [
+      {
+       "label": "Climbed, 5 to 11.8 s",
+       "value": 0.86
+      },
+      {
+       "label": "Needed, 5 to 30 s",
+       "value": 1.79
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "corrections": [
+  {
+   "find": "where LR 15 put it with six matches (-1.92).",
+   "note": "LR N is the book's Section N. LR 5, 9, 15 and 16, step 12e and finding L1, which this part cites, are in part 1 (sections 1 to 23, 17 to 18 October); every other section it cites is in this part."
+  },
+  {
+   "find": "(LR 16 said so).",
+   "note": "The table above says the escort did act, on far fetches in one seed, and its difference, +0.01 with an error of 0.01, is not the identical matches that board's and island_site's 0.00 with 0.00 are: two switches never acted, and the escort acted in one seed of twelve."
+  },
+  {
+   "find": "builds the five cases.",
+   "note": "Six cases follow, not five: Economy is reached two ways, by the squads spent and by a starved plan, so the five postures take six cases, as the test itself has them."
+  },
+  {
+   "find": "(`a_dodge_holds_out_of_the_splash_by_its_weight`).",
+   "note": "The dodge had three constants, not four: dodge_horizon, dodge_margin and dodge_clear became weights, and dodge_hold is the one new. weights.rs at this section's commit holds 87 weights, Section 25's 83 plus these four."
+  },
+  {
+   "find": "now 51% of the deaths\nheld last.",
+   "note": "The 51% is 434 of 848, every death whose code held last was the dodge, afloat as well as ashore: the dodge's code counts boats too (in Section 27, 91 of its 354 deaths were boats sunk by indirect fire in a dodge)."
+  },
+  {
+   "find": "step 7 alone was\noutside its error.",
+   "note": "By one error, steps 1 (1.98 against 1.52) and 5 (1.62 against 0.93) are outside theirs too; step 7 is alone only past two errors (3.13 against twice 0.79, 1.58)."
+  },
+  {
+   "find": "24 seeds a step (errors\nabout 0.8)",
+   "note": "An error falls as one over the square root of the seeds: Section 40's 1.4 a seat at 12 seeds is 1.4 divided by the square root of 2, about 1.0, at 24 seeds, not 0.8; 0.8 would take (1.4 / 0.8)² × 12, about 37 seeds."
+  }
+ ],
+ "bridges": [
+  {
+   "after": "What twelve seeds can and cannot tell.",
+   "done": "the noise, and what twelve seeds see",
+   "next": "switches that hardly acted",
+   "icon": "dice"
+  },
+  {
+   "after": "The last is the brain's structure, not a tuning:",
+   "done": "a team board nobody read",
+   "next": "the ladder reads the posture",
+   "icon": "eye"
+  },
+  {
+   "after": "The fix: Defend is hostile worth within the base's alarm",
+   "done": "two faults in the posture, fixed",
+   "next": "the posture measured on 48 seeds",
+   "icon": "chart"
+  },
+  {
+   "after": "The highest value wins; ties go in the ladder's order",
+   "done": "the posture as five scores",
+   "next": "its proof and its census",
+   "icon": "check"
+  },
+  {
+   "after": "With the lean, 84% of the changed picks were Fortify to Expand",
+   "done": "which rungs the lean moves",
+   "next": "where the team's time goes",
+   "icon": "clock"
+  },
+  {
+   "after": "What took them (the twelve commonest causes, 791 of the 819): direct",
+   "done": "the code held last, and the killer",
+   "next": "the dodge's own meter",
+   "icon": "shield"
+  },
+  {
+   "after": "**Not confirmed, and worse.**",
+   "done": "holding at the point costs",
+   "next": "where the hits come from",
+   "icon": "target"
+  },
+  {
+   "after": "**The dodge pays: -2.45 +/- 0.67 a seat**",
+   "done": "the dodge pays",
+   "next": "ashore and afloat apart",
+   "icon": "shield"
+  },
+  {
+   "after": "Ashore, the dodge more than halves the dodged shell's hits and the",
+   "done": "the dodge measured by team",
+   "next": "what is withdrawn",
+   "icon": "cross"
+  },
+  {
+   "after": "**Not confirmed.** The score is inside the noise and the deaths it was",
+   "done": "pricing the guns a boat sees",
+   "next": "what the run does next",
+   "icon": "search"
+  },
+  {
+   "after": "**LR 31's explanation is withdrawn.**",
+   "done": "who saw the gun",
+   "next": "land, or stand off",
+   "icon": "wave"
+  },
+  {
+   "after": "**Not confirmed.** The score is inside the noise, and the landfall",
+   "done": "the stand-off hardly fired",
+   "next": "three parts, nothing found",
+   "icon": "cross"
+  },
+  {
+   "after": "**The gun is seen when it can already fire.**",
+   "done": "where the killer stood",
+   "next": "what the team could know",
+   "icon": "map"
+  },
+  {
+   "after": "**What the code says first.**",
+   "done": "sight shared, a board that forgets",
+   "next": "was the killer seen before?",
+   "icon": "eye"
+  },
+  {
+   "after": "**Nearly half the landfall deaths were known earlier.**",
+   "done": "guns seen, then lost",
+   "next": "a memory for the landfall",
+   "icon": "ram"
+  },
+  {
+   "after": "**Confirmed.** The trial team scores 2.31",
+   "done": "the three together pay",
+   "next": "which of the three carries it",
+   "icon": "search"
+  },
+  {
+   "after": "**The memory carries the gain.**",
+   "done": "memory off loses the gain",
+   "next": "shy and wait, each off",
+   "icon": "scale"
+  },
+  {
+   "after": "**The two do not mirror.**",
+   "done": "forward and reverse differ",
+   "next": "what is left to measure",
+   "icon": "loop"
+  },
+  {
+   "after": "**The deaths move; they do not fall.**",
+   "done": "deaths moved off the water",
+   "next": "why the readings did not mirror",
+   "icon": "wave"
+  },
+  {
+   "after": "Backlog 23, from CI-001 VI: the (1 + lambda) tuner selects noise.",
+   "done": "why a new tuner",
+   "next": "its parts",
+   "icon": "gear"
+  },
+  {
+   "after": "**Not passed.** The weight ended at 3.69 s",
+   "done": "eight steps, no climb",
+   "next": "why: a flat slope",
+   "icon": "graph"
+  },
+  {
+   "after": "**Partly passed.**",
+   "done": "it climbs, slowly",
+   "next": "what that means for the dodge",
+   "icon": "target"
+  }
+ ],
+ "update": "The book's later sections settled much of what this part left open. The dodge's numbers went to SPSA at once: the pooled 96 seeds read +0.88 ± 0.51, short of two errors, and the defaults stayed (Section 43, part 3); dodge_horizon became 2 on 26 October, found by the run and accepted by Paul (Section 97, part 7). Measured on every map, the dodge is worth +5.94 ± 0.38 a seat, least on the island-chain maps, where \"the dodge afloat buys little\" (Section 71, part 4); dodge_afloat was never built. Backlog 29 was answered with unlimited respawns: \"attrition is not confirmed,\" and the escort now acts and does not pay (Section 44, part 3). On 20 October a new rule made a part land on instead of waiting for a census (Section 54), and the eleven parts left off, the posture, the board, the escort and the island site among them, went on (Section 55, both part 3). The board was given a memory for its front only, front_memory, 30 s \"as landfall_memory\" (Section 58, part 3). On 24 October, on the fixed board, the board and the posture each read past two errors in their favor, the island site was fixed, and team_rotate went off by default (Section 76, part 4). The landfall's three were measured again and stand: landfall_wait 5 read −0.09 ± 0.46 (Section 63, part 4). SPSA stayed one tool among others: on 26 October a fit replaced its search in the run (Section 92, part 6), and on 28 October it came back as one kind of fleet job (Section 114, part 9)."
+}

@@ -1,0 +1,2568 @@
+[
+ {
+  "after": "Part 2 of 12 of *The brain: lab report and design*",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A book in twelve parts",
+    "caption": "The book of 170 sections is cut into twelve parts, each read and filmed in about an hour; this is part 2.",
+    "panels": [
+     {
+      "icon": "book",
+      "label": "170 sections"
+     },
+     {
+      "icon": "list",
+      "label": "Twelve parts"
+     },
+     {
+      "icon": "document",
+      "label": "Part 2: 24–42"
+     },
+     {
+      "icon": "clock",
+      "label": "About an hour each"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The noise as a number.** The census now prints the difference a",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The noise as a number",
+    "caption": "A seed's three matches share its starts, so a seed is one paired reading; inside two errors of zero is noise.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "A seed: 3 matches"
+     },
+     {
+      "icon": "scale",
+      "label": "One paired reading"
+     },
+     {
+      "icon": "chart",
+      "label": "Mean and its error"
+     },
+     {
+      "icon": "check",
+      "label": "Past 2 errors: real"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The measurement** (naval.map, respawns 3, 900 s, 12 seeds, every team",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Each switch's error",
+    "caption": "Each switch's standard error over twelve seeds, from 0.23 for forget to 1.25 for smooth.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "smooth",
+      "value": 1.25
+     },
+     {
+      "label": "duck",
+      "value": 1.04
+     },
+     {
+      "label": "bridge_jobs",
+      "value": 0.91
+     },
+     {
+      "label": "team_rotate",
+      "value": 0.87
+     },
+     {
+      "label": "priced_crossing",
+      "value": 0.56
+     },
+     {
+      "label": "cycle",
+      "value": 0.43
+     },
+     {
+      "label": "column",
+      "value": 0.41
+     },
+     {
+      "label": "forget",
+      "value": 0.23
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Four of the readings",
+    "caption": "Four readings: smooth and team_rotate behind, duck and bridge_jobs a little ahead, every one inside the noise.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "smooth: -1.98"
+     },
+     {
+      "icon": "cross",
+      "label": "team_rotate: -0.83"
+     },
+     {
+      "icon": "check",
+      "label": "duck: +0.39"
+     },
+     {
+      "icon": "check",
+      "label": "bridge_jobs: +0.44"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "None is outside two standard errors. `smooth` comes nearest (1.6 errors",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "None past two errors",
+    "caption": "None is past two errors; smooth comes nearest, and a sign under one error is the dice's.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "None past 2 errors"
+     },
+     {
+      "icon": "cross",
+      "label": "smooth: 1.6 below"
+     },
+     {
+      "icon": "dice",
+      "label": "duck: sign flipped"
+     },
+     {
+      "icon": "dice",
+      "label": "Under 1 error: dice"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What twelve seeds can and cannot tell. A seed's difference spreads by",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "A seed's spread, a seat",
+    "caption": "How far one seed's difference spreads: 4.3 a seat for smooth, 0.8 for forget.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "smooth",
+      "value": 4.3
+     },
+     {
+      "label": "duck",
+      "value": 3.6
+     },
+     {
+      "label": "team_rotate",
+      "value": 3.0
+     },
+     {
+      "label": "forget",
+      "value": 0.8
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Seeds to see half a point",
+    "caption": "Seeds needed to put a real half point past two errors: 10 for forget, 140 for team_rotate, 200 for duck.",
+    "unit": "seeds",
+    "bars": [
+     {
+      "label": "forget",
+      "value": 10
+     },
+     {
+      "label": "team_rotate",
+      "value": 140
+     },
+     {
+      "label": "duck",
+      "value": 200
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Three switches never acted,** and the census could not have found",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Switches that hardly acted",
+    "caption": "The island rule was never asked, the escort's far fetch is rare, and the board was drawn and unread (see the correction).",
+    "panels": [
+     {
+      "icon": "pin",
+      "label": "island_site: never asked"
+     },
+     {
+      "icon": "clock",
+      "label": "escort: a rare fetch"
+     },
+     {
+      "icon": "eye",
+      "label": "board: drawn, unread"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The last is the brain's structure, not a tuning: goal 4's team board",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "One picture, unread",
+    "caption": "Goal 4's team board was to be the one picture the team decides on; the next step makes the posture read.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "Goal 4: one picture"
+     },
+     {
+      "icon": "eye",
+      "label": "Nobody looked"
+     },
+     {
+      "icon": "arrow",
+      "label": "Next: read the posture"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The rung taken is the best of those switched on that hold.",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Rungs a lean can pass",
+    "caption": "The formula run forward: a leaned rung passes fewer than 5w over (1 - w) rungs, about 1.7 at 0.25 and 5 at 0.5.",
+    "unit": "rungs",
+    "bars": [
+     {
+      "label": "w 0.25",
+      "value": 1.67
+     },
+     {
+      "label": "w 0.35",
+      "value": 2.69
+     },
+     {
+      "label": "w 0.5",
+      "value": 5
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The leanings",
+    "caption": "The leanings: each posture leans toward one or two rungs; DefendBase, holding, is never passed.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "Defend: Guard"
+     },
+     {
+      "icon": "house",
+      "label": "Fortify: Turrets"
+     },
+     {
+      "icon": "map",
+      "label": "Connect: Expand"
+     },
+     {
+      "icon": "flag",
+      "label": "Expand: Hunt"
+     },
+     {
+      "icon": "box",
+      "label": "Economy: Expand"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What the first match found.** On the first census match the trial",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The first match, a seat",
+    "caption": "The first census match: the trial team scored 3.64 against 11.02.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Trial team",
+      "value": 3.64
+     },
+     {
+      "label": "Other teams",
+      "value": 11.02,
+      "note": "11.02"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Two faults",
+    "caption": "The posture was Defend in 94% of picks: a threat test that every far tank tripped, and one tank low on shells.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "Defend: 94% of picks"
+     },
+     {
+      "icon": "house",
+      "label": "Tanks sent home"
+     },
+     {
+      "icon": "bug",
+      "label": "Far tanks: 0.73"
+     },
+     {
+      "icon": "battery",
+      "label": "One tank low"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The fix: Defend is hostile worth within the base's alarm (`BASE_ALARM`,",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The posture read, after the fix",
+    "caption": "After the fix, over 48 seeds: Fortify 47%, Connect 19%, Expand 18%, Economy 16%, Defend 0.4%.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Fortify",
+      "value": 47
+     },
+     {
+      "label": "Connect",
+      "value": 19
+     },
+     {
+      "label": "Expand",
+      "value": 18
+     },
+     {
+      "label": "Economy",
+      "value": 16
+     },
+     {
+      "label": "Defend",
+      "value": 0.4
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The measurement** (as above, with `board` on for every team):",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Picks the lean changed",
+    "caption": "Picks changed by the lean: none at 0.25, 5,122 at 0.35, 164,606 over 48 seeds at 0.5.",
+    "unit": "picks",
+    "bars": [
+     {
+      "label": "0.25, 1 seed",
+      "value": 0
+     },
+     {
+      "label": "0.35, 12 seeds",
+      "value": 5122
+     },
+     {
+      "label": "0.5, 12 seeds",
+      "value": 50677
+     },
+     {
+      "label": "0.5, 48 seeds",
+      "value": 164606
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "At 0.25 a lean climbs one rung, and the posture's leanings sit two",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Twelve seeds were the dice",
+    "caption": "The first twelve seeds read +1.21; three more ranges read below zero; all 48 read -0.81.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "First 12: +1.21"
+     },
+     {
+      "icon": "cross",
+      "label": "Range 2: -1.30"
+     },
+     {
+      "icon": "cross",
+      "label": "Range 3: -2.16"
+     },
+     {
+      "icon": "cross",
+      "label": "Range 4: -1.01"
+     },
+     {
+      "icon": "scale",
+      "label": "All 48: -0.81"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What the step shows about the method. A part that is never read is",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What the method learned",
+    "caption": "A part never read is never tested; promising only past two errors; confirmed only on seeds it was not chosen on.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Never read: untested"
+     },
+     {
+      "icon": "bug",
+      "label": "First read finds it"
+     },
+     {
+      "icon": "scale",
+      "label": "Promising: 2 errors"
+     },
+     {
+      "icon": "check",
+      "label": "Confirmed: fresh seeds"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`the_posture_leans_the_ladder`: at weight 0 or with no posture, the",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The proof",
+    "caption": "Every combination of rungs on and holding, the gate test that fails on the old rule, and 67 brain tests passed.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "4,096 combinations"
+     },
+     {
+      "icon": "shield",
+      "label": "DefendBase kept"
+     },
+     {
+      "icon": "check",
+      "label": "Gate, not far off"
+     },
+     {
+      "icon": "list",
+      "label": "Brain: 67 passed"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Backlog 21, from LR 24 and CI-001 finding A3: the board's posture was",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A ladder, where scores were designed",
+    "caption": "The posture was a first-match ladder where Section 9 designed five scores; by Paul's rule it becomes a scalar.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Posture: a ladder"
+     },
+     {
+      "icon": "flag",
+      "label": "Section 9: scores"
+     },
+     {
+      "icon": "scale",
+      "label": "Either/or: a scalar"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Each score has its weight (`w_pos_defend`, `w_pos_economy`,",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Five weights and a blend",
+    "caption": "Five weights, all 1; the ladder kept; the posture is the blend, k = 1 by default.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "Five weights: 1"
+     },
+     {
+      "icon": "list",
+      "label": "Ladder kept"
+     },
+     {
+      "icon": "scale",
+      "label": "Value: a blend"
+     },
+     {
+      "icon": "check",
+      "label": "k = 1: scored"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The highest value wins; ties go in the ladder's order (Defend, Economy,",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Who wins",
+    "caption": "The highest value wins; ties go in the ladder's order; nothing scoring is Fortify; the weights now number 83.",
+    "panels": [
+     {
+      "icon": "trophy",
+      "label": "Highest wins"
+     },
+     {
+      "icon": "list",
+      "label": "Ties: ladder order"
+     },
+     {
+      "icon": "house",
+      "label": "None: Fortify"
+     },
+     {
+      "icon": "gear",
+      "label": "83 weights"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Proof: `each_posture_scores_its_own_case` builds the five cases.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Each posture's case",
+    "caption": "The test's cases: each posture wins its own, Economy two ways (see the correction).",
+    "panels": [
+     {
+      "icon": "house",
+      "label": "Planned: Fortify"
+     },
+     {
+      "icon": "map",
+      "label": "Slots empty: Connect"
+     },
+     {
+      "icon": "box",
+      "label": "Spent: Economy"
+     },
+     {
+      "icon": "flag",
+      "label": "8 to 2: Expand"
+     },
+     {
+      "icon": "shield",
+      "label": "At the gate: Defend"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The ranges read +0.40, -1.46 and -2.07.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A range's own luck",
+    "caption": "The three ranges read +0.40, -1.46 and -2.07; the last alone was past two errors, the 48 are not.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "Range 1: +0.40"
+     },
+     {
+      "icon": "cross",
+      "label": "Range 2: -1.46"
+     },
+     {
+      "icon": "cross",
+      "label": "Range 3: -2.07"
+     },
+     {
+      "icon": "scale",
+      "label": "All 48: inside"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What it shows.** How the posture is worked out makes no measurable",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The lean is the suspect",
+    "caption": "Scored and ladder are 0.23 apart, inside the noise; together they read about a point behind.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "Scored vs ladder: 0.23"
+     },
+     {
+      "icon": "cross",
+      "label": "Both: -0.93"
+     },
+     {
+      "icon": "search",
+      "label": "Suspect: the lean"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "A hypothesis",
+    "caption": "Economy, read 37% of the time from material spent, leans to Expand and pulls tanks off the castle.",
+    "panels": [
+     {
+      "icon": "box",
+      "label": "Economy: 37%"
+     },
+     {
+      "icon": "arrow",
+      "label": "Leans to Expand"
+     },
+     {
+      "icon": "house",
+      "label": "Off the castle"
+     },
+     {
+      "icon": "search",
+      "label": "Backlog 27 counts"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`posture` stays off. The scored posture is the board's default, since",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What stays",
+    "caption": "The posture lean stays off; the scored posture is the board's default; the ladder is one weight away.",
+    "panels": [
+     {
+      "icon": "power",
+      "label": "posture: off"
+     },
+     {
+      "icon": "check",
+      "label": "Scored: default"
+     },
+     {
+      "icon": "list",
+      "label": "Ladder: scored = 0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Backlog 27, from LR 25: leaning the Auto ladder by the team's posture",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Which rungs, and where",
+    "caption": "The lean reads a point behind: which rungs does it move, and where does the team's time go?",
+    "panels": [
+     {
+      "icon": "chart",
+      "label": "Lean: a point behind"
+     },
+     {
+      "icon": "search",
+      "label": "Which rungs move?"
+     },
+     {
+      "icon": "clock",
+      "label": "Where time goes"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Which rungs** (48 seeds, the same as LR 24 and 25; trial team",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Fortify and Turrets, seat-seconds",
+    "caption": "Seat-seconds on two rungs: with the lean Turrets nearly vanishes; with Economy off it recovers about half.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "Fortify: no lean",
+      "value": 14262
+     },
+     {
+      "label": "Fortify: lean",
+      "value": 9967
+     },
+     {
+      "label": "Fortify: Economy off",
+      "value": 10609
+     },
+     {
+      "label": "Turrets: no lean",
+      "value": 8427
+     },
+     {
+      "label": "Turrets: lean",
+      "value": 1026
+     },
+     {
+      "label": "Turrets: Economy off",
+      "value": 3961
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "With the lean, 84% of the changed picks were Fortify to Expand and 12%",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A feedback",
+    "caption": "Building spends material, spent material reads as Economy, and Economy leans away from building.",
+    "panels": [
+     {
+      "icon": "house",
+      "label": "Fortify to Expand: 84%"
+     },
+     {
+      "icon": "cross",
+      "label": "Turrets: -88%"
+     },
+     {
+      "icon": "loop",
+      "label": "A feedback"
+     },
+     {
+      "icon": "box",
+      "label": "Economy: two thirds"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Picks changed",
+    "caption": "Economy caused two thirds of the changed picks: 131,278 with it, 44,975 without.",
+    "unit": "picks",
+    "bars": [
+     {
+      "label": "Lean",
+      "value": 131278
+     },
+     {
+      "label": "Lean, Economy off",
+      "value": 44975
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The ladder is a small lever.** It decides 5.6% of a team's",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three things follow",
+    "caption": "The ladder is a small lever, half the time is dead, and the island hop is the largest living share.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Ladder: 5.6%"
+     },
+     {
+      "icon": "power",
+      "label": "Half: dead"
+     },
+     {
+      "icon": "wave",
+      "label": "Hop: 36% of living"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What this changes. Backlog 28: survival, since what kills half the",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What comes next",
+    "caption": "Next: what kills half the team, and a census long enough to measure the parts that pay late.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "Backlog 28: survival"
+     },
+     {
+      "icon": "clock",
+      "label": "Backlog 29: longer"
+     },
+     {
+      "icon": "list",
+      "label": "Leanings stay"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Proof: no behavior changed. The lean run of LR 25 run again gives the",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Play unchanged",
+    "caption": "The lean run again gives the same per-seed differences to the hundredth; the null run reads zero.",
+    "panels": [
+     {
+      "icon": "loop",
+      "label": "Lean run again"
+     },
+     {
+      "icon": "check",
+      "label": "Same to 0.01"
+     },
+     {
+      "icon": "scale",
+      "label": "Null reads 0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Backlog 28, from LR 26: 46.7% of the trial team's seat-seconds are",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What kills half the team",
+    "caption": "46.7% of seat-seconds are dead; the code a seat held when it went down should name the few situations that kill.",
+    "panels": [
+     {
+      "icon": "power",
+      "label": "46.7% dead"
+     },
+     {
+      "icon": "search",
+      "label": "Doing what, then?"
+     },
+     {
+      "icon": "list",
+      "label": "Two or three cases"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The reading** (16 seeds, null run, naval.map, 900 s, respawns 3; the",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Deaths against time",
+    "caption": "The dodge is 43% of deaths in 4.5% of the time; the landfall 20% in 3.2%.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Dodge: deaths",
+      "value": 43.2
+     },
+     {
+      "label": "Dodge: time",
+      "value": 4.5
+     },
+     {
+      "label": "Landfall: deaths",
+      "value": 20.1
+     },
+     {
+      "label": "Landfall: time",
+      "value": 3.2
+     },
+     {
+      "label": "Else living: deaths",
+      "value": 15.8
+     },
+     {
+      "label": "Else living: time",
+      "value": 32.9
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What took them (the twelve commonest causes, 791 of the 819): direct",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "What took them",
+    "caption": "What took them: indirect fire 275, direct 253, strikes 246, pillboxes 17; 399 sank in a boat.",
+    "unit": "deaths",
+    "bars": [
+     {
+      "label": "Indirect fire",
+      "value": 275
+     },
+     {
+      "label": "Direct fire",
+      "value": 253
+     },
+     {
+      "label": "Strikes",
+      "value": 246
+     },
+     {
+      "label": "Pillboxes",
+      "value": 17
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The commonest pairs",
+    "caption": "The commonest pairs: a boat at landfall under direct fire 132, then deaths in a dodge.",
+    "panels": [
+     {
+      "icon": "wave",
+      "label": "Boat, landfall: 132"
+     },
+     {
+      "icon": "wave",
+      "label": "Boat, dodge: 91"
+     },
+     {
+      "icon": "tank",
+      "label": "Ashore, dodge: 87"
+     },
+     {
+      "icon": "lightning",
+      "label": "Strike, dodge: 78"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Two situations make 63% of the deaths**: the dodge and the run",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Seconds per death",
+    "caption": "A seat dies once every 26 s it is dodging, every 40 s on landfall, every 135 s of living time overall.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "Dodging",
+      "value": 26
+     },
+     {
+      "label": "On landfall",
+      "value": 40
+     },
+     {
+      "label": "Living, overall",
+      "value": 135
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Symptom, and second killer",
+    "caption": "A dodge is where the fire is; afloat a hit is a kill 91% of the time; the landfall is not a dodge.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "Dodge: a symptom"
+     },
+     {
+      "icon": "wave",
+      "label": "Afloat: hit is kill"
+     },
+     {
+      "icon": "target",
+      "label": "Landfall: no answer"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What this changes. Backlog 28's look is done; its part is the dodge,",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The order of work",
+    "caption": "The dodge first, measured causally; then the landfall; the ladder, rotation and fleet are a small share.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "First: the dodge"
+     },
+     {
+      "icon": "wave",
+      "label": "Then: the landfall"
+     },
+     {
+      "icon": "list",
+      "label": "The rest: small"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Proof: no behavior changed. The null run reads 0 on every seed (trial",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The null run, a seat",
+    "caption": "The null run reads zero on every seed: trial 8.38, baseline 8.38.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Trial",
+      "value": 8.38
+     },
+     {
+      "label": "Baseline",
+      "value": 8.38
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The run**: the defaults dumped (`CENSUS_DUMP`) with `dodge_hold = 1`,",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The run",
+    "caption": "The defaults dumped with dodge_hold 1 as the trial team's weights, 48 seeds, against the null run.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Defaults dumped"
+     },
+     {
+      "icon": "gear",
+      "label": "dodge_hold = 1"
+     },
+     {
+      "icon": "dice",
+      "label": "48 seeds"
+     },
+     {
+      "icon": "scale",
+      "label": "Against null"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Not confirmed, and worse.** Holding at the dodge point does not cut",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Just outside two errors",
+    "caption": "The trial team loses 1.18 a seat, just past two errors, 1.10.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "Loss with hold 1",
+      "value": 1.18
+     },
+     {
+      "label": "Two errors",
+      "value": 1.1
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Caught on the way",
+    "caption": "The tank that is caught is caught before it gets there; holding leaves its errand for nothing.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Caught driving"
+     },
+     {
+      "icon": "cross",
+      "label": "Hits: 16.7%"
+     },
+     {
+      "icon": "power",
+      "label": "dodge_hold: 0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What it says about the dodge: the hits come in the drive, so the",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The levers left",
+    "caption": "The hits come in the drive: when it starts, where it goes, and whether to dodge at all.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "When: horizon"
+     },
+     {
+      "icon": "pin",
+      "label": "Where: clear"
+     },
+     {
+      "icon": "power",
+      "label": "Whether: off"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The run**: `CENSUS_CAPS=-dodge` for the trial team, the default for",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The dodge off",
+    "caption": "The dodge switched off for the trial team only, 48 seeds.",
+    "panels": [
+     {
+      "icon": "power",
+      "label": "Trial: dodge off"
+     },
+     {
+      "icon": "people",
+      "label": "Others: default"
+     },
+     {
+      "icon": "dice",
+      "label": "48 seeds"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Ashore and afloat apart.** With the dodge off, `order_with` still runs",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Ashore, an estimate",
+    "caption": "Ashore, estimated on equal shares: the dodged shell hits 16.6% dodged and about 30% not.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Hit, dodged",
+      "value": 16.6
+     },
+     {
+      "label": "Hit, undodged",
+      "value": 30
+     },
+     {
+      "label": "Killed, dodged",
+      "value": 7.4
+     },
+     {
+      "label": "Killed, undodged",
+      "value": 11
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The estimate",
+    "caption": "Each team taken to draw a third of the shells: the undodged rate is three times the run's less twice the null's.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "A third each"
+     },
+     {
+      "icon": "scale",
+      "label": "Run×3 less null×2"
+     },
+     {
+      "icon": "search",
+      "label": "A direction only"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The estimate leans on equal shares and should be read as a direction.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Afloat, withdrawn",
+    "caption": "Ashore the dodge nearly halves the hits; the afloat reading is withdrawn by Section 30.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Ashore: nearly half"
+     },
+     {
+      "icon": "wave",
+      "label": "Afloat: withdrawn"
+     },
+     {
+      "icon": "arrow",
+      "label": "See Section 30"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What this changes. The dodge stays on. The next dodge part is the",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The dodge stays on",
+    "caption": "The dodge stays on; next, a weight for a boat's dodges, and a meter by team.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "Dodge stays on"
+     },
+     {
+      "icon": "wave",
+      "label": "dodge_afloat: 1"
+     },
+     {
+      "icon": "chart",
+      "label": "Meter by team"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Backlog 31's first part. LR 29 estimated the undodged rates from a",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "No estimate needed",
+    "caption": "Section 29 estimated from a meter that mixed the teams; now it counts by group and by taken or dropped.",
+    "panels": [
+     {
+      "icon": "search",
+      "label": "An estimate"
+     },
+     {
+      "icon": "people",
+      "label": "Teams mixed"
+     },
+     {
+      "icon": "chart",
+      "label": "Now: by team"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Ashore, the dodge more than halves the dodged shell's hits and the",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Dodgeable shells ashore",
+    "caption": "The trial team without the dodge drew fewer dodgeable shells, being dead more often.",
+    "unit": "dodges",
+    "bars": [
+     {
+      "label": "Trial, dropped",
+      "value": 1899
+     },
+     {
+      "label": "Each other team",
+      "value": 2500,
+      "note": "about 2,500"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Not nothing afloat",
+    "caption": "Ashore the dodge more than halves hits and kills; afloat it cuts hits by a third, kills by a fifth.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Ashore: over half"
+     },
+     {
+      "icon": "wave",
+      "label": "Afloat: a fifth"
+     },
+     {
+      "icon": "power",
+      "label": "Dead more often"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What this changes. LR 29's \"afloat it changes nothing\" is withdrawn.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A trade for the tuner",
+    "caption": "Afloat it saves a fifth of boats; dodge_afloat is now a trade for the tuner, below the landfall.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Withdrawn"
+     },
+     {
+      "icon": "wave",
+      "label": "Saves a fifth"
+     },
+     {
+      "icon": "scale",
+      "label": "A trade"
+     },
+     {
+      "icon": "list",
+      "label": "After backlog 30"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Backlog 30, from LR 27: 165 of 819 deaths on `landfall`, 132 of them a",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Boats sail past guns?",
+    "caption": "165 deaths on landfall, 132 a boat sunk by direct fire: does the beach's price miss the run past a gun?",
+    "panels": [
+     {
+      "icon": "wave",
+      "label": "165 on landfall"
+     },
+     {
+      "icon": "target",
+      "label": "132: sunk, direct"
+     },
+     {
+      "icon": "search",
+      "label": "Past guns?"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Not confirmed.** The score is inside the noise and the deaths it was",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Not confirmed",
+    "caption": "Inside the noise, and the landfall deaths did not move; the unseen-gun reason is withdrawn in Section 32.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "+0.65: inside"
+     },
+     {
+      "icon": "wave",
+      "label": "Landfall: 21.7%"
+     },
+     {
+      "icon": "eye",
+      "label": "Guns unseen?"
+     },
+     {
+      "icon": "arrow",
+      "label": "Withdrawn: 32"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What this changes. `landfall_shy` stays 0. Backlog 30 closes, not",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Backlog 32",
+    "caption": "landfall_shy stays 0; next, price the run by the guns the team has seen.",
+    "panels": [
+     {
+      "icon": "power",
+      "label": "landfall_shy: 0"
+     },
+     {
+      "icon": "check",
+      "label": "Backlog 30 closes"
+     },
+     {
+      "icon": "people",
+      "label": "Team's guns next"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Proof: play unchanged at 0 by construction (the exposure returns 0",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Unchanged at zero",
+    "caption": "The exposure returns 0 before any work, and a score plus 0.0 is the same float.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "Returns 0 first"
+     },
+     {
+      "icon": "scale",
+      "label": "Plus 0.0: same"
+     },
+     {
+      "icon": "list",
+      "label": "Brain: 71 passed"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Backlog 32's read, from LR 31: if the boats on landfall die to guns",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Would a teammate's eyes help?",
+    "caption": "If boats die to guns they never saw, the guns a teammate saw would help.",
+    "panels": [
+     {
+      "icon": "wave",
+      "label": "Boats die"
+     },
+     {
+      "icon": "people",
+      "label": "A teammate saw?"
+     },
+     {
+      "icon": "search",
+      "label": "Would it help?"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "(LR 35: sight is shared by the whole team, so the split between the",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Sight is shared",
+    "caption": "Sight is shared by the whole team, so boat against teammate differs only in when each was sampled.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "Sight: the team's"
+     },
+     {
+      "icon": "clock",
+      "label": "Sample timing"
+     },
+     {
+      "icon": "cross",
+      "label": "Says nothing"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "(LR 34: the killer stood a median 8 tiles from the boat at its death,",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Seen, but in range",
+    "caption": "The killer stood a median 8 tiles off, inside its 10-tile range: seen once it could already fire.",
+    "unit": "tiles",
+    "bars": [
+     {
+      "label": "Killer to boat",
+      "value": 8
+     },
+     {
+      "label": "Gun's range",
+      "value": 10
+     },
+     {
+      "label": "Sight",
+      "value": 10
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**LR 31's explanation is withdrawn.** The boat had seen the gun that",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Not blind, but late",
+    "caption": "The boat had seen its killer in four deaths of five; Section 34 found the sighting came already in range.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Seen: 4 in 5"
+     },
+     {
+      "icon": "people",
+      "label": "Teammate adds 1"
+     },
+     {
+      "icon": "cross",
+      "label": "Nothing to price"
+     },
+     {
+      "icon": "arrow",
+      "label": "Section 34: late"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What, then? The boat sees the gun, prices the beaches (with or without",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Land, or stand off?",
+    "caption": "A boat sinks at one hit and cannot fire back; once a gun is seen, the choice is whether to land at all.",
+    "panels": [
+     {
+      "icon": "wave",
+      "label": "Sinks at one hit"
+     },
+     {
+      "icon": "cross",
+      "label": "Cannot fire back"
+     },
+     {
+      "icon": "clock",
+      "label": "Switch: waits 2 s"
+     },
+     {
+      "icon": "scale",
+      "label": "Land or wait?"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Backlog 33, from LR 32: boats on landfall die to guns they have seen.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Wait out the gun",
+    "caption": "The gun covers the beach; a boat that waits out of its reach until it leaves should live.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Guns seen"
+     },
+     {
+      "icon": "target",
+      "label": "Gun covers beach"
+     },
+     {
+      "icon": "clock",
+      "label": "Wait it out"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Not confirmed.** The score is inside the noise, and the landfall",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The stand-off hardly fired",
+    "caption": "The stand-off fired in under 0.07% of seat-seconds: the guns that sink boats are not at the landing.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Under 0.07%"
+     },
+     {
+      "icon": "cross",
+      "label": "Landfall: 23.3%"
+     },
+     {
+      "icon": "pin",
+      "label": "Not at the landing"
+     },
+     {
+      "icon": "wave",
+      "label": "Along the run"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Three parts on the landfall (LR 31 to 33) have now found nothing to",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three parts, nothing found",
+    "caption": "Three landfall parts each assumed where the gun is; the next step reads it.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "31: shy"
+     },
+     {
+      "icon": "cross",
+      "label": "32: who saw"
+     },
+     {
+      "icon": "cross",
+      "label": "33: wait"
+     },
+     {
+      "icon": "search",
+      "label": "Next: read where"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Backlog 34, from LR 31 to 33: three landfall parts each assumed where",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Read where the gun is",
+    "caption": "Three parts each assumed where the gun stood, and none moved the deaths.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Three parts"
+     },
+     {
+      "icon": "search",
+      "label": "Each assumed"
+     },
+     {
+      "icon": "pin",
+      "label": "Now: measure"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The gun is seen when it can already fire.** The killer stood a",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Where the killer stood",
+    "caption": "Of 164 killers, 37.8% within reach of the beach, 59.8% nearer the boat than the beach, 9.1% afloat.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Within reach of beach",
+      "value": 37.8
+     },
+     {
+      "label": "Nearer the boat",
+      "value": 59.8
+     },
+     {
+      "label": "Afloat",
+      "value": 9.1
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The limit is knowledge",
+    "caption": "Blind until too late: a boat's sight cannot price either kind in time; the board's field is read by nothing.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Seen at 8 tiles"
+     },
+     {
+      "icon": "pin",
+      "label": "Two in five: beach"
+     },
+     {
+      "icon": "map",
+      "label": "Three in five: run"
+     },
+     {
+      "icon": "people",
+      "label": "Board: unread"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What this changes. Backlog 34 closes: the gun stands either at the",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Backlog 35",
+    "caption": "Price the landfall by the board's hostile influence; shy and wait stay 0, ready for the board's knowledge.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Backlog 34 closes"
+     },
+     {
+      "icon": "map",
+      "label": "Backlog 35: board"
+     },
+     {
+      "icon": "gear",
+      "label": "Shy, wait: 0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Backlog 35's read, from LR 34: a boat sees its killer only once it is",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Know the coast earlier?",
+    "caption": "A boat sees its killer only in range; could the board's hostile influence price the coast before then?",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Seen in range"
+     },
+     {
+      "icon": "map",
+      "label": "Board's influence?"
+     },
+     {
+      "icon": "search",
+      "label": "Know it earlier?"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The question that remains: had the team seen the killer earlier, and",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Seen earlier, and lost?",
+    "caption": "The question that remains: had the team seen the killer earlier, and lost it?",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Seen earlier?"
+     },
+     {
+      "icon": "cross",
+      "label": "Then lost?"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "hostile tank in the trial team's sight is logged with its position",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The instrument",
+    "caption": "Each hostile in sight is logged once a second; at a landfall death the killer is classed by where it was seen.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Each hostile"
+     },
+     {
+      "icon": "clock",
+      "label": "Once a second"
+     },
+     {
+      "icon": "pin",
+      "label": "Near the death?"
+     },
+     {
+      "icon": "list",
+      "label": "Three classes"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Nearly half the landfall deaths were known earlier.** The team had",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "How long the brain remembers",
+    "caption": "The duck keeps a seen gun 5 s and the board 1 s; the sightings that mattered were 10 to 60 s old.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "Board",
+      "value": 1
+     },
+     {
+      "label": "Duck",
+      "value": 5
+     },
+     {
+      "label": "Sightings, newest",
+      "value": 10
+     },
+     {
+      "label": "Sightings, oldest",
+      "value": 60
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Known, then lost",
+    "caption": "The team saw the gun near where the boat would die, lost sight of it, and the boat sailed in.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Seen near there"
+     },
+     {
+      "icon": "clock",
+      "label": "10 to 60 s"
+     },
+     {
+      "icon": "cross",
+      "label": "Sight lost"
+     },
+     {
+      "icon": "wave",
+      "label": "Boat sails in"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What this changes. Backlog 35 closes: the board forgets. Backlog 36:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Backlog 36",
+    "caption": "The landfall's guns will include each hostile where last seen, for landfall_memory seconds.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "The board forgets"
+     },
+     {
+      "icon": "ram",
+      "label": "landfall_memory"
+     },
+     {
+      "icon": "person",
+      "label": "Paul's default"
+     },
+     {
+      "icon": "target",
+      "label": "Up to 46%"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Backlog 36, from LR 35: in 46% of landfall deaths the team had seen the",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Remember the guns",
+    "caption": "In 46% of landfall deaths the team had seen the killer near there and lost it: remember it.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Seen, then lost"
+     },
+     {
+      "icon": "target",
+      "label": "46% of deaths"
+     },
+     {
+      "icon": "ram",
+      "label": "Remember"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "By range: +1.84 +/- 1.13, +3.07 +/- 0.91, +2.00 +/- 0.97.",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Every range positive",
+    "caption": "All three on: every range of sixteen seeds reads positive, and all 48 read +2.31.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "Range 1",
+      "value": 1.84
+     },
+     {
+      "label": "Range 2",
+      "value": 3.07
+     },
+     {
+      "label": "Range 3",
+      "value": 2.0
+     },
+     {
+      "label": "All 48",
+      "value": 2.31
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Confirmed.** The trial team scores 2.31 a seat more, four standard",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Confirmed",
+    "caption": "Four errors out: landfall deaths halve, the remembered kind falls from 76 to 16, and the stand-off now acts.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "+2.31: 4 errors"
+     },
+     {
+      "icon": "wave",
+      "label": "Landfall halves"
+     },
+     {
+      "icon": "eye",
+      "label": "76 to 16"
+     },
+     {
+      "icon": "clock",
+      "label": "Stand-off acts"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What is not yet known: which of the three carries the gain. Memory",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Which carries it?",
+    "caption": "Which of the three carries the gain is not yet known; the defaults are Paul's.",
+    "panels": [
+     {
+      "icon": "search",
+      "label": "Which of three?"
+     },
+     {
+      "icon": "list",
+      "label": "Each off in turn"
+     },
+     {
+      "icon": "person",
+      "label": "Defaults: Paul's"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Memory off** (`landfall_shy` 1, `landfall_wait` 10,",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Landfall deaths, seeds 0 to 15",
+    "caption": "With the memory off, the landfall deaths are the null's: 164 against 165.",
+    "unit": "deaths",
+    "bars": [
+     {
+      "label": "Null",
+      "value": 165
+     },
+     {
+      "label": "All three",
+      "value": 82
+     },
+     {
+      "label": "Memory off",
+      "value": 164
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "By range: -0.82 +/- 0.86, -0.71 +/- 1.06, -1.70 +/- 0.82.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Memory off, by range",
+    "caption": "Every range reads below zero with the memory off; all 48 read -1.08.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Range 1: -0.82"
+     },
+     {
+      "icon": "cross",
+      "label": "Range 2: -0.71"
+     },
+     {
+      "icon": "cross",
+      "label": "Range 3: -1.70"
+     },
+     {
+      "icon": "scale",
+      "label": "All: -1.08"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The memory carries the gain.** Without it, the two weights over the",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The memory carries it",
+    "caption": "Without the memory the other two cost a point; with it they gain: about 3.4 a seat between.",
+    "panels": [
+     {
+      "icon": "ram",
+      "label": "Memory: the base"
+     },
+     {
+      "icon": "cross",
+      "label": "Without: -1.08"
+     },
+     {
+      "icon": "wave",
+      "label": "Deaths: the null's"
+     },
+     {
+      "icon": "scale",
+      "label": "Worth 3.4"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Shy off and wait off** (each with the memory on):",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Landfall deaths, all 48 seeds",
+    "caption": "Landfall deaths over 48 seeds order the runs as the score does: all three fewest, memory off most.",
+    "unit": "deaths",
+    "bars": [
+     {
+      "label": "All three",
+      "value": 281
+     },
+     {
+      "label": "Shy off",
+      "value": 341
+     },
+     {
+      "label": "Wait off",
+      "value": 369
+     },
+     {
+      "label": "Memory off",
+      "value": 542
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "By range, shy off: +1.55 +/- 1.04, +1.62 +/- 1.35, +1.33 +/- 1.16;",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Shy off, wait off, by range",
+    "caption": "By range: shy off about 1.5 in each, wait off from 0.26 to 1.23.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "Shy off: 1",
+      "value": 1.55
+     },
+     {
+      "label": "Shy off: 2",
+      "value": 1.62
+     },
+     {
+      "label": "Shy off: 3",
+      "value": 1.33
+     },
+     {
+      "label": "Wait off: 1",
+      "value": 0.26
+     },
+     {
+      "label": "Wait off: 2",
+      "value": 1.23
+     },
+     {
+      "label": "Wait off: 3",
+      "value": 0.59
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The best measured setting is all three at once. Its numbers (30 s,",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Best: all three",
+    "caption": "The best measured setting is all three at once, numbers picked by hand, not tuned; the default is Paul's.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "All three best"
+     },
+     {
+      "icon": "person",
+      "label": "Picked by hand"
+     },
+     {
+      "icon": "graph",
+      "label": "Not tuned"
+     },
+     {
+      "icon": "person",
+      "label": "Paul's choice"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The reverse reading.** As proof of the switch, the census was run",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The reverse reading",
+    "caption": "The census the other way round: the old defaults as the trial team, against two teams on the new.",
+    "panels": [
+     {
+      "icon": "loop",
+      "label": "The other way"
+     },
+     {
+      "icon": "box",
+      "label": "Trial: old"
+     },
+     {
+      "icon": "people",
+      "label": "Baselines: new"
+     },
+     {
+      "icon": "dice",
+      "label": "48 seeds"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "By range, reverse: -0.35 +/- 0.82, -0.77 +/- 0.62, +0.86 +/- 0.86.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Reverse, by range",
+    "caption": "The reverse ranges read -0.35, -0.77 and +0.86: nothing 48 seeds can see.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Range 1: -0.35"
+     },
+     {
+      "icon": "cross",
+      "label": "Range 2: -0.77"
+     },
+     {
+      "icon": "check",
+      "label": "Range 3: +0.86"
+     },
+     {
+      "icon": "scale",
+      "label": "All: -0.08"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The defaults stay as Paul chose. Backlog 38: what all three do when",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Backlog 38",
+    "caption": "What all three do when every team has them needs a fixed reference, or a score that is not relative.",
+    "panels": [
+     {
+      "icon": "person",
+      "label": "Defaults stay"
+     },
+     {
+      "icon": "box",
+      "label": "A fixed reference"
+     },
+     {
+      "icon": "clock",
+      "label": "Or absolute scores"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The method.** The census sets only the trial team's weights, but a",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two null runs",
+    "caption": "A null run is every team on the defaults: old defaults then, new now, the same sixteen seeds.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "Trial weights only"
+     },
+     {
+      "icon": "box",
+      "label": "Null: every team"
+     },
+     {
+      "icon": "loop",
+      "label": "Old, then new"
+     },
+     {
+      "icon": "cross",
+      "label": "No error"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Seat-seconds, old and new",
+    "caption": "With every team on the new defaults the matches run 4.5% longer and the team lives 13% more.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "Old: all",
+      "value": 206685
+     },
+     {
+      "label": "New: all",
+      "value": 216000
+     },
+     {
+      "label": "Old: living",
+      "value": 110615
+     },
+     {
+      "label": "New: living",
+      "value": 125471
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "This explains LR 38's asymmetry. A team with the memory, among teams",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Why it did not mirror",
+    "caption": "A memory team among others saves its boats and gains; among memory teams, their saved tanks die ashore.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Among none: gains"
+     },
+     {
+      "icon": "people",
+      "label": "Among all: even"
+     },
+     {
+      "icon": "wave",
+      "label": "Saved, then ashore"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What this changes. The defaults stay as Paul chose: the game is longer",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The next lever",
+    "caption": "Longer and as deadly, the deaths off the water; next, the dodge's untuned numbers, by the tuner.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Longer, as deadly"
+     },
+     {
+      "icon": "shield",
+      "label": "Next: the dodge"
+     },
+     {
+      "icon": "gear",
+      "label": "Horizon, clear"
+     },
+     {
+      "icon": "graph",
+      "label": "The tuner"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Backlog 23, from CI-001 VI: the (1 + lambda) tuner selects noise.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A tuner for a paired census",
+    "caption": "The old tuner selects noise; SPSA fits a census that already measures a paired difference.",
+    "panels": [
+     {
+      "icon": "dna",
+      "label": "Old tuner: noise"
+     },
+     {
+      "icon": "scale",
+      "label": "Paired census"
+     },
+     {
+      "icon": "graph",
+      "label": "SPSA, 1992"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Every step's difference is inside its error: at 12 seeds a step reads",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The walk so far",
+    "caption": "At 12 seeds a step reads to about 1.4 a seat, and 2 s against 5 s differ far less: noise.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "12 seeds: 1.4"
+     },
+     {
+      "icon": "scale",
+      "label": "2 against 5: small"
+     },
+     {
+      "icon": "loop",
+      "label": "A walk of noise"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Proof: `make test`: brain 73 passed and 8 ignored. A plumbing run (1",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The plumbing run's sides",
+    "caption": "A one-step plumbing run wrote both sides' files: the trial on 4.48 s, the baselines on 2.01 s.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "Trial side",
+      "value": 4.48
+     },
+     {
+      "label": "Baselines' side",
+      "value": 2.01
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Not passed.** The weight ended at 3.69 s, below where it started,",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Not passed",
+    "caption": "The weight ended at 3.69 s, below its start; no step was outside its error; the signed mean is zero.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Ended at 3.69 s"
+     },
+     {
+      "icon": "scale",
+      "label": "No step outside"
+     },
+     {
+      "icon": "dice",
+      "label": "Signed mean: 0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What this changes. The test runs again with C 1.0: the two sides then",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Each side's memory",
+    "caption": "With C 0.4 the sides played about 3.4 and 7.5 s; with C 1.0 about 1.8 and 13.6 s.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "C 0.4: short",
+      "value": 3.4
+     },
+     {
+      "label": "C 0.4: long",
+      "value": 7.5
+     },
+     {
+      "label": "C 1.0: short",
+      "value": 1.8
+     },
+     {
+      "label": "C 1.0: long",
+      "value": 13.6
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "What it says for the dodge. The planted effect was about 3.4 a seat",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A long run for the dodge",
+    "caption": "The dodge's numbers act on something smaller: 24 seeds a step, 16 steps or more, then 48 unseen seeds.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Planted: 3.4"
+     },
+     {
+      "icon": "shield",
+      "label": "Dodge: smaller"
+     },
+     {
+      "icon": "dice",
+      "label": "24 seeds a step"
+     },
+     {
+      "icon": "clock",
+      "label": "16 steps or more"
+     },
+     {
+      "icon": "check",
+      "label": "48 unseen seeds"
+     }
+    ]
+   }
+  ]
+ }
+]
