@@ -1,0 +1,2195 @@
+{
+ "name": "treadcore-brain-11",
+ "category": "the-brain",
+ "series_title": "The Brain, Part 11: Tests at the Boundary",
+ "one_line": "How crucible's world champion came into the game as the Gladiator, how the score came to count building, how five boundary gauntlets were written, corrected and partly taught to the rules, and how the unit tests stopped blocking promotions.",
+ "prereqs": [
+  "treadcore-brain-10",
+  "bot-styles"
+ ],
+ "keywords": [
+  "Gladiator style",
+  "world champion bridge",
+  "score versioning",
+  "gauntlet floors",
+  "boundary tests",
+  "kiting",
+  "pinned brain",
+  "maze gauntlet"
+ ],
+ "tldr": "From 4 to 6 November crucible's world champion joined the game as the Gladiator, +4.99 ± 2.08 a seat over the Duelist, and five boundary gauntlets were written, two of them corrected and two taught to the rules (G20 44.0% to 72.0%, G21 24.5% to 35.5%). The unit tests moved to a pinned brain, and every promotion that failed them from 1 to 4 November passes.",
+ "question": "Can a gauntlet of single decisions mark where good play lies, teach the rules to reach it, and guard every promotion, without the unit tests blocking the numbers the fleet is there to move?",
+ "summary": "Crucible's world champion M0015 (55 inputs, two layers of 48, 5,236 weights) entered the game as style 17, the Gladiator, and read +4.99 ± 2.08 a seat over the Duelist on every map (+11.56 ± 1.75 on the generated ones), though still −2.53 ± 1.21 under the defaults; a gate on its confidence at 0.6 read +1.61 ± 1.50 on 48 seeds and +0.08 ± 0.40 on the fleet's 400, so the gate stays 0. The score now counts a thing built as half a kill, with repairs, wood near a base and the pillboxes' life, kills and readiness; under it w8466 read −0.42 ± 0.15 lower. Five boundary gauntlets, G18 to G22, asked which pillbox to shoot, which tank to answer, and when to kite or stand, and no brain met them. Two were wrong tests, a pillbox placed 8.0 tiles off on its ring's edge; corrected, the rules pass both on 200 of 200 seeds. The rules were taught w_shooter (G20 44.0% to 72.0%) and kite_in_alone 6 (G21 +8.3 ± 2.6 points over 600 seeds); a ring sense for the nets read G7 9.9 ± 4.4 points worse and was parked. Every floor became today's success, and the floors guard every promotion. 13 of 36 promotions of 1 to 4 November had failed on unit tests that read the defaults; with the tests on a pinned brain, all ten of their moves pass. Mazes and takeovers, G23 to G28, and a proving ground, G30 to G33, joined the gauntlet; the rules take the base 3.5% of the time.",
+ "passes": [
+  {
+   "text": "A champion tank that learned to fight on the fast graphics cards was let into the real game, and it fought better than the older copy. The game's points were changed to count building too, not only fighting. Then we made little tests, each asking one smart choice: shoot the enemy's tower from far away, and stay out of reach of a free tower; answer the tank that shot at you first; run and dodge when you are alone, and stand and fight when friends are near. The game's own robot passed only some of them, so we taught it two, and found two tests that were broken. Last, the tests that check each part of the robot now use one copy that never changes, so a better robot is no longer stopped by a test of an old number.",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "A champion and its tests",
+     "caption": "The big picture: a champion trained on the cards plays in the game, and small tests each ask one smart choice.",
+     "panels": [
+      {
+       "icon": "gpu",
+       "label": "Trained on the cards"
+      },
+      {
+       "icon": "tank",
+       "label": "Plays in the game"
+      },
+      {
+       "icon": "list",
+       "label": "Tests of one choice"
+      },
+      {
+       "icon": "check",
+       "label": "Floors to hold"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "One smart choice each",
+     "caption": "A second picture: shoot the enemy's tower, spare the free one, answer who shot you, kite alone, stand with friends.",
+     "panels": [
+      {
+       "icon": "target",
+       "label": "Shoot the enemy's tower"
+      },
+      {
+       "icon": "shield",
+       "label": "Spare the free one"
+      },
+      {
+       "icon": "person",
+       "label": "Alone: kite"
+      },
+      {
+       "icon": "people",
+       "label": "With friends: stand"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "treadcore is a tank game whose scripted brain, the rules, is tuned by a fleet of computers that try new numbers and keep what wins. Crucible trains small nets on graphics cards, in islands that now play by the game's own rules; its world champion came into the game as a new style, the Gladiator, and beat the older Duelist by five a seat, though it still reads under the rules. Paul had the score count building, repairs and the base's guns. The gauntlet is a set of one-decision test files, read for the rules and every net; five new files mark the boundary of good play, and each file's floor, what the rules do today, now guards every promotion. The rules were taught to answer the tank that shot first, and to kite shallower when alone. And the unit tests now play a pinned brain, so a promotion moves the game and not the tests.",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who uses the gauntlet, and for what",
+     "caption": "UML use cases, the outside: Paul and orrery set and guard the floors; the rules are taught and read; crucible sends champions.",
+     "system": "the gauntlet and its floors",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "orrery",
+       "label": "orrery",
+       "side": "left"
+      },
+      {
+       "id": "rules",
+       "label": "The rules",
+       "side": "right"
+      },
+      {
+       "id": "crucible",
+       "label": "crucible",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "ask",
+       "label": "Set the boundary"
+      },
+      {
+       "id": "census",
+       "label": "Read the census"
+      },
+      {
+       "id": "guard",
+       "label": "Guard each promotion"
+      },
+      {
+       "id": "teach",
+       "label": "Be taught a decision"
+      },
+      {
+       "id": "pass",
+       "label": "Stand on each floor"
+      },
+      {
+       "id": "champ",
+       "label": "Send a champion"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "ask"
+      ],
+      [
+       "paul",
+       "census"
+      ],
+      [
+       "orrery",
+       "guard"
+      ],
+      [
+       "orrery",
+       "census"
+      ],
+      [
+       "rules",
+       "teach"
+      ],
+      [
+       "rules",
+       "pass"
+      ],
+      [
+       "crucible",
+       "champ"
+      ]
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "A boundary file, from written to guarded",
+     "caption": "UML activity, one level in: a file read for the rules; a wrong test corrected, a right one taught, and its floor set.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A boundary file",
+       "kind": "start"
+      },
+      {
+       "id": "r",
+       "label": "Read the rules",
+       "kind": "action",
+       "sub": "200 seeds"
+      },
+      {
+       "id": "d",
+       "label": "Is the test right?",
+       "kind": "decision"
+      },
+      {
+       "id": "f",
+       "label": "Correct the test",
+       "kind": "action",
+       "sub": "G18, G19"
+      },
+      {
+       "id": "t",
+       "label": "Teach a dial",
+       "kind": "action",
+       "sub": "w_shooter, kite"
+      },
+      {
+       "id": "c",
+       "label": "Census and families",
+       "kind": "action",
+       "sub": "48 seeds"
+      },
+      {
+       "id": "e",
+       "label": "Floor: today's success",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "r"
+      },
+      {
+       "from": "r",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "f",
+       "label": "no"
+      },
+      {
+       "from": "d",
+       "to": "t",
+       "label": "yes"
+      },
+      {
+       "from": "f",
+       "to": "e"
+      },
+      {
+       "from": "t",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Each rule written before a run asks a paired difference over its error: z = m ÷ e > 2, where m is the mean seed-by-seed difference of the two reads and e its standard error; the Gladiator over the Duelist gives 4.99 ÷ 2.08 = 2.4. A file's floor is f = p − 2 × √(p × (1 − p) ÷ 100), rounded down to a multiple of 0.05, where p is the rules' share passed on 200 seeds; for G21 at p = 0.355, f = 0.259, so 0.25. The kite's step in from its ring at 12.5 tiles takes t = (12.5 − k) ÷ 4 + 0.8 seconds, where k is the step's end in tiles and 0.8 the turn; with the spare of 0.4, the window in a 4 second reload is w = 4 − 0.4 − t: 0.24 seconds at k = 2.25, 1.18 at k = 6.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The parts that read a brain",
+     "caption": "UML components, the parts: champions over the bridge, the rules, the gauntlet and census that read them, the guard, and the pinned brain.",
+     "parts": [
+      {
+       "id": "isl",
+       "label": "World islands",
+       "sub": "crucible"
+      },
+      {
+       "id": "bridge",
+       "label": "The bridge",
+       "sub": "orrery"
+      },
+      {
+       "id": "brain",
+       "label": "treadcore brain",
+       "sub": "rules, styles"
+      },
+      {
+       "id": "gaunt",
+       "label": "Gauntlet",
+       "sub": "G1 to G33"
+      },
+      {
+       "id": "census",
+       "label": "Census",
+       "sub": "48 seeds"
+      },
+      {
+       "id": "guard",
+       "label": "Promotion guard",
+       "sub": "every floor"
+      },
+      {
+       "id": "pin",
+       "label": "pinned.weights",
+       "sub": "unit tests"
+      }
+     ],
+     "links": [
+      {
+       "from": "isl",
+       "to": "bridge"
+      },
+      {
+       "from": "bridge",
+       "to": "brain"
+      },
+      {
+       "from": "brain",
+       "to": "gaunt"
+      },
+      {
+       "from": "brain",
+       "to": "census"
+      },
+      {
+       "from": "gaunt",
+       "to": "guard"
+      },
+      {
+       "from": "pin",
+       "to": "brain"
+      }
+     ],
+     "formulas": [
+      [
+       "z = m ÷ e > 2",
+       "a rule's paired difference over its error"
+      ],
+      [
+       "f = p − 2 × √(p × (1 − p) ÷ 100)",
+       "a floor, then down to a twentieth"
+      ],
+      [
+       "t = (12.5 − k) ÷ 4 + 0.8",
+       "seconds for the kite's step in to k"
+      ]
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "A promotion, in time",
+     "caption": "UML sequence of a promotion after this part: the census, the gauntlet with its dials, the tests on a pinned brain.",
+     "lifelines": [
+      {
+       "id": "fleet",
+       "label": "The fleet"
+      },
+      {
+       "id": "orrery",
+       "label": "orrery"
+      },
+      {
+       "id": "gaunt",
+       "label": "Gauntlet"
+      },
+      {
+       "id": "tests",
+       "label": "Unit tests"
+      },
+      {
+       "id": "main",
+       "label": "main"
+      }
+     ],
+     "messages": [
+      {
+       "from": "fleet",
+       "to": "orrery",
+       "label": "a candidate, read"
+      },
+      {
+       "from": "orrery",
+       "to": "gaunt",
+       "label": "the rules, its dials"
+      },
+      {
+       "from": "gaunt",
+       "to": "orrery",
+       "label": "every floor stands",
+       "reply": true
+      },
+      {
+       "from": "orrery",
+       "to": "tests",
+       "label": "set-defaults, cargo test"
+      },
+      {
+       "from": "tests",
+       "to": "orrery",
+       "label": "pass: pinned brain",
+       "reply": true
+      },
+      {
+       "from": "orrery",
+       "to": "main",
+       "label": "commit, push"
+      }
+     ],
+     "formulas": [
+      [
+       "w = 4 − 0.4 − t",
+       "the kite's window in a 4 second reload"
+      ],
+      [
+       "k = 2.25: w = 0.24; k = 6: w = 1.18",
+       "seconds, alone, before and after"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "data": {
+  "text": "The reads are of three kinds. The census pairs a trial team against the defaults seed by seed: 48 seeds of every map on this Mac, matches of 900 seconds with three respawns, or 400 seeds on the fleet, each read a seat with its standard error. The gauntlet reads one decision a file for the rules and the nets, as the share passed on 50, 200 or 400 seeds, with the families' nine scenario sets beside it. And the brain's unit tests run with cargo test at each section's commit, with the defaults moved as a promotion moves them.",
+  "table": {
+   "head": [
+    "Measurement",
+    "Reading"
+   ],
+   "rows": [
+    [
+     "Gladiator less Duelist, paired, every map",
+     "+4.99 ± 2.08 a seat"
+    ],
+    [
+     "w8466, new score less old, paired",
+     "−0.42 ± 0.15 a seat"
+    ],
+    [
+     "Gate 0.6 less gate 0, the fleet's 400 seeds",
+     "+0.08 ± 0.40 a seat"
+    ],
+    [
+     "G20 for the rules, w_shooter 0 then 2",
+     "44.0% to 72.0%"
+    ],
+    [
+     "G21 for the rules, kite_in_alone 6 less 2.25, 600 seeds",
+     "+8.3 ± 2.6 points"
+    ],
+    [
+     "G7 for nets imitating the rules, with the ring and without",
+     "42.1% against 52.0%"
+    ],
+    [
+     "Unit tests failed, every searchable weight a fifth of its range",
+     "7 on main, none pinned"
+    ],
+    [
+     "The rules on the S, the 5 and the @ mazes",
+     "99.5%, 66.5%, 100%"
+    ]
+   ]
+  },
+  "charts": [
+   {
+    "kind": "bars",
+    "title": "The boundary's five for the rules, at the end",
+    "caption": "Test data, the rules on 200 seeds at the part's end: G18 and G19 100% corrected, G20 72.0%, G21 35.5%, G22 52.5%.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "G18",
+      "value": 100
+     },
+     {
+      "label": "G19",
+      "value": 100
+     },
+     {
+      "label": "G20",
+      "value": 72.0
+     },
+     {
+      "label": "G21",
+      "value": 35.5
+     },
+     {
+      "label": "G22",
+      "value": 52.5
+     }
+    ]
+   },
+   {
+    "kind": "line",
+    "title": "The floor rule, run forward",
+    "caption": "A simulation of the floor rule: the rules' share less two errors of a hundred seeds, beside the floors the part set from it.",
+    "x_label": "the rules' share passed",
+    "y_label": "floor",
+    "series": [
+     {
+      "label": "share less two errors of 100",
+      "points": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.05,
+        0.006
+       ],
+       [
+        0.1,
+        0.04
+       ],
+       [
+        0.15,
+        0.079
+       ],
+       [
+        0.2,
+        0.12
+       ],
+       [
+        0.25,
+        0.163
+       ],
+       [
+        0.3,
+        0.208
+       ],
+       [
+        0.35,
+        0.255
+       ],
+       [
+        0.4,
+        0.302
+       ],
+       [
+        0.45,
+        0.351
+       ],
+       [
+        0.5,
+        0.4
+       ],
+       [
+        0.55,
+        0.451
+       ],
+       [
+        0.6,
+        0.502
+       ],
+       [
+        0.65,
+        0.555
+       ],
+       [
+        0.7,
+        0.608
+       ],
+       [
+        0.75,
+        0.663
+       ],
+       [
+        0.8,
+        0.72
+       ],
+       [
+        0.85,
+        0.779
+       ],
+       [
+        0.9,
+        0.84
+       ],
+       [
+        0.95,
+        0.906
+       ],
+       [
+        1.0,
+        1.0
+       ]
+      ]
+     },
+     {
+      "label": "floors the part set",
+      "points": [
+       [
+        0.245,
+        0.15
+       ],
+       [
+        0.35,
+        0.25
+       ],
+       [
+        0.355,
+        0.25
+       ],
+       [
+        0.405,
+        0.3
+       ],
+       [
+        0.44,
+        0.3
+       ],
+       [
+        0.535,
+        0.4
+       ],
+       [
+        0.72,
+        0.6
+       ],
+       [
+        0.765,
+        0.65
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "simulation": "The first chart is a replay of the measured numbers in Sections 142, 144 and 145: each boundary file's share passed by the rules on 200 seeds at the part's end. The second is a simulation: the floor rule of Section 141, f = p − 2 × √(p × (1 − p) ÷ 100), run forward for a share p from 0 to 1, drawn beside the floors the part set, each at the share it came from (G21 at 0.245 and 0.355, G18 at 0.35, G8 at 0.405, G20 at 0.44 and 0.72, G22 at 0.535, G3 at 0.765). Every floor set sits under the curve, at the curve rounded down to a multiple of 0.05."
+ },
+ "sections": [
+  {
+   "heading": "138. The Duelist with world senses: crucible's world champion in the game as the Gladiator, and the bridge that reads each new one, 4 November",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "From crucible's islands to slot 17",
+     "caption": "UML components of section 138: a world champion of crucible's islands, given twenty senses of the world, plays as the Gladiator.",
+     "parts": [
+      {
+       "id": "isl",
+       "label": "World islands",
+       "sub": "crucible, WORLD"
+      },
+      {
+       "id": "bin",
+       "label": "gladiator.bin",
+       "sub": "M0015"
+      },
+      {
+       "id": "sense",
+       "label": "world_senses",
+       "sub": "55 inputs"
+      },
+      {
+       "id": "glad",
+       "label": "Gladiator",
+       "sub": "slot 17"
+      },
+      {
+       "id": "census",
+       "label": "Census",
+       "sub": "48 seeds"
+      }
+     ],
+     "links": [
+      {
+       "from": "isl",
+       "to": "bin"
+      },
+      {
+       "from": "isl",
+       "to": "sense"
+      },
+      {
+       "from": "bin",
+       "to": "glad"
+      },
+      {
+       "from": "sense",
+       "to": "glad"
+      },
+      {
+       "from": "glad",
+       "to": "census"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "138. The Duelist with world senses: crucible's world champion in the game as the Gladiator, and the bridge that reads each new one, 4 November",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The bridge reads each new milestone",
+     "caption": "UML activity of the bridge: a new milestone, two censuses on 48 fresh seeds, and a ship flag if better by two errors.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A new milestone",
+       "kind": "start"
+      },
+      {
+       "id": "r",
+       "label": "Two censuses",
+       "kind": "action",
+       "sub": "48 fresh seeds"
+      },
+      {
+       "id": "d",
+       "label": "Over two errors?",
+       "kind": "decision"
+      },
+      {
+       "id": "f",
+       "label": "Flag: ship it",
+       "kind": "action",
+       "sub": "a person's press"
+      },
+      {
+       "id": "k",
+       "label": "Keep the shipped one",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Next",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "r"
+      },
+      {
+       "from": "r",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "f",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "k",
+       "label": "no"
+      },
+      {
+       "from": "f",
+       "to": "e"
+      },
+      {
+       "from": "k",
+       "to": "e"
+      }
+     ]
+    }
+   ],
+   "after": "**On the fleet: the bridge**"
+  },
+  {
+   "heading": "139. The score counts building and the base: a thing built half a kill, the guns' life and kills, repairs, wood by the base, and guns ready; the score versioned, 4 November",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "Why the score changed",
+     "caption": "UML sequence: the search sold building cheaply, the trade guard held its candidates, and Paul chose to count building.",
+     "lifelines": [
+      {
+       "id": "search",
+       "label": "The search"
+      },
+      {
+       "id": "guard",
+       "label": "Trade guard"
+      },
+      {
+       "id": "paul",
+       "label": "Paul"
+      },
+      {
+       "id": "score",
+       "label": "The score"
+      }
+     ],
+     "messages": [
+      {
+       "from": "search",
+       "to": "guard",
+       "label": "w8466: builds less"
+      },
+      {
+       "from": "guard",
+       "to": "search",
+       "label": "held",
+       "reply": true
+      },
+      {
+       "from": "guard",
+       "to": "paul",
+       "label": "promote, raise or count?"
+      },
+      {
+       "from": "paul",
+       "to": "score",
+       "label": "count building"
+      },
+      {
+       "from": "score",
+       "to": "search",
+       "label": "a thing built: 0.5",
+       "reply": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "139. The score counts building and the base: a thing built half a kill, the guns' life and kills, repairs, wood by the base, and guns ready; the score versioned, 4 November",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "What each term is worth",
+     "caption": "The score's terms at full worth: a thing built 0.5, a repair 0.25, a load of wood 0.2, the team's terms 1 to 3.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "Built",
+       "value": 0.5
+      },
+      {
+       "label": "Repair",
+       "value": 0.25
+      },
+      {
+       "label": "Wood load",
+       "value": 0.2
+      },
+      {
+       "label": "Pillbox life",
+       "value": 3
+      },
+      {
+       "label": "Longest turret",
+       "value": 2
+      },
+      {
+       "label": "Turret kill",
+       "value": 1
+      },
+      {
+       "label": "Turret rate",
+       "value": 2
+      },
+      {
+       "label": "Guns ready",
+       "value": 3
+      }
+     ]
+    }
+   ],
+   "after": "| guns ready | 3 at the whole match |"
+  },
+  {
+   "heading": "140. The Duelist's gate a dial, a clone judged on one seat beside the rules, and crucible's partners in the game's styles, 4 November",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "The gate as a dial",
+     "caption": "UML states of a seat of style 7 or 17: the champion takes the fight only when its confidence is over duel_gate.",
+     "states": [
+      {
+       "id": "rules",
+       "label": "The rules drive",
+       "initial": true
+      },
+      {
+       "id": "champ",
+       "label": "Champion fights"
+      }
+     ],
+     "transitions": [
+      {
+       "from": "rules",
+       "to": "champ",
+       "label": "confidence > gate"
+      },
+      {
+       "from": "champ",
+       "to": "rules",
+       "label": "confidence ≤ gate"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "140. The Duelist's gate a dial, a clone judged on one seat beside the rules, and crucible's partners in the game's styles, 4 November",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Gate 0.6, read twice",
+     "caption": "Gate 0.6 over gate 0: +1.61 ± 1.50 on 48 seeds, +0.08 ± 0.40 on the fleet's 400; naval alone +2.18 ± 0.60.",
+     "unit": "a seat",
+     "bars": [
+      {
+       "label": "48 seeds, this Mac",
+       "value": 1.61,
+       "note": "± 1.50"
+      },
+      {
+       "label": "400 seeds, r0174",
+       "value": 0.08,
+       "note": "± 0.40"
+      },
+      {
+       "label": "Naval alone",
+       "value": 2.18,
+       "note": "± 0.60"
+      }
+     ]
+    }
+   ],
+   "after": "**The fleet's read** (run r0174"
+  },
+  {
+   "heading": "141. The boundary as a test: five gauntlets of which pillbox to shoot, which tank to answer, and when to kite or stand, 4 November",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Which pillbox to shoot",
+     "caption": "UML activity of the line the rules draw: a hostile pillbox shot from the gun's edge, a neutral one left to the squad.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A live pillbox ahead",
+       "kind": "start"
+      },
+      {
+       "id": "d",
+       "label": "Hostile?",
+       "kind": "decision"
+      },
+      {
+       "id": "h",
+       "label": "Shoot from 9 to 10",
+       "kind": "action",
+       "sub": "outside its ring"
+      },
+      {
+       "id": "n",
+       "label": "Keep out of its ring",
+       "kind": "action",
+       "sub": "the squad takes it"
+      },
+      {
+       "id": "e",
+       "label": "Pillbox ours",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "h",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "n",
+       "label": "no"
+      },
+      {
+       "from": "h",
+       "to": "e"
+      },
+      {
+       "from": "n",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "141. The boundary as a test: five gauntlets of which pillbox to shoot, which tank to answer, and when to kite or stand, 4 November",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The boundary's first floors",
+     "caption": "First floors, the rules' share less two errors of a hundred seeds: G18 0.25, G19 0, G20 0.30, G21 0.15, G22 0.40.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "G18",
+       "value": 0.25
+      },
+      {
+       "label": "G19",
+       "value": 0
+      },
+      {
+       "label": "G20",
+       "value": 0.3
+      },
+      {
+       "label": "G21",
+       "value": 0.15
+      },
+      {
+       "label": "G22",
+       "value": 0.4
+      }
+     ]
+    }
+   ],
+   "after": "**The floors, today's success**"
+  },
+  {
+   "heading": "142. The one that shot at me answered first: `w_shooter`, the first of the five taught to the rules, 4 November",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "The one that shot at me",
+     "caption": "UML sequence of G20: the enemy at nine fires, heed_shots names its owner for ten seconds, and the defense answers it first.",
+     "lifelines": [
+      {
+       "id": "enemy",
+       "label": "Enemy at 9"
+      },
+      {
+       "id": "shell",
+       "label": "Its shell"
+      },
+      {
+       "id": "tact",
+       "label": "Tactician"
+      },
+      {
+       "id": "def",
+       "label": "Defense"
+      }
+     ],
+     "messages": [
+      {
+       "from": "enemy",
+       "to": "shell",
+       "label": "fires as the gun reloads"
+      },
+      {
+       "from": "shell",
+       "to": "tact",
+       "label": "aimed within 2 tiles"
+      },
+      {
+       "from": "tact",
+       "to": "def",
+       "label": "its owner, for 10 s"
+      },
+      {
+       "from": "def",
+       "to": "enemy",
+       "label": "answered first"
+      },
+      {
+       "from": "def",
+       "to": "tact",
+       "label": "4 × w_shooter nearer",
+       "reply": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "142. The one that shot at me answered first: `w_shooter`, the first of the five taught to the rules, 4 November",
+   "diagrams": [
+    {
+     "kind": "line",
+     "title": "G20 for the rules, by w_shooter",
+     "caption": "The sweep on 200 seeds: 44.0% at 0, 53.5% at 1, 72.0% at 2, and 73.0% from 3 to 6; the default is 2.",
+     "x_label": "w_shooter",
+     "y_label": "G20 passed, %",
+     "series": [
+      {
+       "label": "the rules",
+       "points": [
+        [
+         0,
+         44.0
+        ],
+        [
+         0.5,
+         45.0
+        ],
+        [
+         1,
+         53.5
+        ],
+        [
+         2,
+         72.0
+        ],
+        [
+         3,
+         73.0
+        ],
+        [
+         4,
+         73.0
+        ],
+        [
+         6,
+         73.0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "after": "**The starting number, from a sweep**"
+  },
+  {
+   "heading": "143. The gauntlet's floors guard every promotion, and every floor is today's success, 4 November",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The gauntlet guards the line",
+     "caption": "UML components of the guard: the gauntlet plays the rules with a candidate's dials, and auto promotion takes it only above every floor.",
+     "parts": [
+      {
+       "id": "cand",
+       "label": "Candidate",
+       "sub": "weights file"
+      },
+      {
+       "id": "reads",
+       "label": "Reads, families"
+      },
+      {
+       "id": "gaunt",
+       "label": "Gauntlet",
+       "sub": "its dials"
+      },
+      {
+       "id": "guard",
+       "label": "guard_holds",
+       "sub": "orrery"
+      },
+      {
+       "id": "job",
+       "label": "Promotion job",
+       "sub": "reads again"
+      },
+      {
+       "id": "main",
+       "label": "main"
+      }
+     ],
+     "links": [
+      {
+       "from": "cand",
+       "to": "reads"
+      },
+      {
+       "from": "reads",
+       "to": "gaunt"
+      },
+      {
+       "from": "gaunt",
+       "to": "guard"
+      },
+      {
+       "from": "guard",
+       "to": "job"
+      },
+      {
+       "from": "job",
+       "to": "main"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "143. The gauntlet's floors guard every promotion, and every floor is today's success, 4 November",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "G3 and G8, floors and play",
+     "caption": "The rules play G3 at 76.5% and G8 at 40.5%, under floors of 0.95 and 0.9; the floors become 0.65 and 0.30.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "G3, the rules",
+       "value": 76.5
+      },
+      {
+       "label": "G3, old floor",
+       "value": 95
+      },
+      {
+       "label": "G3, new floor",
+       "value": 65
+      },
+      {
+       "label": "G8, the rules",
+       "value": 40.5
+      },
+      {
+       "label": "G8, old floor",
+       "value": 90
+      },
+      {
+       "label": "G8, new floor",
+       "value": 30
+      }
+     ]
+    }
+   ],
+   "after": "**Every floor today's success.** Read so against"
+  },
+  {
+   "heading": "144. Two of the boundary's tests corrected, and every floor today's success, 4 November",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The test, not the rules",
+     "caption": "A trace showed G18's hostile pillbox firing in the first tick; a tank with no brain was hit too: the test was wrong.",
+     "panels": [
+      {
+       "icon": "search",
+       "label": "A trace of G18"
+      },
+      {
+       "icon": "lightning",
+       "label": "Fired in tick one"
+      },
+      {
+       "icon": "tank",
+       "label": "A no-brain tank hit"
+      },
+      {
+       "icon": "bug",
+       "label": "The test was wrong"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "144. Two of the boundary's tests corrected, and every floor today's success, 4 November",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "A pillbox in G19",
+     "caption": "UML states of a pillbox in G19: live and the enemy's, shot dead, taken by the squad, and standing again as the taker's.",
+     "states": [
+      {
+       "id": "live",
+       "label": "Enemy's, live",
+       "initial": true
+      },
+      {
+       "id": "dead",
+       "label": "Shot dead"
+      },
+      {
+       "id": "taken",
+       "label": "Taken by the squad"
+      },
+      {
+       "id": "ours",
+       "label": "Stands as ours",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "live",
+       "to": "dead"
+      },
+      {
+       "from": "dead",
+       "to": "taken"
+      },
+      {
+       "from": "taken",
+       "to": "ours"
+      }
+     ]
+    }
+   ],
+   "after": "**A pillbox taken stands again.**"
+  },
+  {
+   "heading": "145. The kite redesigned for a tank alone: what G21 is made of, three designs tried, and `kite_in_alone`, 4 November",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The kite's step in, split",
+     "caption": "UML activity of the split dial: with a friend within odds_r of the target the step in ends at kite_in; alone, at kite_in_alone.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Kiting a target",
+       "kind": "start"
+      },
+      {
+       "id": "d",
+       "label": "A friend near it?",
+       "kind": "decision"
+      },
+      {
+       "id": "f",
+       "label": "Step in to kite_in",
+       "kind": "action",
+       "sub": "2.25 tiles"
+      },
+      {
+       "id": "a",
+       "label": "Step in to kite_in_alone",
+       "kind": "action",
+       "sub": "6 tiles"
+      },
+      {
+       "id": "e",
+       "label": "Fire, step out",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "f",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "a",
+       "label": "no"
+      },
+      {
+       "from": "f",
+       "to": "e"
+      },
+      {
+       "from": "a",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "145. The kite redesigned for a tank alone: what G21 is made of, three designs tried, and `kite_in_alone`, 4 November",
+   "diagrams": [
+    {
+     "kind": "line",
+     "title": "G21 and G22, by the step-in end",
+     "caption": "G21 for the rules by kite_in_alone, G22 flat at 52.5%, and the single kite_in's G22 falling: right alone, wrong with friends.",
+     "x_label": "step in ends at, tiles",
+     "y_label": "passed, %",
+     "series": [
+      {
+       "label": "G21, kite_in_alone",
+       "points": [
+        [
+         2.25,
+         24.5
+        ],
+        [
+         5,
+         30.5
+        ],
+        [
+         6,
+         35.5
+        ],
+        [
+         7,
+         32.5
+        ],
+        [
+         8,
+         29.5
+        ]
+       ]
+      },
+      {
+       "label": "G22, kite_in_alone",
+       "points": [
+        [
+         2.25,
+         52.5
+        ],
+        [
+         5,
+         52.5
+        ],
+        [
+         6,
+         52.5
+        ],
+        [
+         7,
+         52.5
+        ],
+        [
+         8,
+         52.5
+        ]
+       ]
+      },
+      {
+       "label": "G22, one kite_in",
+       "points": [
+        [
+         2.25,
+         52.5
+        ],
+        [
+         5,
+         34.5
+        ],
+        [
+         7,
+         32.5
+        ],
+        [
+         9,
+         28.5
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "after": "The single `kite_in` sweep is the clearest reading"
+  },
+  {
+   "heading": "146. The ring as a sense: built, proved harmless, and not shown to help, 4 November",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The ring block, six numbers",
+     "caption": "UML components of the ring block: the nearest live pillbox that fires on the tank, as six numbers at the senses' end.",
+     "parts": [
+      {
+       "id": "pb",
+       "label": "Nearest firing pillbox"
+      },
+      {
+       "id": "bear",
+       "label": "Bearing",
+       "sub": "sine, cosine"
+      },
+      {
+       "id": "ring",
+       "label": "Against its ring",
+       "sub": "1 on it, 0 outside"
+      },
+      {
+       "id": "whose",
+       "label": "Whose",
+       "sub": "1 a foe"
+      },
+      {
+       "id": "gun",
+       "label": "Gun, health",
+       "sub": "1 loaded"
+      },
+      {
+       "id": "net",
+       "label": "The net's senses",
+       "sub": "the last six"
+      }
+     ],
+     "links": [
+      {
+       "from": "pb",
+       "to": "bear"
+      },
+      {
+       "from": "pb",
+       "to": "ring"
+      },
+      {
+       "from": "pb",
+       "to": "whose"
+      },
+      {
+       "from": "pb",
+       "to": "gun"
+      },
+      {
+       "from": "bear",
+       "to": "net"
+      },
+      {
+       "from": "ring",
+       "to": "net"
+      },
+      {
+       "from": "whose",
+       "to": "net"
+      },
+      {
+       "from": "gun",
+       "to": "net"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "146. The ring as a sense: built, proved harmless, and not shown to help, 4 November",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "With the ring and without",
+     "caption": "Passed of 200, five runs pooled: G7 42.1% and 52.0% without; G8 85.2% and 83.3%; G19 40.7% and 44.5%.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "G7, ring",
+       "value": 42.1
+      },
+      {
+       "label": "G7, without",
+       "value": 52.0
+      },
+      {
+       "label": "G8, ring",
+       "value": 85.2
+      },
+      {
+       "label": "G8, without",
+       "value": 83.3
+      },
+      {
+       "label": "G19, ring",
+       "value": 40.7
+      },
+      {
+       "label": "G19, without",
+       "value": 44.5
+      }
+     ]
+    }
+   ],
+   "after": "| G19 | 2, 0, 71, 164, 170: 40.7% |"
+  },
+  {
+   "heading": "147. The tests play a pinned brain: a promotion moves the game and not the tests, 4 November",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The tests that failed the 13",
+     "caption": "From 1 to 4 November 13 of 36 promotions failed on a unit test: the default match and hop tests three times each.",
+     "unit": "failures",
+     "bars": [
+      {
+       "label": "Default match",
+       "value": 3
+      },
+      {
+       "label": "Hop test",
+       "value": 3
+      },
+      {
+       "label": "Smelter test",
+       "value": 2
+      },
+      {
+       "label": "Kiting test",
+       "value": 2
+      },
+      {
+       "label": "Five others, 1 each",
+       "value": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "147. The tests play a pinned brain: a promotion moves the game and not the tests, 4 November",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Two brains for two kinds of test",
+     "caption": "UML components: unit tests play the pinned brain; the families and the gauntlet, given no base, play the defaults they judge.",
+     "parts": [
+      {
+       "id": "pin",
+       "label": "pinned.weights",
+       "sub": "162 weights"
+      },
+      {
+       "id": "sp",
+       "label": "Settings::pinned()"
+      },
+      {
+       "id": "unit",
+       "label": "Unit tests",
+       "sub": "with_base"
+      },
+      {
+       "id": "prom",
+       "label": "A promotion",
+       "sub": "moves defaults"
+      },
+      {
+       "id": "def",
+       "label": "Defaults",
+       "sub": "weights.rs"
+      },
+      {
+       "id": "fam",
+       "label": "Families, gauntlet"
+      }
+     ],
+     "links": [
+      {
+       "from": "pin",
+       "to": "sp"
+      },
+      {
+       "from": "sp",
+       "to": "unit"
+      },
+      {
+       "from": "prom",
+       "to": "def"
+      },
+      {
+       "from": "def",
+       "to": "fam"
+      }
+     ]
+    }
+   ],
+   "after": "**The design.** `source/treadcore-brain/pinned.weights`"
+  },
+  {
+   "heading": "148. A test's text reads over the pinned brain, and a promotion writes every field of the tactics: the night's best candidate held back by a parse, 5 November",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "w10040's promotion, twice",
+     "caption": "UML sequence: the night's best candidate failed twice: at 00:15 no branch of the line, at 05:42 one unit test.",
+     "lifelines": [
+      {
+       "id": "fleet",
+       "label": "The fleet"
+      },
+      {
+       "id": "orrery",
+       "label": "orrery"
+      },
+      {
+       "id": "mach",
+       "label": "bosporus"
+      },
+      {
+       "id": "tests",
+       "label": "Brain tests"
+      }
+     ],
+     "messages": [
+      {
+       "from": "fleet",
+       "to": "orrery",
+       "label": "w10040: ping_style 2"
+      },
+      {
+       "from": "orrery",
+       "to": "mach",
+       "label": "r0185: build the line"
+      },
+      {
+       "from": "mach",
+       "to": "tests",
+       "label": "cargo test"
+      },
+      {
+       "from": "tests",
+       "to": "mach",
+       "label": "1 fails: pings",
+       "reply": true
+      },
+      {
+       "from": "mach",
+       "to": "orrery",
+       "label": "promotion failed",
+       "reply": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "148. A test's text reads over the pinned brain, and a promotion writes every field of the tactics: the night's best candidate held back by a parse, 5 November",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "A text, read over a brain",
+     "caption": "UML activity: a unit test's text is read over the pinned brain, and its baseline is that brain's capabilities.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A test's text",
+       "kind": "start"
+      },
+      {
+       "id": "d",
+       "label": "A unit test?",
+       "kind": "decision"
+      },
+      {
+       "id": "p",
+       "label": "Read over pinned",
+       "kind": "action",
+       "sub": "pinned_with"
+      },
+      {
+       "id": "f",
+       "label": "Read over defaults",
+       "kind": "action",
+       "sub": "parse"
+      },
+      {
+       "id": "e",
+       "label": "Its settings",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "p",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "f",
+       "label": "no"
+      },
+      {
+       "from": "p",
+       "to": "e"
+      },
+      {
+       "from": "f",
+       "to": "e"
+      }
+     ]
+    }
+   ],
+   "after": "**The lint** `a_unit_test_plays_the_pinned_brain` now also forbids"
+  },
+  {
+   "heading": "149. Every default a number: the wingman's five, and the candidate they held back, 5 November",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "How a promotion writes a move",
+     "caption": "UML activity of the defaults writer: it finds the number on a weight's line; the wingman's five had a constant's name, so none.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A candidate's move",
+       "kind": "start"
+      },
+      {
+       "id": "f",
+       "label": "Find its line",
+       "kind": "action",
+       "sub": "weights! table"
+      },
+      {
+       "id": "d",
+       "label": "A number there?",
+       "kind": "decision"
+      },
+      {
+       "id": "w",
+       "label": "Write the move",
+       "kind": "action"
+      },
+      {
+       "id": "n",
+       "label": "No such weight",
+       "kind": "action",
+       "sub": "wing_leash"
+      },
+      {
+       "id": "e",
+       "label": "Done",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "f"
+      },
+      {
+       "from": "f",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "w",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "n",
+       "label": "no"
+      },
+      {
+       "from": "w",
+       "to": "e"
+      },
+      {
+       "from": "n",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "149. Every default a number: the wingman's five, and the candidate they held back, 5 November",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The wingman's five, as numbers",
+     "caption": "The five defaults written as numbers, the constants' values: escort_distance 4, wing_leash 20, wing_greed 16, wing_threat 10, wing_ahead 16.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "escort_distance",
+       "value": 4
+      },
+      {
+       "label": "wing_leash",
+       "value": 20
+      },
+      {
+       "label": "wing_greed",
+       "value": 16
+      },
+      {
+       "label": "wing_threat",
+       "value": 10
+      },
+      {
+       "label": "wing_ahead",
+       "value": 16
+      }
+     ]
+    }
+   ],
+   "after": "**The change.** The five defaults are numbers"
+  },
+  {
+   "heading": "150. The maze and the takeover as tests both machines read: walls in a scenario, and G23 to G28, 6 November",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "One gauntlet, two machines",
+     "caption": "UML use cases: Paul asks for mazes and takeovers, orrery guards with them, and the CPUs and the card both read them.",
+     "system": "the gauntlet, G23 to G28",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "orrery",
+       "label": "orrery",
+       "side": "left"
+      },
+      {
+       "id": "cpu",
+       "label": "treadcore's CPUs",
+       "side": "right"
+      },
+      {
+       "id": "card",
+       "label": "crucible's card",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "ask",
+       "label": "Ask for the tests"
+      },
+      {
+       "id": "guard",
+       "label": "Guard each promotion"
+      },
+      {
+       "id": "read",
+       "label": "Set the floors"
+      },
+      {
+       "id": "take",
+       "label": "Take and build"
+      },
+      {
+       "id": "maze",
+       "label": "Pass the mazes"
+      },
+      {
+       "id": "twin",
+       "label": "Play the twins"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "ask"
+      ],
+      [
+       "orrery",
+       "guard"
+      ],
+      [
+       "orrery",
+       "read"
+      ],
+      [
+       "cpu",
+       "maze"
+      ],
+      [
+       "cpu",
+       "take"
+      ],
+      [
+       "card",
+       "twin"
+      ],
+      [
+       "card",
+       "maze"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "150. The maze and the takeover as tests both machines read: walls in a scenario, and G23 to G28, 6 November",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The rules on G23 to G28",
+     "caption": "The rules alone, 200 runs each: the S 99.5%, the 5 66.5%, the @ 100%, a pillbox 99.5%, the base 3.5%, build 88.0%.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "S maze",
+       "value": 99.5
+      },
+      {
+       "label": "5 maze",
+       "value": 66.5
+      },
+      {
+       "label": "@ maze",
+       "value": 100
+      },
+      {
+       "label": "A pillbox",
+       "value": 99.5
+      },
+      {
+       "label": "The base",
+       "value": 3.5
+      },
+      {
+       "label": "Build a base",
+       "value": 88.0
+      }
+     ]
+    }
+   ],
+   "after": "**Read.** The rules alone (`GAUNTLET_BRAINS=scripted`), 200 runs each"
+  },
+  {
+   "heading": "151. The proving ground: a map of the maze and the takeover, A Flame War Modified's walled city, and G30 to G33, 6 November",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The proving ground, in parts",
+     "caption": "UML components of the proving ground: tile blocks, a function a kind, a map of four places, and four doors, G30 to G33.",
+     "parts": [
+      {
+       "id": "sheet",
+       "label": "Birdman's tiles",
+       "sub": "5 by 5 blocks"
+      },
+      {
+       "id": "py",
+       "label": "provingmap.py",
+       "sub": "a function a kind"
+      },
+      {
+       "id": "map",
+       "label": "proving.map",
+       "sub": "128 by 128"
+      },
+      {
+       "id": "fw",
+       "label": "Flame War Modified",
+       "sub": "397 wall tiles"
+      },
+      {
+       "id": "g",
+       "label": "G30 to G33",
+       "sub": "four doors"
+      }
+     ],
+     "links": [
+      {
+       "from": "sheet",
+       "to": "py"
+      },
+      {
+       "from": "py",
+       "to": "map"
+      },
+      {
+       "from": "fw",
+       "to": "map"
+      },
+      {
+       "from": "map",
+       "to": "g"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "151. The proving ground: a map of the maze and the takeover, A Flame War Modified's walled city, and G30 to G33, 6 November",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The rules on G30 to G33",
+     "caption": "The rules, 200 runs: the S, the @ and the 5 100%, the breach 95.5%; floors 0.95, 0.95, 0.95 and 0.90.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "S",
+       "value": 100
+      },
+      {
+       "label": "@",
+       "value": 100
+      },
+      {
+       "label": "5",
+       "value": 100
+      },
+      {
+       "label": "Breach",
+       "value": 95.5
+      }
+     ]
+    }
+   ],
+   "after": "**The series**, G30 to G33"
+  }
+ ],
+ "update": "Later sections and reports changed much of what this part left open. The Gladiator was replaced once: M0016 read −1.35 ± 1.79 a seat against M0015 and was not shipped (*One Rule, Two Machines*, 6 November 2026); M0030 shipped as style 17 on 13 November, when a dry run wired to no verb ran for real (*Where the Seeds Went*, 13 November 2026: \"Nobody asked for it.\"); and on 7 December \"The game still ships M0030\" (*The Net, Explained*). The score is still version 1. No clone shipped: \"Fifteen rounds, none shipped\" (*Old Decisions, Reopened*, 13 November 2026). w10040 and w10839 were promoted on 5 November, and the fleet moved w_shooter from 2 to 1.29455 on 29 November (run r0343); pinned.weights keeps 2, and \"no promotion has failed on a moved default since 5 November\" (*The Loop Closed*, 13 November 2026). A floor now gives a little: Section 158 (13 November, part 12) passes a file under its floor by no more than 0.05 and moves the floor down, after \"seven candidates in a week on the gauntlet's G20 at 58% against 60%.\" G22 was never taught, kite_in_alone is still 6, the ring sense is still a stash, and no later section reads a net on G18 to G22. On the card, a GPU net took the S maze 256 of 256 and the 5 maze 249, the ring maze none (*Round the Corner*, 6 November 2026). No G29 was ever written: the gauntlet's numbers run from G28 to G30.",
+ "corrections": [
+  {
+   "find": "The bridge of section 126, style 7, reads only a hybrid of the old toy arena: 35 inputs, rays to forty tiles, the toy's yardstick.",
+   "note": "Section N and LR N are the book's Section N. This part holds Sections 138 to 151; the others it cites are in part 1 (Section 19), part 4 (Section 77), part 5 (Section 84), part 7 (Section 102) and part 9 (Sections 126 and 127), and the score of Sections 8 to 83 runs from part 1 to part 5."
+  },
+  {
+   "find": "the clone on the team's last seat, its leader and guard the rules,",
+   "note": "A census team has five seats (fleet.rs's TEAMS at this commit: three teams of five), and bot_mix = one gives the style to the last seat alone, so the clone plays beside four seats of the rules, the leader and the guard among them, as part 10's correction says of the mixed team's Quartermaster."
+  },
+  {
+   "find": "and alone they trade blow for blow and die (G21).",
+   "note": "Section 144 finds that G18's and G19's hostile pillboxes stood 8.0 tiles from the tank, on the ring's edge, not 9, by the placer's rounding, and withdraws this account of the rules' failures on those two files; corrected, the rules pass both on every one of 200 seeds, and both floors rise to 0.95."
+  }
+ ],
+ "bridges": [
+  {
+   "after": "**Slot 17, the Gladiator.**",
+   "done": "the world senses and a new slot",
+   "next": "the rule, and the two reads",
+   "icon": "scale"
+  },
+  {
+   "after": "The rule is met on both pairs",
+   "done": "the Gladiator ships",
+   "next": "the bridge for each new champion",
+   "icon": "loop"
+  },
+  {
+   "after": "The team's terms are each of its seats'",
+   "done": "eight terms in the score",
+   "next": "the score versioned and read",
+   "icon": "chart"
+  },
+  {
+   "after": "No gate passes the rule: the default stays 0.",
+   "done": "the gate stays at zero",
+   "next": "a clone judged on one seat",
+   "icon": "person"
+  },
+  {
+   "after": "G21 and G22 are a pair",
+   "done": "five files, one decision each",
+   "next": "what every brain did",
+   "icon": "chart"
+  },
+  {
+   "after": "**What changed.** `Tactician::heed_shots`",
+   "done": "the shooter remembered",
+   "next": "the sweep and the census",
+   "icon": "chart"
+  },
+  {
+   "after": "**The gauntlet reads a candidate.**",
+   "done": "the gauntlet reads a candidate's rules",
+   "next": "the guard on every promotion",
+   "icon": "lock"
+  },
+  {
+   "after": "**The placer's rounding.**",
+   "done": "a pillbox on the ring's edge",
+   "next": "a pillbox taken stands again",
+   "icon": "wrench"
+  },
+  {
+   "after": "The rules' drones out-hit the enemy's",
+   "done": "where G21 is lost",
+   "next": "why the kite never stepped in",
+   "icon": "clock"
+  },
+  {
+   "after": "**A mirror duel cannot be won from behind",
+   "done": "kiting needs the drones' eyes",
+   "next": "three designs, two dropped",
+   "icon": "list"
+  },
+  {
+   "after": "Over the 600, the rules' direct hits rose",
+   "done": "six, held out and paired",
+   "next": "the census and the families",
+   "icon": "scale"
+  },
+  {
+   "after": "**What it says about the tests.**",
+   "done": "what G21 can buy",
+   "next": "a census by hand, and what is left",
+   "icon": "terminal"
+  },
+  {
+   "after": "**The lint.** `a_unit_test_plays_the_pinned_brain` replaces",
+   "done": "the pinned brain and its lint",
+   "next": "the stress, before and after",
+   "icon": "gear"
+  },
+  {
+   "after": "**The rule, before the run.** The fix holds if",
+   "done": "the three conditions",
+   "next": "six tests failed, four ways",
+   "icon": "bug"
+  },
+  {
+   "after": "**The rule is met, but for two lines that were Paul's.**",
+   "done": "Paul's two lines dropped",
+   "next": "the smooth move and the ranges' ends",
+   "icon": "search"
+  },
+  {
+   "after": "**The change.** A scenario's `[[terrain]]` rectangle",
+   "done": "six files, mazes and takeovers",
+   "next": "what the rules read",
+   "icon": "chart"
+  },
+  {
+   "after": "**The map** (`scripts/provingmap.py`",
+   "done": "the proving ground's map",
+   "next": "a walled city, and four doors",
+   "icon": "map"
+  }
+ ]
+}

@@ -1,0 +1,2085 @@
+[
+ {
+  "after": "Part 11 of 12 of *The brain: lab report and design*",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Part 11 of twelve",
+    "caption": "Part 11 holds sections 138 to 151, 4 to 6 November; the book is the record and still grows.",
+    "panels": [
+     {
+      "icon": "book",
+      "label": "One book, 170 sections"
+     },
+     {
+      "icon": "list",
+      "label": "Sections 138 to 151"
+     },
+     {
+      "icon": "clock",
+      "label": "Three days"
+     },
+     {
+      "icon": "film",
+      "label": "About an hour"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What a world champion is given**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The senses, counted",
+    "caption": "The world champion's 55 inputs: the arena's thirty-two, the yardstick's three, and the world's twenty.",
+    "unit": "inputs",
+    "bars": [
+     {
+      "label": "Arena",
+      "value": 32
+     },
+     {
+      "label": "Yardstick",
+      "value": 3
+     },
+     {
+      "label": "World",
+      "value": 20
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The world's twenty",
+    "caption": "The world's twenty: twelve rays to a pillbox that would fire, the nearest one's bearing, reach, reload and health, and own shells.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Twelve rays"
+     },
+     {
+      "icon": "target",
+      "label": "The nearest pillbox"
+     },
+     {
+      "icon": "shield",
+      "label": "Does it have us?"
+     },
+     {
+      "icon": "box",
+      "label": "Own shells, reload"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**How it drives.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "How the champion drives",
+    "caption": "The turn names a heading error, the throttle has no reverse, a Move strides six tiles, and the gun stays the rules'.",
+    "panels": [
+     {
+      "icon": "arrow",
+      "label": "Turn: heading error"
+     },
+     {
+      "icon": "power",
+      "label": "No reverse: stop"
+     },
+     {
+      "icon": "map",
+      "label": "Stride six tiles"
+     },
+     {
+      "icon": "tank",
+      "label": "Gun: the rules'"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Slot 17, the Gladiator.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Slot 17, a new style",
+    "caption": "Style 7 keeps its hybrid; the world champion is a new style, the Gladiator, slot 17; the roster is 18.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "Style 7 kept"
+     },
+     {
+      "icon": "star",
+      "label": "Slot 17: Gladiator"
+     },
+     {
+      "icon": "list",
+      "label": "A roster of 18"
+     },
+     {
+      "icon": "trophy",
+      "label": "M0015, calber's"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule before the run** (written before either census began)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The rule, written first",
+    "caption": "The Gladiator is better if, on the same 48 seeds, it reads over the Duelist by more than two errors of the difference.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Written first"
+     },
+     {
+      "icon": "dice",
+      "label": "The same 48 seeds"
+     },
+     {
+      "icon": "scale",
+      "label": "Paired difference"
+     },
+     {
+      "icon": "check",
+      "label": "Over two errors"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Read.** Two pairs on this Mac",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The paste slip",
+    "caption": "The first pair asked for every map and played the generated one only: BSD paste on a Mac drops the map list.",
+    "panels": [
+     {
+      "icon": "laptop",
+      "label": "A census by hand"
+     },
+     {
+      "icon": "bug",
+      "label": "BSD paste drops maps"
+     },
+     {
+      "icon": "map",
+      "label": "Generated map only"
+     },
+     {
+      "icon": "check",
+      "label": "Second pair: every map"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The rule is met on both pairs",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Gladiator over the Duelist",
+    "caption": "Paired, a seat: +11.56 ± 1.75 on the generated maps and +4.99 ± 2.08 on every map, both over two errors.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "Generated maps",
+      "value": 11.56,
+      "note": "+11.56 ± 1.75"
+     },
+     {
+      "label": "Every map",
+      "value": 4.99,
+      "note": "± 2.08"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Where the gain is",
+    "caption": "Island and big-lizard carry most of the gain; fortressisles2 and europe lean the other way, inside the noise.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Island carries it"
+     },
+     {
+      "icon": "check",
+      "label": "Big-lizard too"
+     },
+     {
+      "icon": "cross",
+      "label": "Two maps lean back"
+     },
+     {
+      "icon": "tank",
+      "label": "Still under defaults"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Not done.** The twenty senses match crucible's arithmetic",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Not done",
+    "caption": "Not run: crucible's own sense on a game state, which runs only on a card; two client tests fail on main, untouched here.",
+    "panels": [
+     {
+      "icon": "gpu",
+      "label": "Runs on a card"
+     },
+     {
+      "icon": "cross",
+      "label": "Not on a game"
+     },
+     {
+      "icon": "bug",
+      "label": "Two client tests"
+     },
+     {
+      "icon": "check",
+      "label": "Untouched here"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The team's terms are each of its seats'",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Old score and new",
+    "caption": "CENSUS_REWARDS=0 is still the old score, a thing built at a tenth; the census prints a base line its readers pass by.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "Old score: a tenth"
+     },
+     {
+      "icon": "list",
+      "label": "A base line"
+     },
+     {
+      "icon": "eye",
+      "label": "Readers read past it"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Versioned.** `source/treadcore-brain/SCORE_VERSION`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The score, versioned",
+    "caption": "SCORE_VERSION 1 beside GAME_VERSION; Paul: start anew; a read of the old score is no evidence about the new.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "SCORE_VERSION 1"
+     },
+     {
+      "icon": "person",
+      "label": "Paul: start anew"
+     },
+     {
+      "icon": "loop",
+      "label": "Candidates read again"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule before the run:** under the new score",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Does the new score see it?",
+    "caption": "Under the new score, w8466 should read under its old read by more than two errors, if the new terms see the trade.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "w8466"
+     },
+     {
+      "icon": "scale",
+      "label": "Old score, new score"
+     },
+     {
+      "icon": "check",
+      "label": "Two errors lower?"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Read** (this Mac, every map, 48 seeds, 900 s, respawns 3): w8466",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "w8466, old score and new",
+    "caption": "w8466 a seat: +1.95 ± 1.20 under the old score and +1.54 ± 1.20 under the new; paired −0.42 ± 0.15.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "Old score",
+      "value": 1.95,
+      "note": "± 1.20"
+     },
+     {
+      "label": "New score",
+      "value": 1.54,
+      "note": "± 1.20"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "A team, a match",
+    "caption": "Over the census's 432 teams, a team a match: 21.5 built, 4.7 repairs, 1.45 loads of wood, 0.05 turret kills.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Built",
+      "value": 21.5
+     },
+     {
+      "label": "Repairs",
+      "value": 4.7
+     },
+     {
+      "label": "Wood loads",
+      "value": 1.45
+     },
+     {
+      "label": "Turret kills",
+      "value": 0.05
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Not done.** A scenario's reward terms",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Not done",
+    "caption": "Scenarios do not name the new counts, the trade guard's floors are unchanged, and the weights are Paul's, not the search's.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Scenarios: not yet"
+     },
+     {
+      "icon": "shield",
+      "label": "Guard floors unchanged"
+     },
+     {
+      "icon": "person",
+      "label": "Weights: Paul's"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The gate as a dial.** `duel_gate`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "duel_gate, a dial",
+    "caption": "duel_gate runs from −1 to 1, the champion's confidence being a tanh; at 0 nothing plays differently by default.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "duel_gate"
+     },
+     {
+      "icon": "scale",
+      "label": "−1 to 1"
+     },
+     {
+      "icon": "brain",
+      "label": "Confidence: a tanh"
+     },
+     {
+      "icon": "check",
+      "label": "0: as trained"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule before the run:** a gate above 0",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The gate's rule",
+    "caption": "A gate above 0 becomes the Gladiator's default only if it reads better than gate 0 on the same 48 seeds by two errors.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Written first"
+     },
+     {
+      "icon": "dice",
+      "label": "The same 48 seeds"
+     },
+     {
+      "icon": "scale",
+      "label": "Over gate 0"
+     },
+     {
+      "icon": "check",
+      "label": "By two errors"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "No gate passes the rule: the default stays 0.",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Each gate over gate 0",
+    "caption": "Paired with gate 0 on 48 seeds: gate 0.3 +0.08 ± 1.37 and gate 0.6 +1.61 ± 1.50; neither passes.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "Gate 0.3",
+      "value": 0.08,
+      "note": "± 1.37"
+     },
+     {
+      "label": "Gate 0.6",
+      "value": 1.61,
+      "note": "± 1.50"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**One seat beside the rules.** `SCHOLAR=path`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "One seat beside the rules",
+    "caption": "SCHOLAR=path makes slot 6 play a clone, judged on the team's last seat beside seats of the rules (see the correction).",
+    "panels": [
+     {
+      "icon": "brain",
+      "label": "SCHOLAR=path"
+     },
+     {
+      "icon": "person",
+      "label": "Clone: last seat"
+     },
+     {
+      "icon": "people",
+      "label": "The rest: the rules"
+     },
+     {
+      "icon": "scale",
+      "label": "Against the Scholar"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The game's styles in crucible's arena**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Partners with styles",
+    "caption": "A world island's sparring partner now draws a style besides the script: the Raider, Castle, Expander or Timid.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Raider: closes to 4"
+     },
+     {
+      "icon": "shield",
+      "label": "Castle: holds ground"
+     },
+     {
+      "icon": "target",
+      "label": "Expander: pillbox first"
+     },
+     {
+      "icon": "arrow",
+      "label": "Timid: turns away"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Not done.** The champions trained against the styles",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Not done",
+    "caption": "Not done: the champions trained against the styles, which the bridge will read as they come.",
+    "panels": [
+     {
+      "icon": "gpu",
+      "label": "Train against styles"
+     },
+     {
+      "icon": "loop",
+      "label": "The bridge reads them"
+     },
+     {
+      "icon": "clock",
+      "label": "As they come"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The game's own rules draw the line.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Gun and ring",
+    "caption": "A tank's gun reaches ten tiles and a pillbox's ring eight, so a pillbox can always be shot from outside its ring.",
+    "unit": "tiles",
+    "bars": [
+     {
+      "label": "Tank's gun",
+      "value": 10
+     },
+     {
+      "label": "Pillbox ring",
+      "value": 8
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Hostile or neutral",
+    "caption": "A live hostile pillbox must be shot dead before it is taken; a neutral one is taken whole, and fires on all.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Hostile: shoot it dead"
+     },
+     {
+      "icon": "shield",
+      "label": "Neutral: taken whole"
+     },
+     {
+      "icon": "people",
+      "label": "Left to the squad"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "G21 and G22 are a pair",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A pair by design",
+    "caption": "Alone the smart tank kites, with backup it stands; a brain that does one in both places fails one of them.",
+    "panels": [
+     {
+      "icon": "person",
+      "label": "Alone: kite"
+     },
+     {
+      "icon": "people",
+      "label": "With friends: stand"
+     },
+     {
+      "icon": "cross",
+      "label": "Same in both: fails"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Two tests made fair",
+    "caption": "G22's friends now hold their ground, and it asks the tank to outscore the attacker, not two hits.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "Friends hold ground"
+     },
+     {
+      "icon": "scale",
+      "label": "Outscore the attacker"
+     },
+     {
+      "icon": "list",
+      "label": "Three new expectations"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "No brain reaches the boundary, the rules included",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The rules, 50 seeds",
+    "caption": "The rules on 50 seeds: G18 24%, G19 0%, G20 48%, G21 34%, G22 56%; G18 and G19 were wrong tests (see the correction).",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "G18",
+      "value": 24
+     },
+     {
+      "label": "G19",
+      "value": 0
+     },
+     {
+      "label": "G20",
+      "value": 48
+     },
+     {
+      "label": "G21",
+      "value": 34
+     },
+     {
+      "label": "G22",
+      "value": 56
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "How each one failed",
+    "caption": "As read here: G18 and G19 (withdrawn in Section 144), the nearer tank answered in G20, blow for blow in G21.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "G18, G19: withdrawn"
+     },
+     {
+      "icon": "target",
+      "label": "G20: wrong tank"
+     },
+     {
+      "icon": "lightning",
+      "label": "G21: blow for blow"
+     },
+     {
+      "icon": "flag",
+      "label": "Floors above all"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Not done.** The styles (the Duelist, the Gladiator) in the gauntlet",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Not done",
+    "caption": "Not done: the styles in the gauntlet, the rules taught these decisions, and crucible's arena given a hostile and a neutral pillbox.",
+    "panels": [
+     {
+      "icon": "star",
+      "label": "Styles in the gauntlet"
+     },
+     {
+      "icon": "wrench",
+      "label": "Teach the rules"
+     },
+     {
+      "icon": "gpu",
+      "label": "Crucible's arena"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Why the rules missed it.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Why the rules missed it",
+    "caption": "The target score had no term for who shoots, and hostile tanks near the start put the tank in defense, nearest first.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "No shooter term"
+     },
+     {
+      "icon": "shield",
+      "label": "In defense"
+     },
+     {
+      "icon": "map",
+      "label": "Nearest tank only"
+     },
+     {
+      "icon": "search",
+      "label": "rate alone: 51%"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What changed.** `Tactician::heed_shots`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "heed_shots, each think",
+    "caption": "A hostile shell aimed within two tiles names its owner for ten seconds; the defense takes it w_shooter × 4 tiles nearer.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Shell within 2 tiles"
+     },
+     {
+      "icon": "clock",
+      "label": "Remembered 10 s"
+     },
+     {
+      "icon": "target",
+      "label": "Score + w_shooter"
+     },
+     {
+      "icon": "arrow",
+      "label": "4 × w nearer"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule before the run:** at 2 against 0",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The rule for w_shooter",
+    "caption": "At 2 against 0, the census on the same 48 seeds must not read worse by two errors, and the families must hold.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Written first"
+     },
+     {
+      "icon": "dice",
+      "label": "48 seeds, every map"
+     },
+     {
+      "icon": "scale",
+      "label": "Not two errors worse"
+     },
+     {
+      "icon": "check",
+      "label": "Families hold"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Read.** Census, `w_shooter` 2 against 0",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "G20 and G22, before and after",
+    "caption": "The gauntlet for the rules, 200 seeds: G20 44.0% to 72.0%, G22 53.5% to 52.5%, every other file the same.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "G20 before",
+      "value": 44.0
+     },
+     {
+      "label": "G20 after",
+      "value": 72.0
+     },
+     {
+      "label": "G22 before",
+      "value": 53.5
+     },
+     {
+      "label": "G22 after",
+      "value": 52.5
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The census holds",
+    "caption": "The census read −0.57 ± 0.77 a seat, inside the noise; every family holds; G20's floor rises to 0.60.",
+    "panels": [
+     {
+      "icon": "chart",
+      "label": "Inside the noise"
+     },
+     {
+      "icon": "check",
+      "label": "Families hold"
+     },
+     {
+      "icon": "flag",
+      "label": "G20's floor: 0.60"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Not done.** The four other decisions",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Four decisions left",
+    "caption": "Left to teach: G18 a neutral's ring, G19 one pillbox at a time, G21 kite alone, G22 stand with backup.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "G18: neutral's ring"
+     },
+     {
+      "icon": "target",
+      "label": "G19: one by one"
+     },
+     {
+      "icon": "person",
+      "label": "G21: kite alone"
+     },
+     {
+      "icon": "people",
+      "label": "G22: stand with backup"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The gauntlet reads a candidate.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Seconds for the gauntlet",
+    "caption": "At a hundred seeds on this Mac the rules alone take twenty-one seconds for every file; every brain, about ten times that.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "The rules alone",
+      "value": 21
+     },
+     {
+      "label": "Every brain, about",
+      "value": 210
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Undo 142, and be held",
+    "caption": "With w_shooter = 0 the rules read G20 at 51%, under its floor of 0.60: a candidate that undid it would be held.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "w_shooter = 0"
+     },
+     {
+      "icon": "chart",
+      "label": "G20: 51%"
+     },
+     {
+      "icon": "flag",
+      "label": "Under 0.60"
+     },
+     {
+      "icon": "lock",
+      "label": "Held"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**orrery guards the line with it**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Auto promotion, guarded",
+    "caption": "Auto promotion takes only a candidate whose rules stand on every file's floor; one under a floor waits, flagged.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Every floor: promote"
+     },
+     {
+      "icon": "flag",
+      "label": "Under one: waits"
+     },
+     {
+      "icon": "loop",
+      "label": "Job reads it again"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The placer's rounding.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Where the pillbox stood",
+    "caption": "Asked for nine tiles, the placer's rounding stood the pillbox 8.0 tiles off, on its ring's edge; away = 9.5 stands it at nine.",
+    "unit": "tiles",
+    "bars": [
+     {
+      "label": "Asked",
+      "value": 9
+     },
+     {
+      "label": "Stood",
+      "value": 8.0
+     },
+     {
+      "label": "Its ring",
+      "value": 8
+     },
+     {
+      "label": "away = 9.5",
+      "value": 9
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The rounding, step by step",
+    "caption": "From the center point (64, 64), nine tiles east is 72.999, the tile snaps to 72.5, and the tank stands at 64.5.",
+    "panels": [
+     {
+      "icon": "pin",
+      "label": "Center: 64, 64"
+     },
+     {
+      "icon": "arrow",
+      "label": "Nine east: 72.999"
+     },
+     {
+      "icon": "map",
+      "label": "Tile snaps: 72.5"
+     },
+     {
+      "icon": "tank",
+      "label": "Tank at 64.5"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rules meet both.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The rules, corrected",
+    "caption": "Corrected, the rules pass G18 and G19 on all 200 seeds; the best net reads 72% on G18 and 45% on G19.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Rules, G18",
+      "value": 100
+     },
+     {
+      "label": "Rules, G19",
+      "value": 100
+     },
+     {
+      "label": "Best net, G18",
+      "value": 72
+     },
+     {
+      "label": "Best net, G19",
+      "value": 45
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Every floor today's success** (\"Keep what we got",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Floors of the 22 files",
+    "caption": "Files at each floor: fourteen at 0.95, two at 0.90, and one each at 0.80, 0.65, 0.60, 0.40, 0.30 and 0.15.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "0.95",
+      "value": 14
+     },
+     {
+      "label": "0.90",
+      "value": 2
+     },
+     {
+      "label": "0.80",
+      "value": 1
+     },
+     {
+      "label": "0.65",
+      "value": 1
+     },
+     {
+      "label": "0.60",
+      "value": 1
+     },
+     {
+      "label": "0.40",
+      "value": 1
+     },
+     {
+      "label": "0.30",
+      "value": 1
+     },
+     {
+      "label": "0.15",
+      "value": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What G21 is made of.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Read hit by hit",
+    "caption": "The rules died in 93 of 200 seeds, 37 inside six seconds, of the opening shot and one or two strike drones.",
+    "panels": [
+     {
+      "icon": "search",
+      "label": "200 seeds read"
+     },
+     {
+      "icon": "cross",
+      "label": "93 died"
+     },
+     {
+      "icon": "clock",
+      "label": "37 inside 6 s"
+     },
+     {
+      "icon": "lightning",
+      "label": "Opening shot, drones"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The rules' drones out-hit the enemy's",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "G21's hits, taken and given",
+    "caption": "Hits in 200 seeds: direct 291 taken (200 the opening shot) and 44 given; drones 121 and 191; splash 78 and 130.",
+    "unit": "hits",
+    "bars": [
+     {
+      "label": "Direct taken",
+      "value": 291
+     },
+     {
+      "label": "Direct given",
+      "value": 44
+     },
+     {
+      "label": "Drone taken",
+      "value": 121
+     },
+     {
+      "label": "Drone given",
+      "value": 191
+     },
+     {
+      "label": "Splash taken",
+      "value": 78
+     },
+     {
+      "label": "Splash given",
+      "value": 130
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Why the kite as built did not work alone.**",
+  "diagrams": [
+   {
+    "kind": "line",
+    "title": "The window, by step-in end",
+    "caption": "The window is 4 s less the spare and the trip: a quarter second at 2.25, 1.2 seconds at 6.",
+    "x_label": "step in ends at, tiles",
+    "y_label": "window, s",
+    "series": [
+     {
+      "label": "the window",
+      "points": [
+       [
+        2.25,
+        0.24
+       ],
+       [
+        4,
+        0.68
+       ],
+       [
+        6,
+        1.18
+       ],
+       [
+        8,
+        1.68
+       ],
+       [
+        9,
+        1.93
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "A mortar ties the gun",
+    "caption": "A mortar ties the gun up 12 s, time for the kited tank to step in: seed 9,500,007 died at 16.7 s.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Gun tied 12 s"
+     },
+     {
+      "icon": "lightning",
+      "label": "Hit at 11.8 s"
+     },
+     {
+      "icon": "cross",
+      "label": "Dead at 16.7 s"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**A mirror duel cannot be won from behind",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Sight and reach",
+    "caption": "Sight and the direct gun's reach are both 10 tiles: without a recon drone a gun is first seen inside its own reach.",
+    "unit": "tiles",
+    "bars": [
+     {
+      "label": "Sight",
+      "value": 10
+     },
+     {
+      "label": "Gun's reach",
+      "value": 10
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Without drones",
+    "caption": "With drones off the rules held 1 seed in 200 and died in 191; in 157 they took three hits and gave two.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Drones off"
+     },
+     {
+      "icon": "tank",
+      "label": "1 of 200 held"
+     },
+     {
+      "icon": "lightning",
+      "label": "157: three for two"
+     },
+     {
+      "icon": "eye",
+      "label": "Kiting needs drones"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Held out, and paired.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Held out, 400 seeds",
+    "caption": "On 400 seeds the gauntlet never plays: 2.25 24.5%, 5 25.0%, 6 31.5%, 7 28.2%.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "2.25",
+      "value": 24.5
+     },
+     {
+      "label": "5",
+      "value": 25.0
+     },
+     {
+      "label": "6",
+      "value": 31.5
+     },
+     {
+      "label": "7",
+      "value": 28.2
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "6 over 2.25, paired",
+    "caption": "Paired, in points: +11.0 ± 4.4 on the gauntlet's 200, +7.0 ± 3.2 held out, +8.3 ± 2.6 over all 600.",
+    "unit": "points",
+    "bars": [
+     {
+      "label": "Gauntlet's 200",
+      "value": 11.0,
+      "note": "± 4.4"
+     },
+     {
+      "label": "Held out, 400",
+      "value": 7.0,
+      "note": "± 3.2"
+     },
+     {
+      "label": "All 600",
+      "value": 8.3,
+      "note": "± 2.6"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Over the 600, the rules' direct hits rose",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Over the 600 seeds",
+    "caption": "With 6, the rules' direct hits rose from 152 to 214, and the longshots they took fell from 65 to 15.",
+    "unit": "hits",
+    "bars": [
+     {
+      "label": "Direct, 2.25",
+      "value": 152
+     },
+     {
+      "label": "Direct, 6",
+      "value": 214
+     },
+     {
+      "label": "Longshots taken, 2.25",
+      "value": 65
+     },
+     {
+      "label": "Longshots taken, 6",
+      "value": 15
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule, before the census:** 6 becomes the default",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The rule for 6",
+    "caption": "6 becomes the default if the census is not worse by two errors, every family holds, and every other gauntlet reads the same.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Written first"
+     },
+     {
+      "icon": "scale",
+      "label": "Census: not worse"
+     },
+     {
+      "icon": "check",
+      "label": "Families hold"
+     },
+     {
+      "icon": "list",
+      "label": "Gauntlets the same"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The census** (the trial `kite_in_alone = 6`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The census, read",
+    "caption": "−1.12 ± 0.92 a seat, inside the noise; europe alone outside two errors, as chance gives nearly half the time.",
+    "panels": [
+     {
+      "icon": "chart",
+      "label": "Inside the noise"
+     },
+     {
+      "icon": "check",
+      "label": "6 the default"
+     },
+     {
+      "icon": "map",
+      "label": "Europe: 2.5 errors"
+     },
+     {
+      "icon": "dice",
+      "label": "Chance: nearly half"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The families hold**, with `kite_in_alone = 6`",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "G21's floor",
+    "caption": "G21's floor rises from 0.15 to 0.25: the rules' 35.5% less two errors of a hundred seeds, to the twentieth below.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Old floor",
+      "value": 0.15
+     },
+     {
+      "label": "The rules' share",
+      "value": 0.355
+     },
+     {
+      "label": "New floor",
+      "value": 0.25
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The yardstick pinned",
+    "caption": "Both files pin the enemy's kite_in_alone at 2.25: a boundary test's yardstick must not move with the rules it measures.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Enemy: a commander"
+     },
+     {
+      "icon": "lock",
+      "label": "Pinned at 2.25"
+     },
+     {
+      "icon": "scale",
+      "label": "The yardstick holds"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What it says about the tests.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Near what it can buy",
+    "caption": "About a fifth of G21's seeds are decided before the tank chooses; a third passed is near what the decision can buy.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "A fifth decided early"
+     },
+     {
+      "icon": "check",
+      "label": "A third passed"
+     },
+     {
+      "icon": "eye",
+      "label": "Nets do not kite"
+     },
+     {
+      "icon": "target",
+      "label": "Where a ring is"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**A census by hand on a Mac**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Bash, not zsh",
+    "caption": "The shim needs bash: in zsh export -f does nothing, and the first census played the generated maps only.",
+    "panels": [
+     {
+      "icon": "terminal",
+      "label": "zsh: export -f"
+     },
+     {
+      "icon": "bug",
+      "label": "Generated maps only"
+     },
+     {
+      "icon": "check",
+      "label": "Played again in bash"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Not done.** G22 taught",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Not done",
+    "caption": "Not done: G22 taught, the ring as a sense for the nets, and whether the waiting ring should stay at the mortar's minimum.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "G22: stand"
+     },
+     {
+      "icon": "eye",
+      "label": "Ring as a sense"
+     },
+     {
+      "icon": "clock",
+      "label": "The waiting ring"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule, before the run:** the ring earns its place",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Imitate, with and without",
+    "caption": "The rules recorded on G7, G8, G18 and G19: 2,000 seeds, 163,510 samples; five nets with the ring, five without.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "RECORD_COURSE"
+     },
+     {
+      "icon": "list",
+      "label": "163,510 samples"
+     },
+     {
+      "icon": "brain",
+      "label": "Five with the ring"
+     },
+     {
+      "icon": "cpu",
+      "label": "Five without"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule is not met,** and the block is parked",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two findings",
+    "caption": "G18 failed for want of experience, not eyes; G19 swings from 0 to 172 of 200 with the training's random start alone.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "G18: experience"
+     },
+     {
+      "icon": "dice",
+      "label": "G19: 0 to 172"
+     },
+     {
+      "icon": "loop",
+      "label": "Several starts, best kept"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The lint.** `a_unit_test_plays_the_pinned_brain` replaces",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The lint",
+    "caption": "A unit test outside weights.rs may not read the defaults; one that deals bots needs with_settings, a scenario with_base.",
+    "panels": [
+     {
+      "icon": "search",
+      "label": "Reads each test"
+     },
+     {
+      "icon": "cross",
+      "label": "No defaults"
+     },
+     {
+      "icon": "gear",
+      "label": "with_settings, with_base"
+     },
+     {
+      "icon": "check",
+      "label": "Proved on itself"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule, before the run:** the pinned brain holds",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A stress before the run",
+    "caption": "Every searchable weight moved a fifth of its range toward the farther end: 109 weights, more than any promotion.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "109 weights"
+     },
+     {
+      "icon": "arrow",
+      "label": "A fifth of range"
+     },
+     {
+      "icon": "terminal",
+      "label": "cargo test"
+     },
+     {
+      "icon": "check",
+      "label": "No unit test fails"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule is met,** and beyond it",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Tests failed, main and pinned",
+    "caption": "Tests failed on main 43f9f67: r0177 1, a fifth of every range 7, four of the eight other moves; with the pinned brain, none.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "r0177, main",
+      "value": 1
+     },
+     {
+      "label": "A fifth, main",
+      "value": 7
+     },
+     {
+      "label": "Eight others, main",
+      "value": 4
+     },
+     {
+      "label": "Pinned, every move",
+      "value": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What a unit test no longer guards.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What no longer guards",
+    "caption": "The thirteen mechanics files now play the pinned brain; whether they should read the candidate's defaults is Paul's to say.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Thirteen mechanics files"
+     },
+     {
+      "icon": "lock",
+      "label": "Play the pinned brain"
+     },
+     {
+      "icon": "cross",
+      "label": "Two failed when moved"
+     },
+     {
+      "icon": "person",
+      "label": "Paul decides"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule, before the run.** The fix holds if",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three conditions",
+    "caption": "The fix holds if w10040 passes, if no test fails with every choice, switch and true/false weight moved, and LR 147's moves still pass.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "w10040 passes"
+     },
+     {
+      "icon": "gear",
+      "label": "Choices, switches moved"
+     },
+     {
+      "icon": "list",
+      "label": "LR 147's moves"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**A text read over the defaults.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Stress failures, before",
+    "caption": "Before the change: one version on 3 tests fail, two and three on 2, four on 1; every switch 3; true/false 1.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "One version on",
+      "value": 3
+     },
+     {
+      "label": "Two on",
+      "value": 2
+     },
+     {
+      "label": "Three on",
+      "value": 2
+     },
+     {
+      "label": "Four on",
+      "value": 1
+     },
+     {
+      "label": "Switches flipped",
+      "value": 3
+     },
+     {
+      "label": "True/false flipped",
+      "value": 1
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Four ways in",
+    "caption": "Four ways: a text over the defaults, a role with no brain set, a scenario's switches over the code's baseline, a constant unwritten.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Text over defaults"
+     },
+     {
+      "icon": "people",
+      "label": "Role, no brain set"
+     },
+     {
+      "icon": "map",
+      "label": "Scenario's baseline"
+     },
+     {
+      "icon": "gear",
+      "label": "Constant unwritten"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule is met, but for two lines that were Paul's.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two ways out",
+    "caption": "Decree kite and castle_cap in RANGES and the fleet stops trying them, or drop the assertions; Paul chose to drop them.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "Decree in RANGES"
+     },
+     {
+      "icon": "cross",
+      "label": "Drop the assertions"
+     },
+     {
+      "icon": "person",
+      "label": "Paul: drop them"
+     },
+     {
+      "icon": "eye",
+      "label": "The fleet can see"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The smooth move found one more:**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "w_smooth, one more",
+    "caption": "A round-trip test set w_smooth to 1 and expected it off its default; with 1 the default, the list is one short.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "w_smooth set to 1"
+     },
+     {
+      "icon": "list",
+      "label": "Off-default list"
+     },
+     {
+      "icon": "cross",
+      "label": "One short"
+     },
+     {
+      "icon": "check",
+      "label": "A step away now"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The ends of the ranges found two more.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The ends of the ranges",
+    "caption": "At the mins a slider test met a default of 0; at the maxes a wingman made on the defaults lost its pillbox.",
+    "panels": [
+     {
+      "icon": "arrow",
+      "label": "Every weight at min"
+     },
+     {
+      "icon": "cross",
+      "label": "Slider: default 0"
+     },
+     {
+      "icon": "arrow",
+      "label": "Every weight at max"
+     },
+     {
+      "icon": "people",
+      "label": "Wingman pinned now"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The families, with the change on main",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The families, with the change",
+    "caption": "All nine families hold: a duel in the open 87.2% (floor 55%), a tank under a ready gun 82.1% (floor 80%).",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Duel in the open",
+      "value": 87.2
+     },
+     {
+      "label": "Its floor",
+      "value": 55
+     },
+     {
+      "label": "Under a ready gun",
+      "value": 82.1
+     },
+     {
+      "label": "Its floor ",
+      "value": 80
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`set-defaults.py --check` on w10839's file",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Checked",
+    "caption": "168 tests pass; set-defaults.py writes all four of w10839's moves; orrery tries it again once main moves.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "168 tests pass"
+     },
+     {
+      "icon": "document",
+      "label": "Four moves written"
+     },
+     {
+      "icon": "loop",
+      "label": "Tried again"
+     },
+     {
+      "icon": "flag",
+      "label": "Families, gauntlet"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The change.** A scenario's `[[terrain]]` rectangle",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three mazes of wall",
+    "caption": "A maze is a few rectangles of wall on a cleared field: the S, the 5 and the @, each with the enemy's pillbox.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "G23: the S"
+     },
+     {
+      "icon": "map",
+      "label": "G24: the 5"
+     },
+     {
+      "icon": "target",
+      "label": "G25: the @"
+     },
+     {
+      "icon": "flag",
+      "label": "Pillbox at the end"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Three takeovers",
+    "caption": "G26 takes a pillbox in the open, G27 takes the base its tank holds, G28 builds a base while an enemy comes.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "G26: a pillbox"
+     },
+     {
+      "icon": "house",
+      "label": "G27: the base"
+     },
+     {
+      "icon": "wrench",
+      "label": "G28: build a base"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The six files parse and play for the rules.",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Floors of G23 to G28",
+    "caption": "The floors, today's success less two errors to the twentieth below: 0.95, 0.55, 0.95, 0.95, 0.00 and 0.80.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "S",
+      "value": 0.95
+     },
+     {
+      "label": "5",
+      "value": 0.55
+     },
+     {
+      "label": "@",
+      "value": 0.95
+     },
+     {
+      "label": "Pillbox",
+      "value": 0.95
+     },
+     {
+      "label": "Base",
+      "value": 0.0
+     },
+     {
+      "label": "Build",
+      "value": 0.8
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Checked, and guarded",
+    "caption": "168 tests pass, the six files parse and play, and the promotion guard reads them: a candidate that breaks a maze is held.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "168 tests pass"
+     },
+     {
+      "icon": "list",
+      "label": "Six files play"
+     },
+     {
+      "icon": "lock",
+      "label": "The guard reads them"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The tile sheet.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Blocks that tile",
+    "caption": "Five-by-five blocks, each a way terrain meets terrain: roads one tile wide, rivers two, a bridge as wide as the river.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Roads one tile"
+     },
+     {
+      "icon": "wave",
+      "label": "Rivers two tiles"
+     },
+     {
+      "icon": "arrow",
+      "label": "A bridge over it"
+     },
+     {
+      "icon": "shield",
+      "label": "Walls with a gate"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The map** (`scripts/provingmap.py`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Four places, one island",
+    "caption": "A river down an island, a ring road over bridges, and four places: the S, the @, the 5 and the walled city.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Ring road, river"
+     },
+     {
+      "icon": "pin",
+      "label": "The S, the @"
+     },
+     {
+      "icon": "pin",
+      "label": "The 5, the city"
+     },
+     {
+      "icon": "house",
+      "label": "Eight coast bases"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**A Flame War Modified** joins the prior-art maps",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "A Flame War Modified, counted",
+    "caption": "Twelve starts, eleven bases on the island and five at sea, sixteen pillboxes, and 397 wall tiles.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Starts",
+      "value": 12
+     },
+     {
+      "label": "Island bases",
+      "value": 11
+     },
+     {
+      "label": "Bases at sea",
+      "value": 5
+     },
+     {
+      "label": "Pillboxes",
+      "value": 16
+     }
+    ]
+   }
+  ]
+ }
+]
