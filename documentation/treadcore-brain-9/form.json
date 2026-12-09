@@ -1,0 +1,4439 @@
+{
+ "name": "treadcore-brain-9",
+ "category": "the-brain",
+ "series_title": "The Brain, Part 9: The Fleet Runs and Promotes",
+ "one_line": "How every training run moved onto orrery's fleet, how a found weight became the defaults on every machine by itself, and how crucible put a second learner on the GPUs while game 6 made shells from ore.",
+ "prereqs": [
+  "treadcore-brain-8",
+  "treadcore-fleet"
+ ],
+ "keywords": [
+  "fleet runs",
+  "auto promotion",
+  "focus fire",
+  "propagation",
+  "crucible",
+  "CUDA",
+  "milestone ladder",
+  "ore economy"
+ ],
+ "tldr": "From 28 October to 2 November every training run moved onto the fleet, and promotion became automatic: grove/w0034, census +2.49 ± 0.94 and held out +2.67 and +3.17, passed 109 tests and nine families and was confirmed on all seven machines by 16:05. Beside it, crucible trained tank nets wholly on the GPUs at up to 581 million tank-steps a second, and game 6 made every shell from mined ore.",
+ "question": "How does a weight the fleet finds become treadcore's default on every machine without a person waiting?",
+ "summary": "orrery's queue took every make target as a run (census, parts, switches, roundrobin, spsa, tune, train, record and more); a tiny run of each kind found two faults, and the Makefile lost its 13 training targets. The first promotion, r0009 of gen62/best, stopped at a test: every strong candidate shot the near tank in range, not the wounded one a teammate was on, so Paul made it a scalar, focus_blend, default 0.5, which plays as before to the character. Auto mode then closed the cycle: r0019 promoted grove/w0034 (census +2.49 ± 0.94; held out +2.67 ± 0.27 and +3.17 ± 0.20; 109 tests; nine families) as dc3df01, moving seven defaults, confirmed on 7 of 7 machines and tagged brain-r0019. A pass that failed writing its ticker, a keeper that planned only when its queue ran low, and a build folder shared by two worktrees were found and fixed. whitewolf joined with a GTX 1080. crucible, one CUDA file of 543 lines, ran 581, 462 and 419 million tank-steps a second on three cards, 22% of FP32 peak, and sparring bots lifted its yardstick wins from 8.2% to 21.9% (3.4 errors); its ladder's first exam drew 2,048 of 2,048 duels, so a draw now costs. orrery was redrawn in brushed metal as five chapters. Then came eight bot styles, physical ranges, eight personas, escort gauntlets, and game 6: ore mined and smelted into shells, 36 in a ten-minute test.",
+ "passes": [
+  {
+   "text": "Our robot tanks learn by playing the same games again and again on a room full of computers, and a contest says which small change made them better. In this part, every kind of practice becomes a job the computers share, and a button starts each one. When the contest finds a better tank, the computers now make it the new normal by themselves, after checks, and every computer gets the change. A test once stopped a better tank, because it shot the close enemy instead of the hurt one, so that choice became a dial. A second project trains tiny tank brains right inside the graphics cards. And in the game, shells now have to be made from ore that a squad digs up.",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "A room of computers that improves the tanks",
+     "caption": "The big picture: the computers play, the contest finds a better tank, and it becomes the new normal on every computer.",
+     "panels": [
+      {
+       "icon": "server",
+       "label": "Computers play"
+      },
+      {
+       "icon": "chart",
+       "label": "Contest finds better"
+      },
+      {
+       "icon": "check",
+       "label": "Checks pass"
+      },
+      {
+       "icon": "network",
+       "label": "On every computer"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Before and after this part",
+     "caption": "A second picture: before, a person ran each job and approved each change; after, buttons start runs and the fleet promotes by itself.",
+     "panels": [
+      {
+       "icon": "person",
+       "label": "Before: by hand"
+      },
+      {
+       "icon": "terminal",
+       "label": "After: a button"
+      },
+      {
+       "icon": "loop",
+       "label": "Promotes by itself"
+      },
+      {
+       "icon": "gpu",
+       "label": "Cards learn too"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "treadcore's brain is a set of weights, numbers that say how much each thing matters, and a census judges a change by playing whole matches on the fleet, the house's machines. This part moves everything onto that fleet. orrery, the console, turns every old make target into a run: a census, a search, a training job, each a queue entry that any free machine takes. Then promotion: a candidate that beats the defaults on its census and on two held-out reads, and holds every scenario family, is written into the code on a branch, tested, and pushed to main by auto mode; every machine then reports the values it built. The first, grove/w0034, became the defaults at 14:28 on 28 October and was confirmed on all seven machines. Alongside, crucible trains nets on the GPUs, the window is redrawn in brushed metal as five chapters, and game 6 makes shells from mined ore.",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who uses the fleet's cycle, and for what",
+     "caption": "UML use cases, the outside: Paul, the keeper and the machines, and what each uses orrery's cycle for.",
+     "system": "orrery's cycle",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "keeper",
+       "label": "The keeper",
+       "side": "right"
+      },
+      {
+       "id": "mach",
+       "label": "Each machine",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "ask",
+       "label": "Ask for a run"
+      },
+      {
+       "id": "auto",
+       "label": "Turn auto mode on"
+      },
+      {
+       "id": "see",
+       "label": "See progress"
+      },
+      {
+       "id": "plan",
+       "label": "Plan the jobs"
+      },
+      {
+       "id": "promote",
+       "label": "Promote a candidate"
+      },
+      {
+       "id": "build",
+       "label": "Build and confirm"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "ask"
+      ],
+      [
+       "paul",
+       "auto"
+      ],
+      [
+       "paul",
+       "see"
+      ],
+      [
+       "keeper",
+       "plan"
+      ],
+      [
+       "keeper",
+       "promote"
+      ],
+      [
+       "mach",
+       "build"
+      ]
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "A candidate's road to the defaults",
+     "caption": "UML activity, one level in: a candidate is read, held out twice, tested on a branch, pushed, then confirmed machine by machine.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A candidate",
+       "kind": "start"
+      },
+      {
+       "id": "r",
+       "label": "Census, two reads",
+       "kind": "action",
+       "sub": "400 seeds each"
+      },
+      {
+       "id": "d",
+       "label": "Past two errors?",
+       "kind": "decision"
+      },
+      {
+       "id": "p",
+       "label": "Tests and families",
+       "kind": "action",
+       "sub": "on a branch"
+      },
+      {
+       "id": "w",
+       "label": "Waits",
+       "kind": "action"
+      },
+      {
+       "id": "m",
+       "label": "Pushed, confirmed",
+       "kind": "action",
+       "sub": "7 of 7"
+      },
+      {
+       "id": "e",
+       "label": "The defaults",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "r"
+      },
+      {
+       "from": "r",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "p",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "w",
+       "label": "no"
+      },
+      {
+       "from": "p",
+       "to": "m"
+      },
+      {
+       "from": "m",
+       "to": "e"
+      },
+      {
+       "from": "w",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "A census reads m ± e, m the mean paired difference a seat and e its error; a candidate counts at z = m / e > 2, and is promoted only if both held-out reads of 400 seeds also clear 2 and every family holds. The focus-fire choice scores S′ = S + (2b − 1) × (T − N), with S the tactician's score, b focus_blend, T the team terms and N the near terms: at b = 0.5 nothing is added. SPSA steps in log space with gains a / (k + 1)^0.602 and c / k^0.101 at step k. crucible's 32-32-32-3 net costs 2 × (32 × 32 + 32 × 32 + 32 × 3) = 4,288 operations a tank-step: 581 million a second is 2.5 TFLOP/s. A champion becomes milestone M(n+1) only when (W − L) ÷ e > 2 against M(n), W and L its shares of wins and losses.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The cycle, in parts",
+     "caption": "UML components, the parts: the queue's runs, the planner, a promotion's branch, main, and each machine's build reading back its defaults.",
+     "parts": [
+      {
+       "id": "runs",
+       "label": "runs/RID.json",
+       "sub": "a person's run"
+      },
+      {
+       "id": "plan",
+       "label": "treadcore.py",
+       "sub": "the planner"
+      },
+      {
+       "id": "cens",
+       "label": "Censuses",
+       "sub": "fresh seeds"
+      },
+      {
+       "id": "prom",
+       "label": "Promotion",
+       "sub": "a branch"
+      },
+      {
+       "id": "main",
+       "label": "origin/main",
+       "sub": "fast-forward"
+      },
+      {
+       "id": "mach",
+       "label": "Each machine",
+       "sub": "defaults.toml"
+      }
+     ],
+     "links": [
+      {
+       "from": "runs",
+       "to": "plan"
+      },
+      {
+       "from": "plan",
+       "to": "cens"
+      },
+      {
+       "from": "cens",
+       "to": "plan"
+      },
+      {
+       "from": "plan",
+       "to": "prom"
+      },
+      {
+       "from": "prom",
+       "to": "main"
+      },
+      {
+       "from": "main",
+       "to": "mach"
+      },
+      {
+       "from": "mach",
+       "to": "plan"
+      }
+     ],
+     "formulas": [
+      [
+       "z = m / e > 2",
+       "a reading past two errors"
+      ],
+      [
+       "S′ = S + (2b − 1) × (T − N)",
+       "the focus-fire blend, b = focus_blend"
+      ],
+      [
+       "2 × (32·32 + 32·32 + 32·3) = 4,288",
+       "crucible's operations a tank-step"
+      ]
+     ]
+    },
+    {
+     "kind": "state",
+     "title": "A promotion, state by state",
+     "caption": "UML states, the innermost level: asked, prepared on a branch, pushed and confirmed, or stopped, with nothing committed.",
+     "states": [
+      {
+       "id": "ask",
+       "label": "Asked",
+       "initial": true
+      },
+      {
+       "id": "prep",
+       "label": "Prepared"
+      },
+      {
+       "id": "push",
+       "label": "Pushed to main"
+      },
+      {
+       "id": "conf",
+       "label": "Confirmed",
+       "final": true
+      },
+      {
+       "id": "stop",
+       "label": "Stopped",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "ask",
+       "to": "prep",
+       "label": "tests pass"
+      },
+      {
+       "from": "ask",
+       "to": "stop",
+       "label": "a test fails"
+      },
+      {
+       "from": "prep",
+       "to": "push"
+      },
+      {
+       "from": "push",
+       "to": "conf"
+      }
+     ],
+     "formulas": [
+      [
+       "a / (k + 1)^0.602, c / k^0.101",
+       "spsa's step and probe at step k"
+      ],
+      [
+       "(W − L) ÷ e > 2",
+       "a champion beats the newest milestone"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "data": {
+  "text": "The measurements here are the queue's own: censuses on fresh seeds (a candidate's census, then two held-out reads of 400 seeds each), the brain's tests and the nine scenario families against their floors, each machine's build read back for its defaults, and the queue's timestamps. crucible's rates were timed on the three cards, and its learning read against a scripted yardstick tank over the last five reads of 4,096 duels. Game 6's chain was read in a test of nine seats in three teams for ten minutes on the naval map.",
+  "table": {
+   "head": [
+    "Measurement",
+    "Reading"
+   ],
+   "rows": [
+    [
+     "grove/w0034's census (r0019)",
+     "+2.49 ± 0.94"
+    ],
+    [
+     "Its two held-out reads, 400 seeds each",
+     "+2.67 ± 0.27 and +3.17 ± 0.20"
+    ],
+    [
+     "Asked by auto mode to confirmed on 7 of 7 machines",
+     "14:14:02 to 16:05:21"
+    ],
+    [
+     "r0014, spsa on the dodge, its largest step",
+     "1.5 errors"
+    ],
+    [
+     "crucible on calber's GTX 1080 Ti",
+     "581 million tank-steps a second, 2.5 TFLOP/s"
+    ],
+    [
+     "crucible's yardstick wins, sparring against self-play",
+     "21.9% ± 3.0% against 8.2% ± 2.7% (3.4 se)"
+    ],
+    [
+     "crucible's first exam against M0001",
+     "2,048 draws of 2,048"
+    ],
+    [
+     "Game 6's test, ten minutes",
+     "5 smelters, 40 ore mined, 36 shells smelted"
+    ]
+   ]
+  },
+  "charts": [
+   {
+    "kind": "bars",
+    "title": "crucible's yardstick wins, three runs",
+    "caption": "Test data: self-play against the hall won 8.2 percent; half the games against sparring bots, 21.9; the replicate, 14.3.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Self-play, hall only",
+      "value": 8.2
+     },
+     {
+      "label": "Sparring, whitewolf",
+      "value": 21.9
+     },
+     {
+      "label": "Replicate, calber",
+      "value": 14.3
+     }
+    ]
+   },
+   {
+    "kind": "line",
+    "title": "How spsa's steps shrink",
+    "caption": "A simulation of Section 114's gains: the step falls from 0.66 of a to 0.25 by step 9; the probe only to 0.80 of c.",
+    "x_label": "step k",
+    "y_label": "share of the first gain",
+    "series": [
+     {
+      "label": "step size, a share of a",
+      "points": [
+       [
+        1,
+        0.659
+       ],
+       [
+        2,
+        0.516
+       ],
+       [
+        3,
+        0.434
+       ],
+       [
+        4,
+        0.38
+       ],
+       [
+        5,
+        0.34
+       ],
+       [
+        6,
+        0.31
+       ],
+       [
+        7,
+        0.286
+       ],
+       [
+        8,
+        0.266
+       ],
+       [
+        9,
+        0.25
+       ]
+      ]
+     },
+     {
+      "label": "probe width, a share of c",
+      "points": [
+       [
+        1,
+        1.0
+       ],
+       [
+        2,
+        0.932
+       ],
+       [
+        3,
+        0.895
+       ],
+       [
+        4,
+        0.869
+       ],
+       [
+        5,
+        0.85
+       ],
+       [
+        6,
+        0.834
+       ],
+       [
+        7,
+        0.822
+       ],
+       [
+        8,
+        0.811
+       ],
+       [
+        9,
+        0.801
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "simulation": "The first chart is a replay of the measured numbers in Section 121 C's learning table: the yardstick wins of three crucible runs. The second is a simulation: Section 114's spsa rule, gains a / (k + 1)^0.602 and c / k^0.101, computed at each step k from 1 to 9 as a share of a and of c. The step size falls from 0.66 of a at step 1 to 0.27 at step 8 and 0.25 at step 9, while the probe's width falls only from c to 0.81 of c at step 8, so a later step moves less on the same difference. Checked against r0014's table: each step's move in log space, over its difference, follows these gains to within a few percent for steps 1 to 7 (a constant of about 0.76), and step 8's, on a difference of −3.84, was cut short by the cap."
+ },
+ "sections": [
+  {
+   "heading": "114. Every make target a run of the fleet, 28 October",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who asks for a run, and who runs it",
+     "caption": "UML use cases of a run: Paul asks for it, cancels it and reads its table; the keeper plans it; a machine plays it.",
+     "system": "orrery's runs",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "keeper",
+       "label": "The keeper",
+       "side": "right"
+      },
+      {
+       "id": "mach",
+       "label": "A machine",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "ask",
+       "label": "Ask for a run"
+      },
+      {
+       "id": "cancel",
+       "label": "Cancel its jobs"
+      },
+      {
+       "id": "read",
+       "label": "Read its table"
+      },
+      {
+       "id": "plan",
+       "label": "Plan at top-up"
+      },
+      {
+       "id": "play",
+       "label": "Play a job"
+      },
+      {
+       "id": "keep",
+       "label": "Keep its state"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "ask"
+      ],
+      [
+       "paul",
+       "cancel"
+      ],
+      [
+       "paul",
+       "read"
+      ],
+      [
+       "keeper",
+       "plan"
+      ],
+      [
+       "keeper",
+       "keep"
+      ],
+      [
+       "mach",
+       "play"
+      ]
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "A run, from the asking to its table",
+     "caption": "UML activity of a run: written to the queue, planned at the next top-up, played as jobs, its table written, unless cancelled.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Q/runs/RID.json",
+       "kind": "start"
+      },
+      {
+       "id": "p",
+       "label": "Planned at top-up",
+       "kind": "action",
+       "sub": "treadcore.py"
+      },
+      {
+       "id": "j",
+       "label": "Jobs on the fleet",
+       "kind": "action"
+      },
+      {
+       "id": "d",
+       "label": "Cancelled?",
+       "kind": "decision"
+      },
+      {
+       "id": "c",
+       "label": "Queued jobs removed",
+       "kind": "action"
+      },
+      {
+       "id": "t",
+       "label": "Table written",
+       "kind": "action",
+       "sub": "plan/runs/RID"
+      },
+      {
+       "id": "e",
+       "label": "Run done",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "p"
+      },
+      {
+       "from": "p",
+       "to": "j"
+      },
+      {
+       "from": "j",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "c",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "t",
+       "label": "no"
+      },
+      {
+       "from": "c",
+       "to": "e"
+      },
+      {
+       "from": "t",
+       "to": "e"
+      }
+     ]
+    }
+   ],
+   "after": "It is written to `Q/runs/RID.json`."
+  },
+  {
+   "heading": "A. The kinds",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "One queue, every kind of run",
+     "caption": "UML components of the kinds: one run file, one plan, and the jobs it makes, censuses, search steps, net jobs and record shards.",
+     "parts": [
+      {
+       "id": "new",
+       "label": "fleet-queue.py new"
+      },
+      {
+       "id": "plan",
+       "label": "treadcore.py",
+       "sub": "the plan"
+      },
+      {
+       "id": "cen",
+       "label": "Censuses",
+       "sub": "census, parts"
+      },
+      {
+       "id": "search",
+       "label": "spsa, tune",
+       "sub": "a step at a time"
+      },
+      {
+       "id": "net",
+       "label": "Net jobs",
+       "sub": "train, gauntlet"
+      },
+      {
+       "id": "rec",
+       "label": "record",
+       "sub": "a shard a job"
+      }
+     ],
+     "links": [
+      {
+       "from": "new",
+       "to": "plan"
+      },
+      {
+       "from": "plan",
+       "to": "cen"
+      },
+      {
+       "from": "plan",
+       "to": "search"
+      },
+      {
+       "from": "plan",
+       "to": "net"
+      },
+      {
+       "from": "plan",
+       "to": "rec"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "B. Priority, canceling",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "A run's jobs, from asked to done",
+     "caption": "UML states of a run: planned at once when it is asked, run ahead of the standing trials, or cancelled while queued.",
+     "states": [
+      {
+       "id": "ask",
+       "label": "Asked",
+       "initial": true
+      },
+      {
+       "id": "plan",
+       "label": "Planned"
+      },
+      {
+       "id": "run",
+       "label": "Running"
+      },
+      {
+       "id": "done",
+       "label": "Finished",
+       "final": true
+      },
+      {
+       "id": "cx",
+       "label": "Cancelled",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "ask",
+       "to": "plan",
+       "label": "runs/ changed"
+      },
+      {
+       "from": "plan",
+       "to": "run"
+      },
+      {
+       "from": "run",
+       "to": "done"
+      },
+      {
+       "from": "plan",
+       "to": "cx",
+       "label": "cancel RID"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "C. The test: a run of each kind, tiny",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Eight runs, each tiny",
+     "caption": "On grove, from about 10:00 to 10:20: a run of each kind, one to four seeds of a minute or two.",
+     "panels": [
+      {
+       "icon": "server",
+       "label": "On grove"
+      },
+      {
+       "icon": "dice",
+       "label": "1 to 4 seeds"
+      },
+      {
+       "icon": "clock",
+       "label": "60 to 120 s"
+      },
+      {
+       "icon": "check",
+       "label": "Machinery shown"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "D. Also",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "An accidental run, stopped",
+     "caption": "An edit failed to apply, the real switch script ran on the Mac, and it was stopped within two minutes, nothing pooled.",
+     "panels": [
+      {
+       "icon": "bug",
+       "label": "An edit failed"
+      },
+      {
+       "icon": "terminal",
+       "label": "Real switches.sh ran"
+      },
+      {
+       "icon": "cross",
+       "label": "Stopped in two minutes"
+      },
+      {
+       "icon": "check",
+       "label": "Nothing pooled"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "115. Everything a button: the Training view's pages, and Sessions, 28 October",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "What Paul asked the window for",
+     "caption": "UML use cases of Paul's requests: every activity a button, details on hover, the newest change, leaderboards and terminals.",
+     "system": "orrery's window",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "fleet",
+       "label": "The fleet",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "btn",
+       "label": "Every activity a button"
+      },
+      {
+       "id": "hover",
+       "label": "Detail on hover"
+      },
+      {
+       "id": "new",
+       "label": "The newest change"
+      },
+      {
+       "id": "found",
+       "label": "Found Improvement"
+      },
+      {
+       "id": "term",
+       "label": "Terminals in a grid"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "btn"
+      ],
+      [
+       "paul",
+       "hover"
+      ],
+      [
+       "paul",
+       "new"
+      ],
+      [
+       "paul",
+       "found"
+      ],
+      [
+       "paul",
+       "term"
+      ],
+      [
+       "fleet",
+       "found"
+      ],
+      [
+       "fleet",
+       "term"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "115. Everything a button: the Training view's pages, and Sessions, 28 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The first version, and the answer",
+     "caption": "Paul found the marquee too much and the bars unclear; the answer was text that fits, more pages and labeled bars.",
+     "panels": [
+      {
+       "icon": "cross",
+       "label": "Marquee: too much"
+      },
+      {
+       "icon": "document",
+       "label": "Text that fits"
+      },
+      {
+       "icon": "list",
+       "label": "More pages"
+      },
+      {
+       "icon": "chart",
+       "label": "Bars labeled"
+      }
+     ]
+    }
+   ],
+   "after": "On the first version he said:"
+  },
+  {
+   "heading": "A. The Training view, in pages",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The Training view",
+     "caption": "UML components of the view: the band and its buttons on top, one line for the newest change, then four pages.",
+     "parts": [
+      {
+       "id": "band",
+       "label": "The band",
+       "sub": "buttons, queue"
+      },
+      {
+       "id": "line",
+       "label": "Newest change",
+       "sub": "one line"
+      },
+      {
+       "id": "fleet",
+       "label": "Fleet"
+      },
+      {
+       "id": "runs",
+       "label": "Runs"
+      },
+      {
+       "id": "found",
+       "label": "Found"
+      },
+      {
+       "id": "net",
+       "label": "Net"
+      }
+     ],
+     "links": [
+      {
+       "from": "band",
+       "to": "line"
+      },
+      {
+       "from": "line",
+       "to": "fleet"
+      },
+      {
+       "from": "line",
+       "to": "runs"
+      },
+      {
+       "from": "line",
+       "to": "found"
+      },
+      {
+       "from": "line",
+       "to": "net"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "B. Sessions (Command-4)",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "A session tile, polled",
+     "caption": "UML sequence of a tile: every 0.9 s the worker fetches tmux's screen over one kept ssh connection, and sends what is typed.",
+     "lifelines": [
+      {
+       "id": "tile",
+       "label": "Orrery's tile"
+      },
+      {
+       "id": "worker",
+       "label": "The worker"
+      },
+      {
+       "id": "ssh",
+       "label": "ssh, kept open"
+      },
+      {
+       "id": "tmux",
+       "label": "tmux on the machine"
+      }
+     ],
+     "messages": [
+      {
+       "from": "worker",
+       "to": "ssh",
+       "label": "capture-pane -p"
+      },
+      {
+       "from": "ssh",
+       "to": "tmux",
+       "label": "every 0.9 s"
+      },
+      {
+       "from": "tmux",
+       "to": "worker",
+       "label": "the screen",
+       "reply": true
+      },
+      {
+       "from": "worker",
+       "to": "tile",
+       "label": "draw the text"
+      },
+      {
+       "from": "tile",
+       "to": "worker",
+       "label": "keys typed"
+      },
+      {
+       "from": "worker",
+       "to": "tmux",
+       "label": "send-keys -l"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "C. Also",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "One queue for view and buttons",
+     "caption": "One queue folder sets both what the Training view reads and what its buttons run; the queue command has six verbs.",
+     "panels": [
+      {
+       "icon": "disk",
+       "label": "--queue DIR"
+      },
+      {
+       "icon": "eye",
+       "label": "The view reads it"
+      },
+      {
+       "icon": "key",
+       "label": "Buttons run it"
+      },
+      {
+       "icon": "terminal",
+       "label": "Six commands"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "116. Promotion, and the Makefile without training, 28 October",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Prepare, you approve",
+     "caption": "UML use cases of promotion: Paul asks and approves; the planner prepares a branch and tests it; the fleet builds the new commit.",
+     "system": "a promotion",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "plan",
+       "label": "The planner",
+       "side": "right"
+      },
+      {
+       "id": "fleet",
+       "label": "The fleet",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "ask",
+       "label": "Ask a promotion"
+      },
+      {
+       "id": "read",
+       "label": "Read the evidence"
+      },
+      {
+       "id": "approve",
+       "label": "Approve it"
+      },
+      {
+       "id": "prep",
+       "label": "Prepare a branch"
+      },
+      {
+       "id": "test",
+       "label": "Tests and families"
+      },
+      {
+       "id": "build",
+       "label": "Build the new commit"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "ask"
+      ],
+      [
+       "paul",
+       "read"
+      ],
+      [
+       "paul",
+       "approve"
+      ],
+      [
+       "plan",
+       "prep"
+      ],
+      [
+       "plan",
+       "test"
+      ],
+      [
+       "fleet",
+       "build"
+      ]
+     ]
+    },
+    {
+     "kind": "state",
+     "title": "A promotion's states",
+     "caption": "UML states of a promotion: prepared when its tests pass, pushed on Approve, refused if main moved, stopped if a test fails.",
+     "states": [
+      {
+       "id": "ask",
+       "label": "Asked",
+       "initial": true
+      },
+      {
+       "id": "prep",
+       "label": "Prepared"
+      },
+      {
+       "id": "main",
+       "label": "On main",
+       "final": true
+      },
+      {
+       "id": "ref",
+       "label": "Refused",
+       "final": true
+      },
+      {
+       "id": "stop",
+       "label": "Stopped",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "ask",
+       "to": "prep",
+       "label": "tests pass"
+      },
+      {
+       "from": "ask",
+       "to": "stop",
+       "label": "a test fails"
+      },
+      {
+       "from": "prep",
+       "to": "main",
+       "label": "Approve"
+      },
+      {
+       "from": "prep",
+       "to": "ref",
+       "label": "main moved"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "A. Promotion",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "A promote run, step by step",
+     "caption": "UML activity of a promote run on this Mac: a worktree, the defaults written, tests and families, then a commit and its branch pushed.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "promote run",
+       "kind": "start"
+      },
+      {
+       "id": "w",
+       "label": "Worktree, new branch",
+       "kind": "action",
+       "sub": "from origin/main"
+      },
+      {
+       "id": "d",
+       "label": "Defaults written",
+       "kind": "action",
+       "sub": "set-defaults.py"
+      },
+      {
+       "id": "t",
+       "label": "Tests and families",
+       "kind": "decision"
+      },
+      {
+       "id": "c",
+       "label": "Commit, push branch",
+       "kind": "action"
+      },
+      {
+       "id": "x",
+       "label": "Stopped",
+       "kind": "action",
+       "sub": "nothing committed"
+      },
+      {
+       "id": "e",
+       "label": "Awaits Approve",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "w"
+      },
+      {
+       "from": "w",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "t"
+      },
+      {
+       "from": "t",
+       "to": "c",
+       "label": "pass"
+      },
+      {
+       "from": "t",
+       "to": "x",
+       "label": "fail"
+      },
+      {
+       "from": "c",
+       "to": "e"
+      },
+      {
+       "from": "x",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "B. The Makefile",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The Makefile, after",
+     "caption": "UML components after the change: the Makefile's training targets gone, the scripts kept, the documents pointing at orrery's queue.",
+     "parts": [
+      {
+       "id": "make",
+       "label": "Makefile",
+       "sub": "13 targets gone"
+      },
+      {
+       "id": "orrery",
+       "label": "orrery's queue",
+       "sub": "every run"
+      },
+      {
+       "id": "scripts",
+       "label": "scripts/census.sh",
+       "sub": "stays"
+      },
+      {
+       "id": "scen",
+       "label": "make scenario",
+       "sub": "stays"
+      },
+      {
+       "id": "docs",
+       "label": "CENSUS.md, PROCESS.md",
+       "sub": "point at orrery"
+      }
+     ],
+     "links": [
+      {
+       "from": "make",
+       "to": "orrery"
+      },
+      {
+       "from": "docs",
+       "to": "orrery"
+      },
+      {
+       "from": "orrery",
+       "to": "scripts"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "C. Next",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Next: Paul tests it",
+     "caption": "Next, Paul tests orrery in fleet management mode, and the user guide he asked for on 28 October is written.",
+     "panels": [
+      {
+       "icon": "server",
+       "label": "Fleet management mode"
+      },
+      {
+       "icon": "person",
+       "label": "Paul tests it"
+      },
+      {
+       "icon": "book",
+       "label": "The user guide"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "D. The first promotion stopped at a test",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "r0009 stopped at a test",
+     "caption": "r0009 failed the brain's tests with nothing committed: the defaults stood in two places, and every strong candidate shot the near tank.",
+     "panels": [
+      {
+       "icon": "cross",
+       "label": "r0009 stopped"
+      },
+      {
+       "icon": "document",
+       "label": "Defaults in two places"
+      },
+      {
+       "icon": "target",
+       "label": "Near tank, not wounded"
+      },
+      {
+       "icon": "person",
+       "label": "Paul's call"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "117. Focus fire or the near tank: a scalar, 28 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Either/or becomes a scalar",
+     "caption": "Paul's rule: a choice of two becomes a weight that blends them, behind a Caps switch, and the census finds its value.",
+     "panels": [
+      {
+       "icon": "target",
+       "label": "The near tank"
+      },
+      {
+       "icon": "scale",
+       "label": "focus_blend"
+      },
+      {
+       "icon": "people",
+       "label": "The wounded one"
+      },
+      {
+       "icon": "chart",
+       "label": "Census finds it"
+      }
+     ]
+    },
+    {
+     "kind": "component",
+     "title": "The blend inside rate()",
+     "caption": "UML components of the change: today's score kept, the team and near terms weighed by the lean, behind Caps bit 21.",
+     "parts": [
+      {
+       "id": "score",
+       "label": "Today's score",
+       "sub": "as accumulated"
+      },
+      {
+       "id": "team",
+       "label": "Team terms",
+       "sub": "four"
+      },
+      {
+       "id": "near",
+       "label": "Near terms",
+       "sub": "two"
+      },
+      {
+       "id": "lean",
+       "label": "lean = 2b − 1"
+      },
+      {
+       "id": "caps",
+       "label": "Caps bit 21",
+       "sub": "FOCUS_BLEND"
+      },
+      {
+       "id": "rate",
+       "label": "rate()",
+       "sub": "tactics.rs"
+      }
+     ],
+     "links": [
+      {
+       "from": "team",
+       "to": "lean"
+      },
+      {
+       "from": "near",
+       "to": "lean"
+      },
+      {
+       "from": "caps",
+       "to": "lean"
+      },
+      {
+       "from": "lean",
+       "to": "rate"
+      },
+      {
+       "from": "score",
+       "to": "rate"
+      }
+     ],
+     "formulas": [
+      [
+       "S′ = S + (2b − 1) × (T − N)",
+       "the score with the blend added"
+      ],
+      [
+       "b = 0.5 → lean = 0",
+       "skipped: the default plays as before"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "A. The weight",
+   "diagrams": [
+    {
+     "kind": "line",
+     "title": "Each side's terms, by focus_blend",
+     "caption": "A simulation of the formula: the team terms count 2b and the near terms 2 minus 2b, equal at the default 0.5.",
+     "x_label": "focus_blend b",
+     "y_label": "times its terms count",
+     "series": [
+      {
+       "label": "team terms",
+       "points": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.25,
+         0.5
+        ],
+        [
+         0.5,
+         1.0
+        ],
+        [
+         0.75,
+         1.5
+        ],
+        [
+         1.0,
+         2.0
+        ]
+       ]
+      },
+      {
+       "label": "near terms",
+       "points": [
+        [
+         0.0,
+         2.0
+        ],
+        [
+         0.25,
+         1.5
+        ],
+        [
+         0.5,
+         1.0
+        ],
+        [
+         0.75,
+         0.5
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "B. The rule before the run",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The rule before the run",
+     "caption": "UML activity of the rule: the defaults on new code match the old to the character; then the search reads 0.25 and 1.0.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "New code",
+       "kind": "start"
+      },
+      {
+       "id": "c",
+       "label": "Census of defaults",
+       "kind": "action"
+      },
+      {
+       "id": "d",
+       "label": "Same to the character?",
+       "kind": "decision"
+      },
+      {
+       "id": "r",
+       "label": "Search reads 0.25, 1.0",
+       "kind": "action"
+      },
+      {
+       "id": "f",
+       "label": "Find the fault",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Candidate by the rule",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "r",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "f",
+       "label": "no"
+      },
+      {
+       "from": "r",
+       "to": "e"
+      },
+      {
+       "from": "f",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "C. (1), and a fault found on the way",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "Two worktrees, one target folder",
+     "caption": "UML sequence of the fault: the scratch build overwrote the test binary in the shared folder, and cargo still called the real build fresh.",
+     "lifelines": [
+      {
+       "id": "scratch",
+       "label": "Scratch worktree"
+      },
+      {
+       "id": "real",
+       "label": "Real tree"
+      },
+      {
+       "id": "target",
+       "label": "One target folder"
+      },
+      {
+       "id": "census",
+       "label": "The comparison"
+      }
+     ],
+     "messages": [
+      {
+       "from": "real",
+       "to": "target",
+       "label": "build the test binary"
+      },
+      {
+       "from": "scratch",
+       "to": "target",
+       "label": "same file name, overwritten"
+      },
+      {
+       "from": "real",
+       "to": "target",
+       "label": "fresh? yes"
+      },
+      {
+       "from": "census",
+       "to": "target",
+       "label": "run the new binary"
+      },
+      {
+       "from": "target",
+       "to": "census",
+       "label": "the scratch build's",
+       "reply": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "D. Next",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Next: the census decides",
+     "caption": "The fleet builds the commit, the families of its defaults run, the screen adds focus_blend, and promotion waits for the census.",
+     "panels": [
+      {
+       "icon": "server",
+       "label": "Fleet builds it"
+      },
+      {
+       "icon": "shield",
+       "label": "Families run"
+      },
+      {
+       "icon": "search",
+       "label": "Screen adds the blend"
+      },
+      {
+       "icon": "clock",
+       "label": "Promotion waits"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "118. Auto mode: the cycle closes itself, 28 October",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Auto mode, as Paul asked",
+     "caption": "UML use cases of auto mode: Paul sees progress and sets the switch; the planner adopts and promotes; every machine confirms.",
+     "system": "auto mode",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "plan",
+       "label": "The planner",
+       "side": "right"
+      },
+      {
+       "id": "mach",
+       "label": "Every machine",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "see",
+       "label": "See progress"
+      },
+      {
+       "id": "switch",
+       "label": "Switch auto mode"
+      },
+      {
+       "id": "flags",
+       "label": "Answer a flag"
+      },
+      {
+       "id": "adopt",
+       "label": "Adopt a search's result"
+      },
+      {
+       "id": "promote",
+       "label": "Promote the strongest"
+      },
+      {
+       "id": "confirm",
+       "label": "Confirm the values"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "see"
+      ],
+      [
+       "paul",
+       "switch"
+      ],
+      [
+       "paul",
+       "flags"
+      ],
+      [
+       "plan",
+       "adopt"
+      ],
+      [
+       "plan",
+       "promote"
+      ],
+      [
+       "mach",
+       "confirm"
+      ]
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "The cycle that closes itself",
+     "caption": "The big picture of the cycle: a search finds, the reads hold, main takes it, every machine builds it, and all is read again.",
+     "panels": [
+      {
+       "icon": "search",
+       "label": "A search finds"
+      },
+      {
+       "icon": "check",
+       "label": "Reads and families"
+      },
+      {
+       "icon": "arrow",
+       "label": "Pushed to main"
+      },
+      {
+       "icon": "server",
+       "label": "Every machine builds"
+      },
+      {
+       "icon": "loop",
+       "label": "Read again"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "A. The two runs (r0014, r0015)",
+   "diagrams": [
+    {
+     "kind": "line",
+     "title": "r0014: the dodge's weights, step by step",
+     "caption": "Test data: spsa moved the three dodge weights from the defaults over eight steps; dodge_clear ended at its bound, 1.25.",
+     "x_label": "step",
+     "y_label": "value",
+     "series": [
+      {
+       "label": "dodge_horizon",
+       "points": [
+        [
+         0,
+         2.0
+        ],
+        [
+         1,
+         1.83
+        ],
+        [
+         2,
+         1.71
+        ],
+        [
+         3,
+         1.5
+        ],
+        [
+         4,
+         1.33
+        ],
+        [
+         5,
+         1.67
+        ],
+        [
+         6,
+         1.25
+        ],
+        [
+         7,
+         1.0
+        ],
+        [
+         8,
+         1.65
+        ]
+       ]
+      },
+      {
+       "label": "dodge_margin",
+       "points": [
+        [
+         0,
+         0.8
+        ],
+        [
+         1,
+         0.87
+        ],
+        [
+         2,
+         0.93
+        ],
+        [
+         3,
+         1.07
+        ],
+        [
+         4,
+         1.21
+        ],
+        [
+         5,
+         0.96
+        ],
+        [
+         6,
+         0.72
+        ],
+        [
+         7,
+         0.49
+        ],
+        [
+         8,
+         0.82
+        ]
+       ]
+      },
+      {
+       "label": "dodge_clear",
+       "points": [
+        [
+         0,
+         2.5
+        ],
+        [
+         1,
+         2.29
+        ],
+        [
+         2,
+         2.14
+        ],
+        [
+         3,
+         2.44
+        ],
+        [
+         4,
+         2.15
+        ],
+        [
+         5,
+         1.71
+        ],
+        [
+         6,
+         2.29
+        ],
+        [
+         7,
+         1.58
+        ],
+        [
+         8,
+         1.25
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "B. The cycle (orrery `tools/plans/treadcore.py`)",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The cycle, step by step",
+     "caption": "UML activity of the cycle: adopt, check it is current, promote and approve, check each machine, then read every family again.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A search's result",
+       "kind": "start"
+      },
+      {
+       "id": "a",
+       "label": "Adopt: census, two reads",
+       "kind": "action"
+      },
+      {
+       "id": "d",
+       "label": "Current, families hold?",
+       "kind": "decision"
+      },
+      {
+       "id": "p",
+       "label": "Promote and approve",
+       "kind": "action",
+       "sub": "by: auto"
+      },
+      {
+       "id": "c",
+       "label": "Check each machine",
+       "kind": "action"
+      },
+      {
+       "id": "w",
+       "label": "Not yet",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Read again",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "a"
+      },
+      {
+       "from": "a",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "p",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "w",
+       "label": "no"
+      },
+      {
+       "from": "p",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "e"
+      },
+      {
+       "from": "w",
+       "to": "e"
+      }
+     ]
+    }
+   ],
+   "after": "**Again.** Every candidate's families are read again"
+  },
+  {
+   "heading": "C. What happens when Orrery closes",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The keeper, apart from the window",
+     "caption": "UML components: launchd parents the keeper, which runs the jobs, the sync and the plans; the window only reads status and sends commands.",
+     "parts": [
+      {
+       "id": "launchd",
+       "label": "launchd"
+      },
+      {
+       "id": "keeper",
+       "label": "The keeper"
+      },
+      {
+       "id": "jobs",
+       "label": "The jobs"
+      },
+      {
+       "id": "sync",
+       "label": "Sync",
+       "sub": "every 30 min"
+      },
+      {
+       "id": "plans",
+       "label": "Plans, auto mode"
+      },
+      {
+       "id": "window",
+       "label": "Orrery's window",
+       "sub": "reads status"
+      }
+     ],
+     "links": [
+      {
+       "from": "launchd",
+       "to": "keeper"
+      },
+      {
+       "from": "keeper",
+       "to": "jobs"
+      },
+      {
+       "from": "keeper",
+       "to": "sync"
+      },
+      {
+       "from": "keeper",
+       "to": "plans"
+      },
+      {
+       "from": "window",
+       "to": "keeper",
+       "label": "commands"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "D. The first pass",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "grove/w0034's evidence",
+     "caption": "The first auto promotion's evidence: census +2.49, held out +2.67 and +3.17, each past two errors.",
+     "unit": "a seat",
+     "bars": [
+      {
+       "label": "Census",
+       "value": 2.49
+      },
+      {
+       "label": "Held out, first",
+       "value": 2.67
+      },
+      {
+       "label": "Held out, second",
+       "value": 3.17
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "E. Next",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Next: r0019 decided",
+     "caption": "Next: the promotion's tests and families decide r0019; then the propagation check reads each machine's build.",
+     "panels": [
+      {
+       "icon": "shield",
+       "label": "Tests and families"
+      },
+      {
+       "icon": "check",
+       "label": "r0019 decided"
+      },
+      {
+       "icon": "search",
+       "label": "Each machine read"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "119. The first auto promotion, the rotation, and a pass that failed, 28 October",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "The first auto promotion, in time",
+     "caption": "UML sequence of r0019: asked by the planner, tested on the Mac, pushed to main, then built and read back by every machine.",
+     "lifelines": [
+      {
+       "id": "plan",
+       "label": "Planner"
+      },
+      {
+       "id": "mac",
+       "label": "Mac branch"
+      },
+      {
+       "id": "main",
+       "label": "origin/main"
+      },
+      {
+       "id": "mach",
+       "label": "Machines"
+      }
+     ],
+     "messages": [
+      {
+       "from": "plan",
+       "to": "mac",
+       "label": "promote w0034"
+      },
+      {
+       "from": "mac",
+       "to": "plan",
+       "label": "109 tests, 9 families",
+       "reply": true
+      },
+      {
+       "from": "plan",
+       "to": "main",
+       "label": "push dc3df01"
+      },
+      {
+       "from": "plan",
+       "to": "mach",
+       "label": "build dc3df01"
+      },
+      {
+       "from": "mach",
+       "to": "plan",
+       "label": "defaults built",
+       "reply": true
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "A promotion, a fault, a rotation, a gap",
+     "caption": "The section in four: w0034 promoted, a pass that failed after its push, a rotation of run kinds, and the keeper's gap.",
+     "panels": [
+      {
+       "icon": "check",
+       "label": "w0034 promoted"
+      },
+      {
+       "icon": "bug",
+       "label": "A pass failed"
+      },
+      {
+       "icon": "loop",
+       "label": "The rotation"
+      },
+      {
+       "icon": "clock",
+       "label": "The keeper's gap"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "A. grove/w0034 is the defaults (r0019)",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Six families under 100%, above floor",
+     "caption": "Every family held: the six that read under 100 percent, in points above their floors; the rolling tank under two shells by 0.3.",
+     "unit": "points",
+     "bars": [
+      {
+       "label": "Duel in the open",
+       "value": 28.5
+      },
+      {
+       "label": "Guarded base raid",
+       "value": 6.5
+      },
+      {
+       "label": "Ready gun",
+       "value": 2.4
+      },
+      {
+       "label": "Rolling, one shell",
+       "value": 0.8
+      },
+      {
+       "label": "Standing, two shells",
+       "value": 0.7
+      },
+      {
+       "label": "Rolling, two shells",
+       "value": 0.3
+      }
+     ]
+    }
+   ],
+   "after": "a-tank-under-a-ready-gun"
+  },
+  {
+   "heading": "B. A pass that failed, and what it left",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "The pass that failed after its push",
+     "caption": "UML sequence of the failed pass: it pushed, then read the defaults script's echo line as a number, failed, and never saved its state.",
+     "lifelines": [
+      {
+       "id": "plan",
+       "label": "The pass"
+      },
+      {
+       "id": "main",
+       "label": "origin/main"
+      },
+      {
+       "id": "echo",
+       "label": "set-defaults echo"
+      },
+      {
+       "id": "state",
+       "label": "Planner state"
+      }
+     ],
+     "messages": [
+      {
+       "from": "plan",
+       "to": "main",
+       "label": "push dc3df01"
+      },
+      {
+       "from": "plan",
+       "to": "echo",
+       "label": "read the changes"
+      },
+      {
+       "from": "echo",
+       "to": "plan",
+       "label": "DIRECT_RANGE - 1.0",
+       "reply": true
+      },
+      {
+       "from": "plan",
+       "to": "state",
+       "label": "fails, never saved"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "C. The rotation",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The rotation's two lanes",
+     "caption": "UML components of the rotation: auto mode keeps one run active in each lane, the brain's seven kinds and the net's three, in turn.",
+     "parts": [
+      {
+       "id": "auto",
+       "label": "Auto mode"
+      },
+      {
+       "id": "brain",
+       "label": "Brain lane",
+       "sub": "7 kinds in turn"
+      },
+      {
+       "id": "net",
+       "label": "Net lane",
+       "sub": "3 kinds in turn"
+      },
+      {
+       "id": "stand",
+       "label": "Standing search"
+      },
+      {
+       "id": "hand",
+       "label": "A run by hand",
+       "sub": "goes first"
+      }
+     ],
+     "links": [
+      {
+       "from": "auto",
+       "to": "brain"
+      },
+      {
+       "from": "auto",
+       "to": "net"
+      },
+      {
+       "from": "hand",
+       "to": "brain"
+      },
+      {
+       "from": "stand",
+       "to": "brain"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "D. The keeper's gap",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "A prepared promotion waited",
+     "caption": "A keeper planned only on a low queue or a runs change; now every sync plans, and from its next start, every 5 minutes.",
+     "panels": [
+      {
+       "icon": "queue",
+       "label": "Full queue: no plan"
+      },
+      {
+       "icon": "clock",
+       "label": "Each sync plans"
+      },
+      {
+       "icon": "clock",
+       "label": "Next start: 5 min"
+      },
+      {
+       "icon": "cross",
+       "label": "No restart now"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "E. Next",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Next: the new defaults spread",
+     "caption": "Next: each machine's build of the new commit is confirmed, the search goes on from the new defaults, and r0014 and r0015 are adopted.",
+     "panels": [
+      {
+       "icon": "server",
+       "label": "Builds of dc3df01"
+      },
+      {
+       "icon": "loop",
+       "label": "Search from new"
+      },
+      {
+       "icon": "search",
+       "label": "r0014, r0015 adopted"
+      }
+     ]
+    }
+   ],
+   "after": "Each machine's build of dc3df01, and its confirmation"
+  },
+  {
+   "heading": "120. The Machines view, and whitewolf joins, 28 October",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Setup made a process",
+     "caption": "UML use cases of the Machines view: Paul types root and confirms; orrery probes, applies recipes and joins machines.",
+     "system": "the Machines view",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "orrery",
+       "label": "orrery",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "root",
+       "label": "Type root in a tile"
+      },
+      {
+       "id": "confirm",
+       "label": "Confirm with details"
+      },
+      {
+       "id": "type",
+       "label": "Type the name"
+      },
+      {
+       "id": "probe",
+       "label": "Probe a machine"
+      },
+      {
+       "id": "apply",
+       "label": "Apply a recipe"
+      },
+      {
+       "id": "join",
+       "label": "Join the queue"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "root"
+      ],
+      [
+       "paul",
+       "confirm"
+      ],
+      [
+       "paul",
+       "type"
+      ],
+      [
+       "orrery",
+       "probe"
+      ],
+      [
+       "orrery",
+       "apply"
+      ],
+      [
+       "orrery",
+       "join"
+      ]
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "From a fresh install to the fleet",
+     "caption": "The road the view walks: a fresh install probed, its recipes applied, and the machine joined to the queue.",
+     "panels": [
+      {
+       "icon": "computer",
+       "label": "Fresh install"
+      },
+      {
+       "icon": "search",
+       "label": "Probe it"
+      },
+      {
+       "icon": "wrench",
+       "label": "Apply recipes"
+      },
+      {
+       "icon": "check",
+       "label": "Join the fleet"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "A. The view (orrery 4a06d8f, c5d09e9)",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Apply, with its confirmation",
+     "caption": "UML activity of Apply: a screen of details, a button lit only by the machine's name, files checked, the command typed in a tile.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Apply…",
+       "kind": "start"
+      },
+      {
+       "id": "d",
+       "label": "Machine, recipe, files",
+       "kind": "action",
+       "sub": "each sha256"
+      },
+      {
+       "id": "n",
+       "label": "Name typed?",
+       "kind": "decision"
+      },
+      {
+       "id": "c",
+       "label": "Copy, check sums",
+       "kind": "action"
+      },
+      {
+       "id": "t",
+       "label": "Command in a tile",
+       "kind": "action",
+       "sub": "Paul's password"
+      },
+      {
+       "id": "x",
+       "label": "Button stays dark",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Applied",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "n"
+      },
+      {
+       "from": "n",
+       "to": "c",
+       "label": "yes"
+      },
+      {
+       "from": "n",
+       "to": "x",
+       "label": "no"
+      },
+      {
+       "from": "c",
+       "to": "t"
+      },
+      {
+       "from": "t",
+       "to": "e"
+      },
+      {
+       "from": "x",
+       "to": "e"
+      }
+     ]
+    }
+   ],
+   "after": "Its button lights only when the machine's name is typed."
+  },
+  {
+   "heading": "B. whitewolf",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "whitewolf joins",
+     "caption": "whitewolf, an i7-6700K with a GTX 1080, was set up by one script, passed the CUDA check, joined, and built the newest commit.",
+     "panels": [
+      {
+       "icon": "computer",
+       "label": "i7-6700K, 62 GB"
+      },
+      {
+       "icon": "gpu",
+       "label": "GTX 1080"
+      },
+      {
+       "icon": "check",
+       "label": "CUDA check passed"
+      },
+      {
+       "icon": "server",
+       "label": "Joined: cpu, gpu"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "C. Found on the way",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Found on the way",
+     "caption": "The CUDA recipe now tries the module, join records the exact power-off command, and the Command digits moved.",
+     "panels": [
+      {
+       "icon": "wrench",
+       "label": "cuda-node.sh fixed"
+      },
+      {
+       "icon": "power",
+       "label": "Exact power-off rule"
+      },
+      {
+       "icon": "key",
+       "label": "Command digits moved"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "D. Next",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Next: commands and Media",
+     "caption": "Next: commands by operating system, with the same confirmation, then Media's Ubuntu install stick.",
+     "panels": [
+      {
+       "icon": "terminal",
+       "label": "Commands by OS"
+      },
+      {
+       "icon": "lock",
+       "label": "Same confirmation"
+      },
+      {
+       "icon": "usb",
+       "label": "Ubuntu stick"
+      }
+     ]
+    }
+   ],
+   "after": "Commands by OS: one machine, all, or Alpine"
+  },
+  {
+   "heading": "121. Training inside the GPU: crucible, a second project for the cards, 28 October",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "A second project for the cards",
+     "caption": "UML use cases of crucible: Paul asks for a net trained on the card; the card runs the arena, the nets and selection.",
+     "system": "crucible",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "card",
+       "label": "A GPU card",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "ask",
+       "label": "Train within the card"
+      },
+      {
+       "id": "size",
+       "label": "Size it for 8 GB"
+      },
+      {
+       "id": "report",
+       "label": "A lab report"
+      },
+      {
+       "id": "arena",
+       "label": "Run the arena"
+      },
+      {
+       "id": "nets",
+       "label": "Run both nets"
+      },
+      {
+       "id": "select",
+       "label": "Select and mutate"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "ask"
+      ],
+      [
+       "paul",
+       "size"
+      ],
+      [
+       "paul",
+       "report"
+      ],
+      [
+       "card",
+       "arena"
+      ],
+      [
+       "card",
+       "nets"
+      ],
+      [
+       "card",
+       "select"
+      ]
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Everything on the card",
+     "caption": "The whole loop on the card: duels in the arena, nets that sense and act, the best bred, the hall of fame kept.",
+     "panels": [
+      {
+       "icon": "gpu",
+       "label": "One CUDA file"
+      },
+      {
+       "icon": "tank",
+       "label": "Duels in the arena"
+      },
+      {
+       "icon": "brain",
+       "label": "Nets sense, act"
+      },
+      {
+       "icon": "dna",
+       "label": "Best bred"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "A. Since section 120 (orrery)",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "grove's candidates at 67b289a",
+     "caption": "grove's marks at the step's last commit: one promoted, none current, and 36 on older defaults.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "Promoted",
+       "value": 1
+      },
+      {
+       "label": "Current",
+       "value": 0
+      },
+      {
+       "label": "On older defaults",
+       "value": 36
+      }
+     ]
+    }
+   ],
+   "after": "grove's marks at 67b289a"
+  },
+  {
+   "heading": "B. crucible",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "crucible on the card",
+     "caption": "UML components of crucible: duels with both nets in shared memory, a sort for selection, the hall of fame, two numbers to the host.",
+     "parts": [
+      {
+       "id": "arena",
+       "label": "Arena",
+       "sub": "64 × 64"
+      },
+      {
+       "id": "sense",
+       "label": "Sensors",
+       "sub": "12 rays"
+      },
+      {
+       "id": "nets",
+       "label": "Nets",
+       "sub": "32-32-32-3"
+      },
+      {
+       "id": "sel",
+       "label": "Selection",
+       "sub": "sort, elite, noise"
+      },
+      {
+       "id": "hall",
+       "label": "Hall of fame",
+       "sub": "4,096 champions"
+      },
+      {
+       "id": "host",
+       "label": "Host",
+       "sub": "two numbers"
+      }
+     ],
+     "links": [
+      {
+       "from": "arena",
+       "to": "sense"
+      },
+      {
+       "from": "sense",
+       "to": "nets"
+      },
+      {
+       "from": "nets",
+       "to": "arena"
+      },
+      {
+       "from": "nets",
+       "to": "sel"
+      },
+      {
+       "from": "sel",
+       "to": "hall"
+      },
+      {
+       "from": "sel",
+       "to": "host"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "C. Results",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Tank-steps a second, three cards",
+     "caption": "crucible's rate on three cards, each at 22 percent of its FP32 peak in the net alone.",
+     "unit": "M a second",
+     "bars": [
+      {
+       "label": "GTX 1080 Ti",
+       "value": 581
+      },
+      {
+       "label": "GTX 1080",
+       "value": 462
+      },
+      {
+       "label": "GTX 1070 Ti",
+       "value": 419
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "D. treadcore's simulation in CUDA",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "What fits on a card",
+     "caption": "The combat core and the learned net fit a card; the lists, events and diplomacy, and the scripted brain's branches, fit poorly.",
+     "panels": [
+      {
+       "icon": "check",
+       "label": "Combat core fits"
+      },
+      {
+       "icon": "check",
+       "label": "Learned net fits"
+      },
+      {
+       "icon": "cross",
+       "label": "Lists, events, diplomacy"
+      },
+      {
+       "icon": "cross",
+       "label": "Scripted branches"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "E. Found on the way",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Two traps",
+     "caption": "A macro named on the command line broke Thrust's headers, and a zsh modifier made three folders instead of a copy.",
+     "panels": [
+      {
+       "icon": "bug",
+       "label": "-DH broke Thrust"
+      },
+      {
+       "icon": "code",
+       "label": "The macro is HID"
+      },
+      {
+       "icon": "bug",
+       "label": "zsh $h:c modifier"
+      },
+      {
+       "icon": "check",
+       "label": "Written ${h}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "F. Next",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Next: the look, the islands, the commands",
+     "caption": "Next: orrery in brushed metal, crucible as a run kind with the cards as islands, then commands by OS and Media.",
+     "panels": [
+      {
+       "icon": "eye",
+       "label": "Brushed metal"
+      },
+      {
+       "icon": "gpu",
+       "label": "Cards as islands"
+      },
+      {
+       "icon": "terminal",
+       "label": "Commands by OS"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "122. orrery in treadcore's brushed metal, 28 October",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "The interface Paul asked for",
+     "caption": "UML use cases of the redesign: Paul asks for the look and the story; orrery draws the steel and orders the views.",
+     "system": "orrery's interface",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "orrery",
+       "label": "orrery",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "look",
+       "label": "treadcore's styling"
+      },
+      {
+       "id": "tabs",
+       "label": "Redesign every tab"
+      },
+      {
+       "id": "story",
+       "label": "Tell a story"
+      },
+      {
+       "id": "metal",
+       "label": "Draw brushed metal"
+      },
+      {
+       "id": "order",
+       "label": "Order the views"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "look"
+      ],
+      [
+       "paul",
+       "tabs"
+      ],
+      [
+       "paul",
+       "story"
+      ],
+      [
+       "orrery",
+       "metal"
+      ],
+      [
+       "orrery",
+       "order"
+      ]
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "This step, then the next",
+     "caption": "This step is the look; the order of the views and crucible as grove's second job come next.",
+     "panels": [
+      {
+       "icon": "eye",
+       "label": "This step: the look"
+      },
+      {
+       "icon": "list",
+       "label": "Next: the story"
+      },
+      {
+       "icon": "gpu",
+       "label": "Then: crucible's job"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "A. The look (orrery f82f471)",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Brushed metal, drawn at any size",
+     "caption": "UML components of the recipe: treadcore's Bevy texture, redrawn in orrery's canvas from five layers, in three finishes.",
+     "parts": [
+      {
+       "id": "bevy",
+       "label": "metal.rs",
+       "sub": "Bevy texture"
+      },
+      {
+       "id": "draw",
+       "label": "draw.rs",
+       "sub": "orrery's canvas"
+      },
+      {
+       "id": "layers",
+       "label": "Five layers",
+       "sub": "gradient to blue"
+      },
+      {
+       "id": "plate",
+       "label": "Plate"
+      },
+      {
+       "id": "button",
+       "label": "Button"
+      },
+      {
+       "id": "pressed",
+       "label": "Pressed"
+      }
+     ],
+     "links": [
+      {
+       "from": "bevy",
+       "to": "draw"
+      },
+      {
+       "from": "draw",
+       "to": "layers"
+      },
+      {
+       "from": "layers",
+       "to": "plate"
+      },
+      {
+       "from": "layers",
+       "to": "button"
+      },
+      {
+       "from": "layers",
+       "to": "pressed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "B. Checks",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Checked",
+     "caption": "344 tests pass, frames of all five views were looked at, and the app was installed and relaunched.",
+     "panels": [
+      {
+       "icon": "check",
+       "label": "344 tests pass"
+      },
+      {
+       "icon": "camera",
+       "label": "Five views framed"
+      },
+      {
+       "icon": "computer",
+       "label": "Installed, relaunched"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "C. Next",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Next: story, islands, candidates",
+     "caption": "Next: the views in the order the work goes, crucible as grove's second job, and a GPU arena from treadcore's rules.",
+     "panels": [
+      {
+       "icon": "list",
+       "label": "The story"
+      },
+      {
+       "icon": "gpu",
+       "label": "crucible's job"
+      },
+      {
+       "icon": "tank",
+       "label": "A GPU arena"
+      }
+     ]
+    }
+   ],
+   "after": "**The story:** the views in the order the work goes"
+  },
+  {
+   "heading": "123. orrery's story: five chapters, and a Projects view, 28 October",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "Five chapters, in the order of the work",
+     "caption": "UML states of the story: Machines, Projects, Queue, Results and Watch, the order the work goes, the window opening on the Queue.",
+     "states": [
+      {
+       "id": "m",
+       "label": "1 Machines",
+       "initial": true
+      },
+      {
+       "id": "p",
+       "label": "2 Projects"
+      },
+      {
+       "id": "q",
+       "label": "3 Queue"
+      },
+      {
+       "id": "r",
+       "label": "4 Results"
+      },
+      {
+       "id": "w",
+       "label": "5 Watch",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "m",
+       "to": "p"
+      },
+      {
+       "from": "p",
+       "to": "q"
+      },
+      {
+       "from": "q",
+       "to": "r"
+      },
+      {
+       "from": "r",
+       "to": "w"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Build, Run, Result",
+     "caption": "Paul chose Build, Run, Result from three orders: add a computer, give it work, and see what it found.",
+     "panels": [
+      {
+       "icon": "computer",
+       "label": "Build: add a computer"
+      },
+      {
+       "icon": "queue",
+       "label": "Run: give it work"
+      },
+      {
+       "icon": "trophy",
+       "label": "Result: what it found"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "A. The chapters (orrery f0823ec)",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "A chapter, in the window",
+     "caption": "UML components of a chapter: the strip of five keys, the chapter's page keys in a steel column, its sentence cut in the foot.",
+     "parts": [
+      {
+       "id": "strip",
+       "label": "The strip",
+       "sub": "five keys"
+      },
+      {
+       "id": "column",
+       "label": "Steel column",
+       "sub": "page keys"
+      },
+      {
+       "id": "sentence",
+       "label": "The sentence",
+       "sub": "the column's foot"
+      },
+      {
+       "id": "page",
+       "label": "The page"
+      },
+      {
+       "id": "menu",
+       "label": "The menu bar",
+       "sub": "follows chapters"
+      }
+     ],
+     "links": [
+      {
+       "from": "strip",
+       "to": "column"
+      },
+      {
+       "from": "column",
+       "to": "page"
+      },
+      {
+       "from": "column",
+       "to": "sentence"
+      },
+      {
+       "from": "menu",
+       "to": "strip"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "B. Projects",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The Projects view",
+     "caption": "UML components of Projects: a card for each project, from the queue's status and crucible's run files, then a row a machine.",
+     "parts": [
+      {
+       "id": "q",
+       "label": "Queue status"
+      },
+      {
+       "id": "runs",
+       "label": "crucible/runs/*.tsv",
+       "sub": "every 15 s"
+      },
+      {
+       "id": "tc",
+       "label": "treadcore card"
+      },
+      {
+       "id": "cr",
+       "label": "crucible card"
+      },
+      {
+       "id": "rows",
+       "label": "A row a machine",
+       "sub": "cores, card"
+      }
+     ],
+     "links": [
+      {
+       "from": "q",
+       "to": "tc"
+      },
+      {
+       "from": "runs",
+       "to": "cr"
+      },
+      {
+       "from": "tc",
+       "to": "rows"
+      },
+      {
+       "from": "cr",
+       "to": "rows"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "C. Found on the way",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "A seam in the steel",
+     "caption": "treadcore's rim switches from light to shade at half height, a seam on a tall plate; the rim is now blended down the sides.",
+     "panels": [
+      {
+       "icon": "eye",
+       "label": "A step at half height"
+      },
+      {
+       "icon": "bug",
+       "label": "Rim switched sides"
+      },
+      {
+       "icon": "wrench",
+       "label": "Blended down the sides"
+      }
+     ]
+    }
+   ],
+   "after": "The steel showed a step at half height"
+  },
+  {
+   "heading": "D. Checks",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Checked",
+     "caption": "348 tests pass, frames of every chapter were looked at, and the app was installed and relaunched at 398 MB.",
+     "panels": [
+      {
+       "icon": "check",
+       "label": "348 tests pass"
+      },
+      {
+       "icon": "camera",
+       "label": "Every chapter framed"
+      },
+      {
+       "icon": "computer",
+       "label": "Relaunched, 398 MB"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "E. Next",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Next: crucible's lanes",
+     "caption": "Next, crucible as grove's second job: a run kind for GPU hosts, islands passing champions, sharing the cards with the net runs.",
+     "panels": [
+      {
+       "icon": "gpu",
+       "label": "A run kind for GPUs"
+      },
+      {
+       "icon": "globe",
+       "label": "Islands pass champions"
+      },
+      {
+       "icon": "people",
+       "label": "Cards shared"
+      }
+     ]
+    }
+   ],
+   "after": "the GPU lanes sharing the cards with treadcore's net runs"
+  },
+  {
+   "heading": "124. Census to commit: the loop drawn, micro versions, Do it now, re-reads, crucible's islands, 28 October",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "Census to commit",
+     "caption": "UML activity of the loop: a census finds a candidate, a promotion tests it, auto mode pushes and tags it, every machine confirms it.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A census",
+       "kind": "start"
+      },
+      {
+       "id": "c",
+       "label": "A candidate",
+       "kind": "action"
+      },
+      {
+       "id": "p",
+       "label": "Promotion",
+       "kind": "action",
+       "sub": "tests, families"
+      },
+      {
+       "id": "d",
+       "label": "Auto mode, push?",
+       "kind": "decision"
+      },
+      {
+       "id": "t",
+       "label": "Pushed, tagged",
+       "kind": "action",
+       "sub": "brain-RID"
+      },
+      {
+       "id": "w",
+       "label": "Waits",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Confirmed on all",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "p"
+      },
+      {
+       "from": "p",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "t",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "w",
+       "label": "no"
+      },
+      {
+       "from": "t",
+       "to": "e"
+      },
+      {
+       "from": "w",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "usecase",
+     "title": "What Paul asked to see",
+     "caption": "UML use cases of the requests: the loop, versions, storage and the matrix for Paul; Do it now and more GPUs as buttons.",
+     "system": "Census to commit",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "btn",
+       "label": "A button",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "loop",
+       "label": "See the loop"
+      },
+      {
+       "id": "ver",
+       "label": "Micro versions"
+      },
+      {
+       "id": "store",
+       "label": "How nets are stored"
+      },
+      {
+       "id": "now",
+       "label": "Do it now"
+      },
+      {
+       "id": "gpu",
+       "label": "Add the GPUs"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "loop"
+      ],
+      [
+       "paul",
+       "ver"
+      ],
+      [
+       "paul",
+       "store"
+      ],
+      [
+       "btn",
+       "now"
+      ],
+      [
+       "btn",
+       "gpu"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "A. What was built",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "What was built",
+     "caption": "UML components of the step: crucible's lanes and their button, Do it now, re-reads, micro versions, and the pages that show them.",
+     "parts": [
+      {
+       "id": "lanes",
+       "label": "NAME-cuda lanes",
+       "sub": "islands"
+      },
+      {
+       "id": "btn",
+       "label": "Add the GPUs",
+       "sub": "two presses"
+      },
+      {
+       "id": "now",
+       "label": "Do it now"
+      },
+      {
+       "id": "reread",
+       "label": "reread_older",
+       "sub": "three a set"
+      },
+      {
+       "id": "tag",
+       "label": "micro_tag",
+       "sub": "brain-RID"
+      },
+      {
+       "id": "pages",
+       "label": "Candidates, Net pages"
+      }
+     ],
+     "links": [
+      {
+       "from": "btn",
+       "to": "lanes"
+      },
+      {
+       "from": "now",
+       "to": "reread"
+      },
+      {
+       "from": "now",
+       "to": "tag"
+      },
+      {
+       "from": "tag",
+       "to": "pages"
+      },
+      {
+       "from": "reread",
+       "to": "pages"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "B. The answers",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The two answers",
+     "caption": "Older candidates' evidence describes a brain the game no longer has, so they are read again; no family failed, 85 of 85.",
+     "panels": [
+      {
+       "icon": "clock",
+       "label": "Older: other defaults"
+      },
+      {
+       "icon": "loop",
+       "label": "Re-read on today's"
+      },
+      {
+       "icon": "check",
+       "label": "85 of 85 hold"
+      },
+      {
+       "icon": "cross",
+       "label": "r0009: superseded"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "C. One promotion, timed",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Minutes after w0034 was a candidate",
+     "caption": "From the candidate at 13:38: asked at 14:14, pushed at 14:28, confirmed on 7 of 7 at 16:05, tagged at 19:09.",
+     "unit": "min",
+     "bars": [
+      {
+       "label": "Asked",
+       "value": 36
+      },
+      {
+       "label": "Tests passed",
+       "value": 43
+      },
+      {
+       "label": "Pushed",
+       "value": 50
+      },
+      {
+       "label": "Confirmed, 7 of 7",
+       "value": 147
+      },
+      {
+       "label": "Tagged",
+       "value": 332
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "D. Found on the way",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Found on the way",
+     "caption": "The old keeper plans only on a low queue, the first 50-generation segments left the cards idle, and macOS has no timeout.",
+     "panels": [
+      {
+       "icon": "clock",
+       "label": "Islands queue six ahead"
+      },
+      {
+       "icon": "gpu",
+       "label": "500 generations a segment"
+      },
+      {
+       "icon": "bug",
+       "label": "macOS: no timeout"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "E. Next",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Next: the re-reads, the arena",
+     "caption": "Next: whether w0045 or w0003 still beats the new defaults, and a GPU arena from treadcore's rules if Paul wants it.",
+     "panels": [
+      {
+       "icon": "search",
+       "label": "Read the re-reads"
+      },
+      {
+       "icon": "tank",
+       "label": "A GPU arena"
+      },
+      {
+       "icon": "person",
+       "label": "If Paul wants it"
+      }
+     ]
+    }
+   ],
+   "after": "Read the re-reads: does w0045 or w0003"
+  },
+  {
+   "heading": "125. crucible's ladder, Paul Accepts or the promotion self-modifies, and the CPU lanes fed again, 28 October",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Census to Commit, without intervention",
+     "caption": "UML use cases of the request: Paul wants the ladder, Paul Accepts or self-modifies, a flag to resolve; the islands keep data.",
+     "system": "Census to Commit",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "isl",
+       "label": "The islands",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "ladder",
+       "label": "Battle past milestones"
+      },
+      {
+       "id": "accept",
+       "label": "Paul Accepts"
+      },
+      {
+       "id": "flag",
+       "label": "A flag to resolve"
+      },
+      {
+       "id": "keep",
+       "label": "Keep every champion"
+      },
+      {
+       "id": "line",
+       "label": "One line of milestones"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "ladder"
+      ],
+      [
+       "paul",
+       "accept"
+      ],
+      [
+       "paul",
+       "flag"
+      ],
+      [
+       "isl",
+       "keep"
+      ],
+      [
+       "isl",
+       "line"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "125. crucible's ladder, Paul Accepts or the promotion self-modifies, and the CPU lanes fed again, 28 October",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Yardstick wins, saturated",
+     "caption": "calber and whitewolf won 98 and 96 percent of their yardstick duels and had stopped moving; boburner was at 78.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "calber",
+       "value": 98
+      },
+      {
+       "label": "whitewolf",
+       "value": 96
+      },
+      {
+       "label": "boburner",
+       "value": 78
+      }
+     ]
+    }
+   ],
+   "after": "Why: calber and whitewolf won 98% and 96%"
+  },
+  {
+   "heading": "A. The ladder (crucible bfe74b2, cbf76fa; orrery 8f14f0f, edc6a45)",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The milestone rule",
+     "caption": "UML activity of the rule: a champion's exam against the newest milestone, past two errors, not losing to the ladder, becomes the next.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A segment's champion",
+       "kind": "start"
+      },
+      {
+       "id": "x",
+       "label": "Exam vs newest M(n)",
+       "kind": "action",
+       "sub": "2,048 duels"
+      },
+      {
+       "id": "d",
+       "label": "Past two errors?",
+       "kind": "decision"
+      },
+      {
+       "id": "m",
+       "label": "Becomes M(n+1)",
+       "kind": "action",
+       "sub": "larger margin"
+      },
+      {
+       "id": "k",
+       "label": "Kept, meets M(n+1)",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "One line",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "x"
+      },
+      {
+       "from": "x",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "m",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "k",
+       "label": "no"
+      },
+      {
+       "from": "m",
+       "to": "e"
+      },
+      {
+       "from": "k",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "B. Paul Accepts, or the promotion self-modifies (orrery 8f14f0f)",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "Paul Accepts, or self-modifies",
+     "caption": "UML states of a prepared promotion: pushed and tagged when auto mode can push; otherwise on the local line, flagged until resolved.",
+     "states": [
+      {
+       "id": "prep",
+       "label": "Prepared",
+       "initial": true
+      },
+      {
+       "id": "acc",
+       "label": "Paul Accepts",
+       "final": true
+      },
+      {
+       "id": "line",
+       "label": "orrery/accepted"
+      },
+      {
+       "id": "flag",
+       "label": "Resolve flag"
+      },
+      {
+       "id": "main",
+       "label": "On main",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "prep",
+       "to": "acc",
+       "label": "auto, can push"
+      },
+      {
+       "from": "prep",
+       "to": "line",
+       "label": "otherwise"
+      },
+      {
+       "from": "line",
+       "to": "flag"
+      },
+      {
+       "from": "flag",
+       "to": "main",
+       "label": "To main"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "C. Found on the way: three CPU lanes idle",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Queued ahead of the CPU lanes",
+     "caption": "At 20:40 the queue held 15 crucible segments and 5 builds, and no treadcore work for three CPU lanes.",
+     "unit": "jobs",
+     "bars": [
+      {
+       "label": "crucible segments",
+       "value": 15
+      },
+      {
+       "label": "Builds",
+       "value": 5
+      },
+      {
+       "label": "treadcore weights",
+       "value": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "D. The first exam, and the draw",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "The first exam, calber's champion",
+     "caption": "calber's champion at generation 11,550 won 99.5 percent against the yardstick and drew all 2,048 duels against M0001.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "Yardstick won",
+       "value": 99.5
+      },
+      {
+       "label": "Draws against M0001",
+       "value": 100
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "E. Next",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Next: the arena, the keeper",
+     "caption": "Next: the treadcore arena on the GPU, and once whitewolf's school run ends, the keeper restarted on its newer code.",
+     "panels": [
+      {
+       "icon": "tank",
+       "label": "Arena on the GPU"
+      },
+      {
+       "icon": "clock",
+       "label": "School run ends"
+      },
+      {
+       "icon": "loop",
+       "label": "Keeper restarted"
+      }
+     ]
+    }
+   ],
+   "after": "The treadcore arena on the GPU, the next step Paul asked for."
+  },
+  {
+   "heading": "126. Bot styles, a transform the game reads, and the bridge from crucible, 1 November",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Eight styles, one Command",
+     "caption": "UML components of the styles: eight named brains of four kinds, a hybrid champion as an override, each ending in one Command.",
+     "parts": [
+      {
+       "id": "styles",
+       "label": "styles.rs",
+       "sub": "eight named"
+      },
+      {
+       "id": "rules",
+       "label": "Rule brains"
+      },
+      {
+       "id": "hybrid",
+       "label": "Hybrid champion",
+       "sub": "an override"
+      },
+      {
+       "id": "obs",
+       "label": "Observation",
+       "sub": "its senses"
+      },
+      {
+       "id": "cmd",
+       "label": "Command"
+      }
+     ],
+     "links": [
+      {
+       "from": "styles",
+       "to": "rules"
+      },
+      {
+       "from": "styles",
+       "to": "hybrid"
+      },
+      {
+       "from": "obs",
+       "to": "hybrid"
+      },
+      {
+       "from": "rules",
+       "to": "cmd"
+      },
+      {
+       "from": "hybrid",
+       "to": "cmd"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Styles, and no default moved",
+     "caption": "A slot no longer stops a game for want of a file, a hybrid plays through an adapter, and no default moved.",
+     "panels": [
+      {
+       "icon": "list",
+       "label": "Bot 0 to 7"
+      },
+      {
+       "icon": "check",
+       "label": "Slot never stops"
+      },
+      {
+       "icon": "plug",
+       "label": "An adapter"
+      },
+      {
+       "icon": "lock",
+       "label": "No default moved"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "127. Physical ranges, the wingman's numbers as weights, eight personas, and the escort gauntlets, 2 November",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Max fix: ranges, wingman, personas",
+     "caption": "The day's four pieces: physical ranges, the wingman's numbers as weights, eight personas, and three escort gauntlets.",
+     "panels": [
+      {
+       "icon": "scale",
+       "label": "Physical ranges"
+      },
+      {
+       "icon": "people",
+       "label": "Wingman weights"
+      },
+      {
+       "icon": "globe",
+       "label": "Eight personas"
+      },
+      {
+       "icon": "flag",
+       "label": "Escort gauntlets"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "The keep-station bar",
+     "caption": "The scripted wingman holds eight tiles for 57 to 59 percent of a run, so the bar first written at 70 became 50.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "Scripted wingman",
+       "value": 57,
+       "note": "57 to 59"
+      },
+      {
+       "label": "Bar first written",
+       "value": 70
+      },
+      {
+       "label": "Bar now",
+       "value": 50
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "128. Game 6: ore, the smelter and the harvester, 2 November",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The ore chain",
+     "caption": "UML components of game 6: a squad mines a deposit, a tank carries the ore to a smelter, and the smelter fills the depot.",
+     "parts": [
+      {
+       "id": "dep",
+       "label": "Deposit",
+       "sub": "120 ore"
+      },
+      {
+       "id": "squad",
+       "label": "Squad",
+       "sub": "4 a harvest"
+      },
+      {
+       "id": "tank",
+       "label": "Tank",
+       "sub": "8 aboard"
+      },
+      {
+       "id": "smelt",
+       "label": "Smelter",
+       "sub": "every second"
+      },
+      {
+       "id": "depot",
+       "label": "Depot"
+      },
+      {
+       "id": "box",
+       "label": "Pillboxes"
+      }
+     ],
+     "links": [
+      {
+       "from": "dep",
+       "to": "squad"
+      },
+      {
+       "from": "squad",
+       "to": "tank"
+      },
+      {
+       "from": "tank",
+       "to": "smelt"
+      },
+      {
+       "from": "smelt",
+       "to": "depot"
+      },
+      {
+       "from": "depot",
+       "to": "box"
+      }
+     ]
+    },
+    {
+     "kind": "sequence",
+     "title": "An ore run, in time",
+     "caption": "UML sequence of an ore run: the depot runs low, a squad mines, the tank unloads at the smelter, and shells are made.",
+     "lifelines": [
+      {
+       "id": "depot",
+       "label": "Depot"
+      },
+      {
+       "id": "tank",
+       "label": "Tank"
+      },
+      {
+       "id": "squad",
+       "label": "Squad"
+      },
+      {
+       "id": "smelter",
+       "label": "Smelter"
+      }
+     ],
+     "messages": [
+      {
+       "from": "depot",
+       "to": "tank",
+       "label": "fewer than ore_low"
+      },
+      {
+       "from": "tank",
+       "to": "squad",
+       "label": "mine the deposit"
+      },
+      {
+       "from": "squad",
+       "to": "tank",
+       "label": "ore aboard",
+       "reply": true
+      },
+      {
+       "from": "tank",
+       "to": "smelter",
+       "label": "unload within 3"
+      },
+      {
+       "from": "smelter",
+       "to": "depot",
+       "label": "one shell a second"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "update": "Later sections of the book and later reports changed much of what this part set. The first auto promotion was not whole: dc3df01 added weights.rs alone, so Tactics::default() kept the old numbers and main failed default_weights_are_todays_constants until d7e8c09 set them, and the pause was narrowed to two failures that share a failing test (*A Difficulty for Promotions*, 29 October 2026). Auto mode kept promoting, and 82 of the 87 promotions to 7 December ran unattended (*How to Use Orrery*, 7 December 2026); one, on 2 November, took focus_blend from 0.5 to 0.25, toward the near tank (458ea64, run r0133), where *Winning Scalars* (20 November 2026) found it loses both ways it is moved. By 5 November a passing promotion went first onto the line, orrery/accepted, not main (*Three Generations, Filmed*, 5 November 2026). The rotation was dormant from 30 October, holding only the transform (*The Double Report*, 1 November 2026), and was off by 13 November (*Old Decisions, Reopened*). Of r0019's seven defaults, castle_inside was set to 2 by decree on 30 October (*Too Many Shots*), w_pos_fortify fell from 6 in six steps to 0.025 (*Winning Scalars*), and dodge_clear reached r0014's 1.25 by another search on 2 December (*Read for Another Session*). The draw rule's result was never written: the draw stayed at −1, the world ladder stalled behind M0015, which drew 99.6% of its duels (*Outgrowing Yourself*, 6 November 2026), and GPU generations were then elected on the gauntlet (*One Rule, Two Machines*, 6 November 2026). The GPU arena on treadcore's rules began on the evening of 3 November as orrery's WORLD build (Section 138, 4 November, part 11). orrery's chapters grew to seven, with Fleet and Settings (*How to Use Orrery*). The wingman's five weights had names, not numbers, as defaults, which stopped a promotion until they were written as numbers (Section 149, 5 November, part 11), and named styles, the personas among them, are never adopted, carried or promoted (*A Stale Dial*, 1 November 2026). Game 6 grew the same evening into game 7's oil and workers and game 8's trade (Sections 129 and 130, part 10), and the game reached version 13 by 3 December (Section 165, part 12); halving ore_reach from 40 to 20 was the one scalar that won on 20 November, +0.43 ± 0.03 a seat (*Winning Scalars*), and was still not on main on 8 December.",
+ "corrections": [
+  {
+   "find": "Step 3 of the move to orrery (LR 112).",
+   "note": "LR N is the book's Section N. This part holds Sections 114 to 128; the others it cites are in part 5 (Section 86, 24 to 26 October) and part 8 (Sections 110, 112 and 113, 28 October)."
+  },
+  {
+   "find": "LR 119 fixed the step, and r0019 passed.",
+   "note": "The fix for this failure is told in Section 116 D: set-defaults.py writes a changed weight into Tactics::default() as well as the weights! table. Section 119 records r0019 passing (109 tests, 0 failed) and fixes a different fault, the planner's reading of set-defaults.py's echo line."
+  },
+  {
+   "find": "RESULT_DRAW",
+   "note": "RESULT_DRAW is a placeholder that was never filled in: the rule's result is not written here, nor in the book's later sections. The update above says what became of the draws."
+  }
+ ],
+ "bridges": [
+  {
+   "after": "The list of what to measure stays in treadcore.",
+   "done": "the kinds of run, and their lists",
+   "next": "tune's one difference",
+   "icon": "list"
+  },
+  {
+   "after": "**What the frames found:** this Mac's CPU",
+   "done": "the band, the newest change and the pages",
+   "next": "where the ticker's lines come from",
+   "icon": "list"
+  },
+  {
+   "after": "**Which candidate.** `@strongest` is the candidate",
+   "done": "how a promotion is prepared and approved",
+   "next": "the first promotion, r0009",
+   "icon": "seal"
+  },
+  {
+   "after": "**2. A designed behavior changes with every strong candidate.**",
+   "done": "the defaults in two places",
+   "next": "which tank the candidates shoot",
+   "icon": "target"
+  },
+  {
+   "after": "**team** is the wounded term, the one-shot term",
+   "done": "the blend and its formula",
+   "next": "what each end does",
+   "icon": "scale"
+  },
+  {
+   "after": "**The same hazard is on the fleet.**",
+   "done": "a wrong binary in one comparison",
+   "next": "the fix, on the Mac and the fleet",
+   "icon": "wrench"
+  },
+  {
+   "after": "From the defaults (2.0, 0.8, 2.5) to 1.65",
+   "done": "spsa's eight steps on the dodge",
+   "next": "tune's best of noisy reads",
+   "icon": "chart"
+  },
+  {
+   "after": "With it off, promotion waits for a person",
+   "done": "the cycle and its switch",
+   "next": "flags, progress and the window",
+   "icon": "flag"
+  },
+  {
+   "after": "It moves seven defaults:",
+   "done": "the first pass's candidate",
+   "next": "where its tests run",
+   "icon": "gear"
+  },
+  {
+   "after": "Fixed in orrery (cf242d0):",
+   "done": "why the pass failed after its push",
+   "next": "the pass that approved it",
+   "icon": "check"
+  },
+  {
+   "after": "**Fresh seeds.** tune replayed seeds from 0",
+   "done": "the rotation's two lanes and its rules",
+   "next": "its switch and the Runs page",
+   "icon": "loop"
+  },
+  {
+   "after": "All three are at 22 % of FP32 peak",
+   "done": "how fast the cards run the duels",
+   "next": "whether the nets learned",
+   "icon": "gpu"
+  },
+  {
+   "after": "**Fits poorly:**",
+   "done": "what of treadcore fits on a card",
+   "next": "why the census stays on the CPUs",
+   "icon": "cpu"
+  },
+  {
+   "after": "**The theme** is `METAL`",
+   "done": "the look, part by part",
+   "next": "what the steel costs",
+   "icon": "eye"
+  },
+  {
+   "after": "**Training is split in two:**",
+   "done": "the five chapters and the strip",
+   "next": "the menu bar and its test",
+   "icon": "list"
+  },
+  {
+   "after": "The keeper planned at 20:30 while A was being written",
+   "done": "the first milestone, made by order",
+   "next": "the fix for the draws",
+   "icon": "dice"
+  },
+  {
+   "after": "**The rule.** A map holds *deposits* of ore",
+   "done": "the ore, the smelter and the harvester",
+   "next": "the brain that runs the supply",
+   "icon": "map"
+  },
+  {
+   "after": "**Read.** `the_bots_build_a_smelter_mine_and_smelt`",
+   "done": "the chain read in a test",
+   "next": "what game 6 is not yet",
+   "icon": "flag"
+  }
+ ]
+}
