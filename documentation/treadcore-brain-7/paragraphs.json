@@ -1,0 +1,2293 @@
+[
+ {
+  "after": "Part 7 of 12 of *The brain: lab report and design*",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A book in twelve parts",
+    "caption": "The book of 170 sections is cut into twelve parts, each read and filmed in about an hour; this is part 7, sections 97 to 105.",
+    "panels": [
+     {
+      "icon": "book",
+      "label": "170 sections"
+     },
+     {
+      "icon": "list",
+      "label": "Twelve parts"
+     },
+     {
+      "icon": "document",
+      "label": "Part 7: 97–105"
+     },
+     {
+      "icon": "clock",
+      "label": "About an hour each"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The run (LR 92) on the census machine found dodge_horizon 2",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "dodge_horizon 2, first reads",
+    "caption": "The first held-out read of each generation that found dodge_horizon 2, each on 400 fresh seeds, every one past two errors.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "Gen. 2",
+      "value": 2.66
+     },
+     {
+      "label": "Gen. 3",
+      "value": 1.61
+     },
+     {
+      "label": "Gen. 4",
+      "value": 1.09
+     },
+     {
+      "label": "Gen. 8",
+      "value": 2.44
+     },
+     {
+      "label": "Gen. 9",
+      "value": 2.0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Every read past two errors with no map past two below",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "make families at 2",
+    "caption": "The families hold at dodge_horizon 2: the duel 76.2, the guarded base 81.5, the ready gun 83.6, the rest 99.9 to 100.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "A duel in the open",
+      "value": 76.2
+     },
+     {
+      "label": "Raid, guarded base",
+      "value": 81.5
+     },
+     {
+      "label": "Under a ready gun",
+      "value": 83.6
+     },
+     {
+      "label": "The rest, at least",
+      "value": 99.9
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "- **A Call channel** in each compass sector",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The periscope's four contacts",
+    "caption": "The periscope gives the exact bearing and strength of four contacts: a hostile tank, a thing to take, a depot, a call.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Nearest hostile tank"
+     },
+     {
+      "icon": "box",
+      "label": "Nearest thing to take"
+     },
+     {
+      "icon": "house",
+      "label": "Our nearest depot"
+     },
+     {
+      "icon": "mail",
+      "label": "A friend's newest call"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Each is a few comparisons over lists the observation holds already",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Cheap senses",
+    "caption": "Each sense is a few comparisons over lists the observation already holds: the same count on every map, microseconds to compute.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Lists already held"
+     },
+     {
+      "icon": "cross",
+      "label": "No picture"
+     },
+     {
+      "icon": "map",
+      "label": "Same count every map"
+     },
+     {
+      "icon": "clock",
+      "label": "Microseconds"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Tests: an enemy dead right reads sine 1, cosine 0",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What the tests check",
+    "caption": "The tests: an enemy dead right reads sine 1; closing and aspect read 1; a friend's call lights the left sector.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Dead right: sine 1"
+     },
+     {
+      "icon": "arrow",
+      "label": "Closing: 1"
+     },
+     {
+      "icon": "eye",
+      "label": "Aspect: 1, pointing"
+     },
+     {
+      "icon": "mail",
+      "label": "Call: left sector"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`calls.rs`: a team's `Calls`, one queue a match",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three kinds of call",
+    "caption": "A call is one of three kinds, with a place and a tick; it lives 10 seconds, the queue keeps 16, a tank calls every 2 seconds at most.",
+    "panels": [
+     {
+      "icon": "person",
+      "label": "Help: come to me"
+     },
+     {
+      "icon": "target",
+      "label": "Attack: the nearest"
+     },
+     {
+      "icon": "box",
+      "label": "Take: the nearest"
+     },
+     {
+      "icon": "clock",
+      "label": "10 s, 16 kept"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`learn.rs` and `make train`. A **ground**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A training ground",
+    "caption": "A ground: grass 49 tiles across round the center, the tank in the middle, its target 10 to 20 tiles off, 60 seconds at most.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Grass, 49 tiles across"
+     },
+     {
+      "icon": "tank",
+      "label": "Tank at center"
+     },
+     {
+      "icon": "target",
+      "label": "Target 10–20 off"
+     },
+     {
+      "icon": "clock",
+      "label": "Five decisions a second"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Evolution strategies** (Salimans and others 2017)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A generation's sums",
+    "caption": "48 directions, played 0.05 along and back, plus the weights themselves: 97 nets on 12 grounds, 1,164 episodes.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "48 directions"
+     },
+     {
+      "icon": "scale",
+      "label": "0.05 each way"
+     },
+     {
+      "icon": "list",
+      "label": "97 nets, 12 grounds"
+     },
+     {
+      "icon": "chart",
+      "label": "1,164 episodes"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Two faults on the way: a world with one seat",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two faults on the way",
+    "caption": "Two faults: a one-seat world the trainer ran past its end, now guarded; and files written under the crate's folder, now absolute paths.",
+    "panels": [
+     {
+      "icon": "bug",
+      "label": "One seat: overrun"
+     },
+     {
+      "icon": "shield",
+      "label": "A guard on over"
+     },
+     {
+      "icon": "bug",
+      "label": "Files in the crate"
+     },
+     {
+      "icon": "wrench",
+      "label": "Absolute paths"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Rule (LR 95, E; `build/train/NOTES.txt` on the Mac)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Phase 1's rule",
+    "caption": "The rule: within 3 tiles inside 60 seconds on at least 95 percent of 999 held-out grounds, each kind alone.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Within 3 tiles"
+     },
+     {
+      "icon": "clock",
+      "label": "Inside 60 s"
+     },
+     {
+      "icon": "check",
+      "label": "95% of 999"
+     },
+     {
+      "icon": "list",
+      "label": "Each kind alone"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "With the periscope the net passed every training ground",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Generations to pass",
+    "caption": "With the compass alone the net needed 500 generations to pass; with the periscope it passed every ground by generation 67.",
+    "unit": "generations",
+    "bars": [
+     {
+      "label": "Compass alone",
+      "value": 500
+     },
+     {
+      "label": "With the periscope",
+      "value": 67
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "1. **First rule**: a hit inside 60 s on 95%.",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The untrained net, read first",
+    "caption": "Read first, the untrained net met the first rule at 99.8 percent with its mortar, and hit directly on 44.2 percent.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Rule 1: any hit",
+      "value": 99.8
+     },
+     {
+      "label": "Rule 2: a direct hit",
+      "value": 44.2
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "The shooter forgot the going",
+    "caption": "The net trained only to shoot, read on phase 1's grounds: the enemy 100 percent, the depot 9.3, the pillbox 23.7.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Enemy",
+      "value": 100
+     },
+     {
+      "label": "Depot",
+      "value": 9.3
+     },
+     {
+      "label": "Pillbox",
+      "value": 23.7
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`nets/phase3.bin`: one net that drives to a depot",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "One net, three grounds",
+    "caption": "One net that drives to a depot or a pillbox, and drives in on an enemy, holds the mortar and kills it with the gun.",
+    "panels": [
+     {
+      "icon": "house",
+      "label": "Drives to a depot"
+     },
+     {
+      "icon": "flag",
+      "label": "Or to a pillbox"
+     },
+     {
+      "icon": "tank",
+      "label": "In on an enemy"
+     },
+     {
+      "icon": "target",
+      "label": "The gun kills"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "On the census machine at 7d0af54",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The census's rule",
+    "caption": "A team of the drive-and-shoot net, then a random net of its shape, on the same 110 seeds: the trained must beat the random by two errors.",
+    "panels": [
+     {
+      "icon": "server",
+      "label": "The census machine"
+     },
+     {
+      "icon": "tank",
+      "label": "A phase3.bin team"
+     },
+     {
+      "icon": "dice",
+      "label": "A random net"
+     },
+     {
+      "icon": "scale",
+      "label": "Above by two errors?"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule fails**: the trained team reads 3.17",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Clean ground, then a match",
+    "caption": "On open grass nothing shoots back; in a match the nearest enemy is a team of five, and the random net lives longer.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Grass: nothing shoots"
+     },
+     {
+      "icon": "tank",
+      "label": "Drives at the nearest"
+     },
+     {
+      "icon": "cross",
+      "label": "Five under their guns"
+     },
+     {
+      "icon": "clock",
+      "label": "The random lives longer"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The pages, in the repository.** Three pages",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Shared links to reports",
+    "caption": "Three pages published only as shared links became reports of the site, so they ship with the code under the MIT license.",
+    "panels": [
+     {
+      "icon": "globe",
+      "label": "Shared links"
+     },
+     {
+      "icon": "document",
+      "label": "Reports of the site"
+     },
+     {
+      "icon": "code",
+      "label": "Ships with the code"
+     },
+     {
+      "icon": "seal",
+      "label": "MIT license"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "- `2026-10-26-the-weight-ledger.html`: rebuilt as a static page",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The weight ledger, counted",
+    "caption": "The weight ledger, rebuilt as a static page: 110 weights, 18 defaults changed, 56 screen reads and 98 censuses.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Weights",
+      "value": 110
+     },
+     {
+      "label": "Defaults changed",
+      "value": 18
+     },
+     {
+      "label": "Screen reads",
+      "value": 56
+     },
+     {
+      "label": "Censuses",
+      "value": 98
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The process** (`PROCESS.md`): who does what",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The process, written down",
+    "caption": "PROCESS.md: who does what, how a prompt becomes a commit, where every conversation is kept, and how the brain is designed by measurement.",
+    "panels": [
+     {
+      "icon": "people",
+      "label": "Who does what"
+     },
+     {
+      "icon": "mail",
+      "label": "Prompt to commit"
+     },
+     {
+      "icon": "book",
+      "label": "Conversations kept"
+     },
+     {
+      "icon": "chart",
+      "label": "Design by measurement"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Guided training and training maps** (`AI-BRAINZ-PLAN.md` section 9)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Ten training maps",
+    "caption": "A series of ten training maps in curriculum order: the first two done, maps 4 to 6 next, each read before any training.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Ten maps, in order"
+     },
+     {
+      "icon": "check",
+      "label": "Two done"
+     },
+     {
+      "icon": "map",
+      "label": "Maps 4–6 next"
+     },
+     {
+      "icon": "eye",
+      "label": "Read before training"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The run** stays on the census machine all day",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The run, all day",
+    "caption": "The run stays on the census machine all day on the new defaults, reading the coefficients; the morning read takes what it found.",
+    "panels": [
+     {
+      "icon": "server",
+      "label": "The census machine"
+     },
+     {
+      "icon": "clock",
+      "label": "Generation 1, 18:34"
+     },
+     {
+      "icon": "graph",
+      "label": "Reads the weights"
+     },
+     {
+      "icon": "sun",
+      "label": "The morning read"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`scenario.rs`:",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A scenario file, extended",
+    "caption": "The scenario file gains a reward section, net brains, alive and dead checks, and reward terms; an unknown term is refused.",
+    "panels": [
+     {
+      "icon": "star",
+      "label": "A [reward] section"
+     },
+     {
+      "icon": "brain",
+      "label": "kind = net"
+     },
+     {
+      "icon": "check",
+      "label": "alive, dead checks"
+     },
+     {
+      "icon": "cross",
+      "label": "Unknown term refused"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`learn.rs`: a `Course` is a built phase or a training map.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Courses, in turn",
+    "caption": "A generation's episodes take the courses in turn, so a mix rehearses what was learned; BASELINE and CHECK read both brains.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Courses in turn"
+     },
+     {
+      "icon": "loop",
+      "label": "A mix rehearses"
+     },
+     {
+      "icon": "robot",
+      "label": "BASELINE: scripted"
+     },
+     {
+      "icon": "check",
+      "label": "CHECK: held out"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`net.rs`: the gun head also takes a live hostile pillbox",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The gun takes a pillbox",
+    "caption": "The gun head now takes a live hostile pillbox in direct reach when no tank is in its sector, never a neutral or dead one.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Hostile pillbox in reach"
+     },
+     {
+      "icon": "tank",
+      "label": "No tank there"
+     },
+     {
+      "icon": "lightning",
+      "label": "The gun takes it"
+     },
+     {
+      "icon": "cross",
+      "label": "Never neutral, dead"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "- every training map reads as a course;",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Five tests",
+    "caption": "The tests: every map a course, the same play twice, no net seat when scripted, an unknown term refused, the gun's pillbox rule.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Every map a course"
+     },
+     {
+      "icon": "loop",
+      "label": "The same play twice"
+     },
+     {
+      "icon": "cross",
+      "label": "Unknown term refused"
+     },
+     {
+      "icon": "target",
+      "label": "Hostile pillbox only"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Each untrained reading is under its floor",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Map 6: a floor above both",
+    "caption": "Map 6's floor of 50 percent is above the scripted brain's own 20.3, on purpose: the plan's half the duels won.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Floor",
+      "value": 50
+     },
+     {
+      "label": "Scripted brain",
+      "value": 20.3
+     },
+     {
+      "label": "Untrained net",
+      "value": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`nets/map4.bin` passes every course it trained on.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "One new map at a time",
+    "caption": "Map 4 passed; map 5 stopped short of 99; map 6 won no duel; the lesson is one new map at a time beside its rehearsal.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Map 4: passes"
+     },
+     {
+      "icon": "lightning",
+      "label": "Map 5: 93%"
+     },
+     {
+      "icon": "cross",
+      "label": "Map 6: no win"
+     },
+     {
+      "icon": "list",
+      "label": "One map each time"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "On the census machine, in a worktree beside the run",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Behind the defaults, three nets",
+    "caption": "The map 4 team read 24.29 behind the defaults, below phase 3's 23.52 and the random net's 20.35: the rule fails.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "map4.bin",
+      "value": 24.29,
+      "note": "24.29"
+     },
+     {
+      "label": "phase3.bin",
+      "value": 23.52,
+      "note": "23.52"
+     },
+     {
+      "label": "A random net",
+      "value": 20.35,
+      "note": "20.35"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Five tanks with three respawns each can die 20 times.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Every net, the same tank",
+    "caption": "Five tanks with three respawns can die 20 times; every net team uses nearly all, kills about once, and never builds or revives.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Five tanks, 3 respawns"
+     },
+     {
+      "icon": "cross",
+      "label": "Nearly 20 deaths"
+     },
+     {
+      "icon": "target",
+      "label": "About one kill"
+     },
+     {
+      "icon": "wrench",
+      "label": "Never builds, revives"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**So the census cannot tell these nets apart until one survives.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Maps that teach survival",
+    "caption": "The next maps teach survival in a real match: low and far from home, a hurt tank's retreat, a match's first minutes.",
+    "panels": [
+     {
+      "icon": "battery",
+      "label": "Low, far from home"
+     },
+     {
+      "icon": "arrow",
+      "label": "A hurt tank retreats"
+     },
+     {
+      "icon": "clock",
+      "label": "First minutes, alive"
+     },
+     {
+      "icon": "shield",
+      "label": "Scored on staying"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Phase 8 of LR 95 hands the Commander's work to a net",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The other way first",
+    "caption": "Phase 8 hands the Commander's work to a net at the end; the census suggests one narrow skill first, read in real matches now.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Phase 8: last"
+     },
+     {
+      "icon": "loop",
+      "label": "The other way first"
+     },
+     {
+      "icon": "brain",
+      "label": "One skill inside"
+     },
+     {
+      "icon": "person",
+      "label": "For Paul to choose"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Scenario `[[tank]]`s now start hurt and short",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Hurt and short",
+    "caption": "Scenario tanks now start hurt and short of shells; new terms reward time alive and armor gained, and a check asks for armor.",
+    "panels": [
+     {
+      "icon": "battery",
+      "label": "Start hurt: armor"
+     },
+     {
+      "icon": "box",
+      "label": "Short: shells"
+     },
+     {
+      "icon": "clock",
+      "label": "alive_time"
+     },
+     {
+      "icon": "shield",
+      "label": "armor_gained"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Map 8 as first drawn (home 10, enemies 9)",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Map 8, the scripted brain",
+    "caption": "As first drawn, home 10 and enemies 9, the scripted brain lived on 5 percent; amended, home 8 and enemies 14, on 74.7.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "As first drawn",
+      "value": 5
+     },
+     {
+      "label": "Amended",
+      "value": 74.7
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Both new blocks go last, so an older net is widened",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Map 5, under a shell",
+    "caption": "Map 5: the net stalled near 93; the oracle with its own actions in a world copy dodged all 300; the shell contact took it to 95.9.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Scripted dodge",
+      "value": 99.8
+     },
+     {
+      "label": "Net, stalled",
+      "value": 93
+     },
+     {
+      "label": "Straight-line oracle",
+      "value": 88.5
+     },
+     {
+      "label": "World-copy oracle",
+      "value": 100
+     },
+     {
+      "label": "Shell contact",
+      "value": 95.9
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The killer was a drone",
+    "caption": "Every death in map 7 came from a 35-damage hit: a strike drone, not the mortar; the drone head went on, with a sense of the air.",
+    "panels": [
+     {
+      "icon": "lightning",
+      "label": "35-damage hits"
+     },
+     {
+      "icon": "search",
+      "label": "A strike drone"
+     },
+     {
+      "icon": "shield",
+      "label": "The drone head on"
+     },
+     {
+      "icon": "eye",
+      "label": "The air contact"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "6. **Map 7 from the map 5 net, drones on:",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Phase 1's enemy ground",
+    "caption": "Phase 1's enemy ground fell to 64.9 percent: in 114 of the 117 failures the net had destroyed the enemy on the way. Counted, 99.1, marked as chosen after.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "As written",
+      "value": 64.9
+     },
+     {
+      "label": "A kill counted",
+      "value": 99.1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`make train CHECK=net MATCH=40`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The match reading",
+    "caption": "Seat 9 of a dealt match, a ranger nobody follows, the net or its own scripted brain, first 3 minutes, 40 seeds.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Seat 9, a ranger"
+     },
+     {
+      "icon": "people",
+      "label": "Nobody follows it"
+     },
+     {
+      "icon": "clock",
+      "label": "First 3 minutes"
+     },
+     {
+      "icon": "dice",
+      "label": "40 seeds"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Going home when low made a net worse in a match",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Deaths in 3 minutes",
+    "caption": "Going home when low made the 7a net worse, 3.08 deaths; the bubble halved them, 1.73 to 0.82.",
+    "unit": "deaths",
+    "bars": [
+     {
+      "label": "map5.bin",
+      "value": 1.73
+     },
+     {
+      "label": "map7a.bin",
+      "value": 3.08
+     },
+     {
+      "label": "map7.bin",
+      "value": 0.82
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "On the census machine at 814d601",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "map7.bin, level with random",
+    "caption": "The map 7 team read 20.33 behind the defaults, level with the random net's 20.35, and 3.96 above the map 4 net.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "map4.bin",
+      "value": 24.29,
+      "note": "24.29"
+     },
+     {
+      "label": "A random net",
+      "value": 20.35,
+      "note": "20.35"
+     },
+     {
+      "label": "map7.bin",
+      "value": 20.33,
+      "note": "20.33"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Four times the kills, two fewer deaths",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Score a match",
+    "caption": "The map 7 net's 5.3 is the highest score of any net team, still far under the scripted teams' 27 a seat.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "A random net",
+      "value": 4.7
+     },
+     {
+      "label": "map4.bin",
+      "value": 2.2
+     },
+     {
+      "label": "map7.bin",
+      "value": 5.3
+     },
+     {
+      "label": "Scripted, a seat",
+      "value": 27
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Paul: \"Good morning. Please check.\" The run of 26 October",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The overnight run",
+    "caption": "Overnight on the new defaults: 30 generations, 380 censuses, none failed, and seven trials past two errors on 55 seeds.",
+    "panels": [
+     {
+      "icon": "sun",
+      "label": "Good morning"
+     },
+     {
+      "icon": "server",
+      "label": "30 generations"
+     },
+     {
+      "icon": "check",
+      "label": "380, none failed"
+     },
+     {
+      "icon": "dice",
+      "label": "7 past 2 errors"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "No candidate: the run's EXPECTED (LR 92) holds.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Lucky reads fall back",
+    "caption": "Seven lucky 55-seed reads fell back into the noise on 400 seeds (see the correction); the held-out rule kept them out.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "Lucky on 55 seeds"
+     },
+     {
+      "icon": "loop",
+      "label": "400 fresh seeds"
+     },
+     {
+      "icon": "scale",
+      "label": "Back in the noise"
+     },
+     {
+      "icon": "lock",
+      "label": "The held-out rule"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Release 0.2.0: the draft waits",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Release 0.2.0",
+    "caption": "The release draft waits a day as it should, tagged at 18:34 on 26 October; the site serves the new report pages.",
+    "panels": [
+     {
+      "icon": "flag",
+      "label": "Release 0.2.0"
+     },
+     {
+      "icon": "clock",
+      "label": "Tagged 18:34"
+     },
+     {
+      "icon": "document",
+      "label": "The draft waits"
+     },
+     {
+      "icon": "globe",
+      "label": "The site serves pages"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Read again at 08:42.** The run is at generation 35",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Censuses, none failed",
+    "caption": "At 08:42 the run was at generation 35: 432 censuses in this run, 680 in the machine's ledger, none failed.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "This run",
+      "value": 432
+     },
+     {
+      "label": "The machine's ledger",
+      "value": 680
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Each sits at the end of its searched range",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Where the draws go next",
+    "caption": "Each weight with the largest expected gain sits at the end of its range, double its default: where the run draws next.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "At the range's end"
+     },
+     {
+      "icon": "arrow",
+      "label": "Double the default"
+     },
+     {
+      "icon": "dice",
+      "label": "The next draws"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "- New checks: `fires_within` and `launched`.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "New checks, a drone",
+    "caption": "New checks time a reaction; a file names the reaction it times; a drone can be put in the air with nothing else on the map.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "fires_within, launched"
+     },
+     {
+      "icon": "clock",
+      "label": "reaction: fire, lob"
+     },
+     {
+      "icon": "star",
+      "label": "A drone aloft"
+     },
+     {
+      "icon": "target",
+      "label": "Nothing else on map"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The gauntlet** (`scenarios/gauntlet/`, `make gauntlet`)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The gauntlet",
+    "caption": "Nine single-decision tests on open grass, 3.5 to 30 seconds each, played by every brain on the same 200 seeds.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Nine single decisions"
+     },
+     {
+      "icon": "map",
+      "label": "Open grass, nothing else"
+     },
+     {
+      "icon": "dice",
+      "label": "200 seeds each"
+     },
+     {
+      "icon": "chart",
+      "label": "Share and reaction"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Clips** (`clip.rs`, `make clips`)",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Clips, in plain Rust",
+    "caption": "A recording keeps a frame every 0.1 seconds; clip.rs draws each frame; ffmpeg makes the GIF: ten clips, 852 kilobytes, in 8 seconds.",
+    "panels": [
+     {
+      "icon": "camera",
+      "label": "Frames every 0.1 s"
+     },
+     {
+      "icon": "code",
+      "label": "Drawn in plain Rust"
+     },
+     {
+      "icon": "film",
+      "label": "ffmpeg: a GIF"
+     },
+     {
+      "icon": "disk",
+      "label": "Ten clips, 852 KB"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "- **Shortcuts.** The map 7a net went home",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Shortcuts: G5 and G6",
+    "caption": "The 7a net went home on its own map 99.7 percent, on G5 only 50; the map 4 net took a guarded depot, never an unguarded one.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "7a net, map 7a",
+      "value": 99.7
+     },
+     {
+      "label": "7a net, G5",
+      "value": 50
+     },
+     {
+      "label": "Map 4 net, map 4",
+      "value": 98
+     },
+     {
+      "label": "Map 4 net, G6",
+      "value": 0
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Four things the gauntlet showed",
+    "caption": "The gauntlet showed what the maps did not: shortcuts, the scripted brain's blind spot, untrained terrain, and trade-offs.",
+    "panels": [
+     {
+      "icon": "search",
+      "label": "Shortcuts"
+     },
+     {
+      "icon": "eye",
+      "label": "A blind spot: G8"
+     },
+     {
+      "icon": "map",
+      "label": "Terrain untrained: G9"
+     },
+     {
+      "icon": "scale",
+      "label": "Trade-offs"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Two tests are easier than meant.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two easy tests",
+    "caption": "G1 and G2 pass for the untrained net: the gun fires into any sector without turning, and the drone's strike counts as a hit.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Gun fires any sector"
+     },
+     {
+      "icon": "lightning",
+      "label": "A strike counts"
+     },
+     {
+      "icon": "cross",
+      "label": "G2 tests no turning"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Seat 9, 40 matches from 8,000,000",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Every generation, today's code",
+    "caption": "Seat 9, 40 matches, the first 3 minutes, all on today's code, the drone head on for every net.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Seat 9, 40 matches"
+     },
+     {
+      "icon": "clock",
+      "label": "First 3 minutes"
+     },
+     {
+      "icon": "code",
+      "label": "Today's code"
+     },
+     {
+      "icon": "shield",
+      "label": "Drone head on"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Living and fighting pull apart.",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Damage dealt in 3 minutes",
+    "caption": "Damage dealt by generation: the first nets fight hardest; the survival nets deal about half the scripted ranger's 63.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "Untrained",
+      "value": 11
+     },
+     {
+      "label": "Phase 1",
+      "value": 54
+     },
+     {
+      "label": "Phase 3",
+      "value": 49
+     },
+     {
+      "label": "Map 4",
+      "value": 33
+     },
+     {
+      "label": "Map 7a",
+      "value": 28
+     },
+     {
+      "label": "Map 5",
+      "value": 29
+     },
+     {
+      "label": "Map 7",
+      "value": 27
+     },
+     {
+      "label": "Scripted",
+      "value": 63
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Apple M1, one thread unless said:",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Training time, 8 threads",
+    "caption": "Training on 8 threads: phase 1's 500 generations took 130 seconds; map 7 with rehearsal, 400 generations, 705.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "Phase 1, 500 gen.",
+      "value": 130
+     },
+     {
+      "label": "Map 7, 400 gen.",
+      "value": 705
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The gauntlet is the families' idea made small",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The families, made small",
+    "caption": "The gauntlet is the families' idea made small: one decision, many seeds, a share and its error.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "The families' idea"
+     },
+     {
+      "icon": "target",
+      "label": "One decision"
+     },
+     {
+      "icon": "dice",
+      "label": "Many seeds"
+     },
+     {
+      "icon": "chart",
+      "label": "A share, its error"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**`make school`** runs the curriculum",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The school's rules",
+    "caption": "Each round trains the next open map; a net is kept only if its target rose by two combined errors and no floor fell; a STOP file ends it.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Next open map"
+     },
+     {
+      "icon": "loop",
+      "label": "300 generations"
+     },
+     {
+      "icon": "check",
+      "label": "Kept: up 2 errors"
+     },
+     {
+      "icon": "power",
+      "label": "touch STOP"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Two new training maps against the gauntlet's shortcuts**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Maps 9 and 10, read first",
+    "caption": "Read first: the scripted brain passes maps 9 and 10, the untrained net never, the map 7 net about 11 percent.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Scripted, both",
+      "value": 100
+     },
+     {
+      "label": "Untrained, both",
+      "value": 0
+     },
+     {
+      "label": "map7.bin, map 9",
+      "value": 11.3
+     },
+     {
+      "label": "map7.bin, map 10",
+      "value": 11.7
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**An amendment, written before the school's first read.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "An amendment, first",
+    "caption": "Written before the school's first read: phase 1's enemy ground counts an enemy destroyed as reached.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Written first"
+     },
+     {
+      "icon": "target",
+      "label": "A kill counts reached"
+     },
+     {
+      "icon": "check",
+      "label": "114 of 117"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Started** from `nets/map7.bin`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The school starts",
+    "caption": "Started from the map 7 net with phases 1 and 3 and maps 4 and 7a passed; the queue is 9, 10, 5, 7, 8, 6.",
+    "panels": [
+     {
+      "icon": "brain",
+      "label": "From map7.bin"
+     },
+     {
+      "icon": "check",
+      "label": "Four courses passed"
+     },
+     {
+      "icon": "list",
+      "label": "Queue: 9, 10, 5..."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "1. **More cores in one machine.**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Several machines, one run",
+    "caption": "Each machine plays whole censuses from one shared queue on its own frozen binary; the ledger joins the rows without pooling them.",
+    "panels": [
+     {
+      "icon": "queue",
+      "label": "Trials as files"
+     },
+     {
+      "icon": "server",
+      "label": "Each takes the next"
+     },
+     {
+      "icon": "disk",
+      "label": "A frozen binary"
+     },
+     {
+      "icon": "list",
+      "label": "The ledger joins rows"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Islands for the learned tank",
+    "caption": "A generation waits on all its episodes, so each machine runs its own school on its own seeds; the best net is carried each night.",
+    "panels": [
+     {
+      "icon": "loop",
+      "label": "A school each"
+     },
+     {
+      "icon": "dice",
+      "label": "Its own seeds"
+     },
+     {
+      "icon": "trophy",
+      "label": "Best carried nightly"
+     },
+     {
+      "icon": "gpu",
+      "label": "Or Burn, GPU"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Two loops are running (LR 103), so a read covers two machines.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The school's steps",
+    "caption": "The school's read: alive, each round's target, the floors in state.txt, the gauntlet by round, the reactions, the cost, the rule.",
+    "panels": [
+     {
+      "icon": "search",
+      "label": "pgrep, run.log"
+     },
+     {
+      "icon": "list",
+      "label": "rounds.tsv"
+     },
+     {
+      "icon": "check",
+      "label": "state.txt floors"
+     },
+     {
+      "icon": "chart",
+      "label": "Gauntlet by round"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The run's steps",
+    "caption": "The run's read: alive and its load, the generation, any candidate, its reads, what exactly changed, and the fit's largest gains.",
+    "panels": [
+     {
+      "icon": "server",
+      "label": "pgrep census-bin"
+     },
+     {
+      "icon": "list",
+      "label": "progress.txt"
+     },
+     {
+      "icon": "star",
+      "label": "candidates.txt"
+     },
+     {
+      "icon": "graph",
+      "label": "The fit's gains"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Started 09:30 from `nets/map7.bin`; round 8 in hand",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Seconds a round",
+    "caption": "Seconds a round: 460 at the start, 909 by round 7, as passed courses joined each generation.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "r0",
+      "value": 460
+     },
+     {
+      "label": "r1",
+      "value": 435
+     },
+     {
+      "label": "r2",
+      "value": 622
+     },
+     {
+      "label": "r3",
+      "value": 739
+     },
+     {
+      "label": "r4",
+      "value": 822
+     },
+     {
+      "label": "r5",
+      "value": 569
+     },
+     {
+      "label": "r6",
+      "value": 897
+     },
+     {
+      "label": "r7",
+      "value": 909
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "1. **Two maps learned in one round each:**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "G8 by round",
+    "caption": "G8, leaving a pillbox's ring, fell from 93 percent to 32.5 as maps 6 and 8 rewarded staying to fight.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "r0",
+      "value": 93.0
+     },
+     {
+      "label": "r2",
+      "value": 86.0
+     },
+     {
+      "label": "r3",
+      "value": 43.0
+     },
+     {
+      "label": "r4",
+      "value": 57.0
+     },
+     {
+      "label": "r5",
+      "value": 12.5
+     },
+     {
+      "label": "r6",
+      "value": 48.5
+     },
+     {
+      "label": "r7",
+      "value": 32.5
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "Open maps slip",
+    "caption": "Open maps slip between turns: map 8 from 78.3 to 54.7 before winning back 77.0; map 6 from 16.0 to 2.0, then 29.7.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Map 8, r3 after",
+      "value": 78.3
+     },
+     {
+      "label": "Map 8, r6 before",
+      "value": 54.7
+     },
+     {
+      "label": "Map 8, r6 after",
+      "value": 77.0
+     },
+     {
+      "label": "Map 6, r4 after",
+      "value": 16.0
+     },
+     {
+      "label": "Map 6, r7 before",
+      "value": 2.0
+     },
+     {
+      "label": "Map 6, r7 after",
+      "value": 29.7
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The rule of the run is fixed when it starts",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A read proposes",
+    "caption": "The rule of a run is fixed when it starts: a read never changes it on its own; it proposes, and Paul decides.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "Rule fixed at start"
+     },
+     {
+      "icon": "search",
+      "label": "A read proposes"
+     },
+     {
+      "icon": "person",
+      "label": "Paul decides"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Both cost one read of every open course a round",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "If Paul says yes",
+    "caption": "Both cost a read already made and about 40 seconds; if Paul says yes, NOTES first, then STOP, build, and resume from best.bin.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "About 40 seconds"
+     },
+     {
+      "icon": "document",
+      "label": "NOTES.txt first"
+     },
+     {
+      "icon": "power",
+      "label": "STOP after the round"
+     },
+     {
+      "icon": "loop",
+      "label": "Resume from best.bin"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Not adjusted:** map 5's floor stays 99%",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Map 5: its floor stays",
+    "caption": "Map 5's floor stays 99 percent: lowering it after seeing 95 is the mistake the rule exists to prevent.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Floor",
+      "value": 99
+     },
+     {
+      "label": "Round 1, after",
+      "value": 95.2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Both held-out reads past two errors: the first candidate",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Two weights, default and trial",
+    "caption": "The candidate moves two weights: dodge_horizon from 2 to 1.08, and w_in_range doubled from 0.7 to 1.4.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "dodge_horizon, default",
+      "value": 2
+     },
+     {
+      "label": "dodge_horizon, trial",
+      "value": 1.08
+     },
+     {
+      "label": "w_in_range, default",
+      "value": 0.7
+     },
+     {
+      "label": "w_in_range, trial",
+      "value": 1.4
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "A reading, not a finding",
+    "caption": "Each weight alone read inside the noise, so the gain may need both; next by the rule, the families, then Paul.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "Each alone: noise"
+     },
+     {
+      "icon": "people",
+      "label": "Both together"
+     },
+     {
+      "icon": "shield",
+      "label": "Families next"
+     },
+     {
+      "icon": "person",
+      "label": "Then Paul"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Yes.** Each Copal machine is a worker",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Workers and a coordinator",
+    "caption": "Each Copal machine is a worker and saskatchewan the coordinator; a fleet plays more whole censuses, never one over many machines.",
+    "panels": [
+     {
+      "icon": "server",
+      "label": "saskatchewan: coordinator"
+     },
+     {
+      "icon": "computer",
+      "label": "Copal: workers"
+     },
+     {
+      "icon": "check",
+      "label": "One machine a census"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**How it is orchestrated: a queue of files over ssh",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A queue of files",
+    "caption": "A run's folder holds the queue, each worker's claims, its done censuses, a heartbeat for each host, and the frozen binary.",
+    "panels": [
+     {
+      "icon": "queue",
+      "label": "queue/"
+     },
+     {
+      "icon": "lock",
+      "label": "claimed/k/"
+     },
+     {
+      "icon": "check",
+      "label": "done/k/"
+     },
+     {
+      "icon": "clock",
+      "label": "hosts/k: heartbeat"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "1. **The coordinator** is the run (`make converge`).",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Safe by construction",
+    "caption": "A move is atomic, so one worker wins a claim; a stale heartbeat returns it; a new machine must match the reference census first.",
+    "panels": [
+     {
+      "icon": "arrow",
+      "label": "mv: one winner"
+     },
+     {
+      "icon": "clock",
+      "label": "Ten-minute heartbeat"
+     },
+     {
+      "icon": "search",
+      "label": "The identity check"
+     },
+     {
+      "icon": "disk",
+      "label": "Binary by hash"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The fleet's new code",
+    "caption": "The fleet's code: a worker script of about 60 lines, the run reading done/, make fleet-join and make fleet.",
+    "panels": [
+     {
+      "icon": "code",
+      "label": "fleet-worker.sh"
+     },
+     {
+      "icon": "list",
+      "label": "The run reads done/"
+     },
+     {
+      "icon": "plug",
+      "label": "make fleet-join"
+     },
+     {
+      "icon": "chart",
+      "label": "make fleet"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What it gains.** Saskatchewan plays a 55-seed census",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What a fleet gains",
+    "caption": "About 100 seconds a census and 9 minutes a 400-seed read; n machines play n times the censuses; the limit is disk and network.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "100 s a census"
+     },
+     {
+      "icon": "clock",
+      "label": "9 min a read"
+     },
+     {
+      "icon": "server",
+      "label": "n machines, n times"
+     },
+     {
+      "icon": "disk",
+      "label": "A few hundred KB"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "1. **Islands** (LR 103): each worker runs",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three stages for the net",
+    "caption": "The learned tank on a fleet, each stage only when the one before has plateaued: islands, specialists, one evolution.",
+    "panels": [
+     {
+      "icon": "loop",
+      "label": "1. Islands"
+     },
+     {
+      "icon": "map",
+      "label": "2. Specialists"
+     },
+     {
+      "icon": "network",
+      "label": "3. One evolution"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Not taken:** Slurm, Nomad or Kubernetes",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Not taken",
+    "caption": "Not taken: schedulers for many users that know nothing of the census's rules, and a Python runtime beside a Rust project.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Slurm, Nomad, Kubernetes"
+     },
+     {
+      "icon": "cross",
+      "label": "Ray: Python"
+     },
+     {
+      "icon": "check",
+      "label": "A folder of files"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What Paul does for each machine:**",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Paul's part",
+    "caption": "For each machine Paul installs Copal, fixes its address, enables sshd and adds the key; make fleet-join does the rest.",
+    "panels": [
+     {
+      "icon": "disk",
+      "label": "Install Copal"
+     },
+     {
+      "icon": "network",
+      "label": "A fixed address"
+     },
+     {
+      "icon": "key",
+      "label": "sshd and a key"
+     },
+     {
+      "icon": "terminal",
+      "label": "make fleet-join"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "It arrived named `saskatchewan` too",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two machines called saskatchewan",
+    "caption": "It arrived named saskatchewan too, from a card written before the hostname fix; renamed columbia, it cloned treadcore and built in 36 seconds.",
+    "panels": [
+     {
+      "icon": "server",
+      "label": "Named saskatchewan too"
+     },
+     {
+      "icon": "wrench",
+      "label": "Renamed columbia"
+     },
+     {
+      "icon": "code",
+      "label": "Cloned at 221b2ff"
+     },
+     {
+      "icon": "clock",
+      "label": "Built in 36 s"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Rule 1 of CENSUS.md section 5 is that a census",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Why the check",
+    "caption": "Two machines may play one seed differently, so columbia plays one of saskatchewan's jobs first and must match it to the character.",
+    "panels": [
+     {
+      "icon": "server",
+      "label": "A census: one machine's"
+     },
+     {
+      "icon": "dice",
+      "label": "Seeds may differ"
+     },
+     {
+      "icon": "search",
+      "label": "Play its job"
+     },
+     {
+      "icon": "check",
+      "label": "Match to the character"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "- The reference: census `build/census/20261027-150756`",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The method",
+    "caption": "The reference job, its binary copied by hash, the maps from the run's commit, the census's own job line, timing masked, then cmp.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Job g-2470000"
+     },
+     {
+      "icon": "disk",
+      "label": "The same census-bin"
+     },
+     {
+      "icon": "map",
+      "label": "Maps at 7d0af54"
+     },
+     {
+      "icon": "search",
+      "label": "Mask timing, cmp"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Result.** **Identical**: 77 lines each",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Lines in each log",
+    "caption": "77 lines each; unmasked, 22 differ, 11 a side, all timing; masked, none.",
+    "unit": "lines",
+    "bars": [
+     {
+      "label": "Lines in each",
+      "value": 77
+     },
+     {
+      "label": "Differ, unmasked",
+      "value": 22
+     },
+     {
+      "label": "Differ, masked",
+      "value": 0
+     }
+    ]
+   }
+  ]
+ }
+]
