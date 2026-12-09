@@ -1,0 +1,2140 @@
+{
+ "name": "treadcore-brain-5",
+ "category": "the-brain",
+ "series_title": "The Brain, Part 5: Measuring Better, Spending More",
+ "one_line": "How the census that judges treadcore's brain was tried with early stops and given rewards, how the cowboy's spending became the default, and how a night of tuning found the defaults already on a peak.",
+ "prereqs": [
+  "treadcore-brain-4"
+ ],
+ "keywords": [
+  "sequential test",
+  "O'Brien-Fleming",
+  "census rewards",
+  "personalities",
+  "the cowboy",
+  "slope screen",
+  "SPSA",
+  "held-out read"
+ ],
+ "tldr": "From 24 to 26 October the census that judges treadcore's brain was sharpened, and the brain learned to spend what it carried: the cowboy's spending read +11.62 ± 0.45 a seat on 400 fresh seeds and became the default. A night's screen and SPSA search found the defaults on a peak; its point passed one held-out read at z 2.002, read +0.09 on the next, and was not promoted.",
+ "question": "Where do the brain's gains come from, tuning the weights it has or new behavior, and how should the census that measures them be run?",
+ "summary": "A sequential census, replayed on 44 finished censuses of 11,304 seeds, would have spent 76% of the seeds with O'Brien-Fleming bounds and kept 43 of 44 verdicts, but its one false early stop, LR 73's -column, was final; with every early stop read again on fresh seeds its false alarm rate fell to 2.8%, but it spent 106% of the seeds, so it stays an option for large effects. The guarded-base family, at 70.2% under its 75% floor since the front read went off, was given back w_front_push 0.75 and held 81.5%. On the turtle defaults no switch read past two errors toward a change; on atlantic, rotation took the seats off the ladder (48% fewer rung seconds) and the posture stopped bridges and turrets. A meter line now counts the squad's time by task, and the census score gained rewards for direct hits, pillbox damage, captures and defenses, about a quarter of the score at 900 s. Of three personalities only castle was plain to see (built +4.01, 6.7 errors). The cowboy's spending, pillboxes shelled, longshots every 5 s and three strike drones, read +11.62 ± 0.45 a seat and became the default; retreat_shells did nothing, because the retreat thresholds blend through w_smooth 0.05. Tuning the weights the brain had found flat ground; the large gain was new behavior. A night's screen of 16 weights found no candidate and seven ends below the defaults, a peak; SPSA's point read +0.597 ± 0.298 on its held-out census, z 2.002, then +0.09 ± 0.27, and was not promoted. Paul accepted two held-out reads and a bounded SPSA, and a day's screen of 68 more weights began.",
+ "passes": [
+  {
+   "text": "Our robot tanks are judged by a contest: teams play the same games many times, and we count who scores more. This part makes the contest better and the tanks bolder. We tried stopping the contest early when the answer looked clear, but one lucky start fooled it, so stopping early is kept only for big differences. We gave points for taking pillboxes and for good shots, as Paul asked. We gave the tanks personalities, shy, bold and a castle builder, and only the castle builder was easy to see. Then a cowboy that fires all its shells and drones won by a lot, so now every tank spends what it carries. Last, a night of turning knobs found the knobs already near their best.",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The contest, and the tanks it judges",
+     "caption": "The big picture: teams play the same games many times, the contest counts the score, and the cowboy that spends everything wins.",
+     "panels": [
+      {
+       "icon": "tank",
+       "label": "Teams play"
+      },
+      {
+       "icon": "chart",
+       "label": "Count the score"
+      },
+      {
+       "icon": "clock",
+       "label": "Stop early?"
+      },
+      {
+       "icon": "flag",
+       "label": "Points for pillboxes"
+      },
+      {
+       "icon": "trophy",
+       "label": "The cowboy wins"
+      }
+     ]
+    },
+    {
+     "kind": "story",
+     "title": "Before and after",
+     "caption": "A second picture: before, the tanks saved their shells; after, they spend them, and the knobs were already near their best.",
+     "panels": [
+      {
+       "icon": "lock",
+       "label": "Before: shells saved"
+      },
+      {
+       "icon": "lightning",
+       "label": "After: shells spent"
+      },
+      {
+       "icon": "star",
+       "label": "Plus 11.62 a seat"
+      },
+      {
+       "icon": "gear",
+       "label": "Knobs near best"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "The census plays whole matches of treadcore: a trial team with one change against teams on the defaults, every team taking the trial seat once a seed, on hundreds of seeds and every map. Its reading is the trial team's score less the others', a seat, and a change counts only past two errors, by a rule written before the run. This part tests the census itself: a sequential census that stops early saves a quarter of the seeds but lets a lucky start decide, so it stays an option. The score gains rewards for pillboxes and direct hits. Personalities are read by their signatures: castle builds more, aggressive dies more but kills no more, and timid looks like the defaults. The cowboy's spending wins +11.62 a seat and becomes the default. Then a night of screening and SPSA tunes the weights, and a second read catches a lucky point.",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Who uses the census, and for what",
+     "caption": "UML use cases, the outside: Paul, the census, the families and the meter, and what each uses the census for.",
+     "system": "the census",
+     "actors": [
+      {
+       "id": "paul",
+       "label": "Paul",
+       "side": "left"
+      },
+      {
+       "id": "census",
+       "label": "The census",
+       "side": "left"
+      },
+      {
+       "id": "fam",
+       "label": "make families",
+       "side": "right"
+      },
+      {
+       "id": "meter",
+       "label": "The meter",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "rule",
+       "label": "Write the rule first"
+      },
+      {
+       "id": "read",
+       "label": "Read a difference"
+      },
+      {
+       "id": "reward",
+       "label": "Score the rewards"
+      },
+      {
+       "id": "guard",
+       "label": "Guard the scenarios"
+      },
+      {
+       "id": "count",
+       "label": "Count time and shots"
+      },
+      {
+       "id": "promote",
+       "label": "Change a default"
+      }
+     ],
+     "links": [
+      [
+       "paul",
+       "rule"
+      ],
+      [
+       "paul",
+       "promote"
+      ],
+      [
+       "census",
+       "read"
+      ],
+      [
+       "census",
+       "reward"
+      ],
+      [
+       "fam",
+       "guard"
+      ],
+      [
+       "meter",
+       "count"
+      ]
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "A change's road to the default",
+     "caption": "UML activity, one level in: a change is read with its rule written first, read again on fresh seeds, and guarded by the families.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A change",
+       "kind": "start"
+      },
+      {
+       "id": "r",
+       "label": "Rule in NOTES",
+       "kind": "action",
+       "sub": "before the run"
+      },
+      {
+       "id": "c",
+       "label": "Census",
+       "kind": "action",
+       "sub": "110 to 200 seeds"
+      },
+      {
+       "id": "d",
+       "label": "Past two errors?",
+       "kind": "decision"
+      },
+      {
+       "id": "a",
+       "label": "Read again, families",
+       "kind": "action",
+       "sub": "400 fresh seeds"
+      },
+      {
+       "id": "n",
+       "label": "Stays as it is",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "The default, or not",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "r"
+      },
+      {
+       "from": "r",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "a",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "n",
+       "label": "no"
+      },
+      {
+       "from": "a",
+       "to": "e"
+      },
+      {
+       "from": "n",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "A census reads m, the mean over n seeds of a seed's paired difference d, with error se = s / √n, s the spread of d; z = m / se, and a change counts if |z| > 2. The sequential test stops at look k of K = 8 if |z| > c × √(K / k), c = 2.117: 5.99 at the first look, 2.12 at the last. The screen ranks a weight by g = |d₂ − d₁| / √(e₁² + e₂²), d₁ and d₂ its half and double readings, e₁ and e₂ their errors. Two equal reads, errors a and b, pool to their mean, error √(a² + b²) / 2: +0.60 ± 0.30 and +0.09 ± 0.27 give +0.34 ± 0.20. A retreat threshold is t = (1 − w) × t₀ + w × t₁, t₀ the constant, t₁ the weight, w = w_smooth = 0.05: one shell gives 3.85, rounded to 4.",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The census, in parts",
+     "caption": "UML components, the parts: the census plays jobs, its match lines are read by its scripts, and the rule in NOTES decides.",
+     "parts": [
+      {
+       "id": "make",
+       "label": "make census",
+       "sub": "LOOKS, SEEDS"
+      },
+      {
+       "id": "jobs",
+       "label": "24 jobs",
+       "sub": "a frozen binary"
+      },
+      {
+       "id": "lines",
+       "label": "Match lines",
+       "sub": "score, meter"
+      },
+      {
+       "id": "pool",
+       "label": "pool.sh",
+       "sub": "difference, error"
+      },
+      {
+       "id": "seq",
+       "label": "sequential.py",
+       "sub": "looks, re-read"
+      },
+      {
+       "id": "traits",
+       "label": "traits.py, rungs.py",
+       "sub": "by behavior"
+      },
+      {
+       "id": "notes",
+       "label": "NOTES rule",
+       "sub": "set before"
+      }
+     ],
+     "links": [
+      {
+       "from": "make",
+       "to": "jobs"
+      },
+      {
+       "from": "jobs",
+       "to": "lines"
+      },
+      {
+       "from": "lines",
+       "to": "pool"
+      },
+      {
+       "from": "lines",
+       "to": "seq"
+      },
+      {
+       "from": "lines",
+       "to": "traits"
+      },
+      {
+       "from": "notes",
+       "to": "pool",
+       "label": "the bar"
+      }
+     ],
+     "formulas": [
+      [
+       "z = m / se, se = s / √n",
+       "the mean paired difference over its error"
+      ],
+      [
+       "|z| > c · √(K / k), c = 2.117",
+       "the O'Brien-Fleming bound at look k of K = 8"
+      ],
+      [
+       "g = |d₂ − d₁| / √(e₁² + e₂²)",
+       "the screen's gap between half and double"
+      ]
+     ]
+    },
+    {
+     "kind": "state",
+     "title": "A sequential census, look by look",
+     "caption": "UML states, the innermost level: a census plays to each look, stops early past its bound, and an early stop is read again.",
+     "states": [
+      {
+       "id": "play",
+       "label": "Playing",
+       "initial": true
+      },
+      {
+       "id": "stop",
+       "label": "Early stop"
+      },
+      {
+       "id": "re",
+       "label": "Re-read"
+      },
+      {
+       "id": "out",
+       "label": "Outside",
+       "final": true
+      },
+      {
+       "id": "inside",
+       "label": "Inside",
+       "final": true
+      },
+      {
+       "id": "fixed",
+       "label": "Fixed reading",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "play",
+       "to": "stop",
+       "label": "past the bound"
+      },
+      {
+       "from": "play",
+       "to": "fixed",
+       "label": "last look"
+      },
+      {
+       "from": "stop",
+       "to": "re",
+       "label": "fresh seeds"
+      },
+      {
+       "from": "re",
+       "to": "out",
+       "label": "out, same way"
+      },
+      {
+       "from": "re",
+       "to": "inside",
+       "label": "not"
+      }
+     ],
+     "formulas": [
+      [
+       "P(|Z| > 2) = 0.0455",
+       "the fixed census's false alarm rate"
+      ],
+      [
+       "t = (1 − w) · t₀ + w · t₁, w = 0.05",
+       "a retreat threshold, blended by w_smooth"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "data": {
+  "text": "Most readings here are the census's: whole matches played headless on every map, the trial team less the others a seat, with its error over seeds; the night's and the day's censuses ran 900 s a match, 3 respawns, 24 jobs, a frozen binary, the rewards on. Section 78 replayed 44 finished censuses from their logs; Section 79 simulated its two-stage census 4,000 times a row, drew its re-reads from each census's own seeds, and ran a live test on the Mac (naval.map, 120 s, 32 seeds). The families are scenarios read over 400 seeds against floors. The night of Section 88 played three blocks from 18:40 to 00:42: eight profiles, a screen of sixteen weights at half and double, and SPSA over five, read on 400 held-out seeds and again on 400 more.",
+  "table": {
+   "head": [
+    "Run",
+    "Seeds",
+    "Reading"
+   ],
+   "rows": [
+    [
+     "Sequential census, O'Brien-Fleming, replayed",
+     "11,304",
+     "43 of 44 verdicts, 8,547 seeds (76%)"
+    ],
+    [
+     "Sequential census, Pocock, replayed",
+     "11,304",
+     "39 of 44 verdicts, 7,800 seeds (69%)"
+    ],
+    [
+     "Two stages, every early stop read again",
+     "11,969",
+     "every verdict as often as not, 106% of the seeds"
+    ],
+    [
+     "a-raid-on-a-guarded-base, w_front_push 0.75",
+     "400",
+     "81.5% ± 1.9%, its floor 75%"
+    ],
+    [
+     "The cowboy against the defaults, read again",
+     "400",
+     "+11.62 ± 0.45 a seat"
+    ],
+    [
+     "The defaults as changed, against steady",
+     "400",
+     "+11.64 ± 0.43 (+5.52 ± 0.25 without rewards)"
+    ],
+    [
+     "SPSA's point, held-out read",
+     "400",
+     "+0.597 ± 0.298, z 2.002"
+    ],
+    [
+     "SPSA's point, read again",
+     "400",
+     "+0.09 ± 0.27, z 0.33: not promoted"
+    ]
+   ]
+  },
+  "charts": [
+   {
+    "kind": "bars",
+    "title": "The night's screen: each weight's gap",
+    "caption": "Test data: the screen's gap between each weight's half and double, largest first; pick.py took the top five for SPSA.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "strikes_max",
+      "value": 2.96
+     },
+     {
+      "label": "longshot_every",
+      "value": 2.88
+     },
+     {
+      "label": "w_focus",
+      "value": 2.76
+     },
+     {
+      "label": "mass_for",
+      "value": 2.32
+     },
+     {
+      "label": "castle_inside",
+      "value": 2.26
+     },
+     {
+      "label": "w_pos_expand",
+      "value": 2.06
+     },
+     {
+      "label": "w_wounded",
+      "value": 1.92
+     },
+     {
+      "label": "w_finish",
+      "value": 1.2
+     }
+    ]
+   },
+   {
+    "kind": "line",
+    "title": "Two bounds, look by look",
+    "caption": "A simulation of Section 78's two bounds: O'Brien-Fleming's falls from 5.99 to 2.12 over eight looks; Pocock's stays 2.56.",
+    "x_label": "look k of 8",
+    "y_label": "bound on z",
+    "series": [
+     {
+      "label": "O'Brien-Fleming",
+      "points": [
+       [
+        1,
+        5.99
+       ],
+       [
+        2,
+        4.23
+       ],
+       [
+        3,
+        3.46
+       ],
+       [
+        4,
+        2.99
+       ],
+       [
+        5,
+        2.68
+       ],
+       [
+        6,
+        2.44
+       ],
+       [
+        7,
+        2.26
+       ],
+       [
+        8,
+        2.12
+       ]
+      ]
+     },
+     {
+      "label": "Pocock",
+      "points": [
+       [
+        1,
+        2.557
+       ],
+       [
+        2,
+        2.557
+       ],
+       [
+        3,
+        2.557
+       ],
+       [
+        4,
+        2.557
+       ],
+       [
+        5,
+        2.557
+       ],
+       [
+        6,
+        2.557
+       ],
+       [
+        7,
+        2.557
+       ],
+       [
+        8,
+        2.557
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "simulation": "The first chart is a replay of the measured numbers in Section 88's screen, the gap of each weight's two ends, eight of sixteen. The second is a simulation: Section 78's O'Brien-Fleming bound, c × √(K / k) with c = 2.117 and K = 8, computed at each look k, beside Pocock's flat 2.557. It gives 5.99 at the first look, 2.99 at the fourth and 2.12 at the last, the numbers of Section 78's table and of -column's stop at 100 seeds. A bound that high early stops only a large effect; Pocock's, higher at the end than two, loses the narrow calls."
+ },
+ "sections": [
+  {
+   "heading": "78. Read sooner: a sequential census, replayed, 24 October",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "A sequential census, look by look",
+     "caption": "UML activity of the sequential census: seeds interleaved by round, a look at each eighth, a stop at the first look past its bound.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "Seeds by round",
+       "kind": "start"
+      },
+      {
+       "id": "l",
+       "label": "Look k of 8",
+       "kind": "action",
+       "sub": "each eighth"
+      },
+      {
+       "id": "d",
+       "label": "Past its bound?",
+       "kind": "decision"
+      },
+      {
+       "id": "o",
+       "label": "Stop: outside",
+       "kind": "action"
+      },
+      {
+       "id": "q",
+       "label": "Last look?",
+       "kind": "decision"
+      },
+      {
+       "id": "f",
+       "label": "The fixed reading",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "A verdict",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "l"
+      },
+      {
+       "from": "l",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "o",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "q",
+       "label": "no"
+      },
+      {
+       "from": "q",
+       "to": "l",
+       "label": "no"
+      },
+      {
+       "from": "q",
+       "to": "f",
+       "label": "yes"
+      },
+      {
+       "from": "o",
+       "to": "e"
+      },
+      {
+       "from": "f",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Seeds spent on 44 censuses",
+     "caption": "Replayed on 44 finished censuses: O'Brien-Fleming spends 76 percent of the seeds, Pocock 69 percent, against the fixed census's 11,304.",
+     "unit": "seeds",
+     "bars": [
+      {
+       "label": "Fixed census",
+       "value": 11304
+      },
+      {
+       "label": "O'Brien-Fleming",
+       "value": 8547
+      },
+      {
+       "label": "Pocock",
+       "value": 7800
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "79. The sequential census with a re-read, 25 October",
+   "diagrams": [
+    {
+     "kind": "state",
+     "title": "An early stop, read again",
+     "caption": "UML states of the two-stage census: an early stop is no verdict; it is outside only if a fresh re-read agrees.",
+     "states": [
+      {
+       "id": "play",
+       "label": "Playing",
+       "initial": true
+      },
+      {
+       "id": "stop",
+       "label": "Early stop"
+      },
+      {
+       "id": "re",
+       "label": "Re-read, fresh"
+      },
+      {
+       "id": "out",
+       "label": "Outside",
+       "final": true
+      },
+      {
+       "id": "inside",
+       "label": "Inside",
+       "final": true
+      },
+      {
+       "id": "fixed",
+       "label": "Fixed census",
+       "final": true
+      }
+     ],
+     "transitions": [
+      {
+       "from": "play",
+       "to": "stop",
+       "label": "past a bound"
+      },
+      {
+       "from": "play",
+       "to": "fixed",
+       "label": "last look"
+      },
+      {
+       "from": "stop",
+       "to": "re",
+       "label": "SEED0 + SEEDS"
+      },
+      {
+       "from": "re",
+       "to": "out",
+       "label": "same way"
+      },
+      {
+       "from": "re",
+       "to": "inside",
+       "label": "not"
+      }
+     ]
+    },
+    {
+     "kind": "line",
+     "title": "Read outside: fixed against two stages",
+     "caption": "Simulated, 4,000 censuses a row: the two stages cut the false alarms to 2.8 percent and lose power at middle effects.",
+     "x_label": "expected z",
+     "y_label": "read outside, %",
+     "series": [
+      {
+       "label": "Fixed census",
+       "points": [
+        [
+         0,
+         4.8
+        ],
+        [
+         1,
+         16.6
+        ],
+        [
+         2,
+         50.6
+        ],
+        [
+         2.5,
+         67.7
+        ],
+        [
+         3,
+         84.7
+        ],
+        [
+         4,
+         97.5
+        ],
+        [
+         6,
+         100
+        ],
+        [
+         10,
+         100
+        ]
+       ]
+      },
+      {
+       "label": "Two stages",
+       "points": [
+        [
+         0,
+         2.8
+        ],
+        [
+         1,
+         8.8
+        ],
+        [
+         2,
+         34.4
+        ],
+        [
+         2.5,
+         52.9
+        ],
+        [
+         3,
+         74.9
+        ],
+        [
+         4,
+         96.0
+        ],
+        [
+         6,
+         100
+        ],
+        [
+         10,
+         100
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "80. The guarded-base family after the front read, 25 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "A family under its floor",
+     "caption": "The family fell when the front read went off: bisected to one commit, the push weight it leaned on set back for it alone.",
+     "panels": [
+      {
+       "icon": "flag",
+       "label": "70.2%, floor 75%"
+      },
+      {
+       "icon": "search",
+       "label": "Bisected: 5899e8e"
+      },
+      {
+       "icon": "power",
+       "label": "Front push set to 0"
+      },
+      {
+       "icon": "wrench",
+       "label": "Family sets 0.75"
+      },
+      {
+       "icon": "check",
+       "label": "81.5%, held"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "a-raid-on-a-guarded-base",
+     "caption": "The family held 81.8 percent before the front read went off, 70.2 after, and 81.5 with its own push weight back.",
+     "unit": "%",
+     "bars": [
+      {
+       "label": "Before 5899e8e",
+       "value": 81.8
+      },
+      {
+       "label": "w_front_push 0",
+       "value": 70.2
+      },
+      {
+       "label": "w_front_push 0.75",
+       "value": 81.5
+      }
+     ],
+     "ref": {
+      "value": 75,
+      "label": "floor 75%"
+     }
+    }
+   ]
+  },
+  {
+   "heading": "81. Each default off again, on the new defaults, 25 October",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The switch census's rule",
+     "caption": "UML activity of the rule: each default off, or team_rotate on, over 200 fresh seeds; only a clear change is read again.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A switch flipped",
+       "kind": "start"
+      },
+      {
+       "id": "c",
+       "label": "200 fresh seeds",
+       "kind": "action",
+       "sub": "every map"
+      },
+      {
+       "id": "d",
+       "label": "Past two errors?",
+       "kind": "decision"
+      },
+      {
+       "id": "m",
+       "label": "No map against?",
+       "kind": "decision"
+      },
+      {
+       "id": "r",
+       "label": "Read on 400 seeds",
+       "kind": "action"
+      },
+      {
+       "id": "k",
+       "label": "Stays",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "Verdict",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "m",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "k",
+       "label": "no"
+      },
+      {
+       "from": "m",
+       "to": "r",
+       "label": "yes"
+      },
+      {
+       "from": "m",
+       "to": "k",
+       "label": "no"
+      },
+      {
+       "from": "r",
+       "to": "e"
+      },
+      {
+       "from": "k",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "What each switch off costs",
+     "caption": "Each default off on the turtle defaults, as a cost a seat: the dodge most, then the posture, priced crossings and the board.",
+     "unit": "a seat",
+     "bars": [
+      {
+       "label": "dodge off",
+       "value": 4.76
+      },
+      {
+       "label": "posture off",
+       "value": 0.51
+      },
+      {
+       "label": "priced_crossing off",
+       "value": 0.47
+      },
+      {
+       "label": "board off",
+       "value": 0.37
+      },
+      {
+       "label": "team_rotate on",
+       "value": 0.24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "82. Why atlantic: where the switches move the time, 25 October",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "What rungs.py reads",
+     "caption": "UML components of the reading: LR 81's census prints each match's score parts and seat-seconds, and rungs.py reads them map by map.",
+     "parts": [
+      {
+       "id": "census",
+       "label": "LR 81's census"
+      },
+      {
+       "id": "lines",
+       "label": "Match lines",
+       "sub": "score parts"
+      },
+      {
+       "id": "rungs",
+       "label": "rungs.py"
+      },
+      {
+       "id": "rows",
+       "label": "Trial less others"
+      },
+      {
+       "id": "map",
+       "label": "Map by map"
+      }
+     ],
+     "links": [
+      {
+       "from": "census",
+       "to": "lines"
+      },
+      {
+       "from": "lines",
+       "to": "rungs"
+      },
+      {
+       "from": "rungs",
+       "to": "rows"
+      },
+      {
+       "from": "rows",
+       "to": "map"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Atlantic: Expand seconds a match",
+     "caption": "On atlantic the trial team's Expand seconds: 309 on the defaults, about 210 without the board or the posture, 114 with team_rotate on.",
+     "unit": "s",
+     "bars": [
+      {
+       "label": "Defaults",
+       "value": 309
+      },
+      {
+       "label": "board off",
+       "value": 211
+      },
+      {
+       "label": "posture off",
+       "value": 210
+      },
+      {
+       "label": "team_rotate on",
+       "value": 114
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "83. The squad's time by task: a meter line, 25 October",
+   "after": "    seconds the squad out (trial): 491 of 1331 alive",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "A second, counted by task",
+     "caption": "Each second a seat is alive, the meter asks if its squad is out and on what task, and counts it by group.",
+     "panels": [
+      {
+       "icon": "clock",
+       "label": "A seat alive"
+      },
+      {
+       "icon": "people",
+       "label": "Squad out?"
+      },
+      {
+       "icon": "list",
+       "label": "On what task"
+      },
+      {
+       "icon": "chart",
+       "label": "Counted by group"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "One match line: seconds out",
+     "caption": "The match line: of 491 seconds out, captures 173 and the walk home 157; bridges only 16.",
+     "unit": "s",
+     "bars": [
+      {
+       "label": "capture",
+       "value": 173
+      },
+      {
+       "label": "home",
+       "value": 157
+      },
+      {
+       "label": "pillbox",
+       "value": 56
+      },
+      {
+       "label": "harvest",
+       "value": 41
+      },
+      {
+       "label": "wall",
+       "value": 25
+      },
+      {
+       "label": "bridge",
+       "value": 16
+      },
+      {
+       "label": "lift",
+       "value": 11
+      },
+      {
+       "label": "repair",
+       "value": 7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "84. Rewards in the census score, 25 October",
+   "diagrams": [
+    {
+     "kind": "sequence",
+     "title": "A reward, from event to score",
+     "caption": "UML sequence of a reward: the sim's events reach the ledger's tally, each seat's count joins the team's score, and the census prints it.",
+     "lifelines": [
+      {
+       "id": "sim",
+       "label": "Sim"
+      },
+      {
+       "id": "tally",
+       "label": "Tally::hear"
+      },
+      {
+       "id": "score",
+       "label": "Team score"
+      },
+      {
+       "id": "census",
+       "label": "Census line"
+      }
+     ],
+     "messages": [
+      {
+       "from": "sim",
+       "to": "tally",
+       "label": "ShellImpact, Direct"
+      },
+      {
+       "from": "sim",
+       "to": "tally",
+       "label": "PillboxDamaged"
+      },
+      {
+       "from": "sim",
+       "to": "tally",
+       "label": "PillboxCaptured"
+      },
+      {
+       "from": "sim",
+       "to": "tally",
+       "label": "a kill near a pillbox"
+      },
+      {
+       "from": "tally",
+       "to": "score",
+       "label": "a seat's rewards"
+      },
+      {
+       "from": "score",
+       "to": "census",
+       "label": "rewards and counts"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "Each reward's worth",
+     "caption": "The rewards as tripled: a direct hit, a pillbox's damage and a defense 1.5 each, captures 3 and 6, every neutral pillbox 15.",
+     "unit": "points",
+     "bars": [
+      {
+       "label": "Direct hit",
+       "value": 1.5
+      },
+      {
+       "label": "Pillbox damage",
+       "value": 1.5
+      },
+      {
+       "label": "A defense",
+       "value": 1.5
+      },
+      {
+       "label": "Neutral taken",
+       "value": 3
+      },
+      {
+       "label": "Hostile taken",
+       "value": 6
+      },
+      {
+       "label": "Every neutral",
+       "value": 15
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "85. Personalities, step 1: timid, aggressive, castle, 25 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Three personalities",
+     "caption": "Three profiles from existing weights: timid leans hard on defending, aggressive closes in, castle builds tight.",
+     "panels": [
+      {
+       "icon": "shield",
+       "label": "Timid: hold, fortify"
+      },
+      {
+       "icon": "target",
+       "label": "Aggressive: close in"
+      },
+      {
+       "icon": "house",
+       "label": "Castle: build tight"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "A signature, in errors",
+     "caption": "Castle's building reads 6.7 errors above the others and aggressive's deaths 3.7; timid's deaths and kills stay inside the noise.",
+     "unit": "errors",
+     "bars": [
+      {
+       "label": "Castle: built",
+       "value": 6.7
+      },
+      {
+       "label": "Aggressive: deaths",
+       "value": 3.7
+      }
+     ],
+     "ref": {
+      "value": 2,
+      "label": "two errors"
+     }
+    }
+   ]
+  },
+  {
+   "heading": "86. The cowboy: spending weights, and the defaults spend, 25 October",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "Four spending weights",
+     "caption": "UML components of the spending: four weights send the indirect gun, the longshots and the strike drones, and the meter counts what was spent.",
+     "parts": [
+      {
+       "id": "tac",
+       "label": "Tactics",
+       "sub": "four weights"
+      },
+      {
+       "id": "gun",
+       "label": "Indirect gun",
+       "sub": "shell_boxes 1"
+      },
+      {
+       "id": "long",
+       "label": "Longshots",
+       "sub": "every 5 s, any"
+      },
+      {
+       "id": "drone",
+       "label": "Strike drones",
+       "sub": "strikes_max 3"
+      },
+      {
+       "id": "meter",
+       "label": "Meter: spent"
+      }
+     ],
+     "links": [
+      {
+       "from": "tac",
+       "to": "gun"
+      },
+      {
+       "from": "tac",
+       "to": "long"
+      },
+      {
+       "from": "tac",
+       "to": "drone"
+      },
+      {
+       "from": "gun",
+       "to": "meter"
+      },
+      {
+       "from": "long",
+       "to": "meter"
+      },
+      {
+       "from": "drone",
+       "to": "meter"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "The cowboy, taken apart",
+     "caption": "Each part alone over 110 seeds, and the whole read again over 400: the shelled pillboxes and the longshots carry it.",
+     "unit": "a seat",
+     "bars": [
+      {
+       "label": "shell_boxes 1",
+       "value": 7.19
+      },
+      {
+       "label": "Longshots",
+       "value": 5.59
+      },
+      {
+       "label": "strikes_max 3",
+       "value": 1.46
+      },
+      {
+       "label": "retreat_shells 1",
+       "value": 0
+      },
+      {
+       "label": "All, read again",
+       "value": 11.62,
+       "note": "11.62"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "87. The methods so far, and the census as a learner, 25 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Ten sections of method",
+     "caption": "What the last ten sections added: a rule before every run, re-reads, families as a guard, the meter, rewards and worktrees.",
+     "panels": [
+      {
+       "icon": "document",
+       "label": "The rule first"
+      },
+      {
+       "icon": "loop",
+       "label": "Read again"
+      },
+      {
+       "icon": "shield",
+       "label": "Families guard"
+      },
+      {
+       "icon": "chart",
+       "label": "Meter, rewards"
+      },
+      {
+       "icon": "code",
+       "label": "Worktrees"
+      }
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "The census as a learning loop",
+     "caption": "UML activity of the plan: a candidate read on fresh seeds, held to the families and every map, then read held out.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "A candidate",
+       "kind": "start"
+      },
+      {
+       "id": "b",
+       "label": "Fresh seeds",
+       "kind": "action",
+       "sub": "a batch"
+      },
+      {
+       "id": "o",
+       "label": "Paired score",
+       "kind": "action",
+       "sub": "the objective"
+      },
+      {
+       "id": "d",
+       "label": "Families, maps hold?",
+       "kind": "decision"
+      },
+      {
+       "id": "h",
+       "label": "Held-out read",
+       "kind": "action",
+       "sub": "400 seeds"
+      },
+      {
+       "id": "x",
+       "label": "Rejected",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "A default",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "o"
+      },
+      {
+       "from": "o",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "h",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "x",
+       "label": "no"
+      },
+      {
+       "from": "h",
+       "to": "e"
+      },
+      {
+       "from": "x",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "The instrument, as it stands",
+   "diagrams": [
+    {
+     "kind": "component",
+     "title": "The instrument",
+     "caption": "UML components of the instrument: the fair census and its rule, read again, guarded by the families, read by the meter and its scripts.",
+     "parts": [
+      {
+       "id": "census",
+       "label": "Fair paired census",
+       "sub": "24, 71"
+      },
+      {
+       "id": "rule",
+       "label": "Rule before the run"
+      },
+      {
+       "id": "re",
+       "label": "Read again",
+       "sub": "400 fresh seeds"
+      },
+      {
+       "id": "fam",
+       "label": "make families",
+       "sub": "floors"
+      },
+      {
+       "id": "meter",
+       "label": "Meter",
+       "sub": "per match"
+      },
+      {
+       "id": "scripts",
+       "label": "rungs.py, traits.py"
+      }
+     ],
+     "links": [
+      {
+       "from": "rule",
+       "to": "census"
+      },
+      {
+       "from": "census",
+       "to": "re"
+      },
+      {
+       "from": "census",
+       "to": "fam"
+      },
+      {
+       "from": "meter",
+       "to": "scripts"
+      },
+      {
+       "from": "scripts",
+       "to": "census"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Where the gains came from",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Where the gains came from",
+     "caption": "Tuning the posture by SPSA read nothing; a style and a switch read about one; the cowboy's new behavior read 11.62.",
+     "unit": "a seat",
+     "bars": [
+      {
+       "label": "Posture by SPSA",
+       "value": 0.0
+      },
+      {
+       "label": "team_rotate off",
+       "value": 0.55
+      },
+      {
+       "label": "Turtle",
+       "value": 1.4
+      },
+      {
+       "label": "The cowboy",
+       "value": 11.62,
+       "note": "11.62"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "The census as machine learning",
+   "after": "The census is a noisy, paired, black-box objective.",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "Learning, as the census",
+     "caption": "The census as machine learning: the paired score the objective, fresh seeds a batch, 400 held-out seeds the test set.",
+     "panels": [
+      {
+       "icon": "target",
+       "label": "Objective: paired score"
+      },
+      {
+       "icon": "dice",
+       "label": "Batch: fresh seeds"
+      },
+      {
+       "icon": "lock",
+       "label": "Test: held-out seeds"
+      },
+      {
+       "icon": "shield",
+       "label": "Constraints: families"
+      },
+      {
+       "icon": "document",
+       "label": "NOTES: preregistered"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "88. The longest run: a night's plan, and what we expect, 25 October",
+   "diagrams": [
+    {
+     "kind": "activity",
+     "title": "The night's three blocks",
+     "caption": "UML activity of the night: the league row, the slope screen, pick.py's five, SPSA, and its held-out read against the rule.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "18:40, 7c97aa9",
+       "kind": "start"
+      },
+      {
+       "id": "a",
+       "label": "Block 1: league row",
+       "kind": "action",
+       "sub": "8 censuses"
+      },
+      {
+       "id": "b",
+       "label": "Block 2: the screen",
+       "kind": "action",
+       "sub": "32 censuses"
+      },
+      {
+       "id": "c",
+       "label": "Block 3: SPSA",
+       "kind": "action",
+       "sub": "pick.py's five"
+      },
+      {
+       "id": "h",
+       "label": "Held-out read",
+       "kind": "action",
+       "sub": "400 seeds"
+      },
+      {
+       "id": "d",
+       "label": "Past two errors?",
+       "kind": "decision"
+      },
+      {
+       "id": "f",
+       "label": "Families, morning",
+       "kind": "action"
+      },
+      {
+       "id": "x",
+       "label": "Not promoted",
+       "kind": "action"
+      },
+      {
+       "id": "e",
+       "label": "The verdict",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "a"
+      },
+      {
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "h"
+      },
+      {
+       "from": "h",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "f",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "x",
+       "label": "no"
+      },
+      {
+       "from": "f",
+       "to": "e"
+      },
+      {
+       "from": "x",
+       "to": "e"
+      }
+     ]
+    },
+    {
+     "kind": "bars",
+     "title": "SPSA's point, read twice",
+     "caption": "The point's held-out read reached z 2.002, past the bar by two thousandths; read again it was 0.33; pooled, 1.71.",
+     "unit": "z",
+     "bars": [
+      {
+       "label": "Held-out read",
+       "value": 2.002,
+       "note": "2.002"
+      },
+      {
+       "label": "Read again",
+       "value": 0.33
+      },
+      {
+       "label": "Pooled, 800 seeds",
+       "value": 1.71
+      }
+     ],
+     "ref": {
+      "value": 2,
+      "label": "the bar"
+     }
+    }
+   ]
+  },
+  {
+   "heading": "89. The second day: why two weights never acted, every weight screened, 26 October",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The morning's answers",
+     "caption": "Paul's answers: yes to the arms and to the proposal, then a new day of analysis from best practice, on the census machine.",
+     "panels": [
+      {
+       "icon": "person",
+       "label": "Paul: yes, yes"
+      },
+      {
+       "icon": "check",
+       "label": "Two held-out reads"
+      },
+      {
+       "icon": "scale",
+       "label": "SPSA bounded"
+      },
+      {
+       "icon": "list",
+       "label": "Screen every weight"
+      },
+      {
+       "icon": "server",
+       "label": "Start on remote"
+      }
+     ]
+    },
+    {
+     "kind": "activity",
+     "title": "The day, A to D",
+     "caption": "UML activity of the day: the arms, a two-stage screen of 68 weights, bounded SPSA over eight, and two held-out reads.",
+     "steps": [
+      {
+       "id": "s",
+       "label": "09:21, build/day",
+       "kind": "start"
+      },
+      {
+       "id": "a",
+       "label": "A. Arms",
+       "kind": "action",
+       "sub": "3 weights"
+      },
+      {
+       "id": "b",
+       "label": "B. Stage 1",
+       "kind": "action",
+       "sub": "135 censuses, 55 seeds"
+      },
+      {
+       "id": "d",
+       "label": "Past 1.5 errors?",
+       "kind": "decision"
+      },
+      {
+       "id": "b2",
+       "label": "Stage 2",
+       "kind": "action",
+       "sub": "110 seeds"
+      },
+      {
+       "id": "c",
+       "label": "C. Bounded SPSA",
+       "kind": "action",
+       "sub": "8 weights"
+      },
+      {
+       "id": "h",
+       "label": "D. Two held-out reads",
+       "kind": "action",
+       "sub": "400 seeds each"
+      },
+      {
+       "id": "e",
+       "label": "To Paul",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "s",
+       "to": "a"
+      },
+      {
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "b2",
+       "label": "yes"
+      },
+      {
+       "from": "d",
+       "to": "c",
+       "label": "no"
+      },
+      {
+       "from": "b2",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "h"
+      },
+      {
+       "from": "h",
+       "to": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Why w_exposure and w_mine read exactly zero",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "One gun against any bearing",
+     "caption": "The flank term is at most 0.3, so any w_exposure above it makes one gun dearer than any bearing; only the arm is under.",
+     "unit": "",
+     "bars": [
+      {
+       "label": "Arm",
+       "value": 0.15
+      },
+      {
+       "label": "Half",
+       "value": 0.5
+      },
+      {
+       "label": "Default",
+       "value": 1
+      },
+      {
+       "label": "Double",
+       "value": 2
+      }
+     ],
+     "ref": {
+      "value": 0.3,
+      "label": "flank term at most"
+     }
+    }
+   ]
+  },
+  {
+   "heading": "The day (`build/day/` on the census machine, started 09:21)",
+   "diagrams": [
+    {
+     "kind": "story",
+     "title": "The day's four parts",
+     "caption": "The day's four parts, each with its rule and expectation written first in the day's notes.",
+     "panels": [
+      {
+       "icon": "wrench",
+       "label": "A. Arms"
+      },
+      {
+       "icon": "list",
+       "label": "B. Screen 68 weights"
+      },
+      {
+       "icon": "graph",
+       "label": "C. Bounded SPSA"
+      },
+      {
+       "icon": "lock",
+       "label": "D. Two held-out reads"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "The weight ledger",
+   "diagrams": [
+    {
+     "kind": "bars",
+     "title": "Weights in weights.rs",
+     "caption": "The weight ledger counts the weights at each commit of weights.rs: 68 on 18 October, 109 on 25 October.",
+     "unit": "weights",
+     "bars": [
+      {
+       "label": "18 October",
+       "value": 68
+      },
+      {
+       "label": "25 October",
+       "value": 109
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Next ideas from practice",
+   "diagrams": [
+    {
+     "kind": "usecase",
+     "title": "Ideas from practice",
+     "caption": "UML use cases of the ideas: what algorithm configuration, A/B testing, fishtest and experiment trackers offer the census.",
+     "system": "the census",
+     "actors": [
+      {
+       "id": "algo",
+       "label": "Algorithm config",
+       "side": "left"
+      },
+      {
+       "id": "ab",
+       "label": "A/B testing",
+       "side": "left"
+      },
+      {
+       "id": "fish",
+       "label": "Fishtest",
+       "side": "right"
+      },
+      {
+       "id": "track",
+       "label": "Trackers",
+       "side": "right"
+      }
+     ],
+     "cases": [
+      {
+       "id": "dsd",
+       "label": "Screening designs"
+      },
+      {
+       "id": "fdr",
+       "label": "False discovery rate"
+      },
+      {
+       "id": "var",
+       "label": "Variance reduction"
+      },
+      {
+       "id": "sprt",
+       "label": "SPRT promotion"
+      },
+      {
+       "id": "canary",
+       "label": "A canary census"
+      },
+      {
+       "id": "ledger",
+       "label": "One results ledger"
+      }
+     ],
+     "links": [
+      [
+       "algo",
+       "dsd"
+      ],
+      [
+       "ab",
+       "fdr"
+      ],
+      [
+       "ab",
+       "var"
+      ],
+      [
+       "fish",
+       "sprt"
+      ],
+      [
+       "fish",
+       "canary"
+      ],
+      [
+       "track",
+       "ledger"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "corrections": [
+  {
+   "find": "notes named the number before it started.)",
+   "note": "This part's LR numbers are the book's sections: LR 78 to 89 are in this part; LR 8 and the meter's section 5 are in part 1 (sections 1 to 23, 17 to 18 October); section 24 is in part 2 (24 to 42, 18 to 19 October); LR 43, 47 and 61 are in part 3 (43 to 61, 19 to 21 October); LR 63, 69 and 71 to 77 are in part 4 (62 to 77, 21 to 24 October); LR 90 is in part 6 (90 to 96, 26 October)."
+  },
+  {
+   "find": "the false alarm rate below the fixed one.",
+   "note": "Table (b) above does not give a third to a half at z past 5: two stages spend 85% of the fixed census's seeds at an expected z of 6, and 55% at z 10. A third to a half is what the dodge took at z 15 to 17 (61 to 81 seeds of 176 to 200), and the rookie, z −11.80 at its first look, took 16 seeds of 32."
+  },
+  {
+   "find": "not only the Expand time.",
+   "note": "Against the defaults' row the posture off loses 1.23 held, from −0.12 to −1.35; 1.35 is its loss against the other teams in its own matches, while the 99 seconds (309 less 210) are against the defaults' row. 1.23 is still more than the slope's 0.69 for 99 seconds, so the finding stands."
+  },
+  {
+   "find": "+0.88, not read again",
+   "note": "LR 69 (21 October, part 4) did read the dodge's SPSA point again, on 192 fresh seeds of naval.map on the brain of that day: +0.25 ± 0.32, inside the noise, and the defaults stayed. The +0.88 ± 0.51 is LR 43's first read over 96 seeds. The row's point, flat ground for tuning, stands."
+  },
+  {
+   "find": "Cost: about 13 hours.",
+   "note": "At the census's own false alarm rate, P(|Z| > 2) = 0.0455 (LR 78), 135 ends expect 135 × 0.0455 = 6.1 past two errors by chance, not 7; seven is the count at 5% (6.75). LR 88's 1.5 of 32 used 0.0455. The same holds for the seven passes of the next ideas' first item."
+  }
+ ],
+ "bridges": [
+  {
+   "after": "**The data**: LR 63 and LR 71's logs were on the Mac and are gone.",
+   "done": "the tool, its two bounds and its rule",
+   "next": "the 44 censuses, replayed",
+   "icon": "list"
+  },
+  {
+   "after": "**O'Brien-Fleming** agrees with the fixed census on 43 of 44",
+   "done": "the seeds each bound saves",
+   "next": "the one false early stop",
+   "icon": "bug"
+  },
+  {
+   "after": "**(a) Read as it plays**: on four finished censuses",
+   "done": "the re-read's rule and its tool",
+   "next": "its power, simulated",
+   "icon": "chart"
+  },
+  {
+   "after": "No size beats the fixed census on both counts",
+   "done": "the two stages, simulated",
+   "next": "the live test on the Mac",
+   "icon": "laptop"
+  },
+  {
+   "after": "**Not that atlantic pays Expand more.**",
+   "done": "what atlantic does not explain",
+   "next": "the two mechanisms it does",
+   "icon": "map"
+  },
+  {
+   "after": "**Checks**: `the_rewards_count_their_events`",
+   "done": "the rewards' terms and their checks",
+   "next": "how large the rewards are",
+   "icon": "scale"
+  },
+  {
+   "after": "**The rule, set before the run** (`build/personalities/NOTES.txt`): a",
+   "done": "three personalities and their rule",
+   "next": "the census of each",
+   "icon": "people"
+  },
+  {
+   "after": "**Read again** (the rule for a style past two errors above the",
+   "done": "the cowboy, read twice",
+   "next": "which part of it carries it",
+   "icon": "search"
+  },
+  {
+   "after": "**The change**, by the rule: the spending weights at the cowboy's",
+   "done": "the change and the families' catch",
+   "next": "the defaults read once more",
+   "icon": "shield"
+  },
+  {
+   "after": "**Guards that do not change**: fresh seeds every step;",
+   "done": "the plan and its guards",
+   "next": "the next steps, in order",
+   "icon": "list"
+  },
+  {
+   "after": "If the night says otherwise, the night is right.",
+   "done": "the night's plan and expectations",
+   "next": "block 1, read at 19:33",
+   "icon": "clock"
+  },
+  {
+   "after": "No candidate: no end reads past two errors above the defaults.",
+   "done": "the screen: no candidate, a peak",
+   "next": "SPSA's walk and its reads",
+   "icon": "graph"
+  },
+  {
+   "after": "Inside the noise (z 0.33): **not promoted; no default changes.**",
+   "done": "the second read caught it",
+   "next": "the expectations, scored",
+   "icon": "check"
+  },
+  {
+   "after": "**w_exposure is tied.**",
+   "done": "why w_exposure never acts",
+   "next": "why w_mine almost never decides",
+   "icon": "gear"
+  },
+  {
+   "after": "**C. Bounded SPSA**",
+   "done": "the arms, the screen, the search",
+   "next": "the reads and the rules",
+   "icon": "scale"
+  }
+ ],
+ "update": "Later sections of the book and orrery's reports changed much of what this part set. The sequential census was not run again: later that day the run read every trial in stages, trials past 1.5 errors on 55 seeds read again on fresh seeds, and LR 89's day stopped after stage 1's half ends, the run taking up the rest (Section 92, 26 October, part 6). Paul's two held-out reads were used the same day (Section 96, part 6); orrery's planner later read each trial on until it was decided, as Fishtest does, and pooled the two reads as one of 800 seeds (*A Difficulty for Promotions*, 29 October 2026). The cowboy's spending did not stay whole: the first automatic promotion took longshot_every from 5 to 2.5 (Section 119, 28 October, part 9), and game 6 exposed shell_boxes's blind lob at a neutral pillbox its squad was about to take, which was removed (Section 128, 2 November, part 9). The rewards stayed, and on 4 November the score was weighed again, a thing built half a kill instead of a tenth, and versioned (Section 139, part 11). Timid and castle came back as two of eight named bot styles (Section 126, 1 November, part 9), where timid's first read, +3.15, fell to +0.39 (orrery's *Eight Named Minds*, 1 November 2026), and Section 127 added eight personas (2 November, part 9). The retreat thresholds were not made to act on their own, but w_smooth, through which they blend, went from 0.05 to 0.525 and then 0.7625 (*Winning Scalars*, 20 November 2026), and Section 157 (13 November, part 12) split its yes-or-no parts while the blend stayed one number. Item 8's learned brain was built: the learned tank drove and shot on 26 October (Section 97, part 7), and orrery's *The Net, Explained* (7 December 2026) tells the learned net of today. More machines came as a fleet that plays whole censuses side by side, never one census over many machines (Section 104, 27 October, part 7)."
+}

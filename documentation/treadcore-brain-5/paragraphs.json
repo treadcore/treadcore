@@ -1,0 +1,2375 @@
+[
+ {
+  "after": "Part 5 of 12 of *The brain: lab report and design*",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A book in twelve parts",
+    "caption": "The book of 170 sections is cut into twelve parts, each read and filmed in about an hour; this is part 5, sections 78 to 89.",
+    "panels": [
+     {
+      "icon": "book",
+      "label": "170 sections"
+     },
+     {
+      "icon": "list",
+      "label": "Twelve parts"
+     },
+     {
+      "icon": "document",
+      "label": "Part 5: 78–89"
+     },
+     {
+      "icon": "clock",
+      "label": "About an hour each"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The tool**: `scripts/sequential.py DIR...` reads a census's logs",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Eight looks at a census",
+    "caption": "The tool interleaves a census's seeds by round, looks eight times, and stops at the first look past its bound.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "A census's logs"
+     },
+     {
+      "icon": "loop",
+      "label": "Seeds by round"
+     },
+     {
+      "icon": "eye",
+      "label": "Eight looks"
+     },
+     {
+      "icon": "flag",
+      "label": "Stop past the bound"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule, set before the replay**: the sequential census holds if it",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The rule, set first",
+    "caption": "It holds if it reaches the fixed census's verdict on every census, or differs only near the bar, with a clear saving.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Rule set first"
+     },
+     {
+      "icon": "check",
+      "label": "Same verdicts"
+     },
+     {
+      "icon": "scale",
+      "label": "Or within 0.1 errors"
+     },
+     {
+      "icon": "star",
+      "label": "A clear saving"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The data**: LR 63 and LR 71's logs were on the Mac and are gone.",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The censuses replayed",
+    "caption": "44 censuses, 11,304 seeds: the dodge on every map, the SPSA point, the site families and the switches.",
+    "unit": "seeds",
+    "bars": [
+     {
+      "label": "Dodge, every map",
+      "value": 176
+     },
+     {
+      "label": "SPSA point",
+      "value": 528
+     },
+     {
+      "label": "Each site family",
+      "value": 400
+     },
+     {
+      "label": "Each switch",
+      "value": 200
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The reading** (`z` the fixed census's difference over its error; a",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What the table holds",
+    "caption": "Each census's fixed z, and the seed at which each bound stopped it, out or in.",
+    "panels": [
+     {
+      "icon": "chart",
+      "label": "The fixed z"
+     },
+     {
+      "icon": "clock",
+      "label": "Where each stops"
+     },
+     {
+      "icon": "flag",
+      "label": "Out or in"
+     },
+     {
+      "icon": "star",
+      "label": "Past two: a star"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**O'Brien-Fleming** agrees with the fixed census on 43 of 44",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Verdicts kept, of 44",
+    "caption": "O'Brien-Fleming keeps 43 of the 44 verdicts; Pocock loses four narrow calls and -column, keeping 39.",
+    "unit": "censuses",
+    "bars": [
+     {
+      "label": "O'Brien-Fleming",
+      "value": 43
+     },
+     {
+      "label": "Pocock",
+      "value": 39
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**`-column` (LR 73)**: at 100 seeds it read -0.39 +/- 0.13 a seat, z",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "-column, behind by",
+    "caption": "At 100 seeds -column read 3.08 errors behind, past the bound of 2.99; by 200 it was back to 1.02.",
+    "unit": "errors",
+    "bars": [
+     {
+      "label": "At 100 seeds",
+      "value": 3.08
+     },
+     {
+      "label": "Bound at 100",
+      "value": 2.99
+     },
+     {
+      "label": "At 200 seeds",
+      "value": 1.02
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "A bad run, then the mean",
+    "caption": "A run of bad seeds early, then regression to the mean: about one of 22 would stop wrongly, and one did.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "Bad seeds early"
+     },
+     {
+      "icon": "flag",
+      "label": "A stop at 100"
+     },
+     {
+      "icon": "arrow",
+      "label": "Back to the mean"
+     },
+     {
+      "icon": "scale",
+      "label": "About 1 of 22"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The verdict**: by the rule set before the replay, **not adopted**: one",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Not adopted",
+    "caption": "Not adopted by its rule: a quarter of the seeds saved, but an early out is final; a re-read is Paul's call.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "Not adopted"
+     },
+     {
+      "icon": "star",
+      "label": "A quarter saved"
+     },
+     {
+      "icon": "lock",
+      "label": "Early out: final"
+     },
+     {
+      "icon": "person",
+      "label": "Re-read: Paul's call"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule, set before the build**: it holds if (a) the census's seed",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Three tests, set first",
+    "caption": "It holds if the census reads as it plays, its false alarms stay at or under 4.55 percent, and it saves seeds.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "(a) Read as played"
+     },
+     {
+      "icon": "dice",
+      "label": "(b) False alarms"
+     },
+     {
+      "icon": "list",
+      "label": "(c) 44 censuses"
+     },
+     {
+      "icon": "star",
+      "label": "Fewer seeds"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The tool**: `LOOKS=8 make census`.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "LOOKS=8 make census",
+    "caption": "The watcher rebuilds each seed's difference, writes each look, stops the jobs early, and plays a fresh re-read.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Watch match lines"
+     },
+     {
+      "icon": "document",
+      "label": "sequential.txt"
+     },
+     {
+      "icon": "power",
+      "label": "Stop the jobs"
+     },
+     {
+      "icon": "loop",
+      "label": "Re-read, fresh seeds"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**(a) Read as it plays**: on four finished censuses",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Read as it plays",
+    "caption": "On four finished censuses, 976 seeds, the seeds rebuilt from the match lines match each job's own list to 0.01.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Four censuses"
+     },
+     {
+      "icon": "dice",
+      "label": "976 seeds"
+     },
+     {
+      "icon": "check",
+      "label": "Match to 0.01"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**(b) and the power, simulated** (200 seeds a stage, 4 000 censuses a",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Seeds spent, two stages",
+    "caption": "Two stages spend more seeds than the fixed census at middle effects, and fewer only for large ones.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "z 0",
+      "value": 102
+     },
+     {
+      "label": "z 2",
+      "value": 123
+     },
+     {
+      "label": "z 3",
+      "value": 130
+     },
+     {
+      "label": "z 4",
+      "value": 117
+     },
+     {
+      "label": "z 6",
+      "value": 85
+     },
+     {
+      "label": "z 10",
+      "value": 55
+     }
+    ],
+    "ref": {
+     "value": 100,
+     "label": "fixed"
+    }
+   }
+  ]
+ },
+ {
+  "after": "The false alarm rate falls to 2.8%, below the fixed census's.",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "At z 2.5, read outside",
+    "caption": "A true effect at z 2.5 is read outside 53 percent of the time, not 68.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Fixed census",
+      "value": 67.7
+     },
+     {
+      "label": "Two stages",
+      "value": 52.9
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**(c) The 44 censuses**: every fixed verdict is reached as often as not",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Seeds over 44 censuses",
+    "caption": "Over the 44 censuses the two stages spent 11,969 seeds against the fixed census's 11,304: 106 percent.",
+    "unit": "seeds",
+    "bars": [
+     {
+      "label": "Fixed census",
+      "value": 11304
+     },
+     {
+      "label": "Two stages",
+      "value": 11969
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The re-read's size** (explored after the verdict, not a rule; 3 000",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "At z 3, read outside",
+    "caption": "At z 3, a smaller re-read buys fewer seeds with less power: none beats the fixed census on both.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "A quarter",
+      "value": 38.8
+     },
+     {
+      "label": "A half",
+      "value": 53.6
+     },
+     {
+      "label": "Whole",
+      "value": 74.0
+     },
+     {
+      "label": "Fixed census",
+      "value": 84.8
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "No size beats the fixed census on both counts at the effects the",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Fewer seeds, less power",
+    "caption": "No size beats the fixed census on both counts at z 2 to 4: fewer seeds buys less power.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "Seeds or power"
+     },
+     {
+      "icon": "cross",
+      "label": "Not both"
+     },
+     {
+      "icon": "chart",
+      "label": "z 2 to 4"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The live test** (the Mac, naval.map, 120 s, 32 seeds from 900,",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "A rookie, stopped early",
+    "caption": "A rookie read z 11.80 behind at 8 seeds, past the first bound of 4.14, and 5.54 behind on the re-read.",
+    "unit": "errors",
+    "bars": [
+     {
+      "label": "First look",
+      "value": 11.8
+     },
+     {
+      "label": "Re-read",
+      "value": 5.54
+     },
+     {
+      "label": "First bound",
+      "value": 4.14
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Every capability off",
+    "caption": "Every capability off never stopped: the census ran to its end and read as pool.sh does.",
+    "panels": [
+     {
+      "icon": "power",
+      "label": "Caps off"
+     },
+     {
+      "icon": "eye",
+      "label": "Four looks"
+     },
+     {
+      "icon": "check",
+      "label": "No stop"
+     },
+     {
+      "icon": "scale",
+      "label": "Same as pool.sh"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The verdict**: by the rule, **not adopted as the default**: (a) and",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "An option, not the default",
+    "caption": "Not the default: the fixed census stays; LOOKS stays as an option where a large effect is expected.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "(a), (b) hold"
+     },
+     {
+      "icon": "cross",
+      "label": "(c) 106% of seeds"
+     },
+     {
+      "icon": "scale",
+      "label": "Fixed census stays"
+     },
+     {
+      "icon": "key",
+      "label": "LOOKS: an option"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule, set before the run** (`build/b62/NOTES.txt`): the family",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The rule for the family",
+    "caption": "The family sets its old push weight, 0.75, as the front scenario did; confirmed only if every family holds.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Rule set first"
+     },
+     {
+      "icon": "wrench",
+      "label": "Family: 0.75"
+     },
+     {
+      "icon": "check",
+      "label": "Every family holds?"
+     },
+     {
+      "icon": "cross",
+      "label": "Else stop"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The run** (the Mac, at 7c18851, the new defaults of LR 77):",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Held, of 400 seeds",
+    "caption": "With w_front_push at 0 the family held 281 of 400; with 0.75, 326 of 400, over its 75 percent floor.",
+    "unit": "seeds",
+    "bars": [
+     {
+      "label": "w_front_push 0",
+      "value": 281
+     },
+     {
+      "label": "w_front_push 0.75",
+      "value": 326
+     }
+    ],
+    "ref": {
+     "value": 300,
+     "label": "floor: 300 of 400"
+    }
+   }
+  ]
+ },
+ {
+  "after": "Every other family held as before (a duel 63.0%, a ready gun 83.4%,",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The other families",
+    "caption": "Every other family held as before: a duel 63.0 percent, a ready gun 83.4, the rest near 100.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "A duel",
+      "value": 63.0
+     },
+     {
+      "label": "A ready gun",
+      "value": 83.4
+     },
+     {
+      "label": "The rest",
+      "value": 100
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The verdict**: by the rule, **confirmed**. The family keeps testing",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Confirmed",
+    "caption": "Confirmed: the family tests its push point again; the defaults are unchanged; families run at every default change.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Confirmed"
+     },
+     {
+      "icon": "target",
+      "label": "Tests its push"
+     },
+     {
+      "icon": "lock",
+      "label": "Defaults unchanged"
+     },
+     {
+      "icon": "shield",
+      "label": "Families at changes"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule, set before the run** (`build/switches/NOTES-lr81.txt`): a",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Turtle's switches",
+    "caption": "Turtle is the defaults now, so each part is read against it: twelve switches, 200 fresh seeds, every map.",
+    "panels": [
+     {
+      "icon": "house",
+      "label": "Turtle: the defaults"
+     },
+     {
+      "icon": "power",
+      "label": "Twelve switches"
+     },
+     {
+      "icon": "dice",
+      "label": "200 fresh seeds"
+     },
+     {
+      "icon": "clock",
+      "label": "1 h 55 min"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**By map**: the dodge pays everywhere.",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Atlantic, behind by",
+    "caption": "On atlantic: the posture off 1.90 behind, the board off 1.80, team_rotate on 4.13.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "posture off",
+      "value": 1.9
+     },
+     {
+      "label": "board off",
+      "value": 1.8
+     },
+     {
+      "label": "team_rotate on",
+      "value": 4.13
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The verdict**: by the rule, **no default changes**: no row is past",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Turtle against the old brain",
+    "caption": "The posture and the board pay less on the turtle than on the old brain; neither gap is past two errors.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "Posture, old",
+      "value": 0.88
+     },
+     {
+      "label": "Posture, turtle",
+      "value": 0.51
+     },
+     {
+      "label": "Board, old",
+      "value": 0.67
+     },
+     {
+      "label": "Board, turtle",
+      "value": 0.37
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**On atlantic** (54 matches a row):",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Atlantic: built beyond the others",
+    "caption": "Without the board or the posture, atlantic's trial team builds about 20 more things than the others and 4.6 more bridges.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "board off: built",
+      "value": 20.2
+     },
+     {
+      "label": "board off: bridges",
+      "value": 4.6
+     },
+     {
+      "label": "posture off: built",
+      "value": 20.0
+     },
+     {
+      "label": "posture off: bridges",
+      "value": 4.6
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Two mechanisms, not three.** The board's row is the posture's",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Two mechanisms, not three",
+    "caption": "The posture needs the board, so the board off takes the posture too: on atlantic the board's worth is all the posture's.",
+    "panels": [
+     {
+      "icon": "key",
+      "label": "Posture needs board"
+     },
+     {
+      "icon": "power",
+      "label": "Board off"
+     },
+     {
+      "icon": "cross",
+      "label": "Posture off too"
+     },
+     {
+      "icon": "check",
+      "label": "Two, not three"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Not that atlantic pays Expand more.** Over every row pooled, held",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Held ground a 100 Expand s",
+    "caption": "Held ground a hundred Expand seconds: atlantic's 0.69 is in the middle, below island, fidos-airstrip and europe.",
+    "unit": "held",
+    "bars": [
+     {
+      "label": "island",
+      "value": 2.08
+     },
+     {
+      "label": "fidos-airstrip",
+      "value": 1.86
+     },
+     {
+      "label": "europe",
+      "value": 1.51
+     },
+     {
+      "label": "atlantic",
+      "value": 0.69
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**team_rotate takes atlantic's seats off the ladder.** The trial team's",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Rung seconds lost, team_rotate on",
+    "caption": "Rotation takes seats off the ladder: atlantic's rung seconds fall 48 percent, other maps 22 percent or less.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "atlantic",
+      "value": 48
+     },
+     {
+      "label": "big-lizard",
+      "value": 22
+     },
+     {
+      "label": "fidos-airstrip",
+      "value": 19
+     },
+     {
+      "label": "island",
+      "value": 16
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The posture keeps atlantic's teams from building.** Without it the",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Atlantic: Turrets seconds",
+    "caption": "Without the posture, atlantic's trial team spends Turrets seconds, 67 to 194, where it spent Expand, 309 to 210.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "Turrets, defaults",
+      "value": 67
+     },
+     {
+      "label": "Turrets, posture off",
+      "value": 194
+     },
+     {
+      "label": "Expand, defaults",
+      "value": 309
+     },
+     {
+      "label": "Expand, posture off",
+      "value": 210
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What the meter cannot say**: when in the match the seconds go,",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What the meter cannot say",
+    "caption": "The meter cannot say when the seconds go, or what a bridge costs in builders' time; a new meter line would.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "When the seconds go"
+     },
+     {
+      "icon": "map",
+      "label": "A bridge's cost"
+     },
+     {
+      "icon": "chart",
+      "label": "A new meter line"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The verdict**: a reading; no default changes. Atlantic carries the",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Atlantic's two mechanisms",
+    "caption": "Rotation takes atlantic's seats off the ladder, and the posture stops it spending on bridges and turrets.",
+    "panels": [
+     {
+      "icon": "loop",
+      "label": "Rotation: off ladder"
+     },
+     {
+      "icon": "shield",
+      "label": "Posture: no bridges"
+     },
+     {
+      "icon": "power",
+      "label": "First already off"
+     },
+     {
+      "icon": "check",
+      "label": "Second already pays"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Checks.** The meter decides nothing.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The meter decides nothing",
+    "caption": "The same census before and after the count prints the same 12 match and 36 team lines, to the digit.",
+    "panels": [
+     {
+      "icon": "eye",
+      "label": "Meter only counts"
+     },
+     {
+      "icon": "scale",
+      "label": "Before and after"
+     },
+     {
+      "icon": "check",
+      "label": "Same to the digit"
+     },
+     {
+      "icon": "check",
+      "label": "88 tests pass"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**A first look**, not a reading (those 4 seeds, every seat): the squad",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Where the squad's time goes",
+    "caption": "A first look over four seeds: of the time out, the walk home 39 percent, captures 28, bridges 1.5.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Walk home",
+      "value": 39
+     },
+     {
+      "label": "Captures",
+      "value": 28
+     },
+     {
+      "label": "Pillboxes",
+      "value": 11
+     },
+     {
+      "label": "Walls",
+      "value": 9
+     },
+     {
+      "label": "Harvest",
+      "value": 5
+     },
+     {
+      "label": "Bridges",
+      "value": 1.5
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The terms** (`ledger::Tally::hear`, from the sim's events; a seat's",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "From the sim's events",
+    "caption": "Each reward is counted from the sim's events: a seat's count, a team's score the mean of its seats'.",
+    "panels": [
+     {
+      "icon": "lightning",
+      "label": "Sim events"
+     },
+     {
+      "icon": "list",
+      "label": "Tally::hear"
+     },
+     {
+      "icon": "person",
+      "label": "A seat's count"
+     },
+     {
+      "icon": "people",
+      "label": "Team: the mean"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The switch**: on by default; `CENSUS_REWARDS=0` scores as before.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A switch for the rewards",
+    "caption": "On by default; CENSUS_REWARDS=0 scores as before, and each team line ends with its rewards.",
+    "panels": [
+     {
+      "icon": "power",
+      "label": "On by default"
+     },
+     {
+      "icon": "key",
+      "label": "CENSUS_REWARDS=0"
+     },
+     {
+      "icon": "document",
+      "label": "Each team line"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Checks**: `the_rewards_count_their_events` (a hostile direct hit",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The rewards checked",
+    "caption": "A test counts each event and refuses the wrong ones; with rewards off every team line matches the last section's.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Each event counted"
+     },
+     {
+      "icon": "cross",
+      "label": "Teammates' hits not"
+     },
+     {
+      "icon": "scale",
+      "label": "Off: as before"
+     },
+     {
+      "icon": "check",
+      "label": "89 tests pass"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The scale**: first set at a third of these (a direct hit 0.5, a",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The rewards' share of the score",
+    "caption": "Tripled, the rewards were 10 percent of the score at 300 s and 25 percent at the census's 900 s.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Tripled, 300 s",
+      "value": 10
+     },
+     {
+      "label": "Tripled, 900 s",
+      "value": 25
+     }
+    ],
+    "note": "At a third: 0.2 to 0.7 a seat against a score of about 17"
+   },
+   {
+    "kind": "story",
+    "title": "Counts grow, held ground averages",
+    "caption": "The rewards are counts and grow with the match; held ground is averaged; a verdict moves by the difference between teams.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "Counts grow"
+     },
+     {
+      "icon": "scale",
+      "label": "Held: averaged"
+     },
+     {
+      "icon": "people",
+      "label": "Difference decides"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What the sim does, against Paul's description** (read, not",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What the sim does",
+    "caption": "Pillboxes shoot tanks and drones; damage does not slow them; at zero health a pillbox is dead and capturable.",
+    "panels": [
+     {
+      "icon": "tank",
+      "label": "Shoot tanks, drones"
+     },
+     {
+      "icon": "cross",
+      "label": "Damage: no slowing"
+     },
+     {
+      "icon": "flag",
+      "label": "Dead: capturable"
+     },
+     {
+      "icon": "wrench",
+      "label": "Repair needs material"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The rule, set before the run** (`build/personalities/NOTES.txt`): a",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A signature, plain to see",
+    "caption": "Plain to see if its signature reads past two errors its own way: timid dies and kills less, aggressive more, castle builds more.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "Timid: both below"
+     },
+     {
+      "icon": "target",
+      "label": "Aggressive: both above"
+     },
+     {
+      "icon": "house",
+      "label": "Castle: built above"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The run**: each against the defaults, 110 seeds from 110000, every",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Expand seconds a match",
+    "caption": "Each personality's own Expand seconds a match: aggressive 252, timid 167, castle 158.",
+    "unit": "s",
+    "bars": [
+     {
+      "label": "Timid",
+      "value": 167
+     },
+     {
+      "label": "Aggressive",
+      "value": 252
+     },
+     {
+      "label": "Castle",
+      "value": 158
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The verdict, by the rule**: **castle is plain to see** (built +4.01,",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Castle yes, aggressive half, timid no",
+    "caption": "Castle is plain to see; aggressive dies more but kills no more; timid reads as the defaults, already turtle.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Castle: plain"
+     },
+     {
+      "icon": "target",
+      "label": "Aggressive: half"
+     },
+     {
+      "icon": "cross",
+      "label": "Timid: not"
+     },
+     {
+      "icon": "arrow",
+      "label": "Stronger: step 2"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What a stronger step needs**: timid, a lever the defaults do not",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "What a stronger step needs",
+    "caption": "Timid needs a lever the defaults do not pull; aggressive needs more kills, not only more deaths: both want code.",
+    "panels": [
+     {
+      "icon": "shield",
+      "label": "Timid: a new lever"
+     },
+     {
+      "icon": "target",
+      "label": "Aggressive: more kills"
+     },
+     {
+      "icon": "code",
+      "label": "Both want code"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "`profiles/cowboy.weights`: shell_boxes 1, longshot_every 5,",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The cowboy's weights",
+    "caption": "The cowboy: pillboxes shelled, a longshot every 5 s at anything, three strike drones, home at one shell.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Shell pillboxes"
+     },
+     {
+      "icon": "clock",
+      "label": "Longshot every 5 s"
+     },
+     {
+      "icon": "robot",
+      "label": "Three strike drones"
+     },
+     {
+      "icon": "document",
+      "label": "Rule set first"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The census** (110 seeds from 120000, every map, against the",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "What the cowboy spends",
+    "caption": "Against the defaults, a match: indirect shells 172 more, longshots 141 more, strikes 129 more.",
+    "unit": "a match",
+    "bars": [
+     {
+      "label": "Indirect shells",
+      "value": 172
+     },
+     {
+      "label": "Longshots",
+      "value": 141
+     },
+     {
+      "label": "Strikes",
+      "value": 129
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Read again** (the rule for a style past two errors above the",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The cowboy by map",
+    "caption": "Read again on 400 fresh seeds: 11.62 a seat over every map, from 5.23 on fortressisles2 to 22.82 on generated.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "fortressisles2",
+      "value": 5.23
+     },
+     {
+      "label": "Every map",
+      "value": 11.62,
+      "note": "11.62"
+     },
+     {
+      "label": "generated",
+      "value": 22.82,
+      "note": "22.82"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The longshots carry the fighting (+3 kills, -1.2 deaths; +2.97 without",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "shell_boxes: reward or ground",
+    "caption": "Of shell_boxes' 7.19 a seat, 5.27 is the rewards; without them 1.92, from ground held.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "Rewards",
+      "value": 5.27
+     },
+     {
+      "label": "Without rewards",
+      "value": 1.92
+     },
+     {
+      "label": "All",
+      "value": 7.19
+     }
+    ]
+   },
+   {
+    "kind": "line",
+    "title": "A retreat threshold, blended",
+    "caption": "A simulation of the blend: at w_smooth 0.05 the threshold stays between 3.8 and 4.2 shells, so it rounds to 4.",
+    "x_label": "retreat_shells",
+    "y_label": "threshold, shells",
+    "series": [
+     {
+      "label": "w_smooth 0.05, the default",
+      "points": [
+       [
+        0,
+        3.8
+       ],
+       [
+        1,
+        3.85
+       ],
+       [
+        2,
+        3.9
+       ],
+       [
+        3,
+        3.95
+       ],
+       [
+        4,
+        4.0
+       ],
+       [
+        5,
+        4.05
+       ],
+       [
+        6,
+        4.1
+       ],
+       [
+        7,
+        4.15
+       ],
+       [
+        8,
+        4.2
+       ]
+      ]
+     },
+     {
+      "label": "the weight alone",
+      "points": [
+       [
+        0,
+        0.0
+       ],
+       [
+        1,
+        1.0
+       ],
+       [
+        2,
+        2.0
+       ],
+       [
+        3,
+        3.0
+       ],
+       [
+        4,
+        4.0
+       ],
+       [
+        5,
+        5.0
+       ],
+       [
+        6,
+        6.0
+       ],
+       [
+        7,
+        7.0
+       ],
+       [
+        8,
+        8.0
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The change**, by the rule: the spending weights at the cowboy's",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The change, and a catch",
+    "caption": "The spending became the defaults; the families caught a tank shelling into its own splash; a shot now waits.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Spending: the defaults"
+     },
+     {
+      "icon": "shield",
+      "label": "Families: 91.3–96.5%"
+     },
+     {
+      "icon": "clock",
+      "label": "A shot now waits"
+     },
+     {
+      "icon": "check",
+      "label": "Back to 100%"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The pair** (the rule in `build/NOTES3.txt` of the worktree",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The defaults as changed",
+    "caption": "Against steady, the old spending: 11.64 a seat with the rewards, 5.52 without, four times turtle's 1.40.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "With rewards",
+      "value": 11.64,
+      "note": "11.64"
+     },
+     {
+      "label": "Without rewards",
+      "value": 5.52
+     },
+     {
+      "label": "Turtle, old score",
+      "value": 1.4
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The verdict**: by the rule, **the cowboy's spending is the",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The brain spends what it carries",
+    "caption": "The cowboy's spending is the defaults; the rewards pay shelling most; the retreat weights must act next.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Spending: defaults"
+     },
+     {
+      "icon": "scale",
+      "label": "Rewards pay shelling"
+     },
+     {
+      "icon": "wrench",
+      "label": "Retreat: make it act"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Tuning the weights of behavior the brain already had found flat",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Flat ground, dead weights",
+    "caption": "Tuning found flat ground; the large gain was new behavior; a weight can be dead and a score can be gamed.",
+    "panels": [
+     {
+      "icon": "graph",
+      "label": "Tuning: flat"
+     },
+     {
+      "icon": "star",
+      "label": "New behavior: gains"
+     },
+     {
+      "icon": "cross",
+      "label": "Dead weights"
+     },
+     {
+      "icon": "bug",
+      "label": "A gamed score"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Make the dead weights act.** The retreat thresholds direct (or",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The plan, first steps",
+    "caption": "The plan in the order it pays: make dead weights act, a league of fixed opponents, MAP-Elites over personalities.",
+    "panels": [
+     {
+      "icon": "wrench",
+      "label": "1. Dead weights act"
+     },
+     {
+      "icon": "trophy",
+      "label": "2. A league"
+     },
+     {
+      "icon": "people",
+      "label": "3. MAP-Elites"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "The plan, then",
+    "caption": "Then batch search on 24 threads, and context, weights by map, toward a learned policy.",
+    "panels": [
+     {
+      "icon": "cpu",
+      "label": "4. Batch search"
+     },
+     {
+      "icon": "map",
+      "label": "5. Context"
+     },
+     {
+      "icon": "brain",
+      "label": "A learned policy"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Guards that do not change**: fresh seeds every step; a held-out",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Guards that stay",
+    "caption": "Fresh seeds every step, a held-out read, families at each change, the old score beside, every map read.",
+    "panels": [
+     {
+      "icon": "dice",
+      "label": "Fresh seeds"
+     },
+     {
+      "icon": "lock",
+      "label": "Held-out read"
+     },
+     {
+      "icon": "shield",
+      "label": "Families"
+     },
+     {
+      "icon": "map",
+      "label": "Every map"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Next** (backlog 69, step by step): the retreat thresholds made to",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Next, step by step",
+    "caption": "Next: the retreat thresholds made to act and the slope screen; then the league; then MAP-Elites over a night.",
+    "panels": [
+     {
+      "icon": "wrench",
+      "label": "Retreat made to act"
+     },
+     {
+      "icon": "search",
+      "label": "Slope screen"
+     },
+     {
+      "icon": "trophy",
+      "label": "The league"
+     },
+     {
+      "icon": "star",
+      "label": "MAP-Elites, a night"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Block 1, the league row** (8 censuses, 110 seeds from 160000, about",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Block 1: the league row",
+    "caption": "Eight profiles, each the trial against the new defaults: a reading, no default changes.",
+    "panels": [
+     {
+      "icon": "list",
+      "label": "Eight profiles"
+     },
+     {
+      "icon": "scale",
+      "label": "Against the defaults"
+     },
+     {
+      "icon": "clock",
+      "label": "About 65 min"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Block 2, the slope screen** (32 censuses, 110 seeds from 170000, the",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Block 2: the slope screen",
+    "caption": "Sixteen weights at half and double the default, 32 censuses on the same seeds; flat weights leave later searches.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "Sixteen weights"
+     },
+     {
+      "icon": "scale",
+      "label": "Half and double"
+     },
+     {
+      "icon": "dice",
+      "label": "Same 110 seeds"
+     },
+     {
+      "icon": "clock",
+      "label": "4 h 20 min"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Block 3, SPSA on what the screen finds** (about 3 h 15 min):",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Block 3: SPSA",
+    "caption": "pick.py takes the five largest gaps, set before the screen; SPSA walks 24 steps; 400 held-out seeds judge it.",
+    "panels": [
+     {
+      "icon": "search",
+      "label": "pick.py's five"
+     },
+     {
+      "icon": "graph",
+      "label": "SPSA: 24 steps"
+     },
+     {
+      "icon": "lock",
+      "label": "400 held-out seeds"
+     },
+     {
+      "icon": "shield",
+      "label": "Families, morning"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**What we expect** (to be scored in the morning):",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Expectations, written first",
+    "caption": "Expected: every profile below the defaults or level; most weights flat; promotion about one chance in three.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "Written first"
+     },
+     {
+      "icon": "scale",
+      "label": "Profiles: level or below"
+     },
+     {
+      "icon": "gear",
+      "label": "Most weights flat"
+     },
+     {
+      "icon": "dice",
+      "label": "One chance in three"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Block 1, read at 19:33** (written after it played; the expectations",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Block 1: losses a seat",
+    "caption": "Steady and classic lost far less than expected, about 9 a seat, not 11 to 13.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "steady",
+      "value": 9.24
+     },
+     {
+      "label": "classic",
+      "value": 8.73
+     },
+     {
+      "label": "aggressive",
+      "value": 1.86
+     },
+     {
+      "label": "raider",
+      "value": 1.41
+     },
+     {
+      "label": "expander",
+      "value": 1.24
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Six of nine held. Classic, the old even-handed style with the old",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Six of nine held",
+    "caption": "Six of nine expectations held; classic lost less than steady, so without the cowboy's drones turtle's lean may cost.",
+    "panels": [
+     {
+      "icon": "check",
+      "label": "Six of nine"
+     },
+     {
+      "icon": "scale",
+      "label": "Classic above steady"
+     },
+     {
+      "icon": "search",
+      "label": "Turtle's lean?"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Blocks 2 and 3, read on the morning of 26 October** (written after",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Minutes a census",
+    "caption": "The night ended at 00:42, six hours in: a census of 110 seeds took about 6.5 minutes, not the 8 planned.",
+    "unit": "min",
+    "bars": [
+     {
+      "label": "Planned",
+      "value": 8
+     },
+     {
+      "label": "Read",
+      "value": 6.5
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "No candidate: no end reads past two errors above the defaults.",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The screen's sixteen weights",
+    "caption": "No candidate; seven ends past two errors, all below; nine weights flat at both ends.",
+    "unit": "weights",
+    "bars": [
+     {
+      "label": "An end below",
+      "value": 7
+     },
+     {
+      "label": "An end above",
+      "value": 0
+     },
+     {
+      "label": "Flat at both",
+      "value": 9
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "A peak, not a ridge",
+    "caption": "The defaults sit at or near the top of each axis alone; w_exposure and w_mine never act at all.",
+    "panels": [
+     {
+      "icon": "star",
+      "label": "Defaults: a peak"
+     },
+     {
+      "icon": "arrow",
+      "label": "Falls both ways"
+     },
+     {
+      "icon": "cross",
+      "label": "Two never act"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "SPSA (`build/spsa/20261025-230519`, 24 steps of 48 seeds from 200000)",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "SPSA walked far",
+    "caption": "SPSA walked far past the screen's range: strikes_max from 3 to 46.68, mass_for from 12 to 52.36.",
+    "unit": "",
+    "bars": [
+     {
+      "label": "strikes_max, default",
+      "value": 3
+     },
+     {
+      "label": "strikes_max, SPSA",
+      "value": 46.68,
+      "note": "46.68"
+     },
+     {
+      "label": "mass_for, default",
+      "value": 12
+     },
+     {
+      "label": "mass_for, SPSA",
+      "value": 52.36,
+      "note": "52.36"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Its held-out read, 400 seeds from 300000: **+0.597 +/- 0.298, z",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Past by two thousandths",
+    "caption": "Its held-out read passed the bar by two thousandths of an error, with no map past two errors below.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "400 held-out seeds"
+     },
+     {
+      "icon": "chart",
+      "label": "z 2.002"
+     },
+     {
+      "icon": "flag",
+      "label": "Past by 0.002"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "The rule asked next for `make families`, in the morning with Paul.",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The duel family",
+    "caption": "At the point every family holds; only the duel moves, 73.5 percent against 78.5, far over its 55 percent floor.",
+    "unit": "%",
+    "bars": [
+     {
+      "label": "Defaults",
+      "value": 78.5
+     },
+     {
+      "label": "SPSA's point",
+      "value": 73.5
+     }
+    ],
+    "ref": {
+     "value": 55,
+     "label": "floor 55%"
+    }
+   }
+  ]
+ },
+ {
+  "after": "A pass by 0.002 errors, from a point no part of the night read alone,",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "One more census",
+    "caption": "A pass by 0.002 errors is LR 74's case again: one more census, its rule written first, 400 fresh seeds.",
+    "panels": [
+     {
+      "icon": "search",
+      "label": "LR 74 again"
+     },
+     {
+      "icon": "document",
+      "label": "Rule written first"
+     },
+     {
+      "icon": "dice",
+      "label": "400 fresh seeds"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Inside the noise (z 0.33): **not promoted; no default changes.**",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "The point, a seat",
+    "caption": "Read again the point fell from 0.60 to 0.09 a seat; pooled over 800 seeds 0.34, z 1.71.",
+    "unit": "a seat",
+    "bars": [
+     {
+      "label": "Held-out",
+      "value": 0.6
+     },
+     {
+      "label": "Read again",
+      "value": 0.09
+     },
+     {
+      "label": "Pooled",
+      "value": 0.34
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "A point that trades maps",
+    "caption": "Fortressislesx below both times, constanine and europe above: a point that trades maps, and a small one.",
+    "panels": [
+     {
+      "icon": "map",
+      "label": "Fortressislesx below"
+     },
+     {
+      "icon": "map",
+      "label": "Constanine above"
+     },
+     {
+      "icon": "scale",
+      "label": "Trades maps"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**The expectations scored**, blocks 2 and 3:",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "Expectations held",
+    "caption": "Six of ten held in blocks 2 and 3; with block 1, 12 of 19.",
+    "unit": "held",
+    "bars": [
+     {
+      "label": "Block 1, of 9",
+      "value": 6
+     },
+     {
+      "label": "Blocks 2, 3, of 10",
+      "value": 6
+     },
+     {
+      "label": "All, of 19",
+      "value": 12
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Six of ten held; with block 1, 12 of 19.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Why the misses",
+    "caption": "The defaults sat on a peak, not a ridge; SPSA walked out where the score barely moves; the second read caught it.",
+    "panels": [
+     {
+      "icon": "star",
+      "label": "A peak, no ridge"
+     },
+     {
+      "icon": "graph",
+      "label": "SPSA walked out"
+     },
+     {
+      "icon": "dice",
+      "label": "Read a little high"
+     },
+     {
+      "icon": "check",
+      "label": "Second read caught"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "Proposed, for Paul: an SPSA point is promoted only after two",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Proposed, for Paul",
+    "caption": "Promote an SPSA point only after two held-out reads, and bound SPSA to half and double.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "Two held-out reads"
+     },
+     {
+      "icon": "scale",
+      "label": "Half to double"
+     },
+     {
+      "icon": "search",
+      "label": "Why two never act"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**w_exposure is tied.** `Tactician::stand` (`tactics.rs`) prices each",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Fewest guns, then bearing",
+    "caption": "Any w_exposure over 0.3 orders the seven points by fewest guns, then bearing: half, default and double play the same match.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "Seven points"
+     },
+     {
+      "icon": "scale",
+      "label": "Guns, then bearing"
+     },
+     {
+      "icon": "check",
+      "label": "Same match, bit-exact"
+     },
+     {
+      "icon": "cross",
+      "label": "w_flank inert too"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**w_mine almost never decides.** An improvement takes the largest of",
+  "diagrams": [
+   {
+    "kind": "bars",
+    "title": "165 improvement steps",
+    "caption": "Over 165 steps the pick was the same at half, default and double 159 times; a mine won at double 6 times.",
+    "unit": "steps",
+    "bars": [
+     {
+      "label": "Same at all three",
+      "value": 159
+     },
+     {
+      "label": "Mine at double",
+      "value": 6
+     },
+     {
+      "label": "Other at half",
+      "value": 0
+     },
+     {
+      "label": "Works offered",
+      "value": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "A mine is built when nothing needs mending, at any weight.",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Neither is a bug",
+    "caption": "A mine is built when nothing needs mending; works were never offered: both weights act outside half to double.",
+    "panels": [
+     {
+      "icon": "wrench",
+      "label": "Mend first"
+     },
+     {
+      "icon": "box",
+      "label": "Then a mine"
+     },
+     {
+      "icon": "cross",
+      "label": "Works: never offered"
+     },
+     {
+      "icon": "check",
+      "label": "Not a bug"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**A. Arms** where the three can act, 110 seeds from 170000 (the",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "A. Three arms",
+    "caption": "Arms where the three can act: w_exposure 0.15, w_mine 2, a mine before any mend, and w_flank 1.5.",
+    "panels": [
+     {
+      "icon": "target",
+      "label": "w_exposure 0.15"
+     },
+     {
+      "icon": "box",
+      "label": "w_mine 2"
+     },
+     {
+      "icon": "arrow",
+      "label": "w_flank 1.5"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**B. The screen of every remaining scalar weight**, in two stages",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "B. Successive halving",
+    "caption": "68 weights at half and double, 135 censuses of 55 seeds; an end past 1.5 errors is read again on 110.",
+    "panels": [
+     {
+      "icon": "gear",
+      "label": "68 weights"
+     },
+     {
+      "icon": "list",
+      "label": "135 censuses"
+     },
+     {
+      "icon": "dice",
+      "label": "55 seeds each"
+     },
+     {
+      "icon": "search",
+      "label": "Then 110 seeds"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**C. Bounded SPSA** (`scripts/spsa.sh`, `BOUND=2`, new): the eight",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "C. Bounded SPSA",
+    "caption": "The eight largest gaps, none inert, each kept within half and double, 24 steps of 48 seeds.",
+    "panels": [
+     {
+      "icon": "graph",
+      "label": "Eight largest gaps"
+     },
+     {
+      "icon": "lock",
+      "label": "BOUND=2"
+     },
+     {
+      "icon": "loop",
+      "label": "24 steps of 48"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**D. Two held-out reads** of SPSA's point: 400 seeds from 900000 and",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "D. Two held-out reads",
+    "caption": "Two held-out reads of SPSA's point, 400 seeds each, from 900000 and from 1000000.",
+    "panels": [
+     {
+      "icon": "lock",
+      "label": "400 from 900000"
+     },
+     {
+      "icon": "lock",
+      "label": "400 from 1000000"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Rules.** An arm or screen end is a candidate only on a 110-seed read",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The day's rules",
+    "caption": "A candidate needs a 110-seed read past two errors and goes to Paul; SPSA's point needs both reads and the families.",
+    "panels": [
+     {
+      "icon": "document",
+      "label": "110-seed read"
+     },
+     {
+      "icon": "person",
+      "label": "Candidate: to Paul"
+     },
+     {
+      "icon": "check",
+      "label": "Both reads pass"
+     },
+     {
+      "icon": "shield",
+      "label": "Families hold"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Expected.** w_flank's two ends exactly zero. The three arms act and",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "The day, expected",
+    "caption": "Expected: w_flank's ends exactly zero, the arms inside the noise, at most three candidates, promotion one in five.",
+    "panels": [
+     {
+      "icon": "cross",
+      "label": "w_flank: zero"
+     },
+     {
+      "icon": "scale",
+      "label": "Arms: in the noise"
+     },
+     {
+      "icon": "list",
+      "label": "At most three"
+     },
+     {
+      "icon": "dice",
+      "label": "One in five"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "after": "**Correct for many comparisons.** A screen of 135 ends at two",
+  "diagrams": [
+   {
+    "kind": "story",
+    "title": "Ideas, one to four",
+    "caption": "Correct for many comparisons, promote by SPRT, reduce the variance, keep one results ledger.",
+    "panels": [
+     {
+      "icon": "scale",
+      "label": "1. Many comparisons"
+     },
+     {
+      "icon": "flag",
+      "label": "2. SPRT"
+     },
+     {
+      "icon": "chart",
+      "label": "3. Less variance"
+     },
+     {
+      "icon": "book",
+      "label": "4. One ledger"
+     }
+    ]
+   },
+   {
+    "kind": "story",
+    "title": "Ideas, five to eight",
+    "caption": "A nightly canary census, screening designs, more machines with a census each, and a learned brain.",
+    "panels": [
+     {
+      "icon": "clock",
+      "label": "5. A canary"
+     },
+     {
+      "icon": "gear",
+      "label": "6. Screening designs"
+     },
+     {
+      "icon": "server",
+      "label": "7. More machines"
+     },
+     {
+      "icon": "brain",
+      "label": "8. A learned brain"
+     }
+    ]
+   }
+  ]
+ }
+]
