@@ -131,15 +131,15 @@ weights! {
     // insignificant coefficient"), once the capability `smooth`.
     SmoothShare "w_smooth" 0.7625, "smooth: how much the bot smooths, 0 to 1. The move's desire vector and the retreat thresholds blend by it; the rung's and the turret's confirmation, the stance's advance scalar and resupply by the doctrine alone act above 0.5 (yes or no). 0 is the capability off, 1 on";
     Alpha "alpha" 0.179532, "smooth: the move's desire vector, share of the new pull a think";
-    Beta "beta" 0.326216, "smooth: the advance scalar, share of the new pull a think";
-    Margin "margin" 0.075, "smooth: a challenger must beat the intent by this share";
+    Beta "beta" 0.663108, "smooth: the advance scalar, share of the new pull a think";
+    Margin "margin" 0.01875, "smooth: a challenger must beat the intent by this share";
     Confirm "confirm" 1.0, "smooth: thinks in a row a challenger must win (rounded)";
     ConfirmTurret "confirm_turret" 1.1199, "smooth: picks in a row before the turret changes target (rounded)";
     Commit "commit" 0.1, "smooth: the intent's commitment bonus";
     AdvanceBand "advance_band" 0.652128, "smooth: the advance scalar presses above this and falls back below minus this";
     Jitter "jitter" 2.81069, "smooth: a moving goal's shift under this is smoothed, over it taken at once, tiles";
     RetreatArmor "retreat_armor" 100.0, "survival: armour at or under this goes home (blended from the constant by `w_smooth`, 0.05: at the defaults it barely acts, LR 86)";
-    RetreatShells "retreat_shells" 4.0, "survival: shells at or under this go home (blended from the constant 4 by `w_smooth`, 0.05: at the defaults it barely acts, LR 86)";
+    RetreatShells "retreat_shells" 3.70569, "survival: shells at or under this go home (blended from the constant 4 by `w_smooth`, 0.05: at the defaults it barely acts, LR 86)";
     // Memory (LR 5).
     ForgetFor "forget_for" 120.0, "memory: seconds a given-up target stays given up";
     // Crossings and islands (LR 6.2).
@@ -148,7 +148,7 @@ weights! {
     BoatCost "c_boat" 5.0, "crossing: a boat's price in material";
     Launch "t_launch" 3.0, "crossing: the launch and the landing, in material";
     TreesPerMaterial "tree_material" 1.0, "crossing: material a tree gives";
-    ForestNeed "forest_need" 14.1391, "island: trees a base will ask for";
+    ForestNeed "forest_need" 56.5564, "island: trees a base will ask for";
     SiteForest "w_site_forest" 0.5, "island: a base site's worth of trees enough";
     SiteSmall "w_site_small" 1.0, "island: a base site's cost of a small island";
     SiteArea "site_area" 400.0, "island: an island this large or larger is not small, tiles";
