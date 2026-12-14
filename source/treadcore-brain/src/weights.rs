@@ -117,7 +117,7 @@ weights! {
     ComingR "coming_r" 221.036, "odds: teammates this near are coming, tiles";
     MassFor "mass_for" 12.0, "odds: seconds to hold off for them";
     AnswerCap "answer_cap" 1.07631, "pings: this many nearer teammates answer instead (rounded)";
-    CrewReach "crew_reach" 40.0, "pings: a crew on a job answers only this near, tiles";
+    CrewReach "crew_reach" 46.1923, "pings: a crew on a job answers only this near, tiles";
     Exposure "w_exposure" 0.605073, "stand: cost per gun covering a firing point";
     Flank "w_flank" 0.3, "stand: cost of leaving the flank's bearing";
     Kite "kite" 1.0, "kite: on (1) or off (0) (rounded)";
@@ -168,7 +168,7 @@ weights! {
     PingHelpReach "ping_help_reach" 60.0, "pings: a call for help is answered this near, tiles";
     PingDefendReach "ping_defend_reach" 49.6336, "pings: a call to defend is answered this near, tiles";
     PingDefendHold "ping_defend_hold" 3.0, "pings: a defence is held this many times as long as a rally";
-    AnswerBase "answer_base" 0.6, "the base's alarm (game 12): answered within this share of ping_defend_reach; 0 never";
+    AnswerBase "answer_base" 0.443922, "the base's alarm (game 12): answered within this share of ping_defend_reach; 0 never";
     CrateReach "crate_reach" 1.63045, "a crate in sight with what the tank has room for (game 13) is taken within this many tiles, no fight near; 0 never";
     PingWarnReach "ping_warn_reach" 6.25, "pings: a warning moves a tank this near it, tiles";
     PingWarnFlee "ping_warn_flee" 15.0, "pings: a warned tank moves this far away, tiles";
@@ -192,12 +192,12 @@ weights! {
     PostureEconomy "w_pos_economy" 1.0, "posture: worth of Economy's score, the team's material spent, or a starved plan";
     PostureFortify "w_pos_fortify" 0.024941, "posture: worth of Fortify's score, the share of the castle not yet built";
     PostureConnect "w_pos_connect" 1.0, "posture: worth of Connect's score, the share of pillbox slots and road posts still empty";
-    DefendGround "w_defend_ground" 3.0, "posture: hostile worth on our held ground (the board's territory of pillboxes and depots alone) beyond the base's alarm, counted toward Defend at this share, as the base's own threat is (LR 68); 0 the base alone (LR 24)";
+    DefendGround "w_defend_ground" 0.75, "posture: hostile worth on our held ground (the board's territory of pillboxes and depots alone) beyond the base's alarm, counted toward Defend at this share, as the base's own threat is (LR 68); 0 the base alone (LR 24)";
     ConnectIdle "connect_idle" 0.521386, "posture: how much of Connect's score stands when this tank has no pillbox to bring in: 1 as built, 0 a score only for work that can be done";
     PostureExpand "w_pos_expand" 0.386651, "posture: worth of Expand's score, the team's odds against what it sees, 1 at press_odds";
     // The dodge (lib.rs `Dodge`, LR 27): its numbers, once constants.
     DodgeHorizon "dodge_horizon" 1.08151, "dodge: seconds before a shell lands that the tank starts out from under it";
-    DodgeMargin "dodge_margin" 0.8, "dodge: tiles past the splash a shell's landing still counts as on the tank";
+    DodgeMargin "dodge_margin" 0.83698, "dodge: tiles past the splash a shell's landing still counts as on the tank";
     DodgeClear "dodge_clear" 1.25, "dodge: tiles past the splash the tank drives to, across the shell's line";
     DodgeHold "dodge_hold" 0.0, "dodge: the share of the shell's flight the tank stays out, arrived or not (1), against only while it drives (0, before LR 27)";
     DodgeRelease "dodge_release" 1.0, "dodge: once at its point before the shell lands, an errand that would drive the tank back into the splash waits (1, the default since LR 54, Paul's choice), against every errand at once (0, before LR 53); thresholded at 0.5";

@@ -178,7 +178,7 @@ impl Default for Tactics {
             coming_r: 221.036,
             mass_for: 12.0,
             answer_cap: 1,
-            crew_reach: 40.0,
+            crew_reach: 46.1923,
             w_exposure: 0.605073,
             w_flank: 0.3,
             kite: true,
