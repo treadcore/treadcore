@@ -1077,14 +1077,15 @@ mod tests {
             let mut f = f.lock().unwrap();
             if f.metadata().map(|m| m.len() == 0).unwrap_or(false) {
                 let names: Vec<&str> = rows.first().map(|r| r.iter().map(|t| t.name).collect()).unwrap_or_default();
-                let _ = writeln!(f, "seed\tmap\ttrial\tsecond\tseat\tteam\tscore\t{}\tcount kills\tcount deaths\tcount direct hits\tcount crates", names.join("\t"));
+                let _ = writeln!(f, "seed\tmap\ttrial\tsecond\tseat\tteam\tscore\t{}\tcount kills\tcount deaths\tcount direct hits\tcount crates\tproposed fortress complete\tproposed fortress kept", names.join("\t"));
             }
             for (seat, r) in rows.iter().enumerate() {
                 let o = &tally.seats[seat];
                 let team = w.team_of(seat as PlayerId).map(|t| t as i32).unwrap_or(-1);
                 let score = r.iter().take(crate::ledger::BASE_TERMS).fold(0.0f32, |a, t| a + t.value) + r.iter().skip(crate::ledger::BASE_TERMS).fold(0.0f32, |a, t| a + t.value);
                 let vals: Vec<String> = r.iter().map(|t| format!("{:.4}", t.value)).collect();
-                let _ = writeln!(f, "{:x}\t{}\t{}\t{}\t{}\t{}\t{:.4}\t{}\t{}\t{}\t{}\t{}", w.scenario.seed, map_name, lucky, w.tick / TICK_HZ as Tick, seat, team, score, vals.join("\t"), o.kills, o.deaths, o.direct_hits, o.crates_taken);
+                let fort = crate::ledger::fortress_terms(o, &crate::ledger::FORTRESS_WEIGHTS);
+                let _ = writeln!(f, "{:x}\t{}\t{}\t{}\t{}\t{}\t{:.4}\t{}\t{}\t{}\t{}\t{}\t{:.4}\t{:.4}", w.scenario.seed, map_name, lucky, w.tick / TICK_HZ as Tick, seat, team, score, vals.join("\t"), o.kills, o.deaths, o.direct_hits, o.crates_taken, fort[0].value, fort[1].value);
             }
         };
         eprintln!("brain_census: rewards {}", if k.direct_hit > 0.0 { "on" } else { "off (CENSUS_REWARDS=0)" });

@@ -112,6 +112,18 @@ pub struct Outcome {
     /// what a crate is worth in the score is Paul's to set, docs/reward-ledger.md).
     #[serde(default)]
     pub crates_taken: u32,
+    /// Fortresses (Paul, 17 December 2026: "a major reward for a complete fortress"): how often the seat's team
+    /// completed one, the seconds it kept one, and the match second it first stood (0: never). Counted, not in the
+    /// score (`fortress_terms`; adopting them is Paul's).
+    #[serde(default)]
+    pub fortresses: u32,
+    #[serde(default)]
+    pub fortress_s: u32,
+    #[serde(default)]
+    pub fortress_first_s: u32,
+    /// Each second a fortress was kept, its road's worth (`fortress_link`) summed: the trickle's count.
+    #[serde(default)]
+    pub fortress_link_s: u32,
     /// Trips left from a base with shells near full, after a trip that fired.
     #[serde(default)]
     pub full_sorties: u32,
@@ -406,6 +418,135 @@ pub struct Tally {
     pb_secs: std::collections::HashMap<TeamId, u32>,
     turret_kills: std::collections::HashMap<TeamId, u32>,
     ready_sum: std::collections::HashMap<TeamId, f32>,
+    /// The teams that hold a fortress, as of the last second's look, and every completion and loss (`fortress_at`).
+    fort: std::collections::BTreeSet<TeamId>,
+    pub fort_events: Vec<FortEvent>,
+}
+
+/// A fortress completed or lost by a team, at a depot, at a tick.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FortEvent {
+    pub tick: Tick,
+    pub team: TeamId,
+    pub depot: V2,
+    pub complete: bool,
+}
+
+/// THE FORTRESS (Paul, 17 December 2026: "a major reward for a complete fortress: a depot with walls and roads and
+/// 4 pillboxes in a shape"). The shape is the rules' castle (fortify.rs `Plan::castle_capped`: towers 4 tiles out
+/// either side of the gate, a rear and a flank pillbox 3 out, a curtain wall 5 out over 140 degrees, a road out
+/// through the gate), with a tolerance. A depot of a team is a fortress when:
+/// - `FORT_GUNS` (4) live pillboxes of the team stand within `FORT_GUN_R` (7 tiles) of it, all round it: no gap
+///   between their bearings from the depot is more than `FORT_GAP` (180 degrees), so the depot is inside them (the
+///   castle's widest gap is 148);
+/// - `FORT_WALLS` (8) wall or concrete tiles stand between `FORT_WALL_IN` and `FORT_WALL_OUT` (3.5 and 6.5 tiles) of
+///   it (the castle's curtain is about 11);
+/// - `FORT_ROADS` (3) road or bridge tiles lie within `FORT_ROAD_R` (8 tiles) of it (the castle's road is 5).
+pub const FORT_GUNS: usize = 4;
+pub const FORT_GUN_R: f32 = 7.0;
+pub const FORT_GAP: f32 = std::f32::consts::PI;
+pub const FORT_WALLS: usize = 8;
+pub const FORT_WALL_IN: f32 = 3.5;
+pub const FORT_WALL_OUT: f32 = 6.5;
+pub const FORT_ROADS: usize = 3;
+pub const FORT_ROAD_R: f32 = 8.0;
+
+/// Whether the depot at `at` is a fortress of `team` (above).
+pub fn fortress_at(w: &World, at: V2, team: TeamId) -> bool {
+    let mut bearings: Vec<f32> = w.pillboxes.iter().filter(|p| p.alive() && p.owner.and_then(|o| w.team_of(o)) == Some(team) && p.pos.dist(at) <= FORT_GUN_R).map(|p| (p.pos - at).heading()).collect();
+    if bearings.len() < FORT_GUNS {
+        return false;
+    }
+    bearings.sort_by(|a, b| a.total_cmp(b));
+    let widest = bearings.windows(2).map(|p| p[1] - p[0]).chain(std::iter::once(bearings[0] + std::f32::consts::TAU - bearings[bearings.len() - 1])).fold(0.0f32, f32::max);
+    if widest > FORT_GAP {
+        return false;
+    }
+    let (cx, cy) = at.tile();
+    let r = FORT_ROAD_R.ceil() as i32;
+    let (mut walls, mut roads) = (0usize, 0usize);
+    for ty in cy - r..=cy + r {
+        for tx in cx - r..=cx + r {
+            if !w.map.in_tile(tx, ty) {
+                continue;
+            }
+            let d = V2::new(tx as f32 + 0.5, ty as f32 + 0.5).dist(at);
+            let t = w.map.at_tile(tx as usize, ty as usize);
+            if t.is_wall() && (FORT_WALL_IN..=FORT_WALL_OUT).contains(&d) {
+                walls += 1;
+            }
+            if matches!(t, Terrain::Road | Terrain::Bridge) && d <= FORT_ROAD_R {
+                roads += 1;
+            }
+        }
+    }
+    walls >= FORT_WALLS && roads >= FORT_ROADS
+}
+
+/// THE TRICKLE FOLLOWS THE ROAD (Paul, 17 December 2026: "The reward trickle is proportional to the road"). What a
+/// kept fortress is worth a second: 1, and 1 more for each other site of the team -- a depot, a structure, or a
+/// pillbox outside the fortress's guns -- within `LINK_NEAR` (2 tiles) of the road network that reaches the fortress
+/// (the road and bridge tiles joined side to side to any within `FORT_ROAD_R` of its depot), at most `LINK_MOST` (8)
+/// more. Road that links the fortress to the team's holdings pays; a blob of paving joins nothing and pays nothing,
+/// and a longer road pays only when it reaches somewhere. The walk stops at `LINK_WALK` tiles.
+pub const LINK_NEAR: f32 = 2.0;
+pub const LINK_MOST: u32 = 8;
+const LINK_WALK: usize = 6000;
+
+pub fn fortress_link(w: &World, at: V2, team: TeamId) -> u32 {
+    let road = |x: i32, y: i32| w.map.in_tile(x, y) && matches!(w.map.at_tile(x as usize, y as usize), Terrain::Road | Terrain::Bridge);
+    let (cx, cy) = at.tile();
+    let r = FORT_ROAD_R.ceil() as i32;
+    let mut seen: std::collections::HashSet<(i32, i32)> = Default::default();
+    let mut todo: Vec<(i32, i32)> = Vec::new();
+    for y in cy - r..=cy + r {
+        for x in cx - r..=cx + r {
+            if road(x, y) && V2::new(x as f32 + 0.5, y as f32 + 0.5).dist(at) <= FORT_ROAD_R && seen.insert((x, y)) {
+                todo.push((x, y));
+            }
+        }
+    }
+    while let Some((x, y)) = todo.pop() {
+        if seen.len() >= LINK_WALK {
+            break;
+        }
+        for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+            let n = (x + dx, y + dy);
+            if road(n.0, n.1) && seen.insert(n) {
+                todo.push(n);
+            }
+        }
+    }
+    let ours = |o: Option<PlayerId>| o.and_then(|p| w.team_of(p)) == Some(team);
+    let sites = w
+        .depots
+        .iter()
+        .filter(|d| ours(d.owner) && d.pos.dist(at) > 1.0)
+        .map(|d| d.pos)
+        .chain(w.structures.iter().filter(|s| ours(s.owner)).map(|s| s.pos))
+        .chain(w.pillboxes.iter().filter(|p| p.alive() && ours(p.owner) && p.pos.dist(at) > FORT_GUN_R).map(|p| p.pos));
+    let near_road = |p: V2| {
+        let (px, py) = p.tile();
+        let k = LINK_NEAR.ceil() as i32;
+        (py - k..=py + k).any(|y| (px - k..=px + k).any(|x| seen.contains(&(x, y)) && V2::new(x as f32 + 0.5, y as f32 + 0.5).dist(p) <= LINK_NEAR + 0.75))
+    };
+    1 + (sites.filter(|p| near_road(*p)).count() as u32).min(LINK_MOST)
+}
+
+/// The fortress's two proposed rewards, outside the score: a completion, and each second one is kept at its road's
+/// worth (`fortress_link`).
+#[derive(Clone, Copy, Debug)]
+pub struct FortressWeights {
+    pub complete: f32,
+    pub keep: f32,
+}
+
+/// Suggested (docs/reward-ledger.md): half a win for a completion, and 0.005 a second for each unit of the road's
+/// worth (a fortress alone 3 over ten minutes; linked to three sites, 12).
+pub const FORTRESS_WEIGHTS: FortressWeights = FortressWeights { complete: 5.0, keep: 0.005 };
+
+pub fn fortress_terms(o: &Outcome, k: &FortressWeights) -> [Term; 2] {
+    [Term::of("fortress complete", k.complete, o.fortresses as f32), Term::of("fortress kept", k.keep, o.fortress_link_s as f32)]
 }
 
 const FORWARD_BUILD: f32 = 20.0;
@@ -463,6 +604,8 @@ impl Tally {
             pb_secs: Default::default(),
             turret_kills: Default::default(),
             ready_sum: Default::default(),
+            fort: Default::default(),
+            fort_events: Vec::new(),
         }
     }
 
@@ -664,6 +807,38 @@ impl Tally {
             }
         }
         if w.tick % TICK_HZ as Tick == 0 {
+            // The fortresses: each team's, completed, kept or lost this second.
+            let teams: std::collections::BTreeSet<TeamId> = self.seats.iter().filter_map(|o| o.team).collect();
+            for t in teams {
+                let at = w.depots.iter().filter(|d| d.owner.and_then(|o| w.team_of(o)) == Some(t)).map(|d| d.pos).find(|p| fortress_at(w, *p, t));
+                let was = self.fort.contains(&t);
+                let second = (w.tick / TICK_HZ as Tick) as u32;
+                let link = at.map(|p| fortress_link(w, p, t)).unwrap_or(0);
+                for o in self.seats.iter_mut().filter(|o| o.team == Some(t)) {
+                    if at.is_some() {
+                        o.fortress_s += 1;
+                        o.fortress_link_s += link;
+                        if !was {
+                            o.fortresses += 1;
+                            if o.fortress_first_s == 0 {
+                                o.fortress_first_s = second.max(1);
+                            }
+                        }
+                    }
+                }
+                match (at, was) {
+                    (Some(p), false) => {
+                        self.fort.insert(t);
+                        self.fort_events.push(FortEvent { tick: w.tick, team: t, depot: p, complete: true });
+                    }
+                    (None, true) => {
+                        self.fort.remove(&t);
+                        let p = self.fort_events.iter().rev().find(|e| e.team == t).map(|e| e.depot).unwrap_or_default();
+                        self.fort_events.push(FortEvent { tick: w.tick, team: t, depot: p, complete: false });
+                    }
+                    _ => {}
+                }
+            }
             for o in self.seats.iter_mut() {
                 let Some(t) = o.team else { continue };
                 let ours = |x: Option<PlayerId>| x.and_then(|p| w.team_of(p)) == Some(t);
@@ -881,6 +1056,72 @@ pub fn ratings(records: &[Record]) -> Vec<(String, f32, u32)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The fortress is the rules' capped castle of four: built by hand from its own plan round a depot of seat 0 on
+    /// the small proving ground, it holds; a pillbox fewer, the guns all on one side, or the wall gone, it does not.
+    /// The tally says "complete" the second it first holds and "lost" when it stops, and counts the seconds.
+    #[test]
+    fn a_castle_of_four_is_a_fortress_and_a_fortress_is_counted() {
+        let sc = Scenario { players: (0..2).map(|i| (format!("p{}", i), true)).collect(), map: MapSource::Text(include_str!("../../../maps/proving64.map").into()), ..Scenario::default() }.with_teams(2);
+        let mut w = World::new(sc);
+        let k = w.depots.iter().position(|d| d.owner.is_none()).unwrap();
+        w.depots[k].owner = Some(0);
+        let at = w.depots[k].pos;
+        let plan = crate::fortify::Plan::castle_capped(at, V2::new(32.0, 32.0), 4, 0);
+        let mut tally = Tally::new(&w);
+        w.tick = TICK_HZ as Tick;
+        tally.hear(&w);
+        assert!(!fortress_at(&w, at, 0) && tally.fort_events.is_empty(), "a bare depot is no fortress");
+        for i in &plan.items {
+            match i.what {
+                BuildKind::Pillbox => {
+                    let id = 90_000 + w.pillboxes.len() as EntityId;
+                    w.pillboxes.push(Pillbox { id, pos: i.at, owner: Some(0), health: PILLBOX_HEALTH, reload: 0, capture: 0, capturer: None, shells: PILLBOX_SHELLS, mods: Default::default(), veterancy: 0 });
+                }
+                BuildKind::Wall => {
+                    w.map.set(i.at, Terrain::Wall);
+                }
+                BuildKind::Road => {
+                    w.map.set(i.at, Terrain::Road);
+                }
+                _ => {}
+            }
+        }
+        assert_eq!(w.pillboxes.iter().filter(|p| p.owner == Some(0)).count(), 4);
+        assert!(fortress_at(&w, at, 0), "the castle of four is a fortress");
+        assert!(!fortress_at(&w, at, 1), "and not the other team's");
+        w.tick = 2 * TICK_HZ as Tick;
+        tally.hear(&w);
+        w.tick = 3 * TICK_HZ as Tick;
+        tally.hear(&w);
+        assert_eq!(tally.fort_events.len(), 1);
+        assert!(tally.fort_events[0].complete && tally.fort_events[0].team == 0);
+        assert_eq!((tally.seats[0].fortresses, tally.seats[0].fortress_s, tally.seats[0].fortress_first_s), (1, 2, 2));
+        assert!(tally.seats[0].fortress_link_s >= 2, "the road links the depot to the fortress at least: {}", tally.seats[0].fortress_link_s);
+        assert_eq!(tally.seats[1].fortresses, 0);
+        // A pillbox fewer: lost.
+        let gone = w.pillboxes.iter().rposition(|p| p.owner == Some(0)).unwrap();
+        let kept = w.pillboxes.remove(gone);
+        assert!(!fortress_at(&w, at, 0), "three guns are not four");
+        w.tick = 4 * TICK_HZ as Tick;
+        tally.hear(&w);
+        assert!(!tally.fort_events[1].complete);
+        w.pillboxes.push(kept);
+        assert!(fortress_at(&w, at, 0));
+        // All four on one side of the depot: not round it.
+        let mut bent = w.clone();
+        for p in bent.pillboxes.iter_mut().filter(|p| p.owner == Some(0)) {
+            let d = p.pos - at;
+            p.pos = at + V2::new(d.x.abs().max(1.0), d.y);
+        }
+        assert!(!fortress_at(&bent, at, 0), "the guns all east of the depot");
+        // No wall.
+        let mut bare = w.clone();
+        for i in plan.items.iter().filter(|i| i.what == BuildKind::Wall) {
+            bare.map.set(i.at, Terrain::Grass);
+        }
+        assert!(!fortress_at(&bare, at, 0), "no wall");
+    }
 
     /// The terms sum to the very f32s the one-line score and rewards gave (17 December 2026): the formulas as they
     /// were, copied here, against `score` and `rewards` over many drawn outcomes and four sets of weights, bit for bit.
