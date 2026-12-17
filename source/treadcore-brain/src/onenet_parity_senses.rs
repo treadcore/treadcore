@@ -19,15 +19,18 @@ use treadcore_sim::*;
 
 pub const NIN: usize = 71;
 pub const REC: usize = 152;
-pub const MAGIC: &[u8; 8] = b"TCSNS1\0\0";
+/// TCSNS2: the situations' floats, then each situation's ground (64 x 64 Terrain numbers, zeros for one without).
+pub const MAGIC: &[u8; 8] = b"TCSNS2\0\0";
 pub const OUT_MAGIC: &[u8; 8] = b"TCSNO1\0\0";
 pub const SEED: u64 = 20261217;
-pub const COUNT: usize = 900;
+pub const COUNT: usize = 1200;
 const ARENA: f32 = 64.0;
 const FAR: f32 = -1000.0;
 
 /// What each class of situation tests.
-pub const CLASSES: [&str; 10] = ["open", "walls", "water", "trees", "shells", "pillboxes", "bend", "pb-goal", "pillars", "arena"];
+/// "ground": a window of the game's own maps (onenet_windows.rs), laid as tiles on both sides -- crucible reads the very
+/// tiles its training duels read, water, roads, bridges, rubble and forest among them.
+pub const CLASSES: [&str; 11] = ["open", "walls", "water", "trees", "shells", "pillboxes", "bend", "pb-goal", "pillars", "arena", "ground"];
 /// Classes whose geometry treadcore's tiles say exactly (walls on tile edges, no circles): a difference there is code.
 pub fn exact(class: usize) -> bool {
     !matches!(CLASSES[class], "trees" | "pillars" | "arena")
@@ -92,6 +95,8 @@ pub struct Sit {
     pub pbs: Vec<(f32, f32, f32, u16, i32)>,
     pub me: T,
     pub en: T,
+    /// The game's ground, 64 x 64 Terrain numbers (the "ground" class): the map itself, on both sides.
+    pub tiles: Option<Vec<u8>>,
 }
 
 impl Sit {
@@ -144,6 +149,7 @@ impl Sit {
         let (gx, gy) = self.goal();
         r[147] = gx;
         r[148] = gy;
+        r[149] = if self.tiles.is_some() { 1.0 } else { 0.0 };
         r
     }
 
@@ -159,6 +165,10 @@ impl Sit {
         m.structures.clear();
         m.deposits.clear();
         m.wells.clear();
+        if let Some(t) = &self.tiles {
+            m.cells = t.clone();
+            return m;
+        }
         for ty in 0..64 {
             for tx in 0..64 {
                 let (cx, cy) = (tx as f32 + 0.5, ty as f32 + 0.5);
@@ -266,8 +276,11 @@ fn bar(x: i32, y: i32, len: i32, thick: i32, up: bool) -> (f32, f32, f32, f32) {
 
 /// A situation of the class asked, from the dice.
 pub fn situation(d: &mut Dice, class: usize) -> Sit {
-    let mut s = Sit { class, pillars: vec![], groves: vec![], walls: vec![], water: vec![], pbs: vec![], me: T::default(), en: T::default() };
+    let mut s = Sit { class, pillars: vec![], groves: vec![], walls: vec![], water: vec![], pbs: vec![], me: T::default(), en: T::default(), tiles: None };
     let name = CLASSES[class];
+    if name == "ground" {
+        return on_ground(d, s);
+    }
     // The geometry first, then the tanks where it leaves room.
     let (mx, my) = (d.r(6.0, 58.0), d.r(6.0, 58.0));
     match name {
@@ -388,12 +401,82 @@ pub fn situation(d: &mut Dice, class: usize) -> Sit {
     s
 }
 
+/// A situation on a window of the game's maps: the tank where it can stand (now and then pressed close to what it cannot
+/// cross), the enemy 1.5 to 40 tiles off, now and then dead (the route to a pillbox), a shell now and then, and 0 to 3
+/// pillboxes on ground a tank can cross outside the trees.
+fn on_ground(d: &mut Dice, mut s: Sit) -> Sit {
+    static WINDOWS: std::sync::OnceLock<Vec<(String, Vec<u8>)>> = std::sync::OnceLock::new();
+    let ws = WINDOWS.get_or_init(crate::onenet_windows::windows);
+    let t = ws[d.i(0, ws.len() as i32 - 1) as usize].1.clone();
+    let solid = |tx: i32, ty: i32| tx < 0 || ty < 0 || tx >= 64 || ty >= 64 || !Terrain::from_u8(t[(ty * 64 + tx) as usize]).passable();
+    let free = |x: f32, y: f32, room: f32| {
+        if x < room || y < room || x > ARENA - room || y > ARENA - room {
+            return false;
+        }
+        let (x0, x1, y0, y1) = ((x - room).floor() as i32, (x + room).floor() as i32, (y - room).floor() as i32, (y + room).floor() as i32);
+        (y0..=y1).all(|ty| {
+            (x0..=x1).all(|tx| {
+                if tx < 0 || ty < 0 || tx >= 64 || ty >= 64 || !solid(tx, ty) {
+                    return true;
+                }
+                let ex = (tx as f32 - x).max(x - (tx as f32 + 1.0)).max(0.0);
+                let ey = (ty as f32 - y).max(y - (ty as f32 + 1.0)).max(0.0);
+                ex.hypot(ey) >= room
+            })
+        })
+    };
+    let room = if d.u() < 0.15 { 0.3 } else { 0.8 };
+    let (mut x, mut y) = (32.0, 32.0);
+    for _ in 0..400 {
+        x = d.r(1.0, 63.0);
+        y = d.r(1.0, 63.0);
+        if free(x, y, room) {
+            break;
+        }
+    }
+    s.me = tank(d, x, y);
+    let mut e = (x, y);
+    for _ in 0..400 {
+        let (b, r) = (d.r(-3.14159, 3.14159), d.r(1.5, 40.0));
+        let c = (x + b.cos() * r, y + b.sin() * r);
+        if free(c.0, c.1, 0.8) && (c.0 - x).hypot(c.1 - y) > 2.0 {
+            e = c;
+            break;
+        }
+    }
+    s.en = tank(d, e.0, e.1);
+    if d.u() < 0.1 {
+        s.en.hp = 0.0;
+    }
+    if s.en.hp > 0.0 && d.u() < 0.15 {
+        let (b, r) = (d.r(-3.14159, 3.14159), d.r(0.0, 12.0));
+        let (sx, sy) = (x + b.cos() * r, y + b.sin() * r);
+        let h = (y - sy).atan2(x - sx) + d.r(-0.3, 0.3);
+        s.en.shell = Some((sx, sy, h.cos() * SHELL_SPEED_DIRECT_TILES, h.sin() * SHELL_SPEED_DIRECT_TILES));
+    }
+    for _ in 0..d.i(0, 3) {
+        for _ in 0..50 {
+            let (b, r) = (d.r(-3.14159, 3.14159), d.r(2.0, 24.0));
+            let (px, py) = (x + b.cos() * r, y + b.sin() * r);
+            if !free(px, py, 0.5) || Terrain::from_u8(t[(py.floor() as i32 * 64 + px.floor() as i32) as usize]) == Terrain::Forest {
+                continue;
+            }
+            let hp = if d.u() < 0.15 { 0.0 } else { d.i(1, 4) as f32 * 15.0 };
+            let own = [-1, -1, -1, 0, 1][d.i(0, 4) as usize];
+            s.pbs.push((px, py, hp, if d.u() < 0.4 { 0 } else { d.i(1, PILLBOX_RELOAD_TICKS as i32) as u16 }, own));
+            break;
+        }
+    }
+    s.tiles = Some(t);
+    s
+}
+
 /// The shell's speed in tiles a second (crucible's SSPEED, treadcore's SHELL_SPEED_DIRECT).
 const SHELL_SPEED_DIRECT_TILES: f32 = 40.0;
 
 pub fn situations() -> Vec<Sit> {
     let mut d = Dice(SEED.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1);
-    let weights = [70, 120, 70, 90, 60, 120, 120, 60, 90, 100];
+    let weights = [70, 120, 70, 90, 60, 120, 120, 60, 90, 100, 300];
     let total: usize = weights.iter().sum();
     assert_eq!(total, COUNT);
     let mut v = Vec::new();
@@ -414,6 +497,12 @@ pub fn fixture_bytes(sits: &[Sit]) -> Vec<u8> {
     for s in sits {
         for v in s.record() {
             b.extend_from_slice(&v.to_le_bytes());
+        }
+    }
+    for s in sits {
+        match &s.tiles {
+            Some(t) => b.extend_from_slice(t),
+            None => b.extend(std::iter::repeat(0u8).take(64 * 64)),
         }
     }
     b

@@ -388,6 +388,9 @@ __device__ inline float gauss(uint32_t key) {
 
 // ---- the world ------------------------------------------------------------------
 
+// A tile of the game's ground, as TILES below reads it (FOREST builds).
+typedef unsigned short tile_t;
+
 struct Tank {
     float x, y, a, v, hp, reload;
     float sx, sy, sdx, sdy, slife; // its shell
@@ -439,6 +442,11 @@ struct Arena {
     float whp[WALLS];
     int nwall, changed;
     int bown[PILLBOXES];
+    // THE GAME'S GROUND (TILES, below): a window of a treadcore map under the duel, 64 x 64 tiles of a byte each in
+    // global memory, read through `tsym` (bit 0 mirrors x, 1 mirrors y, 2 swaps the axes: eight ways to lay one
+    // window). nullptr: no ground, the arena of circles and boxes alone (the gauntlet's files, the parity's old classes).
+    const tile_t* tm;
+    unsigned int tsym;
 #endif
 };
 
@@ -474,6 +482,134 @@ __device__ inline float ray_box(float ox, float oy, float dx, float dy, float x0
     return lo > 0.0f ? lo : 0.0f;
 }
 
+#ifdef FOREST
+// ---- THE GAME'S GROUND: TILES (Paul, 17 December 2026: "uniformity, unity, perhaps even something like scrolling
+// terrain for the windows. I don't want to slow down the computation, but we do need them to represent the same world")
+// A training duel is fought on a window of one of treadcore's own maps (windows.bin, cut by treadcore-brain's
+// onenet_windows.rs from every map the census plays), each tile 16 bits: what it does to a tank and a shell, how
+// far it is from the nearest tile a tank cannot cross, from the nearest that stops a shot and from the nearest deep
+// forest, and whether it is deep forest. Every test below is treadcore's own (onenet_senses.rs, onenet_route.rs), on the same tiles:
+// water, walls and concrete stop a tank and the rays (`passable`); forest, walls and concrete stop a flat shot
+// (`blocks_fire`); a road or a pad is fast (move_cost 0.6), forest slow (1.8), rubble 1.5. The distances let the long
+// tests leap the open ground instead of walking it tile by tile: a ray of 40 tiles over open grass is a leap or two.
+#define T_SOLID 1u                     // a tank cannot cross it: Water, Wall, Concrete; and off the window
+#define T_FIRE 2u                      // a flat shot stops in it: Forest, Wall, Concrete
+#define T_KIND(c) (((c) >> 2) & 3u)    // 0 open ground, 1 road (or pad), 2 forest, 3 rubble
+#define T_DIST(c) (((c) >> 4) & 15u)   // whole tiles from this tile's square to the nearest solid tile's (15: 15 or more)
+#define T_DEEP 0x100u                  // deep forest: the tile and its four neighbours forest (treadcore's deep_forest)
+#define T_FD(c) (((c) >> 9) & 15u)     // whole tiles from this tile's square to the nearest tile that stops a shot (15: or more)
+#define T_DD(c) ((c) >> 13)            // whole tiles from this tile's square to the nearest deep forest tile's (7: or more)
+#define T_SIDE 64
+__device__ inline unsigned int tile_at(const Arena& w, int tx, int ty) {
+    if ((unsigned)tx >= (unsigned)T_SIDE || (unsigned)ty >= (unsigned)T_SIDE) return T_SOLID;   // off the map: map.at's Water
+    int u = (w.tsym & 1u) ? T_SIDE - 1 - tx : tx, v = (w.tsym & 2u) ? T_SIDE - 1 - ty : ty;
+    if (w.tsym & 4u) { int t_ = u; u = v; v = t_; }
+    return __ldg(w.tm + v * T_SIDE + u);
+}
+__device__ inline unsigned int tile_of(const Arena& w, float x, float y) { return tile_at(w, (int)floorf(x), (int)floorf(y)); }
+
+// treadcore's ray_tiles: the distance along a ray (dx, dy of length 1) to the edge of the first tile with a bit of
+// MASK, walking the grid (Amanatides and Woo), MAXT when none is nearer. For T_SOLID the walk leaps T_DIST tiles at a
+// time over open ground (no solid tile lies within that of any point of the tile it leaps from), then walks again.
+__device__ float ray_tiles(const Arena& w, float x, float y, float dx, float dy, float maxt, unsigned int mask = T_SOLID) {
+    int tx = (int)floorf(x), ty = (int)floorf(y);
+    unsigned int c = tile_at(w, tx, ty);
+    if (c & mask) return 0.0f;
+    const int sx = dx > 0.0f ? 1 : -1, sy = dy > 0.0f ? 1 : -1;
+    const float ix = fabsf(dx) < 1e-9f ? INFINITY : 1.0f / fabsf(dx), iy = fabsf(dy) < 1e-9f ? INFINITY : 1.0f / fabsf(dy);
+    float nx = isinf(ix) ? INFINITY : (dx > 0.0f ? ((float)tx + 1.0f - x) * ix : (x - (float)tx) * ix);
+    float ny = isinf(iy) ? INFINITY : (dy > 0.0f ? ((float)ty + 1.0f - y) * iy : (y - (float)ty) * iy);
+    float at = 0.0f;                                   // where the ray entered the tile it is in
+    for (int guard = 0; guard < 4 * T_SIDE; guard++) {
+        int dd = mask == T_SOLID ? (int)T_DIST(c) : 0;
+        if (dd >= 2) {
+            // The leap: from where it entered this tile, dd - 0.25 tiles on, then the walk from the tile it lands in.
+            float s_ = at + (float)dd - 0.25f;
+            if (s_ >= maxt) return maxt;
+            float px = x + dx * s_, py = y + dy * s_;
+            tx = (int)floorf(px); ty = (int)floorf(py);
+            nx = isinf(ix) ? INFINITY : (dx > 0.0f ? ((float)tx + 1.0f - x) * ix : (x - (float)tx) * ix);
+            ny = isinf(iy) ? INFINITY : (dy > 0.0f ? ((float)ty + 1.0f - y) * iy : (y - (float)ty) * iy);
+            at = s_;
+            c = tile_at(w, tx, ty);
+            if (c & mask) return s_;
+            continue;
+        }
+        float t;
+        if (fabsf(nx - ny) < 1e-4f) { t = nx; tx += sx; ty += sy; nx += ix; ny += iy; }   // through a corner
+        else if (nx < ny) { t = nx; tx += sx; nx += ix; }
+        else { t = ny; ty += sy; ny += iy; }
+        if (t >= maxt) return maxt;
+        c = tile_at(w, tx, ty);
+        if (c & mask) return t;
+        at = t;
+    }
+    return maxt;
+}
+// treadcore's line_clear (a pillbox's eye, the rules' shot_clear): a point every quarter tile, the ends left out, none
+// on a tile that stops a flat shot.
+__device__ inline bool fire_clear_t(const Arena& w, float ax, float ay, float bx, float by) {
+    float dx = bx - ax, dy = by - ay, d = sqrtf(dx * dx + dy * dy);
+    if (d < 1e-4f) return true;
+    int n = (int)(d * 4.0f);
+    const float step = d / (float)n;
+    for (int k = 1; k < n;) {
+        float f = (float)k / (float)n;
+        unsigned int c = tile_of(w, ax + dx * f, ay + dy * f);
+        if (c & T_FIRE) return false;
+        // The leap: no tile that stops a shot within T_FD of this sample's tile, so none at the samples nearer than that.
+        k += max(1, (int)((float)T_FD(c) / step));
+    }
+    return true;
+}
+// Deep forest (treadcore's deep_forest and hidden): the tile and its four neighbours all forest.
+// One read: the host has asked the five tiles of every tile once (encode_ground's T_DEEP).
+__device__ inline bool deep_forest_t(const Arena& w, float x, float y) {
+    return (tile_of(w, x, y) & T_DEEP) != 0u;
+}
+// Is a solid tile ON the window nearer than R to (x, y) (treadcore's tile_room < r)?
+__device__ inline bool tile_near_t(const Arena& w, float x, float y, float r) {
+    unsigned int c = tile_of(w, x, y);
+    if (!(c & T_SOLID) && (float)T_DIST(c) >= r) return false;
+    int x0 = max((int)floorf(x - r), 0), x1 = min((int)floorf(x + r), T_SIDE - 1);
+    int y0 = max((int)floorf(y - r), 0), y1 = min((int)floorf(y + r), T_SIDE - 1);
+    for (int ty = y0; ty <= y1; ty++)
+        for (int tx = x0; tx <= x1; tx++) {
+            if (!(tile_at(w, tx, ty) & T_SOLID)) continue;
+            float ex = fmaxf(fmaxf((float)tx - x, x - ((float)tx + 1.0f)), 0.0f), ey = fmaxf(fmaxf((float)ty - y, y - ((float)ty + 1.0f)), 0.0f);
+            if (ex * ex + ey * ey < r * r) return true;
+        }
+    return false;
+}
+// The room round a point to the nearest solid tile, REACH at most (treadcore's clearance; the edge is the caller's).
+__device__ inline float clearance_t(const Arena& w, float x, float y, float reach) {
+    unsigned int c = tile_of(w, x, y);
+    if (c & T_SOLID) return 0.0f;
+    if ((float)T_DIST(c) >= reach) return reach;
+    float best = reach;
+    int x0 = (int)floorf(x - reach), x1 = (int)floorf(x + reach), y0 = (int)floorf(y - reach), y1 = (int)floorf(y + reach);
+    for (int ty = y0; ty <= y1; ty++)
+        for (int tx = x0; tx <= x1; tx++) {
+            if (!(tile_at(w, tx, ty) & T_SOLID)) continue;
+            float ex = fmaxf(fmaxf((float)tx - x, x - ((float)tx + 1.0f)), 0.0f), ey = fmaxf(fmaxf((float)ty - y, y - ((float)ty + 1.0f)), 0.0f);
+            best = fminf(best, sqrtf(ex * ex + ey * ey));
+        }
+    return best;
+}
+// No place for a tank among the tiles (treadcore's no_room): within TANK_R of a solid tile ON the window along both axes,
+// the tile's square grown by TANK_R, square at its corners. (The arena's edge is the caller's.)
+__device__ inline bool no_room_t(const Arena& w, float x, float y) {
+    int cx = (int)floorf(x), cy = (int)floorf(y);
+    unsigned int c = tile_at(w, cx, cy);
+    if (!(c & T_SOLID) && T_DIST(c) >= 2u) return false;          // nothing within 2 tiles: TANK_R's square reaches 1.06
+    for (int ty = max(cy - 1, 0); ty <= min(cy + 1, T_SIDE - 1); ty++)
+        for (int tx = max(cx - 1, 0); tx <= min(cx + 1, T_SIDE - 1); tx++)
+            if ((tile_at(w, tx, ty) & T_SOLID) && x > (float)tx - TANK_R && x < (float)tx + 1.0f + TANK_R && y > (float)ty - TANK_R && y < (float)ty + 1.0f + TANK_R)
+                return true;
+    return false;
+}
+#endif
+
 #ifdef WORLD
 // A circle along a ray, entered from outside or already around the start
 // (0): a shell fired point-blank strikes, it does not pass through.
@@ -488,8 +624,8 @@ __device__ inline float ray_circle_in(float ox, float oy, float dx, float dy, fl
     return t > 0.0f ? t : 1e9f;
 }
 
-// treadcore's line_clear, for a duel without a map: no pillar between.
-__device__ inline bool line_clear(float ax, float ay, float bx, float by, const Arena& w) {
+// treadcore's line_clear, for a duel without a map: no pillar between (line_clear adds the ground's tiles).
+__device__ inline bool line_geo(float ax, float ay, float bx, float by, const Arena& w) {
     float dx = bx - ax, dy = by - ay;
     float d = sqrtf(dx * dx + dy * dy);
     if (d < 1e-4f) return true;
@@ -511,6 +647,14 @@ __device__ inline bool line_clear(float ax, float ay, float bx, float by, const 
         float q = sqrtf(disc), t0 = -b - q, t1 = -b + q;
         if (t1 > GROVE_EDGE && t0 < d - GROVE_EDGE) return false;
     }
+#endif
+    return true;
+}
+// A clear line for a flat shot: the circles and boxes, and on the game's ground no tile that stops a shot.
+__device__ inline bool line_clear(float ax, float ay, float bx, float by, const Arena& w) {
+    if (!line_geo(ax, ay, bx, by, w)) return false;
+#ifdef FOREST
+    if (w.tm && !fire_clear_t(w, ax, ay, bx, by)) return false;
 #endif
     return true;
 }
@@ -583,6 +727,13 @@ __device__ void grid_build(const Arena& w, Grid& g) {
             float dx = x - w.px[p], dy = y - w.py[p];
             s = dx * dx + dy * dy < (w.pr[p] + 0.3f) * (w.pr[p] + 0.3f);
         }
+#ifdef FOREST
+        // On the game's ground, treadcore's: a cell is shut when any of its four tiles stops a tank.
+        if (!s && w.tm) {
+            int tx = (c % GRID) * 2, ty = (c / GRID) * 2;
+            s = ((tile_at(w, tx, ty) | tile_at(w, tx + 1, ty) | tile_at(w, tx, ty + 1) | tile_at(w, tx + 1, ty + 1)) & T_SOLID) != 0u;
+        }
+#endif
         if (s) g.shut[c >> 5] |= 1u << (c & 31);
     }
 }
@@ -660,6 +811,11 @@ __device__ inline float clearance(const Arena& w, float x, float y) {
         float px = x - w.px[p], py = y - w.py[p];
         best = fminf(best, sqrtf(px * px + py * py) - w.pr[p]);
     }
+#ifdef FOREST
+    // The ground's tiles, looked for as far as treadcore's hull test looks (its d0): only less than TANK_R and the
+    // margin is ever asked of it.
+    if (w.tm) best = fminf(best, clearance_t(w, x, y, TANK_R + CLEAR_MARGIN + 1.0f));
+#endif
     return best;
 }
 // Can the hull drive straight from a to b? Points every half tile past the start, each at least TANK_R (and a
@@ -754,6 +910,18 @@ __device__ inline bool hull_clear(const Arena& w, float ax, float ay, float bx, 
             if (gx * gx + gy * gy < gr * gr) return false;
         }
     }
+    // The game's ground: treadcore's hull test at every sample, a solid tile nearer than the room asked, or deep forest.
+    // The samples nearer this one than its tile's room to spare (T_DIST less the most room asked) and than the nearest
+    // deep forest (T_DD) pass both, so they are leapt: the same answer, a read or two over open ground.
+    if (w.tm)
+        for (int i = 1; i <= n;) {
+            float s_ = fminf(i * 0.5f, d), x = ax + dx * s_ / d, y = ay + dy * s_ / d;
+            unsigned int c = tile_of(w, x, y);
+            if (c & T_DEEP) return false;
+            if (tile_near_t(w, x, y, room(s_))) return false;
+            float lp = fminf((float)T_DIST(c) - rmax, (float)T_DD(c));
+            i += max(1, (int)ceilf(2.0f * lp));
+        }
 #endif
     return true;
 #else
@@ -783,10 +951,33 @@ __device__ inline bool hull_clear(const Arena& w, float ax, float ay, float bx, 
             float gx = x - w.gx[g], gy = y - w.gy[g];
             if (gx * gx + gy * gy < gr * gr) return false;
         }
+        if (w.tm && (tile_near_t(w, x, y, r) || deep_forest_t(w, x, y))) return false;
 #endif
     }
     return true;
 #endif
+}
+
+// The route's line of no width to its goal: nothing of the arena's between (line_geo) and, on the game's ground, as
+// treadcore's route has it -- no tile a tank cannot cross, and (DEEP, within the gun's reach) no deep forest at the
+// half tiles along it. Not a shot's line: water does not stop a shell, but it stops a route.
+__device__ inline bool thin_clear(const Arena& w, float x, float y, float gx, float gy, bool deep) {
+    if (!line_geo(x, y, gx, gy, w)) return false;
+#ifdef FOREST
+    if (w.tm) {
+        float dx = gx - x, dy = gy - y, gd = sqrtf(dx * dx + dy * dy);
+        if (gd < 1e-6f) return true;
+        float ux = dx / gd, uy = dy / gd;
+        if (ray_tiles(w, x, y, ux, uy, 1e9f) < gd) return false;
+        if (deep)
+            for (int k = 1; k < (int)(gd * 2.0f);) {
+                unsigned int c = tile_of(w, x + ux * k * 0.5f, y + uy * k * 0.5f);
+                if (c & T_DEEP) return false;
+                k += max(1, (int)ceilf(2.0f * (float)T_DD(c)));       // no deep forest nearer than T_DD: leapt
+            }
+    }
+#endif
+    return true;
 }
 
 __device__ inline int best_d_or(const Nav& nv, int c) { return nv.d[c] < 255 ? nv.d[c] : 0; }
@@ -807,7 +998,7 @@ __device__ void route_from(const Nav& nv, const Arena& w, float x, float y, floa
 #if CLEARANCE
     // Within the gun's reach, a line of no width to the goal is the way, as before: a shell is that thin, and the
     // errand's "face it and shell it" waits on it (M0, round a bar to the pillbox: 1.00 on main, 0.75 without).
-    if (!*walled && (nv.gx - x) * (nv.gx - x) + (nv.gy - y) * (nv.gy - y) < GUN_RANGE * GUN_RANGE && line_clear(x, y, nv.gx, nv.gy, w)) {
+    if (!*walled && (nv.gx - x) * (nv.gx - x) + (nv.gy - y) * (nv.gy - y) < GUN_RANGE * GUN_RANGE && thin_clear(w, x, y, nv.gx, nv.gy, true)) {
         float dx = nv.gx - x, dy = nv.gy - y;
         *wx = nv.gx; *wy = nv.gy; *len = sqrtf(dx * dx + dy * dy);
         return;
@@ -886,6 +1077,17 @@ __device__ void route_from(const Nav& nv, const Arena& w, float x, float y, floa
             float ex = x - cx_, ey = y - cy_, e = sqrtf(ex * ex + ey * ey);
             if (e < best && e > 1e-4f) { best = e; ox = ex / e; oy = ey / e; }
         }
+        // And the ground's tiles two round, as treadcore's route asks them (off the map counts).
+        if (w.tm) {
+            int tx = (int)floorf(x), ty = (int)floorf(y);
+            for (int oy_ = -2; oy_ <= 2; oy_++)
+                for (int ox_ = -2; ox_ <= 2; ox_++) {
+                    if (!(tile_at(w, tx + ox_, ty + oy_) & T_SOLID)) continue;
+                    float bx_ = fmaxf((float)(tx + ox_), fminf(x, (float)(tx + ox_) + 1.0f)), by_ = fmaxf((float)(ty + oy_), fminf(y, (float)(ty + oy_) + 1.0f));
+                    float ex = x - bx_, ey = y - by_, e = sqrtf(ex * ex + ey * ey);
+                    if (e < best && e > 1e-4f) { best = e; ox = ex / e; oy = ey / e; }
+                }
+        }
 #endif
         // Only for a hull that overlaps a wall (pushed in by its own speed): one merely beside a wall in a narrow way
         // keeps the old next cell below, as the mazes need.
@@ -897,7 +1099,7 @@ __device__ void route_from(const Nav& nv, const Arena& w, float x, float y, floa
     }
 #endif
     // As before CLEARANCE, and after both its tiers find nothing: the goal by a line of no width, or the next cell.
-    if (*walled || line_clear(x, y, nv.gx, nv.gy, w)) {
+    if (*walled || thin_clear(w, x, y, nv.gx, nv.gy, false)) {
         *wx = nv.gx; *wy = nv.gy;
         float dx = nv.gx - x, dy = nv.gy - y;
         *len = *walled ? RANGE : sqrtf(dx * dx + dy * dy);
@@ -916,6 +1118,9 @@ __device__ inline bool no_room(const Arena& w, float x, float y) {
         float dx = x - w.px[p], dy = y - w.py[p];
         if (dx * dx + dy * dy < (w.pr[p] + TANK_R) * (w.pr[p] + TANK_R)) return true;
     }
+#ifdef FOREST
+    if (w.tm && no_room_t(w, x, y)) return true;
+#endif
     return false;
 }
 // The same, asking only the walls and pillars in masks WM and PM (ROUTE_NEAR_ONLY: those near enough to matter).
@@ -930,6 +1135,9 @@ __device__ inline bool no_room_of(const Arena& w, float x, float y, unsigned int
         float dx = x - w.px[p], dy = y - w.py[p];
         if (dx * dx + dy * dy < (w.pr[p] + TANK_R) * (w.pr[p] + TANK_R)) return true;
     }
+#ifdef FOREST
+    if (w.tm && no_room_t(w, x, y)) return true;
+#endif
     return false;
 }
 // The walls and pillars a point within REACH of (x, y) could meet (ROUTE_NEAR_ONLY): the rest are farther than a
@@ -966,7 +1174,7 @@ __device__ float arc_free(const Tank& me, const Arena& w, float k, unsigned int 
 // seen only from inside CONCEAL_RANGE. Without FOREST nothing hides.
 __device__ inline bool hidden_from(float x, float y, float dist, const Arena& w) {
 #ifdef FOREST
-    return dist > CONCEAL_RANGE && in_forest(x, y, w, CONCEAL_DEPTH);
+    return dist > CONCEAL_RANGE && (in_forest(x, y, w, CONCEAL_DEPTH) || (w.tm && deep_forest_t(w, x, y)));
 #else
     return false;
 #endif
@@ -994,6 +1202,9 @@ __device__ void sense(const Tank& me, const Tank& en, const Arena& w, float* in,
         for (int p = 0; p < PILLARS; p++) tw = fminf(tw, ray_circle(me.x, me.y, dx, dy, w.px[p], w.py[p], w.pr[p]));
 #ifdef FOREST
         for (int b = 0; b < w.nwall; b++) tw = fminf(tw, ray_box(me.x, me.y, dx, dy, w.wx0[b], w.wy0[b], w.wx1[b], w.wy1[b]));
+        // The game's ground: the first tile a tank cannot cross, as treadcore's rays (RANGE is as far as any of the
+        // three channels reads, so the walk stops there).
+        if (w.tm) tw = fminf(tw, ray_tiles(w, me.x, me.y, dx, dy, fminf(tw, RANGE)));
 #endif
         float te = en.hp > 0.0f ? ray_circle(me.x, me.y, dx, dy, en.x, en.y, TANK_R) : 1e9f;
 #ifdef WORLD
@@ -1331,6 +1542,7 @@ __device__ void scripted(const Tank& me, const Tank& en, Skill k, const Arena& w
         int ng = -1;
         float gd = 1e9f;
         for (int g = 0; g < GROVES; g++) {
+            if (w.gr[g] <= 0.0f) continue;     // no grove (the game's ground has its forest as tiles)
             float gx = w.gx[g] - me.x, gy = w.gy[g] - me.y, dd = sqrtf(gx * gx + gy * gy) - w.gr[g];
             if (dd < gd) { gd = dd; ng = g; }
         }
@@ -1573,6 +1785,21 @@ __device__ void nav_refresh(Tank& me, const Arena& w, Nav* nv) {
 }
 #endif
 
+#if defined(NAV) && defined(FOREST)
+// THE SPARRING PARTNER'S WAY ROUND (the game's rules go where they go by map.route): on the game's ground a partner that
+// closes on its enemy takes the route round the water and the walls, as the learner's errand does, instead of pressing
+// on the bank for the whole duel. Only on the ground (the old arena's partners drive as they did), and only the styles
+// that close (not the Expander, bound for a pillbox, nor the Timid). The route and the arcs every NAV_SENSE steps, as
+// a net's.
+__device__ inline void spar_route(Tank& me, const Arena& w, Nav* nv, Skill k, float* out) {
+    if (!w.tm || me.hp <= 0.0f) return;
+    if (me.tick++ % NAV_SENSE == 0) nav_refresh(me, w, nv);
+    if (out[1] <= 0.0f || me.navc[7] > 0.5f || k.style == 3 || k.style == 4) return;
+    float wb = wrap(atan2f(me.navc[1] - me.y, me.navc[0] - me.x) - me.a);
+    out[0] = fmaxf(-1.0f, fminf(1.0f, wb / 3.14159265f));
+}
+#endif
+
 // What a net-driven tank does. Returns 1 when the net's own say reached the tank.
 __device__ int decide(const float* __restrict__ wt, Tank& me, const Tank& en, const Arena& w, float* in, float* out, Nav* nv = nullptr) {
 #ifdef NAV
@@ -1650,8 +1877,19 @@ __device__ void drive(Tank& t, const float* act, const Arena& w) {
 #ifdef FOREST
     // Terrain::Forest's move_cost: a tank in the trees goes at 1/1.8 of its speed.
     if (in_forest(t.x, t.y, w, 0.0f)) top /= FOREST_COST;
+    // On the game's ground, the move_cost of the tile it is on: a road 0.6 (VMAX / 0.6, the game's 1.67 of its speed
+    // on the speed sense), forest 1.8, rubble 1.5.
+    // The throttle is a share of that ground's speed, as the game's tank goes at its ground's best.
+    float ox_ = t.x, oy_ = t.y, ground = 1.0f;
+    if (w.tm) {
+        unsigned int k_ = T_KIND(tile_of(w, t.x, t.y));
+        ground = k_ == 1u ? 1.0f / 0.6f : k_ == 2u ? 1.0f / FOREST_COST : k_ == 3u ? 1.0f / 1.5f : 1.0f;
+        top *= ground;
+    }
+#else
+    const float ground = 1.0f;
 #endif
-    float want = fminf(fmaxf(act[1], 0.0f) * VMAX, top);
+    float want = fminf(fmaxf(act[1], 0.0f) * VMAX * ground, top);
     t.v = t.v < want ? fminf(t.v + ACCEL * DT, want) : fmaxf(t.v - BRAKE * DT, want);
     t.a = wrap(t.a + fminf(fmaxf(err, -TURN * DT), TURN * DT));
 #else
@@ -1676,6 +1914,8 @@ __device__ void drive(Tank& t, const float* act, const Arena& w) {
             t.v *= 0.5f;
         }
     }
+    // The game's ground, as treadcore moves a tank: a step onto a tile it cannot cross is not taken, and it stops.
+    if (w.tm && (tile_of(w, t.x, t.y) & T_SOLID)) { t.x = ox_; t.y = oy_; t.v = 0.0f; }
 #endif
 #ifdef WORLD
     // A pillbox, live or rubble, is driven round as a pillar is.
@@ -1744,6 +1984,12 @@ __device__ int fly_world(Tank& t, Tank& en, Arena& w) {
     for (int b = 0; b < w.nwall; b++) {
         float tb = ray_box(t.sx, t.sy, dx, dy, w.wx0[b], w.wy0[b], w.wx1[b], w.wy1[b]);
         if (tb < hit) { hit = tb; what = 9; wall = b; }
+    }
+    // The game's ground: the first tile on the shell's path that stops a flat shot (forest, wall, concrete). The
+    // ground's walls do not fall here (the game's fall to the mortar's splash; a window is laid fresh each duel).
+    if (w.tm) {
+        float tt = ray_tiles(w, t.sx, t.sy, dx, dy, hit, T_FIRE);
+        if (tt < hit) { hit = tt; what = 9; wall = -1; }
     }
     // blocks_fire: a flat shot stops in the trees (past the half tile of a grove's edge it may skim). A
     // shell fired from deep in a grove stops where it starts, as treadcore refuses the shot outright.
@@ -1891,9 +2137,72 @@ __device__ void place(Tank& t, Rng& r, float x0, float x1, const Arena& w) {
 #endif
 }
 
+#ifdef FOREST
+// ---- THE GAME'S GROUND UNDER EVERY DUEL, AND THE GAME'S MOMENT (Paul, 17 December 2026) ------------------------------
+// The windows (host: load_windows), each tile a byte (TILES above), in global memory once; a duel lays one of them
+// under it, turned and mirrored one of eight ways (Arena.tsym): the scrolling. No windows: the old arena.
+__device__ const tile_t* g_win = nullptr;
+__device__ int g_nwin = 0;
+#define START_NEAR 10.0f               // the enemy starts 10 to 40 tiles off (the Duelist steps in under RANGE)
+#define START_FAR 40.0f
+// A place for a tank on the ground: a tile it can cross, nothing solid within a tile of it.
+__device__ inline bool ground_free(const Arena& w, float x, float y) {
+    if (x < 2.0f || y < 2.0f || x > ARENA - 2.0f || y > ARENA - 2.0f) return false;
+    unsigned int c = tile_of(w, x, y);
+    return !(c & T_SOLID) && T_DIST(c) >= 1u;
+}
+// The duel on window WIN (turned SYM): no pillars, groves or bars (the ground has its own), the learner anywhere it
+// can stand, the enemy 10 to 40 tiles off, and the four neutral pillboxes where a tank can stand outside the trees.
+__device__ void lay_ground(Arena& w, Tank& A, Tank& B, Rng& r, const tile_t* win, unsigned int sym) {
+    for (int p = 0; p < PILLARS; p++) { w.px[p] = -1000.0f; w.py[p] = -1000.0f; w.pr[p] = 0.0f; }
+    for (int g = 0; g < GROVES; g++) { w.gx[g] = -1000.0f; w.gy[g] = -1000.0f; w.gr[g] = 0.0f; }
+    for (int b = 0; b < WALLS; b++) { w.wx0[b] = w.wy0[b] = 1e9f; w.wx1[b] = w.wy1[b] = -1e9f; w.whp[b] = -1.0f; }
+    w.nwall = 0; w.changed = 0;
+    w.tm = win; w.tsym = sym;
+    A.side = 0; B.side = 1;
+    place(A, r, 3.0f, 14.0f, w);
+    place(B, r, 50.0f, 61.0f, w);
+    bool at = false;
+    for (int tries = 0; tries < 64 && !at; tries++) {
+        float x = r.in(2.0f, ARENA - 2.0f), y = r.in(2.0f, ARENA - 2.0f);
+        if (ground_free(w, x, y)) { A.x = x; A.y = y; at = true; }
+    }
+    for (int c = 0; c < T_SIDE * T_SIDE && !at; c++) {           // the dice found none: the first free tile
+        float x = (c % T_SIDE) + 0.5f, y = (c / T_SIDE) + 0.5f;
+        if (ground_free(w, x, y)) { A.x = x; A.y = y; at = true; }
+    }
+    for (int tries = 0; tries < 64; tries++) {
+        float b = r.in(-3.14159265f, 3.14159265f), d = r.in(START_NEAR, START_FAR);
+        float x = A.x + d * __cosf(b), y = A.y + d * __sinf(b);
+        if (ground_free(w, x, y)) { B.x = x; B.y = y; break; }
+        if (tries >= 32) {                                      // nowhere at that range: anywhere it can stand
+            x = r.in(2.0f, ARENA - 2.0f); y = r.in(2.0f, ARENA - 2.0f);
+            if (ground_free(w, x, y)) { B.x = x; B.y = y; break; }
+        }
+    }
+    for (int c = T_SIDE * T_SIDE - 1; c >= 0 && !ground_free(w, B.x, B.y); c--) { B.x = (c % T_SIDE) + 0.5f; B.y = (c / T_SIDE) + 0.5f; }
+    for (int k = 0; k < PILLBOXES; k++) {
+        w.bhp[k] = PB_HEALTH; w.brl[k] = 0.0f; w.bown[k] = -1; w.bx[k] = w.by[k] = -1000.0f;
+        for (int tries = 0; tries < 16; tries++) {
+            float x = r.in(4.0f, ARENA - 4.0f), y = r.in(4.0f, ARENA - 4.0f);
+            unsigned int c = tile_of(w, x, y);
+            if ((c & T_SOLID) || T_KIND(c) == 2u) continue;
+            w.bx[k] = x; w.by[k] = y; break;
+        }
+        if (w.bx[k] < -100.0f) w.bhp[k] = 0.0f;
+    }
+}
+#endif
+
 // A duel's arena and both tanks' places, drawn from r: training's and the
-// trace's, one function so the two can never draw different worlds.
-__device__ inline void lay_out(Arena& w, Tank& A, Tank& B, Rng& r) {
+// trace's, one function so the two can never draw different worlds. With the
+// game's ground loaded (g_nwin), window WIN turned SYM (lay_ground); else the
+// arena of circles and boxes.
+__device__ inline void lay_out(Arena& w, Tank& A, Tank& B, Rng& r, int win = -1, unsigned int sym = 0u) {
+#ifdef FOREST
+    w.tm = nullptr; w.tsym = 0u;
+    if (win >= 0 && g_nwin > 0) { lay_ground(w, A, B, r, g_win + (size_t)(win % g_nwin) * (T_SIDE * T_SIDE), sym & 7u); return; }
+#endif
 #pragma unroll
     for (int p = 0; p < PILLARS; p++) { w.px[p] = r.in(14.0f, 50.0f); w.py[p] = r.in(6.0f, 58.0f); w.pr[p] = r.in(1.5f, 3.5f); }
 #ifdef FOREST
@@ -2206,6 +2515,7 @@ __device__ void scen_setup(const Scen& sc, Rng& r, Arena& w, Tank* T, ScenRun& r
     w.nwall = 0;
     w.changed = 0;
     for (int q = 0; q < PILLBOXES; q++) w.bown[q] = -1;
+    w.tm = nullptr; w.tsym = 0u;           // a gauntlet's file lays its own arena: no ground under it
 #endif
     const float c = 0.5f * ARENA;
     for (int i = 0; i < 2; i++) {
@@ -2739,6 +3049,111 @@ static int run_parity(const std::string& fx, const std::string& outp) {
     return 0;
 }
 
+#ifdef FOREST
+// ---- THE GAME'S GROUND, ON THE HOST: windows.bin read, each tile made the byte TILES reads -----------------------------
+// Treadcore's Terrain numbers (map.rs): 0 Grass, 1 Forest, 2 Road, 3 Water, 4 Bridge, 5 Rubble, 6 Depot, 7 Wall, 8 Pad,
+// 9 Concrete. Solid (passable() false): Water, Wall, Concrete. Fire (blocks_fire()): Forest, Wall, Concrete. Kind: Road
+// and Pad 1, Forest 2, Rubble 3. Then each tile's whole tiles to the nearest solid one, square to square, 15 at most;
+// whether it is deep forest (it and its four neighbours on the window Forest); its whole tiles to the nearest tile
+// that stops a shot, 15 at most; and to the nearest deep forest, 7 at most.
+static void encode_ground(const unsigned char* terr, tile_t* out) {
+    const int S = T_SIDE, R = 15;
+    static std::vector<std::pair<float, std::pair<int, int>>> ring;
+    if (ring.empty()) {
+        for (int dy = -R - 1; dy <= R + 1; dy++)
+            for (int dx = -R - 1; dx <= R + 1; dx++) {
+                float ex = (float)std::max(std::abs(dx) - 1, 0), ey = (float)std::max(std::abs(dy) - 1, 0);
+                ring.push_back({std::sqrt(ex * ex + ey * ey), {dx, dy}});
+            }
+        std::sort(ring.begin(), ring.end());
+    }
+    auto solid = [&](int t) { return t == 3 || t == 7 || t == 9; };
+    auto fire = [&](int t) { return t == 1 || t == 7 || t == 9; };
+    auto forest = [&](int x, int y) { return x >= 0 && y >= 0 && x < S && y < S && terr[y * S + x] == 1; };
+    auto near = [&](int x, int y, auto is) {
+        for (auto& q : ring) {
+            if (q.first >= (float)R) break;
+            int ax = x + q.second.first, ay = y + q.second.second;
+            if (ax < 0 || ay < 0 || ax >= S || ay >= S || !is(terr[ay * S + ax])) continue;
+            return (int)std::floor(q.first);
+        }
+        return R;
+    };
+    for (int y = 0; y < S; y++)
+        for (int x = 0; x < S; x++) {
+            int t = terr[y * S + x];
+            unsigned int b = 0;
+            if (solid(t)) b |= T_SOLID;
+            if (t == 1 || t == 7 || t == 9) b |= T_FIRE;
+            unsigned int kind = (t == 2 || t == 8) ? 1u : t == 1 ? 2u : t == 5 ? 3u : 0u;
+            b |= kind << 2;
+            b |= (unsigned int)std::min(near(x, y, solid), R) << 4;
+            if (forest(x, y) && forest(x + 1, y) && forest(x - 1, y) && forest(x, y + 1) && forest(x, y - 1)) b |= T_DEEP;
+            b |= (unsigned int)std::min(near(x, y, fire), R) << 9;
+            out[y * S + x] = (tile_t)b;
+        }
+    // Then each tile's whole tiles to the nearest deep forest, 7 at most.
+    std::vector<unsigned char> deep(S * S);
+    for (int i = 0; i < S * S; i++) deep[i] = (out[i] & T_DEEP) ? 1 : 0;
+    for (int y = 0; y < S; y++)
+        for (int x = 0; x < S; x++) {
+            int d = 7;
+            for (auto& q : ring) {
+                if (q.first >= 7.0f) break;
+                int ax = x + q.second.first, ay = y + q.second.second;
+                if (ax < 0 || ay < 0 || ax >= S || ay >= S || !deep[ay * S + ax]) continue;
+                d = (int)std::floor(q.first);
+                break;
+            }
+            out[y * S + x] = (tile_t)(out[y * S + x] | ((unsigned int)d << 13));
+        }
+}
+// --windows PATH (default windows.bin here, else beside the binary; "none": no ground). Returns the windows loaded.
+static int load_windows(const std::string& want, const char* argv0) {
+    std::vector<std::string> tries;
+    if (want == "none") return 0;
+    if (!want.empty()) tries.push_back(want);
+    else {
+        tries.push_back("windows.bin");
+        std::string a = argv0 ? argv0 : "";
+        size_t sl = a.rfind('/');
+        if (sl != std::string::npos) tries.push_back(a.substr(0, sl + 1) + "windows.bin");
+    }
+    for (auto& path : tries) {
+        FILE* f = fopen(path.c_str(), "rb");
+        if (!f) continue;
+        char mg[8];
+        uint32_t hd[2];
+        if (fread(mg, 1, 8, f) != 8 || fread(hd, 4, 2, f) != 2 || memcmp(mg, "TCWIN1\0\0", 8) != 0 || hd[1] != (uint32_t)T_SIDE || hd[0] == 0) {
+            fprintf(stderr, "%s: not a windows file (TCWIN1, %d x %d)\n", path.c_str(), T_SIDE, T_SIDE);
+            fclose(f);
+            exit(1);
+        }
+        int n = (int)hd[0];
+        const size_t per = (size_t)T_SIDE * T_SIDE;
+        std::vector<unsigned char> packed(n * per / 2), terr(per);
+        std::vector<tile_t> enc(n * per);
+        bool ok = fread(packed.data(), 1, packed.size(), f) == packed.size();
+        fclose(f);
+        if (!ok) { fprintf(stderr, "%s: short\n", path.c_str()); exit(1); }
+        for (int k = 0; k < n; k++) {
+            for (size_t i = 0; i < per; i++) { unsigned char b = packed[(k * per + i) / 2]; terr[i] = (i % 2 == 0) ? (b & 15) : (b >> 4); }
+            encode_ground(terr.data(), &enc[k * per]);
+        }
+        tile_t* d_w;
+        CK(cudaMalloc(&d_w, enc.size() * sizeof(tile_t)));
+        CK(cudaMemcpy(d_w, enc.data(), enc.size() * sizeof(tile_t), cudaMemcpyHostToDevice));
+        CK(cudaMemcpyToSymbol(g_win, &d_w, sizeof(d_w)));
+        CK(cudaMemcpyToSymbol(g_nwin, &n, sizeof(n)));
+        printf("# ground: %d windows of the game's maps from %s\n", n, path.c_str());
+        return n;
+    }
+    if (!want.empty()) { fprintf(stderr, "%s: no such windows file\n", want.c_str()); exit(1); }
+    printf("# ground: none (no windows.bin): the arena of circles and boxes\n");
+    return 0;
+}
+#endif
+
 #if defined(NAV) && defined(HYBRID) && NEAR_IN && !ATTEND
 // ---- ONE SHAPE, TWO WORLDS: THE SENSES (Paul, 17 December 2026: "the computation in the GPU and CPU should be of the same
 // sensors, nets and inputs. How much do they differ?") ------------------------------------------------------------------
@@ -2767,14 +3182,17 @@ __device__ void sns_arena(const float* r, Arena& w) {
     for (int b = 0; b < WALLS; b++) { w.wx0[b] = r[56 + b]; w.wy0[b] = r[68 + b]; w.wx1[b] = r[80 + b]; w.wy1[b] = r[92 + b]; w.whp[b] = r[104 + b]; }
     w.nwall = (int)r[116];
     w.changed = 0;
+    w.tm = nullptr; w.tsym = 0u;
 }
-__global__ void parity_senses(const float* __restrict__ fx, float* ys, int n) {
+__global__ void parity_senses(const float* __restrict__ fx, float* ys, int n, const tile_t* __restrict__ ground) {
     int k = blockIdx.x * blockDim.x + threadIdx.x;
     if (k >= n) return;
     const float* r = fx + (size_t)k * SNS_REC;
     Arena w;
     Tank me, en;
     sns_arena(r, w);
+    // TCSNS2: a situation on the game's ground (r[149] set) reads its 64 x 64 tiles, as a training duel reads a window.
+    if (ground && r[149] > 0.5f) w.tm = ground + (size_t)k * T_SIDE * T_SIDE;
     sns_tank(r + 117, me);
     sns_tank(r + 132, en);
     Grid g;
@@ -2798,7 +3216,8 @@ static int run_parity_senses(const std::string& fx, const std::string& outp) {
     if (!f) { perror(fx.c_str()); return 1; }
     char mg[8];
     uint32_t hd[3];
-    if (fread(mg, 1, 8, f) != 8 || fread(hd, 4, 3, f) != 3 || memcmp(mg, "TCSNS1\0\0", 8) != 0 || hd[1] != SNS_REC || hd[2] != NIN) {
+    bool v2 = false;
+    if (fread(mg, 1, 8, f) != 8 || fread(hd, 4, 3, f) != 3 || (memcmp(mg, "TCSNS1\0\0", 8) != 0 && !(v2 = memcmp(mg, "TCSNS2\0\0", 8) == 0)) || hd[1] != SNS_REC || hd[2] != NIN) {
         fprintf(stderr, "%s: not a senses fixture for this build (%d floats a situation, %d inputs)\n", fx.c_str(), SNS_REC, NIN);
         fclose(f);
         return 1;
@@ -2806,12 +3225,23 @@ static int run_parity_senses(const std::string& fx, const std::string& outp) {
     int n = (int)hd[0];
     std::vector<float> xs((size_t)n * SNS_REC), ys((size_t)n * NIN);
     bool ok = fread(xs.data(), 4, xs.size(), f) == xs.size();
+    // TCSNS2: then each situation's ground, 64 x 64 of treadcore's Terrain numbers (zeros where it has none).
+    std::vector<unsigned char> terr;
+    std::vector<tile_t> enc;
+    if (ok && v2) {
+        terr.resize((size_t)n * T_SIDE * T_SIDE);
+        enc.resize(terr.size());
+        ok = fread(terr.data(), 1, terr.size(), f) == terr.size();
+        for (int k = 0; ok && k < n; k++) encode_ground(&terr[(size_t)k * T_SIDE * T_SIDE], &enc[(size_t)k * T_SIDE * T_SIDE]);
+    }
     fclose(f);
     if (!ok) { fprintf(stderr, "%s: short\n", fx.c_str()); return 1; }
     float *d_x, *d_y;
+    tile_t* d_g = nullptr;
     CK(cudaMalloc(&d_x, xs.size() * 4)); CK(cudaMalloc(&d_y, ys.size() * 4));
     CK(cudaMemcpy(d_x, xs.data(), xs.size() * 4, cudaMemcpyHostToDevice));
-    parity_senses<<<(n + 63) / 64, 64>>>(d_x, d_y, n);
+    if (v2) { CK(cudaMalloc(&d_g, enc.size() * sizeof(tile_t))); CK(cudaMemcpy(d_g, enc.data(), enc.size() * sizeof(tile_t), cudaMemcpyHostToDevice)); }
+    parity_senses<<<(n + 63) / 64, 64>>>(d_x, d_y, n, d_g);
     CK(cudaGetLastError());
     CK(cudaDeviceSynchronize());
     CK(cudaMemcpy(ys.data(), d_y, ys.size() * 4, cudaMemcpyDeviceToHost));
@@ -2822,8 +3252,9 @@ static int run_parity_senses(const std::string& fx, const std::string& outp) {
     fwrite(oh, 4, 2, o);
     fwrite(ys.data(), 4, ys.size(), o);
     fclose(o);
-    printf("# parity-senses: %d situations through nav_refresh, sense, scripted and errand -> %s\n", n, outp.c_str());
+    printf("# parity-senses: %d situations through nav_refresh, sense, scripted and errand%s -> %s\n", n, v2 ? " (TCSNS2: with the ground)" : "", outp.c_str());
     cudaFree(d_x); cudaFree(d_y);
+    if (d_g) cudaFree(d_g);
     return 0;
 }
 
@@ -2851,7 +3282,10 @@ __global__ void sense_log_play(const float* __restrict__ champ, int duels, int s
     Rng r{mix(mix(seed, 0x52u), (uint32_t)d + 1u)};
     Arena w;
     Tank A, B;
-    lay_out(w, A, B, r);
+    // The ground as play() lays it: a window a warp, turned duel by duel.
+    Rng wr{mix(mix(seed ^ 0x3d1c0000u, 0x53u), (uint32_t)(d >> 5) + 1u)};
+    int win = (int)(wr.u() * 1048576.0f);
+    lay_out(w, A, B, r, win, hash32(wr.s + (uint32_t)d) & 7u);
     float in[NIN], actA[NOUT], actB[NOUT];
     Grid grid;
     Nav navA, navB;
@@ -2868,7 +3302,12 @@ __global__ void sense_log_play(const float* __restrict__ champ, int duels, int s
             m++;
         }
         if (net_opp) decide(sm, B, A, w, in, actB, &navB);
-        else scripted(B, A, skill, w, actB);
+        else {
+            scripted(B, A, skill, w, actB);
+#if defined(NAV) && defined(FOREST)
+            spar_route(B, w, &navB, skill, actB);
+#endif
+        }
         drive(A, actA, w);
         drive(B, actB, w);
         fly_world(A, B, w);
@@ -2899,7 +3338,9 @@ static int run_sense_log(const std::string& outp, const std::string& champ, int 
     CK(cudaMemcpy(rec.data(), d_r, rec.size() * 4, cudaMemcpyDeviceToHost));
     CK(cudaMemcpy(n.data(), d_n, n.size() * 4, cudaMemcpyDeviceToHost));
     uint32_t rows = 0;
-    for (int d = 0; d < duels; d++) rows += (uint32_t)n[d];
+    int full = 0;
+    for (int d = 0; d < duels; d++) { rows += (uint32_t)n[d]; full += n[d] >= steps / SENSE_EVERY; }
+    printf("# sense-log: a duel lasted %.0f steps on average; %d of %d ran to the last step (%d)\n", rows * (double)SENSE_EVERY / duels, full, duels, steps);
     FILE* o = fopen(outp.c_str(), "wb");
     if (!o) { perror(outp.c_str()); return 1; }
     uint32_t oh[2] = {(uint32_t)NIN, rows};
@@ -2987,7 +3428,11 @@ __global__ void __launch_bounds__(256, MINB) play(const float* __restrict__ pop,
     Rng r{mix(mix(mix(seed, gen), blockIdx.x), threadIdx.x + 1)};
     Arena w;
     Tank A, B;
-    lay_out(w, A, B, r);
+    // THE GROUND: a window for each warp, the same for every individual of the generation (their fitnesses compare like
+    // with like, as the tasks' do, and a warp reads one window's 4 KB), turned one of eight ways duel by duel.
+    Rng wr{mix(mix(seed ^ 0x3d1c0000u, gen), (uint32_t)(threadIdx.x >> 5) + 1u)};
+    int win = (int)(wr.u() * 1048576.0f);
+    lay_out(w, A, B, r, win, hash32(wr.s + threadIdx.x) & 7u);
     // A TASK IN PLACE OF A DUEL (Paul, 6 November: "more training aspects ... More tests can be added"):
     // with chance task_p, in training only, this thread plays one of the gauntlet's families -- a maze,
     // a pillbox to take, a base to hold, the trees -- on dice of training's own (never the gauntlet's
@@ -3038,6 +3483,10 @@ __global__ void __launch_bounds__(256, MINB) play(const float* __restrict__ pop,
     if (!task) {
 
     float in[NIN], actA[NOUT], actB[NOUT];
+    const float hp0 = A.hp;
+#ifdef WORLD
+    const float shells0 = A.shells;        // the shells it began with (the game's moment: not always a full gun)
+#endif
     float aim = 0;
     unsigned int opened = 0;
 #ifdef WORLD
@@ -3069,7 +3518,12 @@ __global__ void __launch_bounds__(256, MINB) play(const float* __restrict__ pop,
 #else
         if (net_opp) decide(wB, B, A, w, in, actB);
 #endif
-        else scripted(B, A, skill, w, actB);
+        else {
+            scripted(B, A, skill, w, actB);
+#if defined(NAV) && defined(FOREST)
+            spar_route(B, w, &navB, skill, actB);
+#endif
+        }
         drive(A, actA, w);
         drive(B, actB, w);
 #ifdef WORLD
@@ -3092,7 +3546,8 @@ __global__ void __launch_bounds__(256, MINB) play(const float* __restrict__ pop,
     // In hits, as before: what the learner's own shells did to the enemy (a
     // pillbox's work on it is not the learner's), and all it lost, the
     // pillboxes' included.
-    float dealt = (float)a_hit_tank, taken = (HP - fmaxf(A.hp, 0.0f)) / DAMAGE;
+    // Under the start's moment the learner may begin hurt: what it lost is from the armour it began with.
+    float dealt = (float)a_hit_tank, taken = (hp0 - fmaxf(A.hp, 0.0f)) / DAMAGE;
 #else
     float dealt = HP - fmaxf(B.hp, 0.0f), taken = HP - fmaxf(A.hp, 0.0f);
 #endif
@@ -3115,7 +3570,7 @@ __global__ void __launch_bounds__(256, MINB) play(const float* __restrict__ pop,
 #ifdef WORLD
     atomicAdd(&s_ps, a_struck);
     atomicAdd(&s_pk, a_killed);
-    atomicAdd(&s_sh, (unsigned int)(SHELLS - A.shells + 0.5f));
+    atomicAdd(&s_sh, (unsigned int)(shells0 - A.shells + 0.5f));
     atomicAdd(&s_hi, a_hit_tank + a_hit_box);
 #endif
     }
@@ -3450,6 +3905,7 @@ struct Opt {
     std::string parity_at = "", parity_at_out = ""; // --parity-attend FIXTURE OUT (ATTEND builds: orrery's attend.py)
     std::string parity_sns = "", parity_sns_out = ""; // --parity-senses FIXTURE OUT (NEAR builds: onenet_parity_senses.rs)
     std::string sense_log = "";                      // --sense-log OUT --champions C.bin (the world gap)
+    std::string windows = "";                        // --windows PATH|none: the game's ground (FOREST builds)
     int gauntlet_runs = 256;
     std::string tasks = "";
     float task_p = 0.25f;
@@ -3466,6 +3922,8 @@ static void usage() {
             "crucible --trace OUT.bin --champions C1.bin,C2.bin,... [--opponents M1.bin,...] [--trace-duels N] [--trace-seed S] [--trace-spread TILES]\n"
             "crucible --gauntlet DIR --champions C1.bin,... [--gauntlet-runs N] [--gauntlet-out FILE.tsv]\n"
             "crucible --parity-senses FIXTURE OUT (NEAR builds): onenet_parity_senses.rs's situations through the senses\n"
+            "crucible ... --windows PATH|none (FOREST builds): the game's ground under every duel (default windows.bin here or\n"
+            "    beside the binary, written by treadcore-brain's onenet_windows.rs); none: the arena of circles and boxes\n"
             "crucible --sense-log OUT --champions C.bin [--trace-duels N] [--trace-seed S] [--steps N] [--spar P] (NEAR builds):\n"
             "    the senses the champion's net reads in training's duels, every tenth step\n"            "  --tasks DIR [--task-p P]: the first P of each individual's warps play one of DIR's files instead of duels,\n"
             "    on training's own dice, paid for passing, for the way it closed to its goal and for the score;\n"
@@ -4329,6 +4787,7 @@ int main(int argc, char** argv) {
         else if (a == "--parity-attend") { o.parity_at = val(); o.parity_at_out = val(); }
         else if (a == "--parity-senses") { o.parity_sns = val(); o.parity_sns_out = val(); }
         else if (a == "--sense-log") o.sense_log = val();
+        else if (a == "--windows") o.windows = val();
         else if (a == "--task-p") o.task_p = (float)atof(val());
         else usage();
     }
@@ -4356,6 +4815,11 @@ int main(int argc, char** argv) {
     printf("# rules: speed %g accel %g brake %g turn %g; armour %g, %g shells; gun %g tiles at %g/s for %g every %g s, hit radius %g; "
            "vision %g; pillboxes %g tiles for %g every %g s, health %g\n",
            VMAX, ACCEL, BRAKE, TURN, HP, SHELLS, GUN_RANGE, SSPEED, DAMAGE, RELOAD, HIT_R, VISION, PB_RANGE, PB_DAMAGE, PB_RELOAD, PB_HEALTH);
+    printf("# the game's tank: hull %g\n", TANK_R);
+#endif
+#ifdef FOREST
+    // The game's ground under the duels (the parity's fixtures carry their own).
+    if (o.parity_sns.empty()) load_windows(o.windows, argv[0]);
 #endif
     if (!o.parity_fx.empty()) return run_parity(o.parity_fx, o.parity_out);
 #if defined(NAV) && defined(HYBRID) && NEAR_IN && !ATTEND
