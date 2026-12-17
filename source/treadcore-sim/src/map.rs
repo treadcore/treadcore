@@ -296,6 +296,30 @@ thread_local! {
     static SITES: std::cell::RefCell<std::collections::HashMap<SitesKey, std::rc::Rc<Vec<u32>>>> = std::cell::RefCell::new(std::collections::HashMap::new());
 }
 
+thread_local! {
+    /// The near-tile reads (`launch_sites`, `terrain_near`, `shore_from`) kept by the map's
+    /// edits and the exact point asked from: a tank standing still asks the same each tick.
+    static NEAR: std::cell::RefCell<std::collections::HashMap<(u64, u64, u8, u32, u32, u32, usize), Vec<V2>>> = std::cell::RefCell::new(std::collections::HashMap::new());
+}
+
+impl Map {
+    fn near_kept(&self, kind: u8, around: V2, radius: f32, n: usize, read: impl FnOnce() -> Vec<V2>) -> Vec<V2> {
+        let key = (self.edits.id, self.edits.n, kind, around.x.to_bits(), around.y.to_bits(), radius.to_bits(), n);
+        if let Some(v) = NEAR.with(|c| c.borrow().get(&key).cloned()) {
+            return v;
+        }
+        let v = read();
+        NEAR.with(|c| {
+            let mut c = c.borrow_mut();
+            if c.len() >= 4096 {
+                c.clear();
+            }
+            c.insert(key, v.clone());
+        });
+        v
+    }
+}
+
 impl Map {
     /// The tiles `keep` takes, in row order, kept under `which` until
     /// the map changes.
@@ -742,6 +766,10 @@ impl Map {
     /// heading at most, so the list spreads round the compass and a
     /// bot can pick the one away from the guns.
     pub fn shore_from(&self, around: V2, radius: f32, rays: usize) -> Vec<V2> {
+        self.near_kept(u8::MAX - 1, around, radius, rays, || self.shore_from_read(around, radius, rays))
+    }
+
+    fn shore_from_read(&self, around: V2, radius: f32, rays: usize) -> Vec<V2> {
         let mut out: Vec<V2> = Vec::new();
         for i in 0..rays {
             let dir = V2::from_heading(i as f32 * std::f32::consts::TAU / rays as f32);
@@ -771,6 +799,10 @@ impl Map {
     /// no map: water tiles beside a bank a squad can stand on (land, not
     /// a bridge), within `radius`, the `n` nearest as tile centres.
     pub fn launch_sites(&self, around: V2, radius: f32, n: usize) -> Vec<V2> {
+        self.near_kept(u8::MAX, around, radius, n, || self.launch_sites_read(around, radius, n))
+    }
+
+    fn launch_sites_read(&self, around: V2, radius: f32, n: usize) -> Vec<V2> {
         let bank = |x: i32, y: i32| {
             self.at_tile(x as usize, y as usize) == Terrain::Water
                 && [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().any(|(dx, dy)| {
@@ -789,6 +821,10 @@ impl Map {
     /// The `n` nearest tiles of one terrain within `radius`, as tile
     /// centres, nearest first.
     pub fn terrain_near(&self, terrain: Terrain, around: V2, radius: f32, n: usize) -> Vec<V2> {
+        self.near_kept(terrain as u8, around, radius, n, || self.terrain_near_read(terrain, around, radius, n))
+    }
+
+    fn terrain_near_read(&self, terrain: Terrain, around: V2, radius: f32, n: usize) -> Vec<V2> {
         let keep = |x: i32, y: i32| self.at_tile(x as usize, y as usize) == terrain;
         // Pads are few: their list. Forest and the rest are many: the
         // rings, which stop early among them.
@@ -814,6 +850,10 @@ impl Map {
         let order = |a: &(f32, usize), b: &(f32, usize)| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1));
         let square = ((x1 - x0 + 1).max(0) * (y1 - y0 + 1).max(0)) as usize;
         if let Some(sites) = sites.filter(|l| l.len() < square) {
+            // The list is in row order: only its rows y0 to y1 can be in the square, and they
+            // are one run of it, found by halving (the same tiles in the same order).
+            let (lo, hi) = (y0.max(0) as u32 * self.w as u32, (y1 + 1).max(0) as u32 * self.w as u32);
+            let sites = &sites[sites.partition_point(|&i| i < lo)..sites.partition_point(|&i| i < hi)];
             for &i in sites {
                 let (x, y) = ((i as usize % self.w) as i32, (i as usize / self.w) as i32);
                 if (x0..=x1).contains(&x) && (y0..=y1).contains(&y) {

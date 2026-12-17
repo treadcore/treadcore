@@ -520,7 +520,10 @@ impl Settings {
     /// A choice's version: its weight rounded, held to the versions it has
     /// (0 for a weight that is not a choice and below a half).
     pub fn choice(&self, w: W) -> usize {
-        let n = w.choices().map(|c| c.len()).unwrap_or(1);
+        // The versions counted once a weight, not parsed from the doc on every read (a census
+        // spent 5.5% of its time splitting these strings).
+        static COUNTS: std::sync::OnceLock<Vec<usize>> = std::sync::OnceLock::new();
+        let n = COUNTS.get_or_init(|| W::ALL.iter().map(|w| w.choices().map(|c| c.len()).unwrap_or(1)).collect())[w as usize];
         (self.w[w].round().max(0.0) as usize).min(n - 1)
     }
 

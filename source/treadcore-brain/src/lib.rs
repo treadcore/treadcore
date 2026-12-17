@@ -123,9 +123,11 @@ pub fn retire_taken(bots: &mut Vec<(PlayerId, Box<dyn Brain>)>, events: &[Event]
 pub fn run_bots(world: &World, bots: &mut [(PlayerId, Box<dyn Brain>)]) -> Vec<Order> {
     let started = std::time::Instant::now();
     let mut out = Vec::new();
+    // What each side sees, worked out once for all its seats (the same observations).
+    let mut sight = treadcore_sim::Sight::default();
     for (p, b) in bots.iter_mut() {
         meter::seat(*p);
-        let obs = world.observe(*p);
+        let obs = world.observe_shared(*p, &mut sight);
         if obs.me.as_ref().map(|t| !t.alive).unwrap_or(true) {
             b.dead(&obs);
             // A bot comes back as soon as the world lets it.

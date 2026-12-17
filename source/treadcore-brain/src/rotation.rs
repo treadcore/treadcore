@@ -163,24 +163,41 @@ impl Rotation {
         let d2 = |x: i32, y: i32| (x - rx) * (x - rx) + (y - ry) * (y - ry);
         let mut best = (d2(bx, by), (bx, by));
         if ground(bx, by) {
-            let mut seen = std::collections::HashSet::new();
-            let mut queue = std::collections::VecDeque::new();
-            seen.insert((bx, by));
-            queue.push_back((bx, by));
-            while let Some((x, y)) = queue.pop_front() {
-                if seen.len() > FIT_TILES {
-                    break;
+            // The tiles seen, as a stamp a tile in a grid kept between calls: the same walk as a
+            // HashSet's, in the same order, without hashing every tile (8.7% of a census).
+            thread_local! {
+                static SEEN: std::cell::RefCell<(Vec<u32>, u32)> = const { std::cell::RefCell::new((Vec::new(), 0)) };
+            }
+            SEEN.with(|cell| {
+                let (grid, stamp) = &mut *cell.borrow_mut();
+                if grid.len() != map.w * map.h || *stamp == u32::MAX {
+                    *grid = vec![0; map.w * map.h];
+                    *stamp = 0;
                 }
-                if d2(x, y) < best.0 {
-                    best = (d2(x, y), (x, y));
-                }
-                for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
-                    let n = (x + dx, y + dy);
-                    if ground(n.0, n.1) && seen.insert(n) {
-                        queue.push_back(n);
+                *stamp += 1;
+                let stamp = *stamp;
+                let w = map.w;
+                let mut seen = 1usize;
+                let mut queue = std::collections::VecDeque::new();
+                grid[by as usize * w + bx as usize] = stamp;
+                queue.push_back((bx, by));
+                while let Some((x, y)) = queue.pop_front() {
+                    if seen > FIT_TILES {
+                        break;
+                    }
+                    if d2(x, y) < best.0 {
+                        best = (d2(x, y), (x, y));
+                    }
+                    for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+                        let n = (x + dx, y + dy);
+                        if ground(n.0, n.1) && grid[n.1 as usize * w + n.0 as usize] != stamp {
+                            grid[n.1 as usize * w + n.0 as usize] = stamp;
+                            seen += 1;
+                            queue.push_back(n);
+                        }
                     }
                 }
-            }
+            });
         }
         let p = V2::new(best.1 .0 as f32 + 0.5, best.1 .1 as f32 + 0.5);
         self.fitted = Some((raw.tile(), p, obs.tick));

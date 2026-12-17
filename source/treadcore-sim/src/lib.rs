@@ -1507,6 +1507,24 @@ impl Default for Scenario {
 // -------------------------------------------------------------------- world
 
 
+/// What each side sees this tick, worked out for its first seat and lent
+/// to the rest (`World::observe_shared`).
+#[derive(Default)]
+pub struct Sight {
+    sides: Vec<SideSight>,
+}
+
+struct SideSight {
+    team: TeamId,
+    tick: Tick,
+    tanks: Vec<bool>,
+    drones: Vec<bool>,
+    boats: Vec<bool>,
+    shells: Vec<bool>,
+    carries: Vec<bool>,
+    crates: Vec<bool>,
+}
+
 /// One of a side's eyes (`World::eyes`): where it is and how far it sees
 /// a point in the open and a point in forest.
 #[derive(Clone, Copy, Debug)]
@@ -5034,6 +5052,106 @@ impl World {
     /// to a client, and what a Brain thinks from. Nothing in it is not
     /// also on the host; the difference is what has been left out.
     pub fn observe(&self, p: PlayerId) -> Observation {
+        self.observe_shared(p, &mut Sight::default())
+    }
+
+    /// `observe`, with what a side sees worked out once a tick for all its
+    /// seats (`Sight`): the eyes, and which tanks, drones, boats, shells,
+    /// carries and crates they see. A seat adds its own things. The same
+    /// observation as `observe`, item for item and in the same order.
+    pub fn observe_shared(&self, p: PlayerId, sight: &mut Sight) -> Observation {
+        let team = self.team_of(p);
+        let side = match team {
+            Some(t) => {
+                if sight.sides.iter().all(|s| s.team != t || s.tick != self.tick) {
+                    sight.sides.retain(|s| s.team != t);
+                    let eyes = self.eyes(p);
+                    let radars: Vec<V2> = self.structures.iter().filter(|s| s.kind == StructureKind::DataCentre && s.working() && self.allied_opt(s.owner, p)).map(|s| s.pos).collect();
+                    let side = SideSight {
+                        team: t,
+                        tick: self.tick,
+                        tanks: self.tanks.iter().map(|x| self.tank_seen_by_side(p, &eyes, x)).collect(),
+                        drones: self.drones.iter().map(|d| self.seen_by(&eyes, d.pos) || radars.iter().any(|r| r.dist(d.pos) <= DATACENTRE_RADAR)).collect(),
+                        boats: self.boats.iter().map(|b| self.allied(b.owner, p) || self.seen_by(&eyes, b.pos)).collect(),
+                        shells: self.shells.iter().map(|s| self.seen_by(&eyes, s.pos_at(self.tick)) || self.seen_by(&eyes, s.impact)).collect(),
+                        carries: self.carries.iter().map(|c| self.allied(c.owner, p) || self.seen_by(&eyes, c.pos)).collect(),
+                        crates: self.crates.iter().map(|c| self.seen_by(&eyes, c.pos)).collect(),
+                    };
+                    sight.sides.push(side);
+                }
+                sight.sides.iter().position(|s| s.team == t)
+            }
+            None => None,
+        };
+        let Some(side) = side.map(|i| &sight.sides[i]) else {
+            return self.observe_alone(p);
+        };
+        let me = self.tank_of(p).cloned();
+        let forest = me.as_ref().filter(|t| t.alive).map(|t| self.map.forest_near(t.pos, FOREST_SIGHT, 8)).unwrap_or_default();
+        let pads = me
+            .as_ref()
+            .filter(|t| t.alive)
+            .map(|t| self.map.terrain_near(Terrain::Pad, t.pos, FOREST_SIGHT, 32).into_iter().filter(|p| !self.structures.iter().any(|x| x.pos.tile() == p.tile())).take(8).collect())
+            .unwrap_or_default();
+        let shore = me.as_ref().filter(|t| t.alive && t.boat).map(|t| self.map.shore_from(t.pos, SHORE_SIGHT, SHORE_RAYS)).unwrap_or_default();
+        let launch = me
+            .as_ref()
+            .filter(|t| t.alive && !t.boat)
+            .map(|t| self.map.launch_sites(t.pos, LAUNCH_SIGHT, 12).into_iter().filter(|s| !self.depots.iter().any(|d| d.pos.dist(*s) <= DEPOT_RADIUS) && !self.boats.iter().any(|b| b.pos.tile() == s.tile())).collect())
+            .unwrap_or_default();
+        let advantage = self.scenario.advantage && self.players.iter().any(|x| x.id == p && x.is_bot);
+        let boats = self.boats.iter().zip(&side.boats).filter(|(_, on)| **on).map(|(b, _)| b.clone()).collect();
+        let tanks = self.tanks.iter().zip(&side.tanks).filter(|(t, on)| t.owner == p || **on || (advantage && t.alive)).map(|(t, _)| t.clone()).collect();
+        let drones = self.drones.iter().zip(&side.drones).filter(|(d, on)| d.owner == p || **on).map(|(d, _)| d.clone()).collect();
+        let shells = self.shells.iter().zip(&side.shells).filter(|(s, on)| s.owner == p || **on).map(|(s, _)| s.clone()).collect();
+        Observation {
+            tick: self.tick,
+            player: p,
+            me,
+            tanks,
+            drones,
+            shells,
+            map_w: self.map.w as u16,
+            map_h: self.map.h as u16,
+            depots: self.depots.clone(),
+            pillboxes: self.pillboxes.clone(),
+            mines: self.mines.iter().filter(|m| self.mine_known_to(p, m)).cloned().collect(),
+            structures: self.structures.clone(),
+            deposits: self.deposits.clone(),
+            wells: self.wells.clone(),
+            carries: self.carries.iter().zip(&side.carries).filter(|(_, on)| **on).map(|(c, _)| c.clone()).collect(),
+            crates: self.crates.iter().zip(&side.crates).filter(|(_, on)| **on).map(|(c, _)| c.clone()).collect(),
+            supply: self.supply_of_side(p),
+            metal: self.metal_of_side(p),
+            forest,
+            pads,
+            boats,
+            shore,
+            launch,
+            respawn_in: self.respawn_in(p),
+            respawns: self.scenario.respawns,
+            players: self.players.iter().map(|x| PlayerView { id: x.id, name: x.name.clone(), alive: x.alive, score: x.score, is_bot: x.is_bot, team: x.team }).collect(),
+            proposals: self.proposals.iter().filter(|r| r.from == p || self.allied(r.to, p)).cloned().collect(),
+            events: self.events.iter().filter(|e| self.event_visible(e, p)).cloned().collect(),
+            over: self.over,
+            winner: self.winner,
+            winning_team: self.winning_team,
+        }
+    }
+
+    /// `tank_seen_by` but for the seat's own tank: what the seat's side sees of `t`.
+    fn tank_seen_by_side(&self, p: PlayerId, eyes: &[Eye], t: &Tank) -> bool {
+        if !t.alive {
+            return self.allied(t.owner, p) && self.downed(t);
+        }
+        if self.concealed(t.pos) {
+            return self.tanks.iter().any(|o| o.alive && self.allied(o.owner, p) && o.pos.dist(t.pos) <= CONCEAL_RANGE) || self.drones.iter().any(|d| self.allied(d.owner, p) && d.pos.dist(t.pos) <= CONCEAL_RANGE);
+        }
+        self.seen_by(eyes, t.pos)
+    }
+
+    /// A seat on no team: `observe` as it always was.
+    fn observe_alone(&self, p: PlayerId) -> Observation {
         let me = self.tank_of(p).cloned();
         let forest = me.as_ref().filter(|t| t.alive).map(|t| self.map.forest_near(t.pos, FOREST_SIGHT, 8)).unwrap_or_default();
         let pads = me
