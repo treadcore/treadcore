@@ -115,6 +115,8 @@ pub struct View {
     /// The bots of my side and what each is doing, when this window
     /// hosts them (`--fleets`, `--wingmen`).
     pub fleet: Vec<String>,
+    /// The score as the census counts it, heard every tick where this window hosts the world (rewards.rs).
+    pub rewards: crate::rewards::Feed,
 }
 
 impl View {
@@ -398,6 +400,7 @@ fn step_host(session: Option<ResMut<SessionRes>>, mut orders: ResMut<Orders>, mu
         }
         let events = host.tick(local).to_vec();
         retire_taken(bots, &events);
+        view.rewards.hear(&host.world, *me_player);
         if host.world.tick % (30 * TICK_HZ as Tick) == 0 {
             progress(&host.world, bots);
         }

@@ -66,6 +66,8 @@ pub enum Action {
     Mute,
     TankStyle,
     Speed,
+    /// The rewards panel (rewards.rs): the score as the census counts it, and what pays as it happens.
+    Rewards,
     KeySetup,
     // FLEET MESSAGES (the plan of 2 November, chapter 14): what a person says to the bots of their
     // side, each a typed ping the brain already answers (a person is always heard). Form up: come to
@@ -85,7 +87,7 @@ pub enum Action {
 use Action::*;
 
 impl Action {
-    pub const ALL: [Action; 47] = [ScrollUp, ScrollDown, ScrollLeft, ScrollRight, TankView, PillboxView, Alert, Events, Interceptor, Recon, Strike, Recall, Longshot, BubbleIn, BubbleOut, Stop, Goal, Coordinate, Tune, Autopilot, Respawn, Ping, Chain, Embark, Farm, Road, Wall, Pillbox, Mine, Works, WorksKind, Return, Propose, Accept, Decline, Leave, Mute, TankStyle, Speed, KeySetup, FormUp, HoldHere, ScreenAhead, GoHome, SpreadOut, BuyStores, BuyMod];
+    pub const ALL: [Action; 48] = [ScrollUp, ScrollDown, ScrollLeft, ScrollRight, TankView, PillboxView, Alert, Events, Interceptor, Recon, Strike, Recall, Longshot, BubbleIn, BubbleOut, Stop, Goal, Coordinate, Tune, Autopilot, Respawn, Ping, Chain, Embark, Farm, Road, Wall, Pillbox, Mine, Works, WorksKind, Return, Propose, Accept, Decline, Leave, Mute, TankStyle, Speed, Rewards, KeySetup, FormUp, HoldHere, ScreenAhead, GoHome, SpreadOut, BuyStores, BuyMod];
 
     /// The word in the file and in Key Setup.
     pub fn word(self) -> &'static str {
@@ -129,6 +131,7 @@ impl Action {
             Mute => "mute",
             TankStyle => "tank-style",
             Speed => "game-speed",
+            Rewards => "rewards",
             KeySetup => "key-setup",
             FormUp => "form-up",
             HoldHere => "hold-here",
@@ -194,6 +197,7 @@ impl Action {
             Mute => KeyCode::KeyM,
             TankStyle => KeyCode::KeyT,
             Speed => KeyCode::Backquote,
+            Rewards => KeyCode::KeyI,
             KeySetup => KeyCode::KeyK,
             FormUp => KeyCode::F1,
             HoldHere => KeyCode::F2,

@@ -33,6 +33,7 @@ mod keys;
 mod metal;
 mod proposals;
 mod render;
+mod rewards;
 mod session;
 mod sound;
 mod speed;
@@ -349,7 +350,7 @@ fn main() {
         .insert_resource(keys::Keys::load(args.keys.as_ref().map(std::path::PathBuf::from).or_else(keys::Keys::default_path)))
         .add_plugins(speed::SpeedPlugin { want: args.speed })
         .insert_resource(args)
-        .add_plugins((session::SessionPlugin, render::RenderPlugin, hud::HudPlugin, input::InputPlugin, sound::SoundPlugin { muted }, commander::CommanderPlugin, goal::GoalPlugin, tune::TunePlugin, battlefield::BattlefieldPlugin))
+        .add_plugins((session::SessionPlugin, render::RenderPlugin, hud::HudPlugin, input::InputPlugin, sound::SoundPlugin { muted }, commander::CommanderPlugin, goal::GoalPlugin, tune::TunePlugin, battlefield::BattlefieldPlugin, rewards::RewardsPlugin))
         .run();
 }
 
