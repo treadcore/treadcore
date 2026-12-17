@@ -396,6 +396,7 @@ struct Tank {
     float sx, sy, sdx, sdy, slife; // its shell
 #ifdef WORLD
     float shells;
+    float mx, my, mt;              // MORTAR: its lob's landing place, and seconds until it lands (0: none in the air)
 #endif
 #ifdef FOREST
     int side;                      // 0 the learner, 1 the other: whose a taken pillbox is
@@ -2099,6 +2100,91 @@ __device__ int guns(Arena& w, Tank& a, Tank& b) {
     }
     return on_a;
 }
+
+// THE MORTAR, THE GAME'S GUN (Paul, 17 December 2026: "we do need them to represent the same world"). In the game the
+// gun is the rules' (treadcore-brain lib.rs, the gun): an enemy within DIRECT_RANGE is shot flat, one 12 to 60 tiles
+// off is lobbed at, blind, with the same gun -- and a lob ties the gun up INDIRECT_RELOAD_TICKS, 12 s to the flat
+// shot's 4 (rules.rs: "99% of the shots in a match were mortars"). The net reads that reload through the one input the
+// flat gun's reload has (x[19] of the world's twenty, reload / RELOAD: up to 3 in the game, 57% of its steps above 1),
+// and its `ready` (x[26] of the 32). The arena's tank never lobbed, so it read 0.01 where the game reads 1.3. MORTAR=1
+// (the default): every tank's rules lob as the game's do -- a shell spent, the hull turned to the target, the gun
+// tied up 12 s, and the shell landing where it was aimed give or take CEP_BLIND (scattered over the disc, as the
+// game's rng.disc), after range / SHELL_SPEED_INDIRECT seconds (at least one), striking every tank and pillbox within
+// SPLASH_RADIUS for INDIRECT_DAMAGE, less with distance, never under a quarter. The duels only: the gauntlet's
+// files are as they were. MORTAR=0: no lob, as before.
+#ifndef MORTAR
+#define MORTAR 1
+#endif
+#ifndef M_RELOAD
+#define M_RELOAD 12.0f         // INDIRECT_RELOAD_TICKS, in seconds
+#endif
+#ifndef M_MIN
+#define M_MIN 12.0f            // INDIRECT_MIN_RANGE
+#endif
+#ifndef M_MAX
+#define M_MAX 60.0f            // INDIRECT_MAX_RANGE
+#endif
+#ifndef M_SPEED
+#define M_SPEED 10.0f          // SHELL_SPEED_INDIRECT, tiles a second
+#endif
+#ifndef M_CEP
+#define M_CEP 4.0f             // CEP_BLIND (a tank's own eyes reach 10, short of the lob's 12: never spotted here)
+#endif
+#ifndef M_SPLASH
+#define M_SPLASH 2.5f          // SPLASH_RADIUS
+#endif
+#ifndef M_DAMAGE
+#define M_DAMAGE 70.0f         // INDIRECT_DAMAGE
+#endif
+// The rules' lob, when the gun is ready and a shell is left: at the enemy in the lob's reach, else (the game's
+// shell_boxes) at the nearest live pillbox not its own in that reach.
+__device__ inline void lob(Tank& t, const Tank& en, const Arena& w, Rng& r) {
+#if MORTAR
+    if (t.hp <= 0.0f || t.reload > 0.0f || t.shells < 1.0f || t.mt > 0.0f) return;
+    float tx = en.x, ty = en.y, dx = en.x - t.x, dy = en.y - t.y, d = sqrtf(dx * dx + dy * dy);
+    if (en.hp <= 0.0f || d < M_MIN || d > M_MAX) {
+        d = 1e9f;
+        for (int k = 0; k < PILLBOXES; k++) {
+            if (w.bhp[k] <= 0.0f || mine(w, k, t)) continue;
+            float px = w.bx[k] - t.x, py = w.by[k] - t.y, pd = sqrtf(px * px + py * py);
+            if (pd >= M_MIN && pd <= M_MAX && pd < d) { d = pd; tx = w.bx[k]; ty = w.by[k]; dx = px; dy = py; }
+        }
+        if (d > M_MAX) return;
+    }
+    float a = r.u() * 6.2831853f, q = M_CEP * sqrtf(r.u());
+    t.mx = tx + q * __cosf(a); t.my = ty + q * __sinf(a);
+    t.mt = fmaxf(d / M_SPEED, 1.0f);
+    t.shells -= 1.0f; t.reload = M_RELOAD;
+    t.a = atan2f(dy, dx);
+#endif
+}
+// Tank t's lob in the air: a tenth of a second on, and where it lands the splash. Returns the armour it took from EN.
+__device__ inline float land(Tank& t, Tank& en, Arena& w) {
+#if MORTAR
+    if (t.mt <= 0.0f) return 0.0f;
+    t.mt -= DT;
+    if (t.mt > 1e-4f) return 0.0f;
+    t.mt = 0.0f;
+    float took = 0.0f;
+    Tank* hit[2] = {&t, &en};
+    for (int i = 0; i < 2; i++) {
+        if (hit[i]->hp <= 0.0f) continue;
+        float dx = hit[i]->x - t.mx, dy = hit[i]->y - t.my, d = sqrtf(dx * dx + dy * dy);
+        if (d > M_SPLASH) continue;
+        float dmg = M_DAMAGE * fmaxf(1.0f - d / M_SPLASH, 0.25f);
+        hit[i]->hp -= dmg;
+        if (i == 1) took += dmg;
+    }
+    for (int k = 0; k < PILLBOXES; k++) {
+        if (w.bhp[k] <= 0.0f) continue;
+        float dx = w.bx[k] - t.mx, dy = w.by[k] - t.my;
+        if (dx * dx + dy * dy <= M_SPLASH * M_SPLASH) w.bhp[k] -= M_DAMAGE * fmaxf(1.0f - sqrtf(dx * dx + dy * dy) / M_SPLASH, 0.25f);
+    }
+    return took;
+#else
+    return 0.0f;
+#endif
+}
 #endif
 
 __device__ void place(Tank& t, Rng& r, float x0, float x1, const Arena& w) {
@@ -2119,6 +2205,7 @@ __device__ void place(Tank& t, Rng& r, float x0, float x1, const Arena& w) {
     t.v = 0; t.hp = HP; t.reload = 0; t.slife = 0; t.sx = t.sy = -100.0f; t.sdx = t.sdy = 0;
 #ifdef WORLD
     t.shells = SHELLS;
+    t.mt = 0.0f; t.mx = t.my = -1000.0f;
 #endif
 #ifdef NAV
     for (int m = 0; m < MEM; m++) t.mem[m] = 0.0f;
@@ -2570,6 +2657,7 @@ __device__ void scen_setup(const Scen& sc, Rng& r, Arena& w, Tank* T, ScenRun& r
         t.x = fminf(fmaxf(bx + ox, 1.5f), ARENA - 1.5f);
         t.y = fminf(fmaxf(by + oy, 1.5f), ARENA - 1.5f);
         t.v = 0; t.hp = sc.armor[i] * HP; t.reload = sc.reload[i]; t.slife = 0; t.sx = t.sy = -100.0f; t.sdx = t.sdy = 0; t.shells = sc.shells[i];
+        t.mt = 0.0f; t.mx = t.my = -1000.0f;
         t.a = sc.head_any[i] ? r.in(-3.14159265f, 3.14159265f) : sc.head[i];
 #ifdef FOREST
         t.side = i;
@@ -3210,6 +3298,7 @@ __device__ void sns_tank(const float* r, Tank& t) {
     t.x = r[0]; t.y = r[1]; t.a = r[2]; t.v = r[3]; t.hp = r[4]; t.reload = r[5];
     t.sx = r[6]; t.sy = r[7]; t.sdx = r[8]; t.sdy = r[9]; t.slife = r[10];
     t.shells = r[11]; t.side = (int)r[12]; t.mem[0] = r[13]; t.mem[1] = r[14];
+    t.mt = 0.0f; t.mx = t.my = -1000.0f;
     for (int k = 0; k < 8; k++) t.navc[k] = 0.0f;
     for (int k = 0; k < NEAR_IN; k++) t.nearc[k] = 0.0f;
     t.spin_t = t.spin_hold = t.went = 0.0f;
@@ -3351,10 +3440,14 @@ __global__ void sense_log_play(const float* __restrict__ champ, int duels, int s
             spar_route(B, w, &navB, skill, actB);
 #endif
         }
+        lob(A, B, w, r);
+        lob(B, A, w, r);
         drive(A, actA, w);
         drive(B, actB, w);
         fly_world(A, B, w);
         fly_world(B, A, w);
+        land(A, B, w);
+        land(B, A, w);
         guns(w, A, B);
         takeover(w, A, B);
     }
@@ -3534,6 +3627,8 @@ __global__ void __launch_bounds__(256, MINB) play(const float* __restrict__ pop,
     unsigned int opened = 0;
 #ifdef WORLD
     unsigned int a_hit_tank = 0, a_hit_box = 0, a_killed = 0, a_struck = 0;
+    float a_lobbed = 0.0f;                 // the armour the learner's lobs took from the enemy
+    unsigned int a_lob_hits = 0;           // and the lobs that took any
 #endif
 #ifdef FOREST
     unsigned int a_took = 0;
@@ -3567,11 +3662,17 @@ __global__ void __launch_bounds__(256, MINB) play(const float* __restrict__ pop,
             spar_route(B, w, &navB, skill, actB);
 #endif
         }
+#ifdef WORLD
+        lob(A, B, w, r);
+        lob(B, A, w, r);
+#endif
         drive(A, actA, w);
         drive(B, actB, w);
 #ifdef WORLD
         int fa = fly_world(A, B, w);
         fly_world(B, A, w);
+        { float l_ = land(A, B, w); a_lobbed += l_; a_lob_hits += l_ > 0.0f; }
+        land(B, A, w);
         if (fa == 1) a_hit_tank++;
         if (fa >= 2) a_hit_box++;
         if (fa == 3) a_killed++;
@@ -3590,7 +3691,7 @@ __global__ void __launch_bounds__(256, MINB) play(const float* __restrict__ pop,
     // pillbox's work on it is not the learner's), and all it lost, the
     // pillboxes' included.
     // Under the start's moment the learner may begin hurt: what it lost is from the armour it began with.
-    float dealt = (float)a_hit_tank, taken = (hp0 - fmaxf(A.hp, 0.0f)) / DAMAGE;
+    float dealt = (float)a_hit_tank + a_lobbed / DAMAGE, taken = (hp0 - fmaxf(A.hp, 0.0f)) / DAMAGE;
 #else
     float dealt = HP - fmaxf(B.hp, 0.0f), taken = HP - fmaxf(A.hp, 0.0f);
 #endif
@@ -3614,7 +3715,7 @@ __global__ void __launch_bounds__(256, MINB) play(const float* __restrict__ pop,
     atomicAdd(&s_ps, a_struck);
     atomicAdd(&s_pk, a_killed);
     atomicAdd(&s_sh, (unsigned int)(shells0 - A.shells + 0.5f));
-    atomicAdd(&s_hi, a_hit_tank + a_hit_box);
+    atomicAdd(&s_hi, a_hit_tank + a_hit_box + a_lob_hits);
 #endif
     }
     __syncthreads();
@@ -4858,7 +4959,8 @@ int main(int argc, char** argv) {
     printf("# rules: speed %g accel %g brake %g turn %g; armour %g, %g shells; gun %g tiles at %g/s for %g every %g s, hit radius %g; "
            "vision %g; pillboxes %g tiles for %g every %g s, health %g\n",
            VMAX, ACCEL, BRAKE, TURN, HP, SHELLS, GUN_RANGE, SSPEED, DAMAGE, RELOAD, HIT_R, VISION, PB_RANGE, PB_DAMAGE, PB_RELOAD, PB_HEALTH);
-    printf("# the game's tank: hull %g\n", TANK_R);
+    printf("# the game's tank: hull %g; mortar %s (%g to %g tiles, reload %g s, CEP %g, splash %g for %g)\n", TANK_R, MORTAR ? "on" : "off",
+           M_MIN, M_MAX, M_RELOAD, M_CEP, M_SPLASH, M_DAMAGE);
 #endif
 #ifdef FOREST
     // The game's ground under the duels (the parity's fixtures carry their own).
