@@ -55,8 +55,45 @@ pub fn clearance(map: &Map, x: f32, y: f32, reach: f32) -> f32 {
     best
 }
 
+/// Where a point is no place for a tank (crucible's no_room): off the map by less than TANK_R, or within TANK_R of a
+/// tile it cannot cross along either axis -- the tile's box grown by TANK_R, SQUARE at its corners, as crucible grows
+/// its wall boxes. (A round corner, clearance < TANK_R, read up to 0.41 of a tile more room on the diagonals than the
+/// nets were trained on: 37 of 37 whisker and every arc difference of the senses' parity test, 17 December 2026.)
 fn no_room(map: &Map, x: f32, y: f32) -> bool {
-    clearance(map, x, y, TANK_R + 0.5) < TANK_R
+    if x < TANK_R || y < TANK_R || x > map.w as f32 - TANK_R || y > map.h as f32 - TANK_R {
+        return true;
+    }
+    let (cx, cy) = (x.floor() as i32, y.floor() as i32);
+    for ty in cy - 1..=cy + 1 {
+        for tx in cx - 1..=cx + 1 {
+            if tx < 0 || ty < 0 || tx >= map.w as i32 || ty >= map.h as i32 || !blocked(map, tx, ty) {
+                continue;
+            }
+            if x > tx as f32 - TANK_R && x < tx as f32 + 1.0 + TANK_R && y > ty as f32 - TANK_R && y < ty as f32 + 1.0 + TANK_R {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// The room round a point to the nearest tile a tank cannot cross ON the map (the edge not counted: crucible's hull
+/// test asks its walls and pillars for the margin and the arena's edge only for TANK_R).
+fn tile_room(map: &Map, x: f32, y: f32, reach: f32) -> f32 {
+    let mut best = reach;
+    let k = reach.ceil() as i32 + 1;
+    let (cx, cy) = (x.floor() as i32, y.floor() as i32);
+    for ty in (cy - k).max(0)..=(cy + k).min(map.h as i32 - 1) {
+        for tx in (cx - k).max(0)..=(cx + k).min(map.w as i32 - 1) {
+            if !blocked(map, tx, ty) {
+                continue;
+            }
+            let ex = (tx as f32 - x).max(x - (tx as f32 + 1.0)).max(0.0);
+            let ey = (ty as f32 - y).max(y - (ty as f32 + 1.0)).max(0.0);
+            best = best.min((ex * ex + ey * ey).sqrt());
+        }
+    }
+    best
 }
 
 /// Can the hull drive straight from a to b (crucible's hull_clear)?
@@ -85,7 +122,7 @@ pub fn hull_clear_at(map: &Map, a: V2, b: V2, tight: Option<f32>) -> bool {
         if x < TANK_R || y < TANK_R || x > map.w as f32 - TANK_R || y > map.h as f32 - TANK_R {
             return false;
         }
-        if clearance(map, x, y, r + 0.5) < r {
+        if tile_room(map, x, y, r + 0.5) < r {
             return false;
         }
         // Deep forest (a forest tile with forest on its four sides) is no straight way, as crucible's grove core.
