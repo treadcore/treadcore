@@ -53,6 +53,8 @@ pub enum Kind {
     Net(&'static [u8]),
     /// The rules, with crucible's champion in the fight.
     Duel(&'static [u8]),
+    /// Crucible's champion alone at the wheel: no Commander behind it.
+    Pilot(&'static [u8]),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -71,7 +73,7 @@ pub struct Style {
 /// plays: it stands on a hill of the terrain or on a style's census read where there is one, and says
 /// "unread" where there is not. Every dial it does not name rides the line, so a persona stays fresh
 /// as the fleet moves the defaults. Its certificate is its own census (the plan, chapter 10).
-pub const ROSTER: [Style; 18] = [
+pub const ROSTER: [Style; 19] = [
     Style { slot: 0, name: "Fleet", about: "the brain the fleet's search has carried: today's defaults", kind: Kind::Rules("") },
     Style { slot: 1, name: "Raider", about: "goes and fights: leans to expanding, closes at even odds, picks off the wounded", kind: Kind::Rules(include_str!("../../../profiles/raider.weights")) },
     Style { slot: 2, name: "Castle", about: "holds its ground: leans to fortifying and defending", kind: Kind::Rules(include_str!("../../../profiles/castle.weights")) },
@@ -94,6 +96,12 @@ pub const ROSTER: [Style; 18] = [
     // Slot 17 (4 November, LR 138): the Duelist's bridge for a champion of crucible's WORLD islands,
     // trained under the game's own rules and pillboxes; style 7 keeps the hybrid it has always played.
     Style { slot: 17, name: "Gladiator", about: "the rules, with a champion of crucible's world islands in every fight: it trained under the game's rules, pillboxes and all", kind: Kind::Duel(include_bytes!("../../../nets/gladiator.bin")) },
+    // Slot 18 (17 December 2026): THE NET IS THE BRAIN (Paul: "The goal is to save computation by being able to turn
+    // off much of the brains and to rely on the neural net. If the functions were providing sensor input, perhaps
+    // we can have a good solution"). The Gladiator's champion drives its tank every step, as it does in crucible's
+    // arena: the rules come to it only as crucible's three scripted numbers among its senses, and as the line it
+    // corrects; no Commander is made for the seat, so none runs. It builds nothing, as the arena's tank builds nothing.
+    Style { slot: 18, name: "Pilot", about: "crucible's world champion alone at the wheel: no rules brain, the rules' three numbers only among its senses", kind: Kind::Pilot(include_bytes!("../../../nets/gladiator.bin")) },
 ];
 
 /// A style by its number or name, in any case.
@@ -151,6 +159,11 @@ pub fn make(style: &Style, base: &Settings, name: &str, rules: impl FnOnce() -> 
             };
             Box::new(Duelist::new(champion, with_settings(base.clone(), rules)))
         }
+        Kind::Pilot(bytes) => {
+            let champion = gladiator_file(style).unwrap_or_else(|| Champion::from_bytes(bytes).expect("a shipped champion reads"));
+            assert!(champion.world(), "the Pilot drives a world champion");
+            Box::new(OneNetBrain::new(name, champion.one_net()))
+        }
     }
 }
 
@@ -167,13 +180,13 @@ fn scholar_file(style: &Style) -> Option<Net> {
     Some(Net::load(std::path::Path::new(&path)).unwrap_or_else(|e| panic!("SCHOLAR={}: {}", path, e)))
 }
 
-/// THE FLEET'S READ OF A CHAMPION NOT YET SHIPPED (LR 138): `GLADIATOR=path` makes slot 17 play that
+/// THE FLEET'S READ OF A CHAMPION NOT YET SHIPPED (LR 138): `GLADIATOR=path` makes slot 17 (and the Pilot, 18) play that
 /// world champion instead of the shipped one, as `CENSUS_WEIGHTS` makes a census play dials not yet
 /// promoted. orrery's bridge reads each new milestone of crucible's world islands so, against the
 /// shipped one on the same seeds, before anyone ships it. A file that is not a world champion stops
 /// the match with a sentence: a census on the wrong net would be read as the right one.
 fn gladiator_file(style: &Style) -> Option<Champion> {
-    if style.slot != 17 {
+    if style.slot != 17 && style.slot != 18 {
         return None;
     }
     let path = std::env::var("GLADIATOR").ok().filter(|p| !p.is_empty())?;
@@ -507,7 +520,7 @@ mod tests {
 
     #[test]
     fn sixteen_styles_each_by_number_and_by_name_and_none_share_either() {
-        assert_eq!(ROSTER.len(), 18, "eight styles, eight personas, the quartermaster and the gladiator");
+        assert_eq!(ROSTER.len(), 19, "eight styles, eight personas, the quartermaster, the gladiator and the pilot");
         for (i, s) in ROSTER.iter().enumerate() {
             assert_eq!(s.slot, i, "a slot keeps its place");
             assert_eq!(find(&i.to_string()), Some(s));
@@ -517,7 +530,8 @@ mod tests {
         }
         assert_eq!(find("16").map(|s| s.name), Some("Quartermaster"));
         assert_eq!(find("17").map(|s| s.name), Some("Gladiator"));
-        assert_eq!(find("18"), None);
+        assert_eq!(find("18").map(|s| s.name), Some("Pilot"));
+        assert_eq!(find("19"), None);
         assert_eq!(find("nobody"), None);
         assert_eq!(find("rome").map(|s| s.slot), Some(8), "a persona by name");
     }
@@ -567,7 +581,7 @@ mod tests {
         for s in &ROSTER {
             match s.kind {
                 Kind::Net(b) => assert!(Net::from_bytes(b).is_ok(), "{}", s.name),
-                Kind::Duel(b) => assert!(Champion::from_bytes(b).is_ok(), "{}", s.name),
+                Kind::Duel(b) | Kind::Pilot(b) => assert!(Champion::from_bytes(b).is_ok(), "{}", s.name),
                 Kind::Transform(_) => assert!(crate::patch::slot(1).is_some(), "{}", s.name),
                 Kind::Rules(t) => assert!(t.is_empty() || Settings::pinned_with(t).is_ok(), "{}", s.name),
             }
