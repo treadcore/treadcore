@@ -10,8 +10,9 @@
 //! (Amanatides and Woo's traversal), so a crucible wall whose box sits on tile edges reads the same distance.
 //! Crucible's numbers are treadcore's own (crucible is built with them, `R_*` from rules.rs): VMAX is TANK_SPEED,
 //! HP TANK_ARMOR, RELOAD RELOAD_TICKS in seconds, SHELLS TANK_SHELLS, PB_HEALTH PILLBOX_HEALTH, PB_RANGE
-//! PILLBOX_RANGE, PB_RELOAD PILLBOX_RELOAD_TICKS in seconds; RANGE (40), VISION (10), TANK_R (1) and PB_HIT
-//! (HIT_R + 0.5) are crucible's own.
+//! PILLBOX_RANGE, PB_RELOAD PILLBOX_RELOAD_TICKS in seconds; RANGE (40), VISION (10) and PB_HIT (HIT_R + 0.5) are
+//! crucible's own. TANK_R is the game's hull (0.75, as styles.rs; crucible's WORLD builds moved to it from 1.0 on 17
+//! December 2026, the two in lockstep: "we do need them to represent the same world").
 use treadcore_sim::map::Map;
 use treadcore_sim::rules::*;
 use treadcore_sim::*;
@@ -19,7 +20,7 @@ use treadcore_sim::*;
 pub const RAYS: usize = 12;
 pub const RANGE: f32 = 40.0;
 pub const VISION: f32 = 10.0;
-pub const TANK_R: f32 = 1.0;
+pub const TANK_R: f32 = 0.75;
 pub const PB_HIT: f32 = 0.8 + 0.5;
 pub const CONCEAL_RANGE: f32 = 3.0;
 /// Where the hybrid's rules and the world's senses start, as crucible lays out a world hybrid.
@@ -248,8 +249,8 @@ mod tests {
         w.tanks[1].armor = TANK_ARMOR;
         let obs = w.observe(0);
         let x = crucible_senses(&obs, &w.map, [0.0; 3]).unwrap();
-        // The ray meets the enemy's hull, a tile short of its centre.
-        assert!((x[1] - (1.0 - 5.0 / RANGE)).abs() < 1e-4, "enemy on ray 0: {}", x[1]);
+        // The ray meets the enemy's hull, TANK_R short of its centre.
+        assert!((x[1] - (1.0 - (6.0 - TANK_R) / RANGE)).abs() < 1e-4, "enemy on ray 0: {}", x[1]);
         assert!(x[28].abs() < 1e-5 && (x[29] - 1.0).abs() < 1e-5, "bearing {} {}", x[28], x[29]);
         assert_eq!(x[27], 1.0);
     }

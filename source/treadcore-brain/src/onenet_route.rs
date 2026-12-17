@@ -523,8 +523,8 @@ mod tests {
     #[test]
     fn the_whiskers_feel_a_wall_ahead_and_not_beside() {
         // A wall seven tiles long whose near face is three tiles east of the tank, which faces east. Ahead: room at
-        // 2.0 tiles (a full TANK_R to the face), none at 2.5, so (2.5 - 0.5) / 4. At 45 degrees: room at 2.5
-        // (1.77 east), none at 3.0 (2.12 east), so (3.0 - 0.5) / 4. Left and right (north, south): clear.
+        // 2.0 tiles (a full TANK_R, 0.75, to the face), none at 2.5, so (2.5 - 0.5) / 4. At 45 degrees: room at 3.0
+        // (2.12 east), none at 3.5 (2.47 east), so (3.5 - 0.5) / 4. Left and right (north, south): clear.
         let (mut w, c) = world();
         for dy in -3..=3 {
             w.map.set(V2::new(c.x + 3.0, c.y + dy as f32), Terrain::Wall);
@@ -533,7 +533,7 @@ mod tests {
         let goal = c + V2::new(0.0, 10.0);
         let f = Field::new(&w.map, goal);
         let n = near_senses(&w.map, &w.tanks[0], goal, true, &f);
-        assert_eq!([n[0], n[1], n[2], n[3], n[4]], [1.0, 0.625, 0.5, 0.625, 1.0], "{:?}", n);
+        assert_eq!([n[0], n[1], n[2], n[3], n[4]], [1.0, 0.75, 0.5, 0.75, 1.0], "{:?}", n);
         assert_eq!(n[5], 0.0, "the waypoint is the goal: no bend");
         assert!((n[6] - 10.0 / RANGE).abs() < 1e-6, "the waypoint's distance of RANGE: {}", n[6]);
     }

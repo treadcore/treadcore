@@ -325,10 +325,10 @@ static_assert(2 * NW * sizeof(float) <= 49152, "two nets must fit 48 KB of share
 // A WALL TAKES THE GUN, IN BOTH GAMES (treadcore LR 154; Paul, 6 November: "continue unifying the motor and
 // the types of direct fire to take down a wall. Treadcore's rules should match crucible"): every wall
 // takes the shell that stops on it, and at WALL_HP gone a gap opens where it struck, not the whole bar --
-// treadcore's two hits fell the tile struck and its neighbour, two tiles. Crucible's tank is 2 tiles
-// wide (TANK_R 1) where treadcore's is 1.5, so the gap is 3, to let it through as two let treadcore's.
+// treadcore's two hits fell the tile struck and its neighbour, two tiles. Crucible's tank was 2 tiles
+// wide (TANK_R 1), and the gap 3; it is treadcore's 1.5 now (TANK_R 0.75), so the gap is treadcore's two.
 // What is left of the bar on either side stands, whole again.
-#define WALL_GAP 3.0f
+#define WALL_GAP 2.0f
 // THE GAME'S SCORE, IN KILLS (treadcore-sim rules.rs: SCORE_KILL 100, SCORE_CAPTURE 25, SCORE_HOLD 2 for
 // each live structure every HOLD_EVERY_TICKS, 10 s): a kill 1, a capture 0.25, a held pillbox 0.02 every
 // 10 s. A forest arena's fitness adds it, so a champion is chosen by what the game would score it, beside
@@ -353,7 +353,15 @@ static_assert(2 * NW * sizeof(float) <= 49152, "two nets must fit 48 KB of share
 #define HP 3.0f
 #define STEPS_DEFAULT 600
 #endif
+// THE TANK'S SIZE, THE GAME'S (Paul, 17 December 2026: "we do need them to represent the same world"). Under WORLD the
+// hull is treadcore's, 0.75 of a tile across the radius (treadcore-brain styles.rs, onenet_senses.rs: the same number,
+// moved with this one): the enemy's hull on the rays, the room the whiskers, arcs and route ask, the arena's edge.
+// It was 1.0, a hull 2 tiles wide where the game's is 1.5.
+#ifdef WORLD
+#define TANK_R 0.75f
+#else
 #define TANK_R 1.0f
+#endif
 
 #define CK(x) do { cudaError_t e_ = (x); if (e_ != cudaSuccess) { fprintf(stderr, "%s:%d %s\n", __FILE__, __LINE__, cudaGetErrorString(e_)); exit(1); } } while (0)
 
