@@ -685,7 +685,10 @@ impl Tally {
         for o in self.seats.iter_mut() {
             o.won = w.winning_team.is_some() && o.team == w.winning_team;
             let Some(t) = o.team else { continue };
-            let lives: Vec<f32> = self.pb_life.iter().filter(|((tt, _), _)| *tt == t).map(|(_, s)| *s as f32 / secs).collect();
+            // Sorted before they are summed (17 December): pb_life is a HashMap, whose order changes from run to
+            // run, and an f32 sum in a changing order printed 0.18 in two runs of one seed and 0.19 in the third.
+            let mut lives: Vec<f32> = self.pb_life.iter().filter(|((tt, _), _)| *tt == t).map(|(_, s)| *s as f32 / secs).collect();
+            lives.sort_by(|a, b| a.total_cmp(b));
             o.pillbox_life = if lives.is_empty() { 0.0 } else { lives.iter().sum::<f32>() / lives.len() as f32 };
             o.turret_longest = lives.iter().copied().fold(0.0, f32::max);
             o.turret_kills = self.turret_kills.get(&t).copied().unwrap_or(0);

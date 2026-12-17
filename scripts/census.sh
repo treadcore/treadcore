@@ -113,14 +113,26 @@ if [ -n "${RESUME:-}" ]; then BIN="$OUT/census-bin"
 elif [ -n "${CENSUS_BIN:-}" ]; then cp "$CENSUS_BIN" "$OUT/census-bin"; BIN="$OUT/census-bin"
 else BIN="$(census_bin "$OUT")"; fi
 per=$(( (SEEDS + JOBS - 1) / JOBS ))
+# THE ALLOCATOR (17 December): Alpine's musl malloc is slow under the game's many small allocations; jemalloc,
+# where it is installed, played the same games 12% faster on a Pi 4 with the same scores. Glibc machines keep theirs.
+if [ -z "${LD_PRELOAD:-}" ] && ls /lib/ld-musl-*.so.1 >/dev/null 2>&1; then
+    for j in /usr/lib/libjemalloc.so.2 /usr/lib/libjemalloc.so; do
+        if [ -r "$j" ]; then export LD_PRELOAD="$j"; break; fi
+    done
+fi
 # play DIR SEED0: the jobs over SEEDS seeds from SEED0 into DIR, in the
 # background.
 play() {
-    local dir="$1" s="$2" end=$(( $2 + SEEDS )) n log p
+    local dir="$1" s="$2" end=$(( $2 + SEEDS )) n log p k
     # The probes first, a seed a job, and only in the census's own directory (a re-read plays fresh seeds alone):
     # what they play is in before any look.
     if [ "$dir" = "$OUT" ] && [ "$NPROBE" -gt 0 ]; then
+        # At most JOBS at once (17 December): all eight started together even with JOBS=1 or 2, so a Pi
+        # held to one or two cores by its power setting ran eight games at once.
+        k=0
         for p in $PROBES; do
+            [ "$k" -lt "$JOBS" ] || { wait; k=0; }
+            k=$(( k + 1 ))
             log="$dir/g-$p.log"
             if [ -n "${RESUME:-}" ] && grep -q '^test result: ok' "$log" 2>/dev/null; then continue; fi
             [ -f "$log" ] && mv "$log" "$log.partial"
