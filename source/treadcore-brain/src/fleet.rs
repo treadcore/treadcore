@@ -1059,10 +1059,34 @@ mod tests {
         let secs: Tick = std::env::var("CENSUS_SECS").ok().and_then(|s| s.parse().ok()).unwrap_or(900);
         let ledger = std::env::var("CENSUS_LEDGER").map(|v| v != "0").unwrap_or(true);
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../reports/ledger");
-        let k = ScoreWeights::from_long_game(std::env::var("CENSUS_LONG_GAME").ok().and_then(|v| v.parse().ok()).unwrap_or(crate::weights::W::LongGame.default_value()));
-        // The rewards (LR 84) are in the score; `CENSUS_REWARDS=0` scores
-        // as before them.
-        let k = if std::env::var("CENSUS_REWARDS").map(|v| v == "0").unwrap_or(false) { k.without_rewards() } else { k };
+        // The long game's blend; the rewards (LR 84) are in the score, and `CENSUS_REWARDS=0` scores as before them
+        // (ledger.rs census_weights, which the window's reward feed reads too).
+        let k: ScoreWeights = crate::ledger::census_weights();
+        // THE SCORE OVER TIME (Paul, 17 December 2026: "keep some sort of time chart, and the general score goes up due
+        // to good activities"): `REWARD_LOG=FILE` appends every seat's terms every `REWARD_LOG_EVERY` game seconds (5)
+        // and at the match's end, a tab-separated line a seat (scripts/reward_chart.py draws it). Off, it costs nothing.
+        let reward_log: Option<std::sync::Mutex<std::fs::File>> = std::env::var("REWARD_LOG").ok().filter(|v| !v.is_empty()).map(|p| {
+            let f = std::fs::OpenOptions::new().create(true).append(true).open(&p).unwrap_or_else(|e| panic!("REWARD_LOG {}: {}", p, e));
+            std::sync::Mutex::new(f)
+        });
+        let log_every: Tick = std::env::var("REWARD_LOG_EVERY").ok().and_then(|s| s.parse().ok()).unwrap_or(5) * TICK_HZ as Tick;
+        let log_terms = |w: &World, tally: &Tally, map_name: &str, lucky: TeamId| {
+            use std::io::Write;
+            let Some(f) = &reward_log else { return };
+            let rows = tally.terms_now(w, &k);
+            let mut f = f.lock().unwrap();
+            if f.metadata().map(|m| m.len() == 0).unwrap_or(false) {
+                let names: Vec<&str> = rows.first().map(|r| r.iter().map(|t| t.name).collect()).unwrap_or_default();
+                let _ = writeln!(f, "seed\tmap\ttrial\tsecond\tseat\tteam\tscore\t{}\tcount kills\tcount deaths\tcount direct hits\tcount crates", names.join("\t"));
+            }
+            for (seat, r) in rows.iter().enumerate() {
+                let o = &tally.seats[seat];
+                let team = w.team_of(seat as PlayerId).map(|t| t as i32).unwrap_or(-1);
+                let score = r.iter().take(crate::ledger::BASE_TERMS).fold(0.0f32, |a, t| a + t.value) + r.iter().skip(crate::ledger::BASE_TERMS).fold(0.0f32, |a, t| a + t.value);
+                let vals: Vec<String> = r.iter().map(|t| format!("{:.4}", t.value)).collect();
+                let _ = writeln!(f, "{:x}\t{}\t{}\t{}\t{}\t{}\t{:.4}\t{}\t{}\t{}\t{}\t{}", w.scenario.seed, map_name, lucky, w.tick / TICK_HZ as Tick, seat, team, score, vals.join("\t"), o.kills, o.deaths, o.direct_hits, o.crates_taken);
+            }
+        };
         eprintln!("brain_census: rewards {}", if k.direct_hit > 0.0 { "on" } else { "off (CENSUS_REWARDS=0)" });
         // A team of learned tanks in the trial seat (LR 96): `CENSUS_NET`
         // is a net's file, or `seed:N` for a random net of that seed.
@@ -1244,6 +1268,9 @@ mod tests {
                 let orders = crate::run_bots(&w, &mut bots);
                 w.step(&orders);
                 tally.hear(&w);
+                if reward_log.is_some() && w.tick % log_every == 0 {
+                    log_terms(&w, &tally, &map_name, lucky);
+                }
                 if folding {
                     for e in &w.events {
                         let mut count = |p: PlayerId, what: usize| {
@@ -1372,6 +1399,9 @@ mod tests {
                 }
             }
             let genomes: Vec<(PlayerId, Genome)> = bots.iter().map(|(p, b)| (*p, Genome::of(&b.settings().cloned().unwrap_or_default(), seed ^ *p as u64, &name(*p as usize), None))).collect();
+            if reward_log.is_some() && w.tick % log_every != 0 {
+                log_terms(&w, &tally, &map_name, lucky);
+            }
             let records = tally.records(&w, &map_name, &genomes, &k);
             if ledger {
                 crate::ledger::write(&dir, &records).expect("the ledger");

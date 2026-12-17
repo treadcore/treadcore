@@ -108,6 +108,10 @@ pub struct Outcome {
     /// Hostile tanks the seat's mines caught.
     #[serde(default)]
     pub mine_hits: u32,
+    /// Crates the seat's tank took (game 13), a dropped tank's or the map's: counted, not weighed (17 December 2026;
+    /// what a crate is worth in the score is Paul's to set, docs/reward-ledger.md).
+    #[serde(default)]
+    pub crates_taken: u32,
     /// Trips left from a base with shells near full, after a trip that fired.
     #[serde(default)]
     pub full_sorties: u32,
@@ -285,24 +289,92 @@ impl ScoreWeights {
     }
 }
 
+/// One term of a seat's score: its name, the count it is paid on, its weight, and what it adds (17 December 2026: one
+/// list of the terms, so the census's score, its reward log and the window's reward feed are one sum, not three).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Term {
+    pub name: &'static str,
+    pub count: f32,
+    pub weight: f32,
+    pub value: f32,
+}
+
+impl Term {
+    fn of(name: &'static str, weight: f32, count: f32) -> Term {
+        Term { name, count, weight, value: weight * count }
+    }
+}
+
+/// How many reward terms there are, and how many base terms (`score_terms`).
+pub const REWARD_TERMS: usize = 23;
+pub const BASE_TERMS: usize = 7;
+
+/// The rewards (LR 84), term by term, in the order they are summed: the order is the sum's, so `rewards` is the
+/// same f32 it was when it was one line.
+pub fn reward_terms(o: &Outcome, k: &ScoreWeights) -> [Term; REWARD_TERMS] {
+    [
+        Term::of("advance", k.advance, o.advanced as f32),
+        Term::of("tow", k.tow, o.towed as f32),
+        Term::of("forward build", k.forward_build, o.forward_built as f32),
+        Term::of("advance stage", k.advance_stage, o.advance_stages as f32),
+        Term::of("full sortie", k.full_sortie, o.full_sorties as f32),
+        Term::of("low return", k.low_return, o.low_returns as f32),
+        Term::of("rotation", k.rotation, o.rotations as f32),
+        Term::of("base entry", k.base_entry, o.base_entries as f32),
+        Term::of("raid", k.raid, o.raids as f32),
+        Term::of("mine hit", k.mine_hit, o.mine_hits as f32),
+        Term::of("direct hit", k.direct_hit, o.direct_hits as f32),
+        Term::of("pillbox damage", k.pillbox_damage, o.pillbox_damage),
+        Term::of("neutral taken", k.neutral_taken, o.neutral_taken as f32),
+        Term::of("enemy taken", k.enemy_taken, o.enemy_taken as f32),
+        Term::of("defend", k.defend, o.defends as f32),
+        Term { name: "all neutral", count: o.all_neutral as u8 as f32, weight: k.all_neutral, value: if o.all_neutral { k.all_neutral } else { 0.0 } },
+        Term::of("repair", k.repair, o.repairs as f32),
+        Term::of("wood near", k.wood_near, o.wood_near as f32),
+        Term::of("pillbox life", k.pillbox_life, o.pillbox_life),
+        Term::of("turret longest", k.turret_longest, o.turret_longest),
+        Term::of("turret kill", k.turret_kill, o.turret_kills as f32),
+        Term::of("turret rate", k.turret_rate, o.turret_rate),
+        Term::of("guns ready", k.guns_ready, o.guns_ready),
+    ]
+}
+
+/// The score before the rewards, term by term in the order summed: the win, kills, deaths (a negative weight), ground
+/// held and castles held over the match's `seconds`, works built and road laid.
+pub fn score_terms(o: &Outcome, seconds: u32, k: &ScoreWeights) -> [Term; BASE_TERMS] {
+    let t = seconds.max(1) as f32;
+    [
+        Term { name: "win", count: o.won as u8 as f32, weight: k.win, value: if o.won { k.win } else { 0.0 } },
+        Term::of("kill", k.kill, o.kills as f32),
+        Term::of("death", -k.death, o.deaths as f32),
+        Term { name: "held", count: o.held_s as f32 / t, weight: k.held, value: k.held * o.held_s as f32 / t },
+        Term::of("build", k.build, o.built as f32),
+        Term::of("road", k.road, (o.road_tiles + o.bridge_tiles) as f32),
+        Term { name: "castle", count: o.castle_s as f32 / t, weight: k.castle, value: k.castle * o.castle_s as f32 / t },
+    ]
+}
+
 /// The rewards' part of a seat's score (LR 84).
 pub fn rewards(o: &Outcome, k: &ScoreWeights) -> f32 {
-    k.advance * o.advanced as f32 + k.tow * o.towed as f32 + k.forward_build * o.forward_built as f32 + k.advance_stage * o.advance_stages as f32 + k.full_sortie * o.full_sorties as f32 + k.low_return * o.low_returns as f32 + k.rotation * o.rotations as f32 + k.base_entry * o.base_entries as f32 + k.raid * o.raids as f32 + k.mine_hit * o.mine_hits as f32 + k.direct_hit * o.direct_hits as f32 + k.pillbox_damage * o.pillbox_damage + k.neutral_taken * o.neutral_taken as f32 + k.enemy_taken * o.enemy_taken as f32 + k.defend * o.defends as f32 + if o.all_neutral { k.all_neutral } else { 0.0 }
-        + k.repair * o.repairs as f32
-        + k.wood_near * o.wood_near as f32
-        + k.pillbox_life * o.pillbox_life
-        + k.turret_longest * o.turret_longest
-        + k.turret_kill * o.turret_kills as f32
-        + k.turret_rate * o.turret_rate
-        + k.guns_ready * o.guns_ready
+    reward_terms(o, k).iter().fold(0.0, |a, t| a + t.value)
 }
 
 /// A seat's match score: the win, kills less deaths, ground held over
 /// the match's length, works built and road laid, and the rewards, each
 /// at its weight.
 pub fn score(o: &Outcome, seconds: u32, k: &ScoreWeights) -> f32 {
-    let t = seconds.max(1) as f32;
-    (if o.won { k.win } else { 0.0 }) + k.kill * o.kills as f32 - k.death * o.deaths as f32 + k.held * o.held_s as f32 / t + k.build * o.built as f32 + k.road * (o.road_tiles + o.bridge_tiles) as f32 + k.castle * o.castle_s as f32 / t + rewards(o, k)
+    score_terms(o, seconds, k).iter().fold(0.0, |a, t| a + t.value) + rewards(o, k)
+}
+
+/// The census's weights, as `brain_census` reads them: the long game's blend (`CENSUS_LONG_GAME`, else the
+/// weight's default), the rewards off with `CENSUS_REWARDS=0`. The window's reward feed scores with these too.
+pub fn census_weights() -> ScoreWeights {
+    let k = ScoreWeights::from_long_game(std::env::var("CENSUS_LONG_GAME").ok().and_then(|v| v.parse().ok()).unwrap_or(crate::weights::W::LongGame.default_value()));
+    if std::env::var("CENSUS_REWARDS").map(|v| v == "0").unwrap_or(false) {
+        k.without_rewards()
+    } else {
+        k
+    }
 }
 
 /// The counts, as the match runs.
@@ -402,6 +474,11 @@ impl Tally {
         let hostile = |a: PlayerId, b: PlayerId| matches!((w.team_of(a), w.team_of(b)), (Some(x), Some(y)) if x != y);
         for e in &w.events {
             match e {
+                Event::CrateTaken { owner, .. } => {
+                    if let Some(i) = seat(*owner) {
+                        self.seats[i].crates_taken += 1;
+                    }
+                }
                 Event::PillboxRepaired { by, .. } | Event::StructureRepaired { by, .. } => {
                     if let Some(i) = seat(*by) {
                         self.seats[i].repairs += 1;
@@ -680,6 +757,21 @@ impl Tally {
 
     /// The match is over (or out of time): a line per seat with a genome.
     pub fn records(&mut self, w: &World, map: &str, genomes: &[(PlayerId, Genome)], k: &ScoreWeights) -> Vec<Record> {
+        let seconds = self.finish(w);
+        genomes
+            .iter()
+            .filter_map(|(p, g)| {
+                let o = self.seats.get(*p as usize)?.clone();
+                let score = score(&o, seconds, k);
+                Some(Record { seat: *p, map: map.to_string(), match_seed: w.scenario.seed, seconds, genome: g.clone(), outcome: o, score })
+            })
+            .collect()
+    }
+
+    /// The counts made whole at the world's tick, as the match's end makes them (the win, the guns' lives and rates);
+    /// the match's seconds. `records` calls it at the end; the reward log and the window's feed call it on a copy as
+    /// the match goes, so what they show is what the census would score if the match ended then.
+    pub fn finish(&mut self, w: &World) -> u32 {
         let seconds = (w.tick / TICK_HZ as Tick) as u32;
         let secs = seconds.max(1) as f32;
         for o in self.seats.iter_mut() {
@@ -698,14 +790,14 @@ impl Tally {
             o.turret_rate = o.turret_kills as f32 * 10.0 / pb_min.max(10.0);
             o.guns_ready = self.ready_sum.get(&t).copied().unwrap_or(0.0) / secs;
         }
-        genomes
-            .iter()
-            .filter_map(|(p, g)| {
-                let o = self.seats.get(*p as usize)?.clone();
-                let score = score(&o, seconds, k);
-                Some(Record { seat: *p, map: map.to_string(), match_seed: w.scenario.seed, seconds, genome: g.clone(), outcome: o, score })
-            })
-            .collect()
+        seconds
+    }
+
+    /// Every seat's terms now (`finish` on a copy): the base terms then the rewards, in `score`'s order.
+    pub fn terms_now(&self, w: &World, k: &ScoreWeights) -> Vec<Vec<Term>> {
+        let mut c = self.clone();
+        let seconds = c.finish(w);
+        c.seats.iter().map(|o| score_terms(o, seconds, k).iter().chain(reward_terms(o, k).iter()).copied().collect()).collect()
     }
 }
 
@@ -789,6 +881,67 @@ pub fn ratings(records: &[Record]) -> Vec<(String, f32, u32)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The terms sum to the very f32s the one-line score and rewards gave (17 December 2026): the formulas as they
+    /// were, copied here, against `score` and `rewards` over many drawn outcomes and four sets of weights, bit for bit.
+    #[test]
+    fn the_terms_sum_to_the_score_as_it_was_bit_for_bit() {
+        fn rewards_was(o: &Outcome, k: &ScoreWeights) -> f32 {
+            k.advance * o.advanced as f32 + k.tow * o.towed as f32 + k.forward_build * o.forward_built as f32 + k.advance_stage * o.advance_stages as f32 + k.full_sortie * o.full_sorties as f32 + k.low_return * o.low_returns as f32 + k.rotation * o.rotations as f32 + k.base_entry * o.base_entries as f32 + k.raid * o.raids as f32 + k.mine_hit * o.mine_hits as f32 + k.direct_hit * o.direct_hits as f32 + k.pillbox_damage * o.pillbox_damage + k.neutral_taken * o.neutral_taken as f32 + k.enemy_taken * o.enemy_taken as f32 + k.defend * o.defends as f32 + if o.all_neutral { k.all_neutral } else { 0.0 }
+                + k.repair * o.repairs as f32
+                + k.wood_near * o.wood_near as f32
+                + k.pillbox_life * o.pillbox_life
+                + k.turret_longest * o.turret_longest
+                + k.turret_kill * o.turret_kills as f32
+                + k.turret_rate * o.turret_rate
+                + k.guns_ready * o.guns_ready
+        }
+        fn score_was(o: &Outcome, seconds: u32, k: &ScoreWeights) -> f32 {
+            let t = seconds.max(1) as f32;
+            (if o.won { k.win } else { 0.0 }) + k.kill * o.kills as f32 - k.death * o.deaths as f32 + k.held * o.held_s as f32 / t + k.build * o.built as f32 + k.road * (o.road_tiles + o.bridge_tiles) as f32 + k.castle * o.castle_s as f32 / t + rewards_was(o, k)
+        }
+        let mut r = Rng::new(0x1217);
+        let mut n = |m: u32| (r.f32() * m as f32) as u32;
+        let ks = [ScoreWeights::default(), ScoreWeights::from_long_game(0.0), ScoreWeights::from_long_game(0.83), ScoreWeights::default().without_rewards()];
+        for i in 0..20_000 {
+            let mut o = Outcome::default();
+            o.won = n(2) == 1;
+            o.kills = n(30);
+            o.deaths = n(30);
+            o.held_s = n(900);
+            o.built = n(20);
+            o.road_tiles = n(60);
+            o.bridge_tiles = n(10);
+            o.castle_s = n(900);
+            o.advanced = n(9);
+            o.towed = n(5);
+            o.forward_built = n(5);
+            o.advance_stages = n(9);
+            o.full_sorties = n(9);
+            o.low_returns = n(9);
+            o.rotations = n(9);
+            o.base_entries = n(9);
+            o.raids = n(5);
+            o.mine_hits = n(5);
+            o.direct_hits = n(40);
+            o.pillbox_damage = n(1000) as f32 / 137.0;
+            o.neutral_taken = n(6);
+            o.enemy_taken = n(4);
+            o.defends = n(4);
+            o.all_neutral = n(5) == 0;
+            o.repairs = n(9);
+            o.wood_near = n(30);
+            o.pillbox_life = n(1000) as f32 / 999.0;
+            o.turret_longest = n(1000) as f32 / 997.0;
+            o.turret_kills = n(6);
+            o.turret_rate = n(1000) as f32 / 331.0;
+            o.guns_ready = n(1000) as f32 / 1009.0;
+            let k = &ks[i % ks.len()];
+            let secs = 1 + n(1200);
+            assert_eq!(rewards(&o, k).to_bits(), rewards_was(&o, k).to_bits(), "rewards of {:?}", o);
+            assert_eq!(score(&o, secs, k).to_bits(), score_was(&o, secs, k).to_bits(), "score of {:?}", o);
+        }
+    }
 
     /// The hall of fame: the ledger's genomes by Elo, best first, with
     /// the weights each changed (`LEDGER`, default
