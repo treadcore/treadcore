@@ -16,7 +16,7 @@
 //! as treadcore's commands: a Move toward a point DRIVE_STEP ahead along the heading error asked (a shorter step
 //! at a lower speed), Stop when the speed asked is nil, and a direct shot at the enemy when it fires.
 use crate::onenet::OneNet;
-use crate::onenet_route::{goal_of, Field, Goal, NavState, NAV_IN};
+use crate::onenet_route::{goal_of, Field, Goal, NavState, NAV_IN, NEAR_IN};
 use crate::onenet_senses::{self, crucible_senses, WORLD_HYBRID};
 use crate::Brain;
 use treadcore_sim::map::Map;
@@ -44,7 +44,7 @@ fn wrap(mut a: f32) -> f32 {
 }
 
 fn nearest_enemy<'a>(obs: &'a Observation, me: &Tank) -> Option<&'a Tank> {
-    obs.tanks.iter().filter(|t| t.alive && t.owner != me.owner).min_by(|a, b| a.pos.dist(me.pos).partial_cmp(&b.pos.dist(me.pos)).unwrap())
+    obs.tanks.iter().filter(|t| t.alive && !obs.allied(t.owner)).min_by(|a, b| a.pos.dist(me.pos).partial_cmp(&b.pos.dist(me.pos)).unwrap())
 }
 
 /// Is the line clear of tiles that stop a direct shot?
@@ -78,6 +78,19 @@ pub fn rules_of(obs: &Observation, map: &Map) -> [f32; 3] {
         out[2] = -1.0;
     }
     out
+}
+
+/// One step of the net at the wheel (`OneNetBrain::step`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Step {
+    /// The driver's turn, speed and fire, corrected through the gate when it stood open.
+    pub out: [f32; 3],
+    /// The rules' own turn, speed and fire, as the net read them.
+    pub rules: [f32; 3],
+    /// The net's gate output (tanh, -1..1).
+    pub gate: f32,
+    /// Whether the corrections reached the tank: the gate above 0, and the watchdog not holding it shut.
+    pub open: bool,
 }
 
 pub struct OneNetBrain {
@@ -132,8 +145,8 @@ impl OneNetBrain {
     /// from one: `engaged`, a guard in the gun's reach in a clear shot, holds it where it is. An enemy tank is fought as
     /// before; with no pillbox to go for, nothing is held.
     pub fn ready_goal(&mut self, obs: &Observation, me: &Tank, goal: Goal, engaged: bool) -> Goal {
-        let home = obs.depots.iter().filter(|d| d.owner == Some(me.owner)).map(|d| d.pos).min_by(|a, b| a.dist(me.pos).total_cmp(&b.dist(me.pos)));
-        let guard = obs.tanks.iter().any(|t| t.alive && t.owner != me.owner);
+        let home = obs.depots.iter().filter(|d| d.owner.map(|o| obs.allied(o)).unwrap_or(false)).map(|d| d.pos).min_by(|a, b| a.dist(me.pos).total_cmp(&b.dist(me.pos)));
+        let guard = obs.tanks.iter().any(|t| t.alive && !obs.allied(t.owner));
         match (goal, home) {
             (Goal::Pillbox(_), Some(home)) => {
                 let low = (guard && me.armor <= DIRECT_DAMAGE) || me.shells <= READY_SHELLS;
@@ -159,6 +172,13 @@ impl OneNetBrain {
     /// The driver's three numbers for this step: the rules (with the maze's errand, for a maze net), corrected by
     /// the net through its gate; a maze net's memory kept for the next step.
     pub fn drive(&mut self, obs: &Observation, map: &Map) -> Option<[f32; 3]> {
+        self.step(obs, map).map(|s| s.out)
+    }
+
+    /// One step, told whole: the driver's three numbers as `drive` gives them, the rules' own three, the net's gate
+    /// output, and whether the gate stood open (the gate above 0 and the watchdog not holding it). The Duelist reads
+    /// the gate against its dial (`duel_gate`) and leaves the rules be when the net is not sure enough.
+    pub fn step(&mut self, obs: &Observation, map: &Map) -> Option<Step> {
         let me = obs.me.as_ref().filter(|t| t.alive)?.clone();
         let mut rules = rules_of(obs, map);
         self.target = nearest_enemy(obs, &me).map(|e| e.pos);
@@ -183,6 +203,9 @@ impl OneNetBrain {
         let mut x = crucible_senses(obs, map, rules)?;
         if self.maze() {
             x.extend_from_slice(&self.nav.senses(&me));
+            if self.net.nin >= WORLD_HYBRID + NAV_IN + NEAR_IN {
+                x.extend_from_slice(&self.nav.near_senses());
+            }
         }
         x.resize(self.net.nin, 0.0);
         let y = self.net.think(&x);
@@ -210,7 +233,28 @@ impl OneNetBrain {
                 self.spin_t = 0.0;
             }
         }
-        Some([0, 1, 2].map(|i| if open { (rules[i] + y[i]).clamp(-1.0, 1.0) } else { rules[i] }))
+        let out = [0, 1, 2].map(|i| if open { (rules[i] + y[i]).clamp(-1.0, 1.0) } else { rules[i] });
+        Some(Step { out, rules, gate: y.get(3).copied().unwrap_or(0.0), open })
+    }
+
+    /// A fight begins at nothing, as each of crucible's runs does: the memory the net wrote is forgotten.
+    pub fn forget(&mut self) {
+        self.nav.mem = [0.0; crate::onenet_route::MEM];
+    }
+
+    /// What the net wrote to its memory last step.
+    pub fn mem(&self) -> [f32; crate::onenet_route::MEM] {
+        self.nav.mem
+    }
+
+    /// The net it plays.
+    pub fn net(&self) -> &OneNet {
+        &self.net
+    }
+
+    /// What its shot this step is at (the enemy the rules fire on, or the pillbox the errand shells).
+    pub fn target(&self) -> Option<V2> {
+        self.target
     }
 }
 
@@ -252,7 +296,7 @@ impl Brain for OneNetBrain {
 
     fn status(&self) -> String {
         format!("{} ({}-{}-{}-{}){}{}", self.name, self.net.nin, self.net.h, self.net.h, self.net.nout,
-                if self.net.nin > WORLD_HYBRID + NAV_IN { ", NEAR's senses at zero" } else { "" },
+                if self.net.nin > WORLD_HYBRID + NAV_IN { ", with NEAR's seven" } else { "" },
                 if self.last.is_empty() { String::new() } else { format!(": {}", self.last) })
     }
 }
@@ -501,7 +545,7 @@ mod champion_log {
                 let rules = rules_of(&obs0, &w.map);
                 println!("t {:3}s pos ({:5.1},{:5.1}) head {:5.2} goal {:?} wp ({:5.1},{:5.1}) straight {} rules {:?} orders {:?} enemy seen {}",
                          k / TICK_HZ, me.pos.x, me.pos.y, me.heading, goal, b.nav.waypoint.x, b.nav.waypoint.y, b.nav.straight, rules,
-                         orders.iter().filter(|o| o.player == 0).map(|o| format!("{:?}", o.cmd)).collect::<Vec<_>>(), obs0.tanks.iter().any(|t| t.owner != me.owner && t.alive));
+                         orders.iter().filter(|o| o.player == 0).map(|o| format!("{:?}", o.cmd)).collect::<Vec<_>>(), obs0.tanks.iter().any(|t| !obs0.allied(t.owner) && t.alive));
             }
             w.step(&orders);
         }

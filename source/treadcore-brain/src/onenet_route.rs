@@ -27,6 +27,10 @@ pub const TURN: f32 = 3.0;
 pub const MEM: usize = 2;
 /// The maze's block: waypoint sin, cos, length, walled, three arcs, two memory cells.
 pub const NAV_IN: usize = 7 + MEM;
+/// NEAR's block, after the maze's (crucible's NEAR_IN, a 71-input net): five whiskers, the bend, the waypoint's distance.
+pub const NEAR_IN: usize = 7;
+/// How far a whisker reaches, tiles (crucible's NEAR_RANGE).
+pub const NEAR_RANGE: f32 = 4.0;
 
 fn blocked(map: &Map, tx: i32, ty: i32) -> bool {
     tx < 0 || ty < 0 || tx >= map.w as i32 || ty >= map.h as i32 || !map.at(V2::new(tx as f32 + 0.5, ty as f32 + 0.5)).passable()
@@ -290,6 +294,34 @@ pub fn arc_free(map: &Map, me: &Tank, k: f32) -> f32 {
     1.0
 }
 
+/// NEAR's seven (crucible.cu, the NEAR block in `decide`): five whiskers across the front half, left (-90 degrees)
+/// to right (+90), each the share of NEAR_RANGE the tank's centre could go that way, in half-tile steps, before the
+/// hull has no room; then the route's next bend, the turn between the leg to the waypoint and the leg after it
+/// (-1..1 is -pi..pi; 0 when the waypoint is the goal), and the waypoint's distance of RANGE.
+pub fn near_senses(map: &Map, me: &Tank, wp: V2, straight: bool, field: &Field) -> [f32; NEAR_IN] {
+    let mut out = [0.0f32; NEAR_IN];
+    for k in 0..5 {
+        let a = me.heading + (k as f32 - 2.0) * std::f32::consts::FRAC_PI_4;
+        let mut f = 1.0;
+        for i in 1..=(NEAR_RANGE * 2.0) as i32 {
+            let s = i as f32 * 0.5;
+            if no_room(map, me.pos.x + a.cos() * s, me.pos.y + a.sin() * s) {
+                f = (s - 0.5) / NEAR_RANGE;
+                break;
+            }
+        }
+        out[k] = f;
+    }
+    let (wpx, wpy) = (wp.x - me.pos.x, wp.y - me.pos.y);
+    out[6] = ((wpx * wpx + wpy * wpy).sqrt() / RANGE).min(1.0);
+    if !straight {
+        let (w2, _, _) = field.route_from(map, wp);
+        let (b1, b2) = (wpy.atan2(wpx), (w2.y - wp.y).atan2(w2.x - wp.x));
+        out[5] = wrap(b2 - b1) / std::f32::consts::PI;
+    }
+    out
+}
+
 /// The maze's state a tank keeps between steps: the route and arcs as last worked out, its step count, and what
 /// its net last wrote to memory.
 #[derive(Clone, Debug, Default)]
@@ -301,6 +333,8 @@ pub struct NavState {
     pub straight: bool,
     pub arcs: [f32; 3],
     pub mem: [f32; MEM],
+    /// NEAR's seven as last worked out: the five whiskers, the bend, the waypoint's distance.
+    pub near: [f32; NEAR_IN],
 }
 
 /// What a maze net's route is toward: the enemy (the gun stays the script's), a pillbox not ours (to shell from
@@ -323,10 +357,10 @@ impl Goal {
 /// else where the tank stands.
 pub fn goal_of(obs: &Observation, me: &Tank) -> Goal {
     let by = |a: &V2, b: &V2| a.dist(me.pos).partial_cmp(&b.dist(me.pos)).unwrap();
-    if let Some(e) = obs.tanks.iter().filter(|t| t.alive && t.owner != me.owner).map(|t| t.pos).min_by(by) {
+    if let Some(e) = obs.tanks.iter().filter(|t| t.alive && !obs.allied(t.owner)).map(|t| t.pos).min_by(by) {
         return Goal::Enemy(e);
     }
-    if let Some(p) = obs.pillboxes.iter().filter(|p| p.health > 0.0 && p.owner != Some(me.owner)).map(|p| p.pos).min_by(by) {
+    if let Some(p) = obs.pillboxes.iter().filter(|p| p.health > 0.0 && !p.owner.map(|o| obs.allied(o)).unwrap_or(false)).map(|p| p.pos).min_by(by) {
         return Goal::Pillbox(p);
     }
     Goal::Point(me.pos)
@@ -342,8 +376,14 @@ impl NavState {
             self.walled = walled;
             self.straight = (wp.x - field.goal.x).abs() < 1e-4 && (wp.y - field.goal.y).abs() < 1e-4;
             self.arcs = [arc_free(map, me, -1.0), arc_free(map, me, 0.0), arc_free(map, me, 1.0)];
+            self.near = near_senses(map, me, wp, self.straight, field);
         }
         self.tick += 1;
+    }
+
+    /// The seven senses of crucible's NEAR block, from AT_NEAR (worked out with the route, kept between).
+    pub fn near_senses(&self) -> [f32; NEAR_IN] {
+        self.near
     }
 
     /// The nine senses of crucible's NAV block, from AT_NAV.
@@ -441,6 +481,39 @@ mod tests {
         assert!((wp.y - c.y).abs() >= 3.0, "the waypoint goes round the wall's end: {:?}", wp);
         assert!(len > 8.0, "the way round is longer than the line: {}", len);
         assert!(hull_clear(&w.map, c, wp));
+    }
+
+    #[test]
+    fn the_whiskers_feel_a_wall_ahead_and_not_beside() {
+        // A wall seven tiles long whose near face is three tiles east of the tank, which faces east. Ahead: room at
+        // 2.0 tiles (a full TANK_R to the face), none at 2.5, so (2.5 - 0.5) / 4. At 45 degrees: room at 2.5
+        // (1.77 east), none at 3.0 (2.12 east), so (3.0 - 0.5) / 4. Left and right (north, south): clear.
+        let (mut w, c) = world();
+        for dy in -3..=3 {
+            w.map.set(V2::new(c.x + 3.0, c.y + dy as f32), Terrain::Wall);
+        }
+        w.tanks[0].heading = 0.0;
+        let goal = c + V2::new(0.0, 10.0);
+        let f = Field::new(&w.map, goal);
+        let n = near_senses(&w.map, &w.tanks[0], goal, true, &f);
+        assert_eq!([n[0], n[1], n[2], n[3], n[4]], [1.0, 0.625, 0.5, 0.625, 1.0], "{:?}", n);
+        assert_eq!(n[5], 0.0, "the waypoint is the goal: no bend");
+        assert!((n[6] - 10.0 / RANGE).abs() < 1e-6, "the waypoint's distance of RANGE: {}", n[6]);
+    }
+
+    #[test]
+    fn the_bend_turns_back_toward_a_goal_behind_a_wall() {
+        let (mut w, c) = world();
+        for dy in -3..=3 {
+            w.map.set(V2::new(c.x + 3.0, c.y + dy as f32), Terrain::Wall);
+        }
+        let goal = c + V2::new(8.0, 0.0);
+        let f = Field::new(&w.map, goal);
+        let (wp, _, _) = f.route_from(&w.map, c);
+        let n = near_senses(&w.map, &w.tanks[0], wp, false, &f);
+        let side = (wp.y - c.y).signum();
+        assert!(n[5] != 0.0 && n[5].abs() <= 1.0, "a bend at the wall's end: {:?} (waypoint {:?})", n, wp);
+        assert!(n[5] * side < 0.0, "out to one side, the next leg turns back the other way: bend {} waypoint {:?}", n[5], wp);
     }
 
     #[test]

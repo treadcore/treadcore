@@ -147,8 +147,8 @@ pub fn crucible_senses(obs: &Observation, map: &Map, rules: [f32; 3]) -> Option<
     let me = obs.me.as_ref().filter(|t| t.alive)?;
     let mut x = vec![0.0f32; WORLD_HYBRID];
     // The enemy: the nearest live tank of another side (crucible's duel has one).
-    let en = obs.tanks.iter().filter(|t| t.alive && t.owner != me.owner).min_by(|a, b| a.pos.dist(me.pos).partial_cmp(&b.pos.dist(me.pos)).unwrap());
-    let hostile_pb: Vec<&Pillbox> = obs.pillboxes.iter().filter(|p| p.health > 0.0 && p.owner != Some(me.owner)).collect();
+    let en = obs.tanks.iter().filter(|t| t.alive && !obs.allied(t.owner)).min_by(|a, b| a.pos.dist(me.pos).partial_cmp(&b.pos.dist(me.pos)).unwrap());
+    let hostile_pb: Vec<&Pillbox> = obs.pillboxes.iter().filter(|p| p.health > 0.0 && !p.owner.map(|o| obs.allied(o)).unwrap_or(false)).collect();
     for r in 0..RAYS {
         let ang = me.heading + r as f32 * (std::f32::consts::TAU / RAYS as f32);
         let (dx, dy) = (ang.cos(), ang.sin());
