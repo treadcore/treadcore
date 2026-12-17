@@ -13,6 +13,12 @@
 //! west to east, north row first), each the map's own Terrain number (map.rs), so crucible reads the ground as the
 //! game does: Water, Wall and Concrete stop a tank; Forest, Wall and Concrete stop a flat shot; Road and Pad are
 //! fast, Forest slow.
+//!
+//! THE SMALL PROVING GROUND'S SHARE (Paul, 17 December 2026: "a very specific small 64 x 64 map with all the
+//! features"): maps/proving64.map is one window whole, so it is not drawn in the turn of the sources; the last
+//! `PROVING_SHARE` windows (32 of the 256, one in eight) are it, in its eight turns (four quarter turns, each as it is
+//! and mirrored), four of each. The first 224 are the 224 the file held before. Its crates are not ground and are not in
+//! the file; its walls are the game's Wall, which crucible's gun brings down as the game's does (WALL_GAP).
 use treadcore_sim::map::{Map, Terrain};
 
 pub const SIDE: usize = 64;
@@ -21,6 +27,30 @@ pub const MAGIC: &[u8; 8] = b"TCWIN1\0\0";
 /// A window is kept when at least this share of it can be driven: a tank must have somewhere to be.
 pub const MIN_OPEN: f32 = 0.4;
 const SEED: u64 = 0x5c20_1217;
+/// The windows of the small proving ground, at the end of the file.
+pub const PROVING_SHARE: usize = 32;
+/// Its file's stem.
+pub const PROVING: &str = "proving64";
+
+/// A square window in one of its eight turns: `k` quarter turns clockwise, then mirrored west to east when `k >= 4`.
+pub fn turn(t: &[u8], k: usize) -> Vec<u8> {
+    let mut out = vec![0u8; SIDE * SIDE];
+    for y in 0..SIDE {
+        for x in 0..SIDE {
+            let (mut sx, mut sy) = (x, y);
+            if k >= 4 {
+                sx = SIDE - 1 - sx;
+            }
+            for _ in 0..k % 4 {
+                let (a, b) = (sy, SIDE - 1 - sx);
+                sx = a;
+                sy = b;
+            }
+            out[y * SIDE + x] = t[sy * SIDE + sx];
+        }
+    }
+    out
+}
 
 /// The census's MAP=all, in its order: every map file under maps/ and one folder down but the world's, then `gen`.
 pub fn sources() -> Vec<(String, Option<Map>)> {
@@ -74,11 +104,13 @@ pub fn open_share(t: &[u8]) -> f32 {
 /// COUNT windows, the sources in turn (a generated map a new seed each turn), each at an offset drawn until at least
 /// MIN_OPEN of it can be driven. The same windows every time: the dice are fixed.
 pub fn windows() -> Vec<(String, Vec<u8>)> {
-    let src = sources();
+    let all = sources();
+    let proving = all.iter().find(|(n, _)| n == PROVING).and_then(|(_, m)| m.clone()).expect("maps/proving64.map");
+    let src: Vec<(String, Option<Map>)> = all.into_iter().filter(|(n, _)| n != PROVING).collect();
     let mut d = Dice(SEED.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1);
     let mut out = Vec::new();
     let mut turn = 0usize;
-    while out.len() < COUNT {
+    while out.len() < COUNT - PROVING_SHARE {
         let (name, map) = &src[turn % src.len()];
         let generated;
         let map = match map {
@@ -100,6 +132,10 @@ pub fn windows() -> Vec<(String, Vec<u8>)> {
                 break;
             }
         }
+    }
+    let whole = cut(&proving, 0, 0);
+    for i in 0..PROVING_SHARE {
+        out.push((format!("{} turn {}", PROVING, i % 8), self::turn(&whole, i % 8)));
     }
     out
 }
@@ -156,5 +192,22 @@ mod tests {
         let (k, i) = (17, 64 * 33 + 9);
         let byte = b[16 + k * SIDE * SIDE / 2 + i / 2];
         assert_eq!(if i % 2 == 0 { byte & 15 } else { byte >> 4 }, ws[k].1[i]);
+    }
+
+    /// The proving ground's share: the last 32 windows, its eight turns four times over. The ground is the same turned
+    /// half round (scripts/proving64.py), so the eight turns are four different windows; four quarter turns come back
+    /// to the start.
+    #[test]
+    fn the_proving_ground_is_one_window_in_eight_in_its_eight_turns() {
+        let ws = windows();
+        let tail = &ws[COUNT - PROVING_SHARE..];
+        assert!(tail.iter().all(|(n, _)| n.starts_with(PROVING)));
+        assert!(ws[..COUNT - PROVING_SHARE].iter().all(|(n, _)| !n.starts_with(PROVING)));
+        let turns: std::collections::BTreeSet<Vec<u8>> = tail.iter().map(|(_, t)| t.clone()).collect();
+        assert_eq!(turns.len(), 4);
+        assert_eq!(turn(&tail[0].1, 2), tail[0].1, "a half turn is the ground itself");
+        let t = &tail[0].1;
+        assert_eq!(&turn(&turn(&turn(&turn(t, 1), 1), 1), 1), t);
+        assert_eq!(&turn(&turn(t, 4), 4), t);
     }
 }
