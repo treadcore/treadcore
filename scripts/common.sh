@@ -41,7 +41,9 @@ census_maps() {
             # and since LR 151 the proving ground and A Flame War Modified
             # (each map's telling and pass rate are kept by orrery's
             # seed_sense.py, plan/maps-history.jsonl).
-            all) out="$out,$(ls "$ROOT"/maps/*.map "$ROOT"/maps/*/*.map | grep -v '/\._' | grep -v '/world/world\.map$' | paste -sd,),gen" ;;
+            # The small training ground (proving64, 17 December) is left out too: it is the arena's and a person's, and
+            # in the mix it would move every seed's map and part the fleet's reads from the ones before it.
+            all) out="$out,$(ls "$ROOT"/maps/*.map "$ROOT"/maps/*/*.map | grep -v '/\._' | grep -v '/world/world\.map$' | grep -v '/proving64\.map$' | paste -sd,),gen" ;;
             *) [ -f "$m" ] || die "no map file $m"
                out="$out,$(cd "$(dirname "$m")" && pwd)/$(basename "$m")" ;;
         esac
