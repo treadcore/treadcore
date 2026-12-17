@@ -30,7 +30,7 @@ pub mod lingo;
 pub mod map;
 pub mod rules;
 
-pub use map::{DepotOwner, Map, MapDepot, MapDeposit, MapWell, MapError, MapPillbox, MapStructure, Terrain, MAP_FORMAT, MAP_H, MAP_W};
+pub use map::{DepotOwner, Map, MapCrate, MapDepot, MapDeposit, MapWell, MapError, MapPillbox, MapStructure, Terrain, MAP_FORMAT, MAP_H, MAP_W};
 pub use rules::*;
 
 /// Simulation rate. Twenty ticks a second is enough for a game whose
@@ -504,6 +504,9 @@ pub struct Crate {
     /// The tick it is gone.
     pub until: Tick,
 }
+
+/// The `from` of a crate the map laid (game 13): no seat's.
+pub const MAP_CRATE: PlayerId = PlayerId::MAX;
 
 impl Crate {
     pub fn empty(&self) -> bool {
@@ -1665,6 +1668,11 @@ impl World {
             let id = w.alloc();
             w.wells.push(Well { id, pos: Map::tile_centre(d.pos), stock: d.stock });
         }
+        // Game 13: the map's own crates lie until taken (`MAP_CRATE`, no seat's: nobody's side takes it as its own).
+        for c in w.map.crates.clone() {
+            let id = w.alloc();
+            w.crates.push(Crate { id, pos: c.pos, shells: c.shells, material: c.material, ore: c.ore, oil: c.oil, from: MAP_CRATE, until: Tick::MAX });
+        }
         // No more seats than the map has starts.
         for (i, (name, is_bot)) in scenario.players.iter().take(seats).enumerate() {
             let id = w.alloc();
@@ -1725,6 +1733,7 @@ impl World {
         m.structures = self.structures.iter().map(|s| MapStructure { pos: s.pos, kind: s.kind, owner: s.owner }).collect();
         m.deposits = self.deposits.iter().map(|d| MapDeposit { pos: d.pos, stock: d.stock }).collect();
         m.wells = self.wells.iter().map(|d| MapWell { pos: d.pos, stock: d.stock }).collect();
+        m.crates = self.crates.iter().filter(|c| c.from == MAP_CRATE).map(|c| MapCrate { pos: c.pos, shells: c.shells, material: c.material, ore: c.ore, oil: c.oil }).collect();
         m
     }
 
@@ -8191,6 +8200,22 @@ mod tests {
         w.tank_mut(other).unwrap().pos = at + V2::new(-3.0, 0.0);
         w.damage_pillbox(pid, 5.0, Some(2));
         assert!(w.events.iter().any(|e| matches!(e, Event::BaseAlarm { owner: 0, level: 2, .. })), "two hostile tanks near: level 2");
+    }
+
+    #[test]
+    fn a_map_s_crates_lie_until_taken() {
+        // The small proving ground's crates: laid at the start, no seat's, never timed out; taken as any crate is.
+        let sc = Scenario { players: (0..4).map(|i| (format!("p{}", i), true)).collect(), map: MapSource::Text(include_str!("../../../maps/proving64.map").into()), ..Scenario::default() };
+        let mut w = World::new(sc);
+        assert_eq!(w.crates.len(), w.map.crates.len());
+        assert!(w.crates.iter().all(|c| c.from == MAP_CRATE && c.until == Tick::MAX));
+        assert_eq!(w.map_as_played().crates, w.map.crates);
+        let k = w.crates.iter().position(|c| c.ore > 0 && w.map.route(w.tanks[0].pos, c.pos).len() > 0).unwrap();
+        let (at, id) = (w.crates[k].pos, w.crates[k].id);
+        w.tanks[0].pos = at;
+        w.tick = 100_000;
+        w.step_crates();
+        assert!(w.events.iter().any(|e| matches!(e, Event::CrateTaken { id: i, owner: 0, .. } if *i == id)));
     }
 
     #[test]

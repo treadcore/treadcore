@@ -1,0 +1,183 @@
+treadcore map 1
+size 64 64
+seed 0x641217
+# the small proving ground (scripts/proving64.py --level 2): four bases, each with its depot, power, smelter
+# and ore, refinery and oil; an S river and three bridges; four walled caches; prize crates on the roads; trails of
+# small crates out from each base (the bumpers, level 2 of 0 to 3); forest everywhere else.
+# . grass  T forest  = road  ~ water  + bridge  % rubble  D depot  W wall  _ pad  H concrete
+TTTTTTTTTTTTT....TTTTTTTT......~~......TTTTTTTTT....TTTTTTTTTTTT
+T................TTTTTTTT.......~~.....TTTTTTT.................T
+T................TTTTTTTT.......~~.....TTTTTTTT................T
+T.._......=.._..TTTTTTTTTT.T.T...~~.TTTTTTTTTTT..._..=......_..T
+T.........=......TTTTTTTTTTTTTTT.~~TTTTTTTTTTTT......=.........T
+T....DDD..=......TTTTTTTTTTTTTT..T~~TTTTTTTTTTTT.....=..DDD....T
+T....DDD===......TTTTTTTTTTTTTTTTTT~~TTTTTTTTTT......===DDD....T
+T....DDD..=.....T.TTTTTTTTTTTTTTTTT~~TTTTTTTTTTT.....=..DDD....T
+T.........=.....TTTTTTTTTTTTTTTTTTTT~~TTTTTTTTTT.....=.........T
+T.........=.....TTTTTTTTTTTTTTTTTTTT~~TTTTTTTTTT.....=.........T
+T..==================================++======================...
+..........=.....TTTTT=TTTTTTTTT.T...T~~TTT=TTTTT.....=..........
+..........=.....TTTTT=TTTTTTTTTT....T~~TTT=TTTTT.....=..........
+..._......=.....TTTTT=TTTTTTTTT.....T~~TTT=TTTTT.....=......_...
+..........=.....TTTTT=TTTTTTTTT.TTTTT~~TTT=TTTTT.....=..........
+..........=.....TTTTT=TTTTTTTTT.TTTTT~~TTT=TTTTT.....=..........
+..........=..........=TTTTTTTTT.TTTTT~~TTT=.........T=..........
+TTT.......=..........=TTTTTTTTTTTTTTT~~TTT=..........=........TT
+TTT.......=...WWWWW..=TTTTTTTTTTTTTTT~~TTT=..WWWWW...=.......TTT
+TTT.......=...W...W..=.TTTTTTTTTTTTTT~~TTT=..W...W...=.......TTT
+TTTT......=...W...W..=...TTTTTTTTTTTT~~.T.=..W...W...=......TTTT
+TTT.......=...W...W..=..TTTTTTTTTTTTT~~T..=..W...W...=......TTTT
+TTT.......=...WWWWW..=..TTTTTTTTTTTT~~TT..=..WWWWW...=......TTTT
+TTT.......=..........=...TTTTTTTTTTT~~....=..........=.......TTT
+TTT.......=..........=....TTTTTTTTT~~TT...=..........=......TTTT
+TTTTT.T.T.=..........=.....TTTTT.TT~~.....=..........=T..T.TTTTT
+TTTTTTTTTT=..........=.....T.T..T.~~......=..........=TTTTTTTTTT
+TTTTTTTTTT=T...DDD...=...........~~.......=.........T=TTTTTTTT.T
+TTTTTTTTTT=T...DDD...=...........~~.......=..........=TTTTTTTTT.
+.TTTTTTTTT=....DDD...=..........~~........=..........=TTTTTTTTTT
+.TTTTTTTTT=T.........=..........~~........=.........T=TTTTTTT..T
+TTTTTTTTTT=====================++=====================TTTTTTT..T
+T..TTTTTTT=====================++=====================TTTTTTTTTT
+T..TTTTTTT=T.........=........~~..........=.........T=TTTTTTTTT.
+TTTTTTTTTT=..........=........~~..........=...DDD....=TTTTTTTTT.
+.TTTTTTTTT=..........=.......~~...........=...DDD...T=TTTTTTTTTT
+T.TTTTTTTT=T.........=.......~~...........=...DDD...T=TTTTTTTTTT
+TTTTTTTTTT=..........=......~~.T..T.T.....=..........=TTTTTTTTTT
+TTTTT.T..T=..........=.....~~TT.TTTTT.....=..........=.T.T.TTTTT
+TTTT......=..........=...TT~~TTTTTTTTT....=..........=.......TTT
+TTT.......=..........=....~~TTTTTTTTTTT...=..........=.......TTT
+TTTT......=...WWWWW..=..TT~~TTTTTTTTTTTT..=..WWWWW...=.......TTT
+TTTT......=...W...W..=..T~~TTTTTTTTTTTTT..=..W...W...=.......TTT
+TTTT......=...W...W..=.T.~~TTTTTTTTTTTT...=..W...W...=......TTTT
+TTT.......=...W...W..=TTT~~TTTTTTTTTTTTTT.=..W...W...=.......TTT
+TTT.......=...WWWWW..=TTT~~TTTTTTTTTTTTTTT=..WWWWW...=.......TTT
+TT........=..........=TTT~~TTTTTTTTTTTTTTT=..........=.......TTT
+..........=T.........=TTT~~TTTTT.TTTTTTTTT=..........=..........
+..........=.....TTTTT=TTT~~TTTTT.TTTTTTTTT=TTTTT.....=..........
+..........=.....TTTTT=TTT~~TTTTT.TTTTTTTTT=TTTTT.....=..........
+..._......=.....TTTTT=TTT~~T.....TTTTTTTTT=TTTTT.....=......_...
+..........=.....TTTTT=TTT~~T....TTTTTTTTTT=TTTTT.....=..........
+..........=.....TTTTT=TTT~~T...T.TTTTTTTTT=TTTTT.....=..........
+...======================++==================================..T
+T.........=.....TTTTTTTTTT~~TTTTTTTTTTTTTTTTTTTT.....=.........T
+T.........=.....TTTTTTTTTT~~TTTTTTTTTTTTTTTTTTTT.....=.........T
+T....DDD..=.....TTTTTTTTTTT~~TTTTTTTTTTTTTTTTT.T.....=..DDD....T
+T....DDD===......TTTTTTTTTT~~TTTTTTTTTTTTTTTTTT......===DDD....T
+T....DDD..=.....TTTTTTTTTTTT~~T..TTTTTTTTTTTTTT......=..DDD....T
+T.........=......TTTTTTTTTTTT~~.TTTTTTTTTTTTTTT......=.........T
+T.._......=.._...TTTTTTTTTTT.~~...T.T.TTTTTTTTTT.._..=......_..T
+T................TTTTTTTT.....~~.......TTTTTTTT................T
+T.................TTTTTTT.....~~.......TTTTTTTT................T
+TTTTTTTTTTTT....TTTTTTTTT......~~......TTTTTTTT....TTTTTTTTTTTTT
+# places: start x y (seat order: the census's teams, a base each); depot x y [seat|neutral]; pillbox x y
+start 8.5 8.5
+start 55.5 8.5
+start 55.5 55.5
+start 8.5 55.5
+start 3.5 9.5
+start 60.5 9.5
+start 60.5 54.5
+start 9.5 3.5
+start 12.5 8.5
+start 8.5 12.5
+start 54.5 3.5
+start 51.5 8.5
+start 55.5 12.5
+start 54.5 60.5
+start 51.5 55.5
+start 3.5 54.5
+depot 6.5 6.5 0
+depot 57.5 6.5 1
+depot 57.5 57.5 2
+depot 6.5 57.5 3
+depot 16.5 28.5 neutral
+depot 47.5 35.5 neutral
+pillbox 34.5 12.5 neutral
+pillbox 12.5 24.5 neutral
+pillbox 29.5 51.5 neutral
+pillbox 51.5 39.5 neutral
+structure 3.5 3.5 power 0
+structure 13.5 3.5 smelter 0
+structure 3.5 13.5 refinery 0
+structure 60.5 3.5 power 1
+structure 50.5 3.5 smelter 1
+structure 60.5 13.5 refinery 1
+structure 60.5 60.5 power 2
+structure 50.5 60.5 smelter 2
+structure 60.5 50.5 refinery 2
+structure 3.5 60.5 power 3
+structure 13.5 60.5 smelter 3
+structure 3.5 50.5 refinery 3
+deposit 13.5 5.5 40
+deposit 15.5 3.5 40
+well 5.5 13.5 40
+deposit 50.5 5.5 40
+deposit 48.5 3.5 40
+well 58.5 13.5 40
+deposit 50.5 58.5 40
+deposit 48.5 60.5 40
+well 58.5 50.5 40
+deposit 13.5 58.5 40
+deposit 15.5 60.5 40
+well 5.5 50.5 40
+# crates: crate x y shells material ore oil -- the caches, behind their walls
+crate 16.5 20.5 12 4 4 2
+crate 47.5 20.5 12 4 4 2
+crate 47.5 43.5 12 4 4 2
+crate 16.5 43.5 12 4 4 2
+# the prize crates, on the roads between the bases, where both sides see them
+crate 28.5 10.5 6 2 2 0
+crate 46.5 10.5 6 2 2 0
+crate 10.5 18.5 6 2 2 0
+crate 53.5 18.5 6 2 2 0
+crate 26.5 31.5 6 2 2 0
+crate 35.5 53.5 6 2 2 0
+crate 17.5 53.5 6 2 2 0
+crate 53.5 45.5 6 2 2 0
+crate 10.5 45.5 6 2 2 0
+crate 37.5 32.5 6 2 2 0
+# the trails, a shell and an ore each (level 2: one every 5 tiles)
+crate 13.5 8.5 1 0 1 0
+crate 13.5 13.5 1 0 1 0
+crate 13.5 18.5 1 0 1 0
+crate 13.5 23.5 1 0 1 0
+crate 10.5 11.5 1 0 1 0
+crate 10.5 21.5 1 0 1 0
+crate 18.5 8.5 1 0 1 0
+crate 22.5 9.5 1 0 1 0
+crate 22.5 14.5 1 0 1 0
+crate 22.5 19.5 1 0 1 0
+crate 22.5 24.5 1 0 1 0
+crate 50.5 8.5 1 0 1 0
+crate 50.5 13.5 1 0 1 0
+crate 50.5 18.5 1 0 1 0
+crate 50.5 23.5 1 0 1 0
+crate 49.5 27.5 1 0 1 0
+crate 49.5 32.5 1 0 1 0
+crate 40.5 8.5 1 0 1 0
+crate 41.5 9.5 1 0 1 0
+crate 41.5 14.5 1 0 1 0
+crate 41.5 19.5 1 0 1 0
+crate 41.5 24.5 1 0 1 0
+crate 50.5 55.5 1 0 1 0
+crate 50.5 50.5 1 0 1 0
+crate 50.5 45.5 1 0 1 0
+crate 50.5 40.5 1 0 1 0
+crate 53.5 52.5 1 0 1 0
+crate 53.5 42.5 1 0 1 0
+crate 45.5 55.5 1 0 1 0
+crate 41.5 54.5 1 0 1 0
+crate 41.5 49.5 1 0 1 0
+crate 41.5 44.5 1 0 1 0
+crate 41.5 39.5 1 0 1 0
+crate 13.5 55.5 1 0 1 0
+crate 13.5 50.5 1 0 1 0
+crate 13.5 45.5 1 0 1 0
+crate 13.5 40.5 1 0 1 0
+crate 14.5 36.5 1 0 1 0
+crate 14.5 31.5 1 0 1 0
+crate 23.5 55.5 1 0 1 0
+crate 22.5 54.5 1 0 1 0
+crate 22.5 49.5 1 0 1 0
+crate 22.5 44.5 1 0 1 0
+crate 22.5 39.5 1 0 1 0

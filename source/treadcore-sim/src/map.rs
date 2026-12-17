@@ -126,6 +126,18 @@ pub struct MapWell {
     pub stock: u16,
 }
 
+/// A crate as the map places it (game 13): `crate x y [shells material ore oil]`. A crate a map lays lies until a tank
+/// takes it (a destroyed tank's lies `CRATE_TICKS`): the small proving ground's trails and caches (Paul, 17 December
+/// 2026: "the world should spawn with crates and walls").
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct MapCrate {
+    pub pos: V2,
+    pub shells: u16,
+    pub material: u8,
+    pub ore: u8,
+    pub oil: u8,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Map {
     pub w: usize,
@@ -159,6 +171,9 @@ pub struct Map {
     /// Wells of oil (game 7), as the deposits.
     #[serde(default)]
     pub wells: Vec<MapWell>,
+    /// Crates at the start (game 13): none on a generated island; a map file places its own.
+    #[serde(default)]
+    pub crates: Vec<MapCrate>,
     /// The land's regions (`Regions`), worked out when a route first
     /// asks and forgotten when a tile changes whether it can be driven.
     #[serde(skip)]
@@ -493,7 +508,7 @@ impl Map {
             pillboxes.push(MapPillbox { pos: center + V2::new(dx, dy), owner: None });
         }
 
-        let mut map = Map { w, h, seed, scale_m: default_scale(), tempo: default_tempo(), cells, starts: starts.clone(), depots: depots.clone(), pillboxes: pillboxes.clone(), structures: Vec::new(), deposits: Vec::new(), wells: Vec::new(), regions: Regions::default(), edits: Edits::default() };
+        let mut map = Map { w, h, seed, scale_m: default_scale(), tempo: default_tempo(), cells, starts: starts.clone(), depots: depots.clone(), pillboxes: pillboxes.clone(), structures: Vec::new(), deposits: Vec::new(), wells: Vec::new(), crates: Vec::new(), regions: Regions::default(), edits: Edits::default() };
 
         // Roads: the four sides to the centre, and a ring road round the
         // edge through every start, so each start reaches a spoke. Roads
@@ -1359,6 +1374,9 @@ impl Map {
         for d in &self.wells {
             s.push_str(&format!("well {} {} {}\n", d.pos.x, d.pos.y, d.stock));
         }
+        for c in &self.crates {
+            s.push_str(&format!("crate {} {} {} {} {} {}\n", c.pos.x, c.pos.y, c.shells, c.material, c.ore, c.oil));
+        }
         s
     }
 
@@ -1383,6 +1401,7 @@ impl Map {
         let mut structures = Vec::new();
         let mut deposits = Vec::new();
         let mut wells = Vec::new();
+        let mut crates = Vec::new();
         let mut rows_read = 0usize;
         for (n, raw) in lines {
             let line = raw.trim();
@@ -1427,7 +1446,7 @@ impl Map {
                         return Err(err(n, "tempo must be above nothing"));
                     }
                 }
-                "start" | "depot" | "pillbox" | "structure" | "deposit" | "well" => {
+                "start" | "depot" | "pillbox" | "structure" | "deposit" | "well" | "crate" => {
                     if rows_read < h {
                         return Err(err(n, &format!("'{}' before all {} rows were read ({} so far)", head, h, rows_read)));
                     }
@@ -1498,6 +1517,23 @@ impl Map {
                             };
                             wells.push(MapWell { pos: Map::tile_centre(p), stock });
                         }
+                        "crate" => {
+                            // Game 13: `crate x y [shells material ore oil]`, where a tank can drive (not afloat).
+                            if !t.passable() || t == Terrain::Bridge {
+                                return Err(err(n, "a crate on water, a wall or a bridge"));
+                            }
+                            let mut next = |what: &str, dflt: u16| -> Result<u16, MapError> {
+                                match words.next() {
+                                    None => Ok(dflt),
+                                    Some(s) => s.parse::<u16>().map_err(|_| err(n, &format!("a crate's {} is a whole number", what))),
+                                }
+                            };
+                            let shells = next("shells", 6)?;
+                            let material = next("material", 0)?.min(255) as u8;
+                            let ore = next("ore", 0)?.min(255) as u8;
+                            let oil = next("oil", 0)?.min(255) as u8;
+                            crates.push(MapCrate { pos: p, shells, material, ore, oil });
+                        }
                         _ => {
                             if t == Terrain::Water {
                                 return Err(err(n, "a pillbox on water"));
@@ -1533,7 +1569,7 @@ impl Map {
         if starts.len() > MAX_PLAYERS {
             return Err(err(0, &format!("{} starts; the most is {}", starts.len(), MAX_PLAYERS)));
         }
-        Ok(Map { w, h, seed, scale_m, tempo, cells, starts, depots, pillboxes, structures, deposits, wells, regions: Regions::default(), edits: Edits::default() })
+        Ok(Map { w, h, seed, scale_m, tempo, cells, starts, depots, pillboxes, structures, deposits, wells, crates, regions: Regions::default(), edits: Edits::default() })
     }
 }
 
@@ -1757,4 +1793,56 @@ mod tests {
         }
     }
 
+
+    /// The small proving ground (scripts/proving64.py, maps/proving64.map) has what Paul asked of it: 64 x 64; sixteen
+    /// starts, each within reach of a depot of its own corner, a power plant, a smelter beside ore and a refinery
+    /// beside oil; a small count of depots and pillboxes; little water, a river crossed by bridges; trees everywhere;
+    /// crates on the roads and a crate behind a wall no tank can reach without breaking it; and every start can drive
+    /// to every other. The map survives its own round trip, crates and all.
+    #[test]
+    fn the_small_proving_ground_has_every_feature_and_every_start_reaches_every_other() {
+        let text = include_str!("../../../maps/proving64.map");
+        let m = Map::from_text(text).expect("proving64.map reads");
+        assert_eq!((m.w, m.h), (64, 64));
+        assert_eq!(m.starts.len(), 16);
+        let share = |t: Terrain| m.cells.iter().filter(|c| **c == t as u8).count() as f32 / m.cells.len() as f32;
+        assert!(share(Terrain::Water) > 0.0 && share(Terrain::Water) < 0.05, "little water: {}", share(Terrain::Water));
+        assert!(m.cells.iter().filter(|c| **c == Terrain::Bridge as u8).count() >= 6, "three bridges, two tiles each");
+        assert!(share(Terrain::Forest) > 0.25, "trees everywhere: {}", share(Terrain::Forest));
+        assert!((4..=8).contains(&m.depots.len()), "a small count of depots: {}", m.depots.len());
+        assert!((2..=6).contains(&m.pillboxes.len()), "a small count of pillboxes: {}", m.pillboxes.len());
+        let near = |a: V2, b: V2| a.dist(b) <= 14.0;
+        for s in &m.starts {
+            assert!(m.depots.iter().any(|d| near(*s, d.pos) && d.owner != DepotOwner::Neutral), "a base by the start at {:?}", s);
+            for k in [StructureKind::Power, StructureKind::Smelter, StructureKind::Refinery] {
+                assert!(m.structures.iter().any(|st| st.kind == k && near(*s, st.pos)), "a {:?} by the start at {:?}", k, s);
+            }
+            assert!(m.deposits.iter().any(|d| near(*s, d.pos)), "ore by the start at {:?}", s);
+            assert!(m.wells.iter().any(|d| near(*s, d.pos)), "oil by the start at {:?}", s);
+        }
+        // Every start drives to every other.
+        for a in &m.starts {
+            for b in &m.starts {
+                if a.dist(*b) > 1.5 {
+                    assert!(!m.route(*a, *b).is_empty(), "no way from {:?} to {:?}", a, b);
+                }
+            }
+        }
+        // Crates: some a start drives to, and at least one behind a wall (no route till the wall falls).
+        assert!(m.crates.len() >= 8);
+        let from = m.starts[0];
+        let open = m.crates.iter().filter(|c| !m.route(from, c.pos).is_empty()).count();
+        let walled: Vec<&MapCrate> = m.crates.iter().filter(|c| m.route(from, c.pos).is_empty()).collect();
+        assert!(open >= 4, "crates on the way: {}", open);
+        assert!(!walled.is_empty(), "a crate behind a wall");
+        for c in &walled {
+            let (x, y) = c.pos.tile();
+            let ring = (-2..=2).flat_map(|dy| (-2..=2).map(move |dx| (dx, dy))).filter(|(dx, dy): &(i32, i32)| dx.abs() == 2 || dy.abs() == 2);
+            assert!(ring.into_iter().all(|(dx, dy)| m.at_tile((x + dx) as usize, (y + dy) as usize) == Terrain::Wall), "the cache at {:?} is walled", c.pos);
+        }
+        // The round trip keeps the crates.
+        let back = Map::from_text(&m.to_text()).unwrap();
+        assert_eq!(back.crates, m.crates);
+        assert_eq!(back.cells, m.cells);
+    }
 }
