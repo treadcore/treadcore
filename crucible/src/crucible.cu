@@ -2143,16 +2143,44 @@ __device__ void place(Tank& t, Rng& r, float x0, float x1, const Arena& w) {
 // under it, turned and mirrored one of eight ways (Arena.tsym): the scrolling. No windows: the old arena.
 __device__ const tile_t* g_win = nullptr;
 __device__ int g_nwin = 0;
+// THE GAME'S MOMENT: a duel begins as a fight in the game finds the tanks, not fresh from the depot. The quantiles below
+// (seventeen, 0 to 1 by sixteenths) are the champion's own senses in twelve census games of every map (17 December
+// 2026, ONENET_SENSE_LOG, the world gap's game half): its shells, its armour, the enemy's armour, its gun's reload in
+// RELOAD's (the mortar's 12 s is 3), and of a hostile pillbox, when one is there (68% of the game's steps), its health
+// and, when nearer than RANGE (46% of those), its distance.
+__constant__ float Q_SHELLS[17] = {0.000f, 0.042f, 0.333f, 0.500f, 0.625f, 0.708f, 0.750f, 0.792f, 0.833f, 0.833f, 0.875f, 0.917f, 0.917f, 0.958f, 0.958f, 1.000f, 1.000f};
+__constant__ float Q_HP[17] = {0.008f, 0.339f, 0.540f, 0.650f, 0.825f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f};
+__constant__ float Q_ENHP[17] = {0.001f, 0.300f, 0.475f, 0.550f, 0.650f, 0.825f, 0.999f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f};
+__constant__ float Q_RELOAD[17] = {0.000f, 0.000f, 0.000f, 0.162f, 0.375f, 0.600f, 0.812f, 1.025f, 1.263f, 1.487f, 1.712f, 1.938f, 2.150f, 2.362f, 2.575f, 2.787f, 2.987f};
+__constant__ float Q_PBHP[17] = {0.002f, 0.208f, 0.303f, 0.500f, 0.500f, 0.500f, 0.500f, 0.500f, 0.500f, 0.500f, 0.708f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f};
+__constant__ float Q_PBNEAR[17] = {0.663f, 9.564f, 12.269f, 15.035f, 18.374f, 20.444f, 22.716f, 24.999f, 27.092f, 29.013f, 30.955f, 32.812f, 34.465f, 35.746f, 37.182f, 38.590f, 39.998f};
+#define PB_FAR_SHARE 0.544f            // of the game's steps with a hostile pillbox, those with it RANGE or more away
+#define PB_COUNT_MAX 4                 // a duel's pillboxes: 0 to 4, as many as the arena keeps
+#define PB_OWN_NEUTRAL 0.5f            // whose each is: neutral, the learner's, the enemy's (an estimate: the census's
+#define PB_OWN_MINE 0.3f               // senses do not say whose a pillbox is; the 68% above is met by these)
 #define START_NEAR 10.0f               // the enemy starts 10 to 40 tiles off (the Duelist steps in under RANGE)
 #define START_FAR 40.0f
+__device__ inline float quant(const float* q, float u) {
+    float f = fminf(fmaxf(u, 0.0f), 0.99999f) * 16.0f;
+    int i = (int)f;
+    return q[i] + (q[i + 1] - q[i]) * (f - (float)i);
+}
 // A place for a tank on the ground: a tile it can cross, nothing solid within a tile of it.
 __device__ inline bool ground_free(const Arena& w, float x, float y) {
     if (x < 2.0f || y < 2.0f || x > ARENA - 2.0f || y > ARENA - 2.0f) return false;
     unsigned int c = tile_of(w, x, y);
     return !(c & T_SOLID) && T_DIST(c) >= 1u;
 }
+// A tank as the game's moment has it: armour, shells and its gun's reload from the game's own spread.
+__device__ inline void moment(Tank& t, Rng& r, const float* qhp) {
+    t.hp = fmaxf(HP * quant(qhp, r.u()), 1.0f);
+    t.shells = floorf(SHELLS * quant(Q_SHELLS, r.u()) + 0.5f);
+    t.reload = RELOAD * quant(Q_RELOAD, r.u());
+}
 // The duel on window WIN (turned SYM): no pillars, groves or bars (the ground has its own), the learner anywhere it
-// can stand, the enemy 10 to 40 tiles off, and the four neutral pillboxes where a tank can stand outside the trees.
+// can stand, the enemy 10 to 40 tiles off, both at the game's moment, and 0 to 4 pillboxes of the game's health,
+// whose each is drawn, the nearest hostile one at the game's distance (or past RANGE, off the window, as often as the
+// game has it), the others farther.
 __device__ void lay_ground(Arena& w, Tank& A, Tank& B, Rng& r, const tile_t* win, unsigned int sym) {
     for (int p = 0; p < PILLARS; p++) { w.px[p] = -1000.0f; w.py[p] = -1000.0f; w.pr[p] = 0.0f; }
     for (int g = 0; g < GROVES; g++) { w.gx[g] = -1000.0f; w.gy[g] = -1000.0f; w.gr[g] = 0.0f; }
@@ -2181,15 +2209,30 @@ __device__ void lay_ground(Arena& w, Tank& A, Tank& B, Rng& r, const tile_t* win
         }
     }
     for (int c = T_SIDE * T_SIDE - 1; c >= 0 && !ground_free(w, B.x, B.y); c--) { B.x = (c % T_SIDE) + 0.5f; B.y = (c / T_SIDE) + 0.5f; }
+    moment(A, r, Q_HP);
+    moment(B, r, Q_ENHP);
+    int n = min((int)(r.u() * (PB_COUNT_MAX + 1)), PB_COUNT_MAX);
+    float u1 = -1.0f;                                           // the nearest hostile's quantile, once drawn
     for (int k = 0; k < PILLBOXES; k++) {
-        w.bhp[k] = PB_HEALTH; w.brl[k] = 0.0f; w.bown[k] = -1; w.bx[k] = w.by[k] = -1000.0f;
-        for (int tries = 0; tries < 16; tries++) {
-            float x = r.in(4.0f, ARENA - 4.0f), y = r.in(4.0f, ARENA - 4.0f);
-            unsigned int c = tile_of(w, x, y);
-            if ((c & T_SOLID) || T_KIND(c) == 2u) continue;
-            w.bx[k] = x; w.by[k] = y; break;
+        w.bx[k] = w.by[k] = -1000.0f; w.bhp[k] = 0.0f; w.brl[k] = 0.0f; w.bown[k] = -1;
+        if (k >= n) continue;
+        float o = r.u();
+        int own = o < PB_OWN_NEUTRAL ? -1 : (o < PB_OWN_NEUTRAL + PB_OWN_MINE ? 0 : 1);
+        float u = r.u();
+        if (own != 0) { u = u1 < 0.0f ? u : u1 + (1.0f - u1) * u; if (u1 < 0.0f) u1 = u; }
+        float d = u < 1.0f - PB_FAR_SHARE ? quant(Q_PBNEAR, u / (1.0f - PB_FAR_SHARE)) : RANGE + 20.0f * r.u();
+        d = fmaxf(d, 2.0f);
+        bool put = false;
+        for (int tries = 0; tries < 8 && !put; tries++) {
+            float b = r.in(-3.14159265f, 3.14159265f), x = A.x + d * __cosf(b), y = A.y + d * __sinf(b);
+            bool in = x >= 0.0f && y >= 0.0f && x < ARENA && y < ARENA;
+            // On the window, as the game builds one: a tile a tank can cross, not in the trees; off it, the map beyond.
+            if (in) { unsigned int c = tile_of(w, x, y); if ((c & T_SOLID) || T_KIND(c) == 2u) continue; }
+            w.bx[k] = x; w.by[k] = y; put = true;
         }
-        if (w.bx[k] < -100.0f) w.bhp[k] = 0.0f;
+        if (!put) { w.bx[k] = w.by[k] = -1000.0f; continue; }
+        w.bhp[k] = fmaxf(PB_HEALTH * quant(Q_PBHP, r.u()), 1.0f);
+        w.bown[k] = own;
     }
 }
 #endif
