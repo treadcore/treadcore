@@ -113,6 +113,8 @@ pub struct OneNetBrain {
     went: f32,
     /// Going home to its depot before a pillbox (crucible's READY), held until it is ready.
     ready: bool,
+    /// Steps it has read its senses: ONENET_SENSE_LOG keeps every SENSE_EVERY-th.
+    logged: u64,
 }
 
 /// The watchdog's numbers, as crucible's: a turn past SPIN_TURN (of pi) with under SPIN_V tiles a second, for SPIN_S
@@ -130,9 +132,31 @@ pub const SPIN_WENT: f32 = 2.0;
 pub const READY_SHELLS: u16 = crate::commander::LOW_SHELLS;
 pub const MEND_FULL: f32 = 0.9;
 
+/// THE SENSES AS THE NET SEES THEM IN THE GAME (the world gap; Paul, 17 December 2026: "the computation in the GPU and
+/// CPU should be of the same sensors, nets and inputs. How much do they differ?"): with ONENET_SENSE_LOG=PATH every
+/// SENSE_EVERY-th step's NIN numbers are appended, little-endian f32, to PATH.PID (one file a process, so a census's
+/// jobs never interleave), as crucible's --sense-log keeps every tenth step of training's duels.
+pub const SENSE_EVERY: u64 = 10;
+fn sense_log(x: &[f32], n: &mut u64) {
+    use std::io::Write;
+    static LOG: std::sync::OnceLock<Option<std::sync::Mutex<std::fs::File>>> = std::sync::OnceLock::new();
+    let log = LOG.get_or_init(|| {
+        let path = std::env::var("ONENET_SENSE_LOG").ok().filter(|p| !p.is_empty())?;
+        let path = format!("{}.{}", path, std::process::id());
+        Some(std::sync::Mutex::new(std::fs::OpenOptions::new().create(true).append(true).open(&path).unwrap_or_else(|e| panic!("ONENET_SENSE_LOG={}: {}", path, e))))
+    });
+    let Some(f) = log else { return };
+    *n += 1;
+    if (*n - 1) % SENSE_EVERY != 0 {
+        return;
+    }
+    let b: Vec<u8> = x.iter().flat_map(|v| v.to_le_bytes()).collect();
+    f.lock().unwrap().write_all(&b).unwrap();
+}
+
 impl OneNetBrain {
     pub fn new(name: &str, net: OneNet) -> OneNetBrain {
-        OneNetBrain { name: name.to_string(), net, target: None, nav: NavState::default(), field: None, last: String::new(), spin_t: 0.0, spin_hold: 0.0, went: 0.0, ready: false }
+        OneNetBrain { name: name.to_string(), net, target: None, nav: NavState::default(), field: None, last: String::new(), spin_t: 0.0, spin_hold: 0.0, went: 0.0, ready: false, logged: 0 }
     }
 
     fn maze(&self) -> bool {
@@ -175,10 +199,10 @@ impl OneNetBrain {
         self.step(obs, map).map(|s| s.out)
     }
 
-    /// One step, told whole: the driver's three numbers as `drive` gives them, the rules' own three, the net's gate
-    /// output, and whether the gate stood open (the gate above 0 and the watchdog not holding it). The Duelist reads
-    /// the gate against its dial (`duel_gate`) and leaves the rules be when the net is not sure enough.
-    pub fn step(&mut self, obs: &Observation, map: &Map) -> Option<Step> {
+    /// The NIN numbers the net reads this step, and the rules' own three among them: the rules (with the maze's
+    /// errand), the route, the arcs and NEAR's seven worked out as crucible's decide does, then crucible's senses.
+    /// It moves the route's state on a step, as `step` does (which calls it).
+    pub fn inputs(&mut self, obs: &Observation, map: &Map) -> Option<(Vec<f32>, [f32; 3])> {
         let me = obs.me.as_ref().filter(|t| t.alive)?.clone();
         let mut rules = rules_of(obs, map);
         self.target = nearest_enemy(obs, &me).map(|e| e.pos);
@@ -208,6 +232,21 @@ impl OneNetBrain {
             }
         }
         x.resize(self.net.nin, 0.0);
+        Some((x, rules))
+    }
+
+    /// What the net wrote to its memory, set by hand (the senses' parity test lays a situation's memory out).
+    pub fn set_mem(&mut self, mem: [f32; crate::onenet_route::MEM]) {
+        self.nav.mem = mem;
+    }
+
+    /// One step, told whole: the driver's three numbers as `drive` gives them, the rules' own three, the net's gate
+    /// output, and whether the gate stood open (the gate above 0 and the watchdog not holding it). The Duelist reads
+    /// the gate against its dial (`duel_gate`) and leaves the rules be when the net is not sure enough.
+    pub fn step(&mut self, obs: &Observation, map: &Map) -> Option<Step> {
+        let me = obs.me.as_ref().filter(|t| t.alive)?.clone();
+        let (x, rules) = self.inputs(obs, map)?;
+        sense_log(&x, &mut self.logged);
         let y = self.net.think(&x);
         if self.maze() && y.len() >= 6 {
             self.nav.mem = [y[4], y[5]];

@@ -41,6 +41,8 @@ pub mod onenet;
 pub mod onenet_senses;
 pub mod onenet_brain;
 pub mod onenet_route;
+#[cfg(test)]
+mod onenet_parity_senses;
 pub mod patch;
 pub mod rotation;
 pub mod scenario;

@@ -1500,69 +1500,75 @@ __device__ inline void census_out(float* out) {
 }
 #endif
 
+#ifdef NAV
+// The route, the arcs and NEAR's seven, worked out afresh for tank `me` (decide does it every NAV_SENSE steps and keeps
+// them; --parity-senses calls it once a situation, so the CPU's copy is held to this one and not to a copy of it).
+__device__ void nav_refresh(Tank& me, const Arena& w, Nav* nv) {
+    float d0 = -1e30f;
+#if CLEARANCE
+    // The tank's own room, asked once: the straight test and the route ask every test from here.
+    if (nv) d0 = clearance(w, me.x, me.y);
+    if (nv && hull_clear(w, me.x, me.y, nv->gx, nv->gy, -1.0f, d0)) {
+#else
+    if (nv && line_clear(me.x, me.y, nv->gx, nv->gy, w)) {
+#endif
+        // The way is the straight line: no field needed (route_from's own answer when the line is clear).
+        float dx = nv->gx - me.x, dy = nv->gy - me.y;
+        me.navc[0] = nv->gx; me.navc[1] = nv->gy; me.navc[2] = sqrtf(dx * dx + dy * dy); me.navc[3] = 0.0f; me.navc[7] = 1.0f;
+    } else if (nv) {
+        float wx, wy, len;
+        bool walled;
+        nav_need(*nv);
+        route_from(*nv, w, me.x, me.y, &wx, &wy, &len, &walled, d0);
+        me.navc[0] = wx; me.navc[1] = wy; me.navc[2] = len; me.navc[3] = walled ? 1.0f : 0.0f;
+        me.navc[7] = (wx == nv->gx && wy == nv->gy) ? 1.0f : 0.0f;
+    }
+#if ROUTE_NEAR_ONLY
+    // The arcs (1.5 s at their speed) and the whiskers (NEAR_RANGE) reach no farther than this from the tank.
+    unsigned int nwm, npm;
+    near_masks(w, me.x, me.y, fmaxf(1.5f * fmaxf(me.v, 0.5f * VMAX), NEAR_RANGE_OR_0) + 0.01f, nwm, npm);
+    me.navc[4] = arc_free(me, w, -1.0f, nwm, npm); me.navc[5] = arc_free(me, w, 0.0f, nwm, npm); me.navc[6] = arc_free(me, w, 1.0f, nwm, npm);
+#else
+    me.navc[4] = arc_free(me, w, -1.0f); me.navc[5] = arc_free(me, w, 0.0f); me.navc[6] = arc_free(me, w, 1.0f);
+#endif
+#if NEAR_IN
+    for (int k = 0; k < 5; k++) {
+        float a = me.a + (k - 2) * 0.78539816f, f = 1.0f;
+        for (int i = 1; i <= (int)(NEAR_RANGE * 2.0f); i++) {
+            float s_ = i * 0.5f;
+#if ROUTE_NEAR_ONLY
+            if (no_room_of(w, me.x + __cosf(a) * s_, me.y + __sinf(a) * s_, nwm, npm)) { f = (s_ - 0.5f) / NEAR_RANGE; break; }
+#else
+            if (no_room(w, me.x + __cosf(a) * s_, me.y + __sinf(a) * s_)) { f = (s_ - 0.5f) / NEAR_RANGE; break; }
+#endif
+        }
+        me.nearc[k] = f;
+    }
+    float wpx = me.navc[0] - me.x, wpy = me.navc[1] - me.y;
+    me.nearc[5] = 0.0f;
+    me.nearc[6] = fminf(sqrtf(wpx * wpx + wpy * wpy) / RANGE, 1.0f);
+    if (nv && me.navc[7] < 0.5f) {
+        // The bend: the route again from the waypoint, and the turn between the two legs.
+        float w2x, w2y, l2;
+        bool wl2;
+        if (nv->bk_ver == nv->ver && nv->bk_wx == me.navc[0] && nv->bk_wy == me.navc[1] && nv->bk_gx == nv->gx && nv->bk_gy == nv->gy) {
+            w2x = nv->bk_w2x; w2y = nv->bk_w2y;
+        } else {
+            route_from(*nv, w, me.navc[0], me.navc[1], &w2x, &w2y, &l2, &wl2);
+            nv->bk_ver = nv->ver; nv->bk_wx = me.navc[0]; nv->bk_wy = me.navc[1]; nv->bk_gx = nv->gx; nv->bk_gy = nv->gy;
+            nv->bk_w2x = w2x; nv->bk_w2y = w2y;
+        }
+        float b1 = atan2f(wpy, wpx), b2 = atan2f(w2y - me.navc[1], w2x - me.navc[0]);
+        me.nearc[5] = wrap(b2 - b1) / 3.14159265f;
+    }
+#endif
+}
+#endif
+
 // What a net-driven tank does. Returns 1 when the net's own say reached the tank.
 __device__ int decide(const float* __restrict__ wt, Tank& me, const Tank& en, const Arena& w, float* in, float* out, Nav* nv = nullptr) {
 #ifdef NAV
-    if (me.tick++ % NAV_SENSE == 0) {
-        float d0 = -1e30f;
-#if CLEARANCE
-        // The tank's own room, asked once: the straight test and the route ask every test from here.
-        if (nv) d0 = clearance(w, me.x, me.y);
-        if (nv && hull_clear(w, me.x, me.y, nv->gx, nv->gy, -1.0f, d0)) {
-#else
-        if (nv && line_clear(me.x, me.y, nv->gx, nv->gy, w)) {
-#endif
-            // The way is the straight line: no field needed (route_from's own answer when the line is clear).
-            float dx = nv->gx - me.x, dy = nv->gy - me.y;
-            me.navc[0] = nv->gx; me.navc[1] = nv->gy; me.navc[2] = sqrtf(dx * dx + dy * dy); me.navc[3] = 0.0f; me.navc[7] = 1.0f;
-        } else if (nv) {
-            float wx, wy, len;
-            bool walled;
-            nav_need(*nv);
-            route_from(*nv, w, me.x, me.y, &wx, &wy, &len, &walled, d0);
-            me.navc[0] = wx; me.navc[1] = wy; me.navc[2] = len; me.navc[3] = walled ? 1.0f : 0.0f;
-            me.navc[7] = (wx == nv->gx && wy == nv->gy) ? 1.0f : 0.0f;
-        }
-#if ROUTE_NEAR_ONLY
-        // The arcs (1.5 s at their speed) and the whiskers (NEAR_RANGE) reach no farther than this from the tank.
-        unsigned int nwm, npm;
-        near_masks(w, me.x, me.y, fmaxf(1.5f * fmaxf(me.v, 0.5f * VMAX), NEAR_RANGE_OR_0) + 0.01f, nwm, npm);
-        me.navc[4] = arc_free(me, w, -1.0f, nwm, npm); me.navc[5] = arc_free(me, w, 0.0f, nwm, npm); me.navc[6] = arc_free(me, w, 1.0f, nwm, npm);
-#else
-        me.navc[4] = arc_free(me, w, -1.0f); me.navc[5] = arc_free(me, w, 0.0f); me.navc[6] = arc_free(me, w, 1.0f);
-#endif
-#if NEAR_IN
-        for (int k = 0; k < 5; k++) {
-            float a = me.a + (k - 2) * 0.78539816f, f = 1.0f;
-            for (int i = 1; i <= (int)(NEAR_RANGE * 2.0f); i++) {
-                float s_ = i * 0.5f;
-#if ROUTE_NEAR_ONLY
-                if (no_room_of(w, me.x + __cosf(a) * s_, me.y + __sinf(a) * s_, nwm, npm)) { f = (s_ - 0.5f) / NEAR_RANGE; break; }
-#else
-                if (no_room(w, me.x + __cosf(a) * s_, me.y + __sinf(a) * s_)) { f = (s_ - 0.5f) / NEAR_RANGE; break; }
-#endif
-            }
-            me.nearc[k] = f;
-        }
-        float wpx = me.navc[0] - me.x, wpy = me.navc[1] - me.y;
-        me.nearc[5] = 0.0f;
-        me.nearc[6] = fminf(sqrtf(wpx * wpx + wpy * wpy) / RANGE, 1.0f);
-        if (nv && me.navc[7] < 0.5f) {
-            // The bend: the route again from the waypoint, and the turn between the two legs.
-            float w2x, w2y, l2;
-            bool wl2;
-            if (nv->bk_ver == nv->ver && nv->bk_wx == me.navc[0] && nv->bk_wy == me.navc[1] && nv->bk_gx == nv->gx && nv->bk_gy == nv->gy) {
-                w2x = nv->bk_w2x; w2y = nv->bk_w2y;
-            } else {
-                route_from(*nv, w, me.navc[0], me.navc[1], &w2x, &w2y, &l2, &wl2);
-                nv->bk_ver = nv->ver; nv->bk_wx = me.navc[0]; nv->bk_wy = me.navc[1]; nv->bk_gx = nv->gx; nv->bk_gy = nv->gy;
-                nv->bk_w2x = w2x; nv->bk_w2y = w2y;
-            }
-            float b1 = atan2f(wpy, wpx), b2 = atan2f(w2y - me.navc[1], w2x - me.navc[0]);
-            me.nearc[5] = wrap(b2 - b1) / 3.14159265f;
-        }
-#endif
-    }
+    if (me.tick++ % NAV_SENSE == 0) nav_refresh(me, w, nv);
 #endif
     sense(me, en, w, in, nv);
 #ifdef HYBRID
@@ -2725,6 +2731,181 @@ static int run_parity(const std::string& fx, const std::string& outp) {
     return 0;
 }
 
+#if defined(NAV) && defined(HYBRID) && NEAR_IN && !ATTEND
+// ---- ONE SHAPE, TWO WORLDS: THE SENSES (Paul, 17 December 2026: "the computation in the GPU and CPU should be of the same
+// sensors, nets and inputs. How much do they differ?") ------------------------------------------------------------------
+// treadcore-brain's onenet_parity_senses.rs lays out situations in this arena's own terms and writes them (magic TCSNS1,
+// the count, SNS_REC, NIN, then SNS_REC floats a situation; the layout is sns_arena's and sns_tank's below). Each is
+// played through this file's own code, not a copy: the route, the arcs and NEAR's seven (nav_refresh, as decide works
+// them out at a tank's first step), sense, and the hybrid's rules (scripted with the yardstick's skill, then the
+// errand), so in[0..NIN) is what decide hands the net. The CPU's copy is held to it input by input.
+#define SNS_REC 152
+__device__ void sns_tank(const float* r, Tank& t) {
+    t.x = r[0]; t.y = r[1]; t.a = r[2]; t.v = r[3]; t.hp = r[4]; t.reload = r[5];
+    t.sx = r[6]; t.sy = r[7]; t.sdx = r[8]; t.sdy = r[9]; t.slife = r[10];
+    t.shells = r[11]; t.side = (int)r[12]; t.mem[0] = r[13]; t.mem[1] = r[14];
+    for (int k = 0; k < 8; k++) t.navc[k] = 0.0f;
+    for (int k = 0; k < NEAR_IN; k++) t.nearc[k] = 0.0f;
+    t.spin_t = t.spin_hold = t.went = 0.0f;
+    t.tick = 0;
+#if CENSUS
+    t.cstep = 0;
+#endif
+}
+__device__ void sns_arena(const float* r, Arena& w) {
+    for (int p = 0; p < PILLARS; p++) { w.px[p] = r[p]; w.py[p] = r[6 + p]; w.pr[p] = r[12 + p]; }
+    for (int q = 0; q < PILLBOXES; q++) { w.bx[q] = r[18 + q]; w.by[q] = r[22 + q]; w.bhp[q] = r[26 + q]; w.brl[q] = r[30 + q]; w.bown[q] = (int)r[34 + q]; }
+    for (int g = 0; g < GROVES; g++) { w.gx[g] = r[38 + g]; w.gy[g] = r[44 + g]; w.gr[g] = r[50 + g]; }
+    for (int b = 0; b < WALLS; b++) { w.wx0[b] = r[56 + b]; w.wy0[b] = r[68 + b]; w.wx1[b] = r[80 + b]; w.wy1[b] = r[92 + b]; w.whp[b] = r[104 + b]; }
+    w.nwall = (int)r[116];
+    w.changed = 0;
+}
+__global__ void parity_senses(const float* __restrict__ fx, float* ys, int n) {
+    int k = blockIdx.x * blockDim.x + threadIdx.x;
+    if (k >= n) return;
+    const float* r = fx + (size_t)k * SNS_REC;
+    Arena w;
+    Tank me, en;
+    sns_arena(r, w);
+    sns_tank(r + 117, me);
+    sns_tank(r + 132, en);
+    Grid g;
+    Nav nv;
+    nv.ver = 0;
+    nav_reset(w, g, nv, nullptr);
+    nv.gx = r[147]; nv.gy = r[148]; nv.now = 0;
+    float in[NIN], rules[3];
+    nav_refresh(me, w, &nv);
+    sense(me, en, w, in, &nv);
+    scripted(me, en, YARDSTICK, w, rules);
+#if ERRAND
+    errand(me, en, w, nv, rules);
+#endif
+    in[32] = rules[0]; in[33] = rules[1]; in[34] = rules[2];
+    for (int i = 0; i < NIN; i++) ys[(size_t)k * NIN + i] = in[i];
+}
+
+static int run_parity_senses(const std::string& fx, const std::string& outp) {
+    FILE* f = fopen(fx.c_str(), "rb");
+    if (!f) { perror(fx.c_str()); return 1; }
+    char mg[8];
+    uint32_t hd[3];
+    if (fread(mg, 1, 8, f) != 8 || fread(hd, 4, 3, f) != 3 || memcmp(mg, "TCSNS1\0\0", 8) != 0 || hd[1] != SNS_REC || hd[2] != NIN) {
+        fprintf(stderr, "%s: not a senses fixture for this build (%d floats a situation, %d inputs)\n", fx.c_str(), SNS_REC, NIN);
+        fclose(f);
+        return 1;
+    }
+    int n = (int)hd[0];
+    std::vector<float> xs((size_t)n * SNS_REC), ys((size_t)n * NIN);
+    bool ok = fread(xs.data(), 4, xs.size(), f) == xs.size();
+    fclose(f);
+    if (!ok) { fprintf(stderr, "%s: short\n", fx.c_str()); return 1; }
+    float *d_x, *d_y;
+    CK(cudaMalloc(&d_x, xs.size() * 4)); CK(cudaMalloc(&d_y, ys.size() * 4));
+    CK(cudaMemcpy(d_x, xs.data(), xs.size() * 4, cudaMemcpyHostToDevice));
+    parity_senses<<<(n + 63) / 64, 64>>>(d_x, d_y, n);
+    CK(cudaGetLastError());
+    CK(cudaDeviceSynchronize());
+    CK(cudaMemcpy(ys.data(), d_y, ys.size() * 4, cudaMemcpyDeviceToHost));
+    FILE* o = fopen(outp.c_str(), "wb");
+    if (!o) { perror(outp.c_str()); return 1; }
+    uint32_t oh[2] = {(uint32_t)n, (uint32_t)NIN};
+    fwrite("TCSNO1\0\0", 1, 8, o);
+    fwrite(oh, 4, 2, o);
+    fwrite(ys.data(), 4, ys.size(), o);
+    fclose(o);
+    printf("# parity-senses: %d situations through nav_refresh, sense, scripted and errand -> %s\n", n, outp.c_str());
+    cudaFree(d_x); cudaFree(d_y);
+    return 0;
+}
+
+// ---- THE SENSES AS THE NET SEES THEM IN TRAINING (--sense-log OUT --champions C.bin) ----------------------------------
+// The world gap's arena half: the champion plays --trace-duels duels as play() lays them out (lay_out, training's own
+// arena), its opponent with chance --spar a sparring partner of drawn skill and style as play() draws one, else the
+// champion itself standing in for the hall of fame; every SENSE_EVERY-th step the NIN numbers decide handed the
+// learner's net are kept. Duels only: training's task warps (--task-p) are not played here. The file: magic TCSLG1, NIN,
+// the rows, then NIN floats a row.
+#define SENSE_EVERY 10
+__global__ void sense_log_play(const float* __restrict__ champ, int duels, int steps, float spar, uint32_t seed, float* rec, int* nrec, int cap) {
+    extern __shared__ float sm[];
+    for (int i = threadIdx.x; i < NW; i += blockDim.x) sm[i] = champ[i];
+    __syncthreads();
+    int d = blockIdx.x * blockDim.x + threadIdx.x;
+    if (d >= duels) return;
+    Rng br{mix(mix(seed, 0x51u), (uint32_t)d)};
+    Skill skill = YARDSTICK;
+    bool net_opp = true;
+    if (br.u() < spar) {
+        skill = Skill{br.in(0.05f, 0.6f), br.in(SPAR_NEAR, SPAR_FAR), 0};
+        skill.style = min((int)(br.u() * STYLES), STYLES - 1);
+        net_opp = false;
+    }
+    Rng r{mix(mix(seed, 0x52u), (uint32_t)d + 1u)};
+    Arena w;
+    Tank A, B;
+    lay_out(w, A, B, r);
+    float in[NIN], actA[NOUT], actB[NOUT];
+    Grid grid;
+    Nav navA, navB;
+    navA.ver = navB.ver = 0;
+    int m = 0;
+    for (int t = 0; t < steps; t++) {
+        if (A.hp <= 0.0f || B.hp <= 0.0f) break;
+        if (t == 0 || w.changed) { nav_reset(w, grid, navA, &navB); w.changed = 0; }
+        navA.gx = B.x; navA.gy = B.y; navA.now = t;
+        navB.gx = A.x; navB.gy = A.y; navB.now = t;
+        decide(sm, A, B, w, in, actA, &navA);
+        if (t % SENSE_EVERY == 0 && m < cap) {
+            for (int i = 0; i < NIN; i++) rec[((size_t)d * cap + m) * NIN + i] = in[i];
+            m++;
+        }
+        if (net_opp) decide(sm, B, A, w, in, actB, &navB);
+        else scripted(B, A, skill, w, actB);
+        drive(A, actA, w);
+        drive(B, actB, w);
+        fly_world(A, B, w);
+        fly_world(B, A, w);
+        guns(w, A, B);
+        takeover(w, A, B);
+    }
+    nrec[d] = m;
+}
+
+static bool read_champion(const std::string& path, std::vector<float>& w, std::string* note);
+static int run_sense_log(const std::string& outp, const std::string& champ, int duels, int steps, float spar, uint32_t seed) {
+    std::vector<float> wt;
+    std::string note;
+    if (!read_champion(champ, wt, &note)) { fprintf(stderr, "%s: not a champion this build reads\n", champ.c_str()); return 1; }
+    int cap = steps / SENSE_EVERY + 1;
+    float *d_w, *d_r;
+    int* d_n;
+    CK(cudaMalloc(&d_w, (size_t)NW * 4));
+    CK(cudaMalloc(&d_r, (size_t)duels * cap * NIN * 4));
+    CK(cudaMalloc(&d_n, (size_t)duels * 4));
+    CK(cudaMemcpy(d_w, wt.data(), (size_t)NW * 4, cudaMemcpyHostToDevice));
+    sense_log_play<<<(duels + 63) / 64, 64, (size_t)NW * 4>>>(d_w, duels, steps, spar, seed, d_r, d_n, cap);
+    CK(cudaGetLastError());
+    CK(cudaDeviceSynchronize());
+    std::vector<float> rec((size_t)duels * cap * NIN);
+    std::vector<int> n(duels);
+    CK(cudaMemcpy(rec.data(), d_r, rec.size() * 4, cudaMemcpyDeviceToHost));
+    CK(cudaMemcpy(n.data(), d_n, n.size() * 4, cudaMemcpyDeviceToHost));
+    uint32_t rows = 0;
+    for (int d = 0; d < duels; d++) rows += (uint32_t)n[d];
+    FILE* o = fopen(outp.c_str(), "wb");
+    if (!o) { perror(outp.c_str()); return 1; }
+    uint32_t oh[2] = {(uint32_t)NIN, rows};
+    fwrite("TCSLG1\0\0", 1, 8, o);
+    fwrite(oh, 4, 2, o);
+    for (int d = 0; d < duels; d++) fwrite(&rec[(size_t)d * cap * NIN], 4, (size_t)n[d] * NIN, o);
+    fclose(o);
+    printf("# sense-log: %s%s%s, %d duels of %d steps (spar %.2f, else itself), %u rows of %d senses -> %s\n", champ.c_str(),
+           note.empty() ? "" : ", ", note.c_str(), duels, steps, spar, rows, NIN, outp.c_str());
+    cudaFree(d_w); cudaFree(d_r); cudaFree(d_n);
+    return 0;
+}
+#endif
+
 // ---- one generation's play ----------------------------------------------------------
 
 struct Totals {
@@ -3259,6 +3440,8 @@ struct Opt {
     std::string gauntlet = "", gauntlet_out = "", gauntlet_ref = "", trace_scen = "";
     std::string parity_fx = "", parity_out = "";   // --parity-net FIXTURE OUT (one-net plan, U1)
     std::string parity_at = "", parity_at_out = ""; // --parity-attend FIXTURE OUT (ATTEND builds: orrery's attend.py)
+    std::string parity_sns = "", parity_sns_out = ""; // --parity-senses FIXTURE OUT (NEAR builds: onenet_parity_senses.rs)
+    std::string sense_log = "";                      // --sense-log OUT --champions C.bin (the world gap)
     int gauntlet_runs = 256;
     std::string tasks = "";
     float task_p = 0.25f;
@@ -3274,7 +3457,9 @@ static void usage() {
             "         [--exam FILE.tsv] [--exam-eps N] [--draw V]\n"
             "crucible --trace OUT.bin --champions C1.bin,C2.bin,... [--opponents M1.bin,...] [--trace-duels N] [--trace-seed S] [--trace-spread TILES]\n"
             "crucible --gauntlet DIR --champions C1.bin,... [--gauntlet-runs N] [--gauntlet-out FILE.tsv]\n"
-            "  --tasks DIR [--task-p P]: the first P of each individual's warps play one of DIR's files instead of duels,\n"
+            "crucible --parity-senses FIXTURE OUT (NEAR builds): onenet_parity_senses.rs's situations through the senses\n"
+            "crucible --sense-log OUT --champions C.bin [--trace-duels N] [--trace-seed S] [--steps N] [--spar P] (NEAR builds):\n"
+            "    the senses the champion's net reads in training's duels, every tenth step\n"            "  --tasks DIR [--task-p P]: the first P of each individual's warps play one of DIR's files instead of duels,\n"
             "    on training's own dice, paid for passing, for the way it closed to its goal and for the score;\n"
             "  with training: --gauntlet DIR [--gauntlet-ref NEWEST.bin] [--gauntlet-out FILE.tsv] reads the final champion\n"
             "    (and the reference on the same runs) through every file of DIR, treadcore's gauntlet's words;\n"
@@ -4134,6 +4319,8 @@ int main(int argc, char** argv) {
         else if (a == "--trace-scen") o.trace_scen = val();
         else if (a == "--parity-net") { o.parity_fx = val(); o.parity_out = val(); }
         else if (a == "--parity-attend") { o.parity_at = val(); o.parity_at_out = val(); }
+        else if (a == "--parity-senses") { o.parity_sns = val(); o.parity_sns_out = val(); }
+        else if (a == "--sense-log") o.sense_log = val();
         else if (a == "--task-p") o.task_p = (float)atof(val());
         else usage();
     }
@@ -4163,6 +4350,10 @@ int main(int argc, char** argv) {
            VMAX, ACCEL, BRAKE, TURN, HP, SHELLS, GUN_RANGE, SSPEED, DAMAGE, RELOAD, HIT_R, VISION, PB_RANGE, PB_DAMAGE, PB_RELOAD, PB_HEALTH);
 #endif
     if (!o.parity_fx.empty()) return run_parity(o.parity_fx, o.parity_out);
+#if defined(NAV) && defined(HYBRID) && NEAR_IN && !ATTEND
+    if (!o.parity_sns.empty()) return run_parity_senses(o.parity_sns, o.parity_sns_out);
+    if (!o.sense_log.empty()) return run_sense_log(o.sense_log, o.champs, o.trace_duels, o.steps, o.spar, o.trace_seed);
+#endif
 #if ATTEND
     if (!o.parity_at.empty()) return run_parity_attend(o.parity_at, o.parity_at_out);
 #endif
