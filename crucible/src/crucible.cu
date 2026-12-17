@@ -2185,6 +2185,25 @@ __device__ inline float land(Tank& t, Tank& en, Arena& w) {
     return 0.0f;
 #endif
 }
+
+#ifdef FOREST
+// THE FIGHT THAT GOES NOWHERE (Paul, 17 December 2026: "I don't want to slow down the computation, but we do need them
+// to represent the same world"). On the game's ground a duel can stall: the two tanks at the rules' stand-off, a tree
+// between their guns, neither moving, nothing in the air, out of every pillbox's reach -- and so for the rest of the two
+// minutes, a draw all along. In the game such a fight does not last (the Duelist's tank goes about the rules' business);
+// in the arena it was 58% of the champion's duels and most of the steps played. A duel where nothing has changed for
+// g_stall steps (--stall S seconds, 10 by default; 0: never) -- both tanks still, no shell or lob in the air, no armour
+// lost -- ends there, the draw it was going to be. A net that breaks the stall in time is what this pays for.
+__device__ int g_stall = 0;
+__device__ inline bool stall_steps(const Arena& w, const Tank& A, const Tank& B, float& hsum, int& still) {
+    if (g_stall <= 0 || !w.tm) return false;
+    float h = A.hp + B.hp;
+    bool same = fabsf(A.v) < 0.05f && fabsf(B.v) < 0.05f && A.slife <= 0.0f && B.slife <= 0.0f && A.mt <= 0.0f && B.mt <= 0.0f && h == hsum;
+    hsum = h;
+    still = same ? still + 1 : 0;
+    return still >= g_stall;
+}
+#endif
 #endif
 
 __device__ void place(Tank& t, Rng& r, float x0, float x1, const Arena& w) {
@@ -3423,6 +3442,8 @@ __global__ void sense_log_play(const float* __restrict__ champ, int duels, int s
     Nav navA, navB;
     navA.ver = navB.ver = 0;
     int m = 0;
+    float hsum = A.hp + B.hp;
+    int still = 0;
     for (int t = 0; t < steps; t++) {
         if (A.hp <= 0.0f || B.hp <= 0.0f) break;
         if (t == 0 || w.changed) { nav_reset(w, grid, navA, &navB); w.changed = 0; }
@@ -3450,6 +3471,7 @@ __global__ void sense_log_play(const float* __restrict__ champ, int duels, int s
         land(B, A, w);
         guns(w, A, B);
         takeover(w, A, B);
+        if (stall_steps(w, A, B, hsum, still)) break;
     }
     nrec[d] = m;
 }
@@ -3633,6 +3655,8 @@ __global__ void __launch_bounds__(256, MINB) play(const float* __restrict__ pop,
 #ifdef FOREST
     unsigned int a_took = 0;
     float held_s = 0.0f;
+    float hsum = A.hp + B.hp;              // STALL: the armour both had last step, and the steps nothing has changed
+    int still = 0;
 #endif
     int t = 0;
 #ifdef NAV
@@ -3680,6 +3704,7 @@ __global__ void __launch_bounds__(256, MINB) play(const float* __restrict__ pop,
 #ifdef FOREST
         a_took += takeover(w, A, B);
         held_s += held_by(w, A) * DT;
+        if (stall_steps(w, A, B, hsum, still)) { t++; break; }
 #endif
 #else
         fly(A, B, w);
@@ -4050,6 +4075,7 @@ struct Opt {
     std::string parity_sns = "", parity_sns_out = ""; // --parity-senses FIXTURE OUT (NEAR builds: onenet_parity_senses.rs)
     std::string sense_log = "";                      // --sense-log OUT --champions C.bin (the world gap)
     std::string windows = "";                        // --windows PATH|none: the game's ground (FOREST builds)
+    float stall = 10.0f;                             // --stall S: a duel on the ground where nothing changes for S s ends (0: never)
     int gauntlet_runs = 256;
     std::string tasks = "";
     float task_p = 0.25f;
@@ -4068,6 +4094,7 @@ static void usage() {
             "crucible --parity-senses FIXTURE OUT (NEAR builds): onenet_parity_senses.rs's situations through the senses\n"
             "crucible ... --windows PATH|none (FOREST builds): the game's ground under every duel (default windows.bin here or\n"
             "    beside the binary, written by treadcore-brain's onenet_windows.rs); none: the arena of circles and boxes\n"
+            "crucible ... --stall S (FOREST builds, on the ground): a duel where nothing changes for S s ends a draw (10; 0 never)\n"
             "crucible --sense-log OUT --champions C.bin [--trace-duels N] [--trace-seed S] [--steps N] [--spar P] (NEAR builds):\n"
             "    the senses the champion's net reads in training's duels, every tenth step\n"            "  --tasks DIR [--task-p P]: the first P of each individual's warps play one of DIR's files instead of duels,\n"
             "    on training's own dice, paid for passing, for the way it closed to its goal and for the score;\n"
@@ -4932,6 +4959,7 @@ int main(int argc, char** argv) {
         else if (a == "--parity-senses") { o.parity_sns = val(); o.parity_sns_out = val(); }
         else if (a == "--sense-log") o.sense_log = val();
         else if (a == "--windows") o.windows = val();
+        else if (a == "--stall") o.stall = (float)atof(val());
         else if (a == "--task-p") o.task_p = (float)atof(val());
         else usage();
     }
@@ -4964,7 +4992,11 @@ int main(int argc, char** argv) {
 #endif
 #ifdef FOREST
     // The game's ground under the duels (the parity's fixtures carry their own).
-    if (o.parity_sns.empty()) load_windows(o.windows, argv[0]);
+    if (o.parity_sns.empty() && load_windows(o.windows, argv[0]) > 0) {
+        int st = (int)(o.stall / DT + 0.5f);
+        CK(cudaMemcpyToSymbol(g_stall, &st, sizeof(st)));
+        if (st > 0) printf("# stall: a duel on the ground where nothing changes for %g s ends, a draw\n", o.stall);
+    }
 #endif
     if (!o.parity_fx.empty()) return run_parity(o.parity_fx, o.parity_out);
 #if defined(NAV) && defined(HYBRID) && NEAR_IN && !ATTEND
