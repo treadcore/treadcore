@@ -87,6 +87,8 @@
 #include <map>
 #include <cctype>
 #include <dirent.h>
+#include <fcntl.h>
+#include <unistd.h>
 #include <cuda_runtime.h>
 #include <thrust/device_ptr.h>
 #include <thrust/sequence.h>
@@ -5584,7 +5586,14 @@ int main(int argc, char** argv) {
     }
 #endif
     if (!o.save.empty()) {
-        FILE* f = fopen(o.save.c_str(), "wb");
+        // SAVED WHOLE OR NOT AT ALL (orrery's plan, Q5: the heat hold switches machines off, and a cut gives no
+        // warning; a state written in place and cut short was an island's only copy, about 14 hours of a card's work):
+        // the state goes to SAVE.part, is flushed to the disk, the state before is kept as SAVE.prev (a hard link, so
+        // SAVE is never missing), and SAVE.part is renamed over SAVE in one step.
+        const std::string part = o.save + ".part", prev = o.save + ".prev";
+        FILE* f = fopen(part.c_str(), "wb");
+        if (!f) { fprintf(stderr, "crucible: cannot write %s\n", part.c_str()); return 1; }
+        size_t put = 0, want = 0;
         // A world net writes v3, with its shape. The others keep writing v2:
         // the fleet's islands are sent this source with every segment, and a
         // v2 state is one the program before this one could still load, so a
@@ -5592,18 +5601,30 @@ int main(int argc, char** argv) {
         // from the size alone.
 #ifdef WORLD
         int hdr[11] = {0x63727533, NW, o.pop, o.cap, gen0 + o.gens, hall_n, hall_next, NIN, H, NOUT, ATTEND ? 3 : 1};
-        fwrite(hdr, sizeof(int), 11, f);
+        put += fwrite(hdr, sizeof(int), 11, f) * sizeof(int); want += sizeof(hdr);
 #else
         int hdr[7] = {0x63727532, NW, o.pop, o.cap, gen0 + o.gens, hall_n, hall_next};
-        fwrite(hdr, sizeof(int), 7, f);
+        put += fwrite(hdr, sizeof(int), 7, f) * sizeof(int); want += sizeof(hdr);
 #endif
         std::vector<float> h((size_t)o.pop * NW);
         CK(cudaMemcpy(h.data(), pop, pop_b, cudaMemcpyDeviceToHost));
-        fwrite(h.data(), 4, h.size(), f);
+        put += fwrite(h.data(), 4, h.size(), f) * 4; want += h.size() * 4;
         h.resize((size_t)o.cap * NW);
         CK(cudaMemcpy(h.data(), hall, hall_b, cudaMemcpyDeviceToHost));
-        fwrite(h.data(), 4, h.size(), f);
-        fclose(f);
+        put += fwrite(h.data(), 4, h.size(), f) * 4; want += h.size() * 4;
+        bool ok = put == want && fflush(f) == 0 && fsync(fileno(f)) == 0;
+        ok = fclose(f) == 0 && ok;
+        if (!ok) {
+            fprintf(stderr, "crucible: %s was not written whole (%zu of %zu bytes); %s is as it was\n", part.c_str(), put, want, o.save.c_str());
+            unlink(part.c_str());
+            return 1;
+        }
+        unlink(prev.c_str());
+        link(o.save.c_str(), prev.c_str());                 // none on the first save: nothing to keep
+        if (rename(part.c_str(), o.save.c_str()) != 0) { fprintf(stderr, "crucible: cannot rename %s to %s\n", part.c_str(), o.save.c_str()); return 1; }
+        std::string dir = o.save.find('/') == std::string::npos ? "." : o.save.substr(0, o.save.rfind('/'));
+        int dfd = open(dir.empty() ? "/" : dir.c_str(), O_RDONLY);
+        if (dfd >= 0) { fsync(dfd); close(dfd); }          // the rename itself on the disk
         printf("# saved %s: the population and the hall of fame, generation %d\n", o.save.c_str(), gen0 + o.gens);
     }
     if (out) fclose(out);
