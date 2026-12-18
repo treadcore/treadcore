@@ -198,7 +198,42 @@ pub fn crucible_senses(obs: &Observation, map: &Map, rules: [f32; 3]) -> Option<
     }
     w[18] = me.shells as f32 / TANK_SHELLS as f32;
     w[19] = (me.reload as f32 / TICK_HZ as f32).max(0.0) / reload_s();
+    reward_senses(obs, me, &mut x);
     Some(x)
+}
+
+/// A crate's size in the reward sense: what it holds, of crucible's crate of six shells, at most 1.
+pub const CRATE_SHELLS: f32 = 6.0;
+
+/// THE REWARD SENSE, as crucible's reward_senses (Paul, 17 December 2026: "Perhaps add a new sense for crates or any
+/// reward"; "I like 3: repurpose"): input 31, once a constant 1, is how far the nearest reward in the tank's own sight
+/// is (1: none within VISION); AT_WORLD + 5 and 6, once the pillbox rays behind the tank, its bearing; AT_WORLD + 7,
+/// once the third, its size. A net trained before reads what it always read where no reward is in sight. Today a
+/// reward is a crate that holds something.
+pub fn reward_senses(obs: &Observation, me: &Tank, x: &mut [f32]) {
+    let best = obs
+        .crates
+        .iter()
+        .filter(|c| !c.empty())
+        .map(|c| (c.pos.dist(me.pos), c))
+        .filter(|(d, _)| *d < VISION)
+        .min_by(|a, b| a.0.total_cmp(&b.0));
+    match best {
+        Some((d, c)) => {
+            let b = wrap((c.pos.y - me.pos.y).atan2(c.pos.x - me.pos.x) - me.heading);
+            let held = c.shells as f32 + c.material as f32 + c.ore as f32 + c.oil as f32;
+            x[31] = d / VISION;
+            x[AT_WORLD + 5] = b.sin();
+            x[AT_WORLD + 6] = b.cos();
+            x[AT_WORLD + 7] = (held / CRATE_SHELLS).min(1.0);
+        }
+        None => {
+            x[31] = 1.0;
+            x[AT_WORLD + 5] = 0.0;
+            x[AT_WORLD + 6] = 0.0;
+            x[AT_WORLD + 7] = 0.0;
+        }
+    }
 }
 
 #[cfg(test)]
@@ -253,6 +288,28 @@ mod tests {
         assert!((x[1] - (1.0 - (6.0 - TANK_R) / RANGE)).abs() < 1e-4, "enemy on ray 0: {}", x[1]);
         assert!(x[28].abs() < 1e-5 && (x[29] - 1.0).abs() < 1e-5, "bearing {} {}", x[28], x[29]);
         assert_eq!(x[27], 1.0);
+    }
+
+    #[test]
+    fn a_crate_ahead_is_the_reward_and_a_far_one_is_none() {
+        let mut w = world();
+        let c = w.tanks[0].pos;
+        w.tanks[0].heading = 0.0;
+        let crate_at = |p: V2| Crate { id: 9999, pos: p, shells: 6, material: 0, ore: 0, oil: 0, from: 1, until: u64::MAX };
+        // None in sight: the constant 1 and nothing where the rays behind were.
+        let x = crucible_senses(&w.observe(0), &w.map, [0.0; 3]).unwrap();
+        assert_eq!((x[31], x[AT_WORLD + 5], x[AT_WORLD + 6], x[AT_WORLD + 7]), (1.0, 0.0, 0.0, 0.0));
+        // Five tiles dead ahead: half of VISION away, bearing 0, a full crate.
+        w.crates.push(crate_at(c + V2::new(5.0, 0.0)));
+        let x = crucible_senses(&w.observe(0), &w.map, [0.0; 3]).unwrap();
+        assert!((x[31] - 0.5).abs() < 1e-5, "reward far {}", x[31]);
+        assert!(x[AT_WORLD + 5].abs() < 1e-5 && (x[AT_WORLD + 6] - 1.0).abs() < 1e-5, "bearing {} {}", x[AT_WORLD + 5], x[AT_WORLD + 6]);
+        assert_eq!(x[AT_WORLD + 7], 1.0);
+        // Out of the tank's own sight it is no reward to sense.
+        w.crates.clear();
+        w.crates.push(crate_at(c + V2::new(0.0, -15.0)));
+        let x = crucible_senses(&w.observe(0), &w.map, [0.0; 3]).unwrap();
+        assert_eq!(x[31], 1.0);
     }
 
     #[test]

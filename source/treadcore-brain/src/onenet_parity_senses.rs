@@ -18,7 +18,7 @@ use treadcore_sim::rules::*;
 use treadcore_sim::*;
 
 pub const NIN: usize = 71;
-pub const REC: usize = 152;
+pub const REC: usize = 164;
 /// TCSNS2: the situations' floats, then each situation's ground (64 x 64 Terrain numbers, zeros for one without).
 pub const MAGIC: &[u8; 8] = b"TCSNS2\0\0";
 pub const OUT_MAGIC: &[u8; 8] = b"TCSNO1\0\0";
@@ -38,7 +38,7 @@ pub fn exact(class: usize) -> bool {
 
 /// The 71 inputs by name, crucible's layout.
 pub fn name(i: usize) -> String {
-    const S: [&str; 8] = ["speed", "hp", "ready", "en.hp", "en.sin", "en.cos", "en.shell", "bias"];
+    const S: [&str; 8] = ["speed", "hp", "ready", "en.hp", "en.sin", "en.cos", "en.shell", "reward.far"];
     const W: [&str; 8] = ["pb.sin", "pb.cos", "pb.near", "pb.reload", "pb.health", "pb.hasyou", "shells", "reload"];
     const N: [&str; 9] = ["wp.sin", "wp.cos", "route.len", "walled", "arc(-1)", "arc(0)", "arc(+1)", "mem0", "mem1"];
     const R: [&str; 7] = ["whisker-90", "whisker-45", "whisker0", "whisker+45", "whisker+90", "bend", "wp.dist"];
@@ -46,6 +46,9 @@ pub fn name(i: usize) -> String {
         0..=23 => format!("rays {}: ray{}{}", i, i / 2, if i % 2 == 1 { ".enemy" } else { ".near" }),
         24..=31 => format!("body {}", S[i - 24]),
         32..=34 => format!("rules {}", ["turn", "speed", "fire"][i - 32]),
+        40 => "world reward.sin".to_string(),
+        41 => "world reward.cos".to_string(),
+        42 => "world reward.size".to_string(),
         35..=46 => format!("world pbray{}", i - 35),
         47..=54 => format!("world {}", W[i - 47]),
         55..=63 => format!("nav {}", N[i - 55]),
@@ -97,7 +100,12 @@ pub struct Sit {
     pub en: T,
     /// The game's ground, 64 x 64 Terrain numbers (the "ground" class): the map itself, on both sides.
     pub tiles: Option<Vec<u8>>,
+    /// Crates lying (x, y, shells), at most CRATES: the reward sense (17 December). Records 152.. hold them.
+    pub crates: Vec<(f32, f32, f32)>,
 }
+
+/// The crates a situation can hold (crucible's CRATES).
+pub const CRATES: usize = 4;
 
 impl Sit {
     /// The route's goal, as treadcore's goal_of picks it and crucible's duel sets it: the enemy alive, else the nearest
@@ -150,6 +158,12 @@ impl Sit {
         r[147] = gx;
         r[148] = gy;
         r[149] = if self.tiles.is_some() { 1.0 } else { 0.0 };
+        for k in 0..CRATES {
+            let (x, y, n) = self.crates.get(k).copied().unwrap_or((FAR, FAR, 0.0));
+            r[152 + 3 * k] = x;
+            r[153 + 3 * k] = y;
+            r[154 + 3 * k] = n;
+        }
         r
     }
 
@@ -220,6 +234,12 @@ impl Sit {
             obs.shells.push(Shell { id: 777, owner: en.owner, kind: ShellKind::Direct, from, aim: to, impact: to, launch_tick: obs.tick, impact_tick: obs.tick + 5, spotted: false });
         }
         obs.depots.clear();
+        obs.crates = self
+            .crates
+            .iter()
+            .enumerate()
+            .map(|(i, c)| Crate { id: 950 + i as u32, pos: V2::new(c.0, c.1), shells: c.2 as u16, material: 0, ore: 0, oil: 0, from: en.owner, until: u64::MAX })
+            .collect();
         let template = w.pillboxes.first().cloned().expect("a world with a pillbox to copy");
         obs.pillboxes = self
             .pbs
@@ -276,7 +296,7 @@ fn bar(x: i32, y: i32, len: i32, thick: i32, up: bool) -> (f32, f32, f32, f32) {
 
 /// A situation of the class asked, from the dice.
 pub fn situation(d: &mut Dice, class: usize) -> Sit {
-    let mut s = Sit { class, pillars: vec![], groves: vec![], walls: vec![], water: vec![], pbs: vec![], me: T::default(), en: T::default(), tiles: None };
+    let mut s = Sit { class, pillars: vec![], groves: vec![], walls: vec![], water: vec![], pbs: vec![], me: T::default(), en: T::default(), tiles: None, crates: vec![] };
     let name = CLASSES[class];
     if name == "ground" {
         return on_ground(d, s);
@@ -483,6 +503,18 @@ pub fn situations() -> Vec<Sit> {
     for (c, n) in weights.iter().enumerate() {
         for _ in 0..*n {
             v.push(situation(&mut d, c));
+        }
+    }
+    // The reward sense's crates, on dice of their own so every situation is otherwise the one it was: a third of the
+    // situations of every class have one to four, some in the tank's sight (VISION) and some past it, some empty.
+    let mut cd = Dice(SEED.wrapping_mul(0x2545_f491_4f6c_dd1d) | 1);
+    for (i, s) in v.iter_mut().enumerate() {
+        if i % 3 != 0 {
+            continue;
+        }
+        for _ in 0..cd.i(1, CRATES as i32) {
+            let (b, r) = (cd.r(-3.14159, 3.14159), cd.r(0.5, 14.0));
+            s.crates.push((s.me.x + b.cos() * r, s.me.y + b.sin() * r, if cd.u() < 0.15 { 0.0 } else { cd.i(1, 8) as f32 }));
         }
     }
     v

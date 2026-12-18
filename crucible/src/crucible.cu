@@ -424,6 +424,11 @@ struct Tank {
 #endif
 };
 
+#define FALLS 64                // walls a duel can bring down (a lob's splash reaches about 9 tiles)
+#define T_TILES 4096            // a window's tiles, 64 x 64
+#define FALL_ROUTE 20           // steps between route resets after a wall falls (2 s)
+#define CRATES 4                // crates a duel can have lying
+#define CRATE_R 1.2f            // CRATE_RADIUS: a tank this near takes what fits
 struct Arena {
     float px[PILLARS], py[PILLARS], pr[PILLARS];
 #ifdef WORLD
@@ -448,6 +453,14 @@ struct Arena {
     // window). nullptr: no ground, the arena of circles and boxes alone (the gauntlet's files, the parity's old classes).
     const tile_t* tm;
     unsigned int tsym;
+    // CRATES AND WALLS THAT FALL (Paul, 17 December 2026: "Add crates and explodable walls to crucible's arena"; of the
+    // training ground: "place a crate behind an explodable wall, such that access to the crate is rewarded, and place
+    // crates along the path to promote fighting, and rewards seen by both"). The window is every duel's at once, so a
+    // wall the mortar brings down is kept here, the duel's own: a bit a tile (y * 64 + x, as the duel sees them), up to FALLS,
+    // read as rubble. And the crates lying: where, and the shells in each (0: taken).
+    unsigned int fbits[T_TILES / 32];   // one bit a tile, cleared when the duel's first wall falls (T_FELL)
+    int nfall;
+    float cx[CRATES], cy[CRATES], cs[CRATES];
 #endif
 };
 
@@ -501,11 +514,24 @@ __device__ inline float ray_box(float ox, float oy, float dx, float dy, float x0
 #define T_FD(c) (((c) >> 9) & 15u)     // whole tiles from this tile's square to the nearest tile that stops a shot (15: or more)
 #define T_DD(c) ((c) >> 13)            // whole tiles from this tile's square to the nearest deep forest tile's (7: or more)
 #define T_SIDE 64
+#define T_RUBBLE (3u << 2)             // open, rubble's going, no distances: what a fallen wall reads as
+#define T_FELL 8u                      // in Arena.tsym: a wall of this duel's window has fallen (fbits, nfall)
+// A wall tile at (TX, TY): rubble if the duel's mortar brought it down, with no distance to leap by (a fall only opens
+// ground, so every other tile's distance to the nearest solid one stays a safe underestimate and the leaps stay exact).
+__device__ inline unsigned int fallen_or(const Arena& w, int tx, int ty, unsigned int c) {
+    unsigned int k = (unsigned int)(ty * T_SIDE + tx);
+    return (w.fbits[k >> 5] >> (k & 31u)) & 1u ? T_RUBBLE : c;
+}
 __device__ inline unsigned int tile_at(const Arena& w, int tx, int ty) {
     if ((unsigned)tx >= (unsigned)T_SIDE || (unsigned)ty >= (unsigned)T_SIDE) return T_SOLID;   // off the map: map.at's Water
     int u = (w.tsym & 1u) ? T_SIDE - 1 - tx : tx, v = (w.tsym & 2u) ? T_SIDE - 1 - ty : ty;
     if (w.tsym & 4u) { int t_ = u; u = v; v = t_; }
-    return __ldg(w.tm + v * T_SIDE + u);
+    unsigned int c = __ldg(w.tm + v * T_SIDE + u);
+    // A wall the duel's mortar brought down reads as rubble (fallen_or, out of line). This reader is in every ray and
+    // hull test and the kernel has no register to spare: a check of the fall count, read from the arena at every tile,
+    // made training 11% slower with nothing fallen. The flag rides in tsym, which the reader has in hand already.
+    if ((w.tsym & T_FELL) && (c & (T_SOLID | T_FIRE)) == (T_SOLID | T_FIRE)) return fallen_or(w, tx, ty, c);
+    return c;
 }
 __device__ inline unsigned int tile_of(const Arena& w, float x, float y) { return tile_at(w, (int)floorf(x), (int)floorf(y)); }
 
@@ -1188,6 +1214,39 @@ __device__ inline float wrap(float a) {
     return a;
 }
 
+#ifdef FOREST
+// THE REWARD SENSE (Paul, 17 December 2026: "Perhaps add a new sense for crates or any reward"; and, of which inputs
+// to give it, "I like 3: repurpose. Is there something useless?"). The net's inputs are full (two nets of 71 fill the
+// card's 48 KB), so four of the least used carry it, measured on the four islands' champions over 125,000 steps of
+// arena and game: input 31, a constant 1 that repeated the net's own bias, and the three pillbox rays behind the tank
+// (AT_WORLD + 5, 6, 7), which a pillbox seldom lies in and which the nearest pillbox's own block already tells.
+//   in[31]          reward far: 1 with no reward in sight, falling to 0 as the nearest comes to the tank
+//   AT_WORLD + 5, 6 its bearing, sine and cosine (0 and 0 with none)
+//   AT_WORLD + 7    its size: what it holds, of a crate's CRATE_SHELLS (at most 1; 0 with none)
+// So a net trained before it reads what it always read wherever no reward is in sight: 1 where the constant was, and
+// next to nothing where the rays were. A reward is in sight within VISION, the tank's own eyes, as treadcore's
+// onenet_senses reads it; today a reward is a crate.
+#ifndef CRATE_SHELLS_DEF
+#define CRATE_SHELLS_DEF 6.0f
+#endif
+__device__ inline void reward_senses(const Tank& me, const Arena& w, float* in) {
+    float bd = VISION, bx = 0.0f, by = 0.0f, bv = 0.0f;
+    for (int k = 0; k < CRATES; k++) {
+        if (w.cs[k] <= 0.0f) continue;
+        float dx = w.cx[k] - me.x, dy = w.cy[k] - me.y, d = sqrtf(dx * dx + dy * dy);
+        if (d < bd) { bd = d; bx = dx; by = dy; bv = w.cs[k]; }
+    }
+    float* x = in + AT_WORLD;
+    if (bv > 0.0f) {
+        float b = wrap(atan2f(by, bx) - me.a);
+        in[31] = bd / VISION;
+        x[5] = __sinf(b); x[6] = __cosf(b); x[7] = fminf(bv / CRATE_SHELLS_DEF, 1.0f);
+    } else {
+        in[31] = 1.0f;
+        x[5] = x[6] = x[7] = 0.0f;
+    }
+}
+#endif
 // The sensors: what tank `me` can know, as 32 numbers in 0..1 or -1..1
 // (and under WORLD twenty more, from AT_WORLD).
 #ifndef NAV
@@ -1261,6 +1320,9 @@ __device__ void sense(const Tank& me, const Tank& en, const Arena& w, float* in,
     }
     x[18] = me.shells / SHELLS;
     x[19] = fmaxf(me.reload, 0.0f) / RELOAD;
+#endif
+#ifdef FOREST
+    reward_senses(me, w, in);
 #endif
 #ifdef NAV
     // The route, the arcs, the memory: from AT_NAV.
@@ -2136,6 +2198,97 @@ __device__ int guns(Arena& w, Tank& a, Tank& b) {
 #ifndef M_DAMAGE
 #define M_DAMAGE 70.0f         // INDIRECT_DAMAGE
 #endif
+#ifdef FOREST
+// CRATES AND FALLING WALLS on the ground (the Arena's fields above). --crates N lays up to N crates a duel (3 by
+// default, at most CRATES; 0: none), half of them behind a wall where the window has one and the rest along the way
+// between the two tanks; --crate-pay P pays the learner P a shell it takes (0.05: a full crate of 6 is 0.3 of a hit);
+// --falls 0 keeps every wall standing. Crates and falls draw their own dice, so with --crates 0 --falls 0 a duel is
+// the one it was before them, number for number.
+__device__ int g_crates = 3;
+__device__ float g_crate_pay = 0.05f;
+__device__ int g_falls = 1;
+#define CRATE_SHELLS 6.0f
+// The game's splash on walls (lib.rs): every wall tile whose centre is within 0.7 of the splash falls to rubble. The
+// game's concrete cracks to a wall first; the window's bytes do not tell concrete from wall, so here both fall at once.
+__device__ inline void fall_walls(Arena& w, float mx, float my) {
+    if (!w.tm || !g_falls) return;
+    float reach = M_SPLASH * 0.7f;
+    int cx = (int)floorf(mx), cy = (int)floorf(my);
+    for (int dy = -3; dy <= 3; dy++) for (int dx = -3; dx <= 3; dx++) {
+        int tx = cx + dx, ty = cy + dy;
+        if ((unsigned)tx >= (unsigned)T_SIDE || (unsigned)ty >= (unsigned)T_SIDE) continue;
+        float px = tx + 0.5f - mx, py = ty + 0.5f - my;
+        if (px * px + py * py > reach * reach) continue;
+        unsigned int c = tile_at(w, tx, ty);
+        if ((c & (T_SOLID | T_FIRE)) != (T_SOLID | T_FIRE) || w.nfall >= FALLS) continue;
+        if (!(w.tsym & T_FELL)) {
+            for (int i = 0; i < T_TILES / 32; i++) w.fbits[i] = 0u;
+            w.tsym |= T_FELL;
+        }
+        unsigned int k = (unsigned int)(ty * T_SIDE + tx);
+        w.fbits[k >> 5] |= 1u << (k & 31u);
+        w.nfall++;
+        w.changed = 1;                       // the route looks again
+    }
+}
+// Nothing fallen, nothing lying: every arena begins so.
+__device__ inline void ground_clear(Arena& w) {
+    w.nfall = 0;
+    for (int k = 0; k < CRATES; k++) { w.cx[k] = w.cy[k] = -1000.0f; w.cs[k] = 0.0f; }
+}
+__device__ inline bool wall_tile(const Arena& w, int tx, int ty) {
+    unsigned int c = tile_at(w, tx, ty);
+    return (unsigned)tx < (unsigned)T_SIDE && (unsigned)ty < (unsigned)T_SIDE && (c & (T_SOLID | T_FIRE)) == (T_SOLID | T_FIRE);
+}
+// The crates of a duel on the ground, by dice of their own (SEED, the duel's): the even ones behind a wall -- an open
+// tile beside a wall, on the wall's far side from the learner -- where one is found, the odd ones (and the even ones
+// that found none) near the line between the two tanks, a few tiles off it, where both pass.
+__device__ void lay_crates(Arena& w, const Tank& A, const Tank& B, uint32_t seed) {
+    int n = min(g_crates, CRATES);
+    Rng cr{seed};
+    for (int k = 0; k < n; k++) {
+        bool put = false;
+        if ((k & 1) == 0) {
+            for (int tries = 0; tries < 24 && !put; tries++) {
+                int tx = 2 + (int)(cr.u() * (T_SIDE - 4)), ty = 2 + (int)(cr.u() * (T_SIDE - 4));
+                unsigned int c = tile_at(w, tx, ty);
+                if (c & T_SOLID) continue;
+                // A wall beside it, between it and the learner: the step toward the learner lands on a wall.
+                float dx = A.x - (tx + 0.5f), dy = A.y - (ty + 0.5f);
+                int sx = fabsf(dx) > fabsf(dy) ? (dx > 0 ? 1 : -1) : 0, sy = sx == 0 ? (dy > 0 ? 1 : -1) : 0;
+                if (!wall_tile(w, tx + sx, ty + sy)) continue;
+                w.cx[k] = tx + 0.5f; w.cy[k] = ty + 0.5f; put = true;
+            }
+        }
+        for (int tries = 0; tries < 16 && !put; tries++) {
+            float f = cr.in(0.2f, 0.8f), off = cr.in(-4.0f, 4.0f);
+            float lx = B.x - A.x, ly = B.y - A.y, l = fmaxf(sqrtf(lx * lx + ly * ly), 1e-3f);
+            float x = A.x + lx * f - ly / l * off, y = A.y + ly * f + lx / l * off;
+            if (x < 1.0f || y < 1.0f || x > ARENA - 1.0f || y > ARENA - 1.0f || (tile_of(w, x, y) & T_SOLID)) continue;
+            w.cx[k] = floorf(x) + 0.5f; w.cy[k] = floorf(y) + 0.5f; put = true;
+        }
+        if (put) w.cs[k] = CRATE_SHELLS;
+    }
+}
+// Game 13's pickup: each crate gives what fits to the nearest living tank within CRATE_R, shells up to the gun's
+// load. Returns the shells the learner (A) took this step.
+__device__ inline float take_crates(Arena& w, Tank& A, Tank& B) {
+    float got = 0.0f;
+    for (int k = 0; k < CRATES; k++) {
+        if (w.cs[k] <= 0.0f) continue;
+        float da = A.hp > 0.0f ? (A.x - w.cx[k]) * (A.x - w.cx[k]) + (A.y - w.cy[k]) * (A.y - w.cy[k]) : 1e9f;
+        float db = B.hp > 0.0f ? (B.x - w.cx[k]) * (B.x - w.cx[k]) + (B.y - w.cy[k]) * (B.y - w.cy[k]) : 1e9f;
+        if (fminf(da, db) > CRATE_R * CRATE_R) continue;
+        Tank& t = da <= db ? A : B;
+        float g = fminf(w.cs[k], SHELLS - t.shells);
+        if (g <= 0.0f) continue;
+        t.shells += g; w.cs[k] -= g;
+        if (&t == &A) got += g;
+    }
+    return got;
+}
+#endif
+
 // The rules' lob, when the gun is ready and a shell is left: at the enemy in the lob's reach, else (the game's
 // shell_boxes) at the nearest live pillbox not its own in that reach.
 __device__ inline void lob(Tank& t, const Tank& en, const Arena& w, Rng& r) {
@@ -2180,6 +2333,9 @@ __device__ inline float land(Tank& t, Tank& en, Arena& w) {
         float dx = w.bx[k] - t.mx, dy = w.by[k] - t.my;
         if (dx * dx + dy * dy <= M_SPLASH * M_SPLASH) w.bhp[k] -= M_DAMAGE * fmaxf(1.0f - sqrtf(dx * dx + dy * dy) / M_SPLASH, 0.25f);
     }
+#ifdef FOREST
+    fall_walls(w, t.mx, t.my);
+#endif
     return took;
 #else
     return 0.0f;
@@ -2293,6 +2449,7 @@ __device__ void lay_ground(Arena& w, Tank& A, Tank& B, Rng& r, const tile_t* win
     for (int b = 0; b < WALLS; b++) { w.wx0[b] = w.wy0[b] = 1e9f; w.wx1[b] = w.wy1[b] = -1e9f; w.whp[b] = -1.0f; }
     w.nwall = 0; w.changed = 0;
     w.tm = win; w.tsym = sym;
+    ground_clear(w);
     A.side = 0; B.side = 1;
     place(A, r, 3.0f, 14.0f, w);
     place(B, r, 50.0f, 61.0f, w);
@@ -2340,6 +2497,7 @@ __device__ void lay_ground(Arena& w, Tank& A, Tank& B, Rng& r, const tile_t* win
         w.bhp[k] = fmaxf(PB_HEALTH * quant(Q_PBHP, r.u()), 1.0f);
         w.bown[k] = own;
     }
+    lay_crates(w, A, B, hash32(r.s ^ 0x0c7a7e50u));   // dice of their own: r is not drawn from
 }
 #endif
 
@@ -2349,7 +2507,7 @@ __device__ void lay_ground(Arena& w, Tank& A, Tank& B, Rng& r, const tile_t* win
 // arena of circles and boxes.
 __device__ inline void lay_out(Arena& w, Tank& A, Tank& B, Rng& r, int win = -1, unsigned int sym = 0u) {
 #ifdef FOREST
-    w.tm = nullptr; w.tsym = 0u;
+    w.tm = nullptr; w.tsym = 0u; ground_clear(w);
     if (win >= 0 && g_nwin > 0) { lay_ground(w, A, B, r, g_win + (size_t)(win % g_nwin) * (T_SIDE * T_SIDE), sym & 7u); return; }
 #endif
 #pragma unroll
@@ -2664,7 +2822,7 @@ __device__ void scen_setup(const Scen& sc, Rng& r, Arena& w, Tank* T, ScenRun& r
     w.nwall = 0;
     w.changed = 0;
     for (int q = 0; q < PILLBOXES; q++) w.bown[q] = -1;
-    w.tm = nullptr; w.tsym = 0u;           // a gauntlet's file lays its own arena: no ground under it
+    w.tm = nullptr; w.tsym = 0u; ground_clear(w);          // a gauntlet's file lays its own arena: no ground under it
 #endif
     const float c = 0.5f * ARENA;
     for (int i = 0; i < 2; i++) {
@@ -3312,7 +3470,7 @@ static int load_windows(const std::string& want, const char* argv0) {
 // played through this file's own code, not a copy: the route, the arcs and NEAR's seven (nav_refresh, as decide works
 // them out at a tank's first step), sense, and the hybrid's rules (scripted with the yardstick's skill, then the
 // errand), so in[0..NIN) is what decide hands the net. The CPU's copy is held to it input by input.
-#define SNS_REC 152
+#define SNS_REC 164
 __device__ void sns_tank(const float* r, Tank& t) {
     t.x = r[0]; t.y = r[1]; t.a = r[2]; t.v = r[3]; t.hp = r[4]; t.reload = r[5];
     t.sx = r[6]; t.sy = r[7]; t.sdx = r[8]; t.sdy = r[9]; t.slife = r[10];
@@ -3334,6 +3492,9 @@ __device__ void sns_arena(const float* r, Arena& w) {
     w.nwall = (int)r[116];
     w.changed = 0;
     w.tm = nullptr; w.tsym = 0u;
+    ground_clear(w);
+    // The reward sense's crates (17 December): x, y and shells of each, from 152.
+    for (int k = 0; k < CRATES; k++) { w.cx[k] = r[152 + 3 * k]; w.cy[k] = r[153 + 3 * k]; w.cs[k] = r[154 + 3 * k]; }
 }
 __global__ void parity_senses(const float* __restrict__ fx, float* ys, int n, const tile_t* __restrict__ ground) {
     int k = blockIdx.x * blockDim.x + threadIdx.x;
@@ -3446,7 +3607,9 @@ __global__ void sense_log_play(const float* __restrict__ champ, int duels, int s
     int still = 0;
     for (int t = 0; t < steps; t++) {
         if (A.hp <= 0.0f || B.hp <= 0.0f) break;
-        if (t == 0 || w.changed) { nav_reset(w, grid, navA, &navB); w.changed = 0; }
+        // A fallen wall is routed round anew at most every FALL_ROUTE steps (2 s): a reset rebuilds the whole grid, and
+        // one at every fall made training 16% slower; the rays and the hull see a fall at once.
+        if (t == 0 || (w.changed && t % FALL_ROUTE == 0)) { nav_reset(w, grid, navA, &navB); w.changed = 0; }
         navA.gx = B.x; navA.gy = B.y; navA.now = t;
         navB.gx = A.x; navB.gy = A.y; navB.now = t;
         decide(sm, A, B, w, in, actA, &navA);
@@ -3471,6 +3634,7 @@ __global__ void sense_log_play(const float* __restrict__ champ, int duels, int s
         land(B, A, w);
         guns(w, A, B);
         takeover(w, A, B);
+        take_crates(w, A, B);
         if (stall_steps(w, A, B, hsum, still)) break;
     }
     nrec[d] = m;
@@ -3655,6 +3819,7 @@ __global__ void __launch_bounds__(256, MINB) play(const float* __restrict__ pop,
 #ifdef FOREST
     unsigned int a_took = 0;
     float held_s = 0.0f;
+    float a_crate = 0.0f;                  // the shells the learner took from crates
     float hsum = A.hp + B.hp;              // STALL: the armour both had last step, and the steps nothing has changed
     int still = 0;
 #endif
@@ -3667,7 +3832,9 @@ __global__ void __launch_bounds__(256, MINB) play(const float* __restrict__ pop,
     for (; t < steps; t++) {
         if (A.hp <= 0.0f || B.hp <= 0.0f) break;
 #ifdef NAV
-        if (t == 0 || w.changed) { nav_reset(w, grid, navA, &navB); w.changed = 0; }
+        // A fallen wall is routed round anew at most every FALL_ROUTE steps (2 s): a reset rebuilds the whole grid, and
+        // one at every fall made training 16% slower; the rays and the hull see a fall at once.
+        if (t == 0 || (w.changed && t % FALL_ROUTE == 0)) { nav_reset(w, grid, navA, &navB); w.changed = 0; }
         navA.gx = B.x; navA.gy = B.y; navA.now = t;
         navB.gx = A.x; navB.gy = A.y; navB.now = t;
         opened += decide(wA, A, B, w, in, actA, &navA);
@@ -3704,6 +3871,7 @@ __global__ void __launch_bounds__(256, MINB) play(const float* __restrict__ pop,
 #ifdef FOREST
         a_took += takeover(w, A, B);
         held_s += held_by(w, A) * DT;
+        a_crate += take_crates(w, A, B);
         if (stall_steps(w, A, B, hsum, still)) { t++; break; }
 #endif
 #else
@@ -3730,6 +3898,8 @@ __global__ void __launch_bounds__(256, MINB) play(const float* __restrict__ pop,
 #ifdef FOREST
     // The game's score of the duel, in kills: the kill, each pillbox taken, each held ten seconds.
     f += SCORE_KILL_W * (B.hp <= 0.0f ? 1.0f : 0.0f) + SCORE_CAPTURE_W * a_took + SCORE_HOLD_W * (held_s / HOLD_EVERY_S);
+    // A crate's shells, each paid (--crate-pay): the reward Paul asked for, seen by both tanks, taken by the nearer.
+    f += g_crate_pay * a_crate;
 #endif
     atomicAdd(&score, f);
     if (won) atomicAdd(&sw, 1u); else if (lost) atomicAdd(&sl, 1u); else atomicAdd(&sd, 1u);
@@ -3866,7 +4036,9 @@ __global__ void __launch_bounds__(256, 1) trace_play(const float* __restrict__ c
     for (; t < steps; t++) {
         if (A.hp <= 0.0f || B.hp <= 0.0f) break;
 #ifdef NAV
-        if (t == 0 || w.changed) { nav_reset(w, grid, navA, &navB); w.changed = 0; }
+        // A fallen wall is routed round anew at most every FALL_ROUTE steps (2 s): a reset rebuilds the whole grid, and
+        // one at every fall made training 16% slower; the rays and the hull see a fall at once.
+        if (t == 0 || (w.changed && t % FALL_ROUTE == 0)) { nav_reset(w, grid, navA, &navB); w.changed = 0; }
         navA.gx = B.x; navA.gy = B.y; navA.now = t;
         navB.gx = A.x; navB.gy = A.y; navB.now = t;
         decide(champ, A, B, w, in, actA, &navA);
@@ -4076,6 +4248,9 @@ struct Opt {
     std::string sense_log = "";                      // --sense-log OUT --champions C.bin (the world gap)
     std::string windows = "";                        // --windows PATH|none: the game's ground (FOREST builds)
     float stall = 10.0f;                             // --stall S: a duel on the ground where nothing changes for S s ends (0: never)
+    int crates = 3;                                  // --crates N: crates a duel on the ground lays (0: none; at most CRATES)
+    float crate_pay = 0.05f;                         // --crate-pay P: what the learner is paid a shell it takes from one
+    int falls = 1;                                   // --falls 0: the ground's walls never fall to the mortar
     int gauntlet_runs = 256;
     std::string tasks = "";
     float task_p = 0.25f;
@@ -4095,6 +4270,8 @@ static void usage() {
             "crucible ... --windows PATH|none (FOREST builds): the game's ground under every duel (default windows.bin here or\n"
             "    beside the binary, written by treadcore-brain's onenet_windows.rs); none: the arena of circles and boxes\n"
             "crucible ... --stall S (FOREST builds, on the ground): a duel where nothing changes for S s ends a draw (10; 0 never)\n"
+            "crucible ... --crates N --crate-pay P --falls 0|1 (FOREST builds, on the ground): N crates a duel (3; at most 4), P a\n"
+            "    shell taken (0.05), walls falling to the mortar's splash (1)\n"
             "crucible --sense-log OUT --champions C.bin [--trace-duels N] [--trace-seed S] [--steps N] [--spar P] (NEAR builds):\n"
             "    the senses the champion's net reads in training's duels, every tenth step\n"            "  --tasks DIR [--task-p P]: the first P of each individual's warps play one of DIR's files instead of duels,\n"
             "    on training's own dice, paid for passing, for the way it closed to its goal and for the score;\n"
@@ -4960,6 +5137,9 @@ int main(int argc, char** argv) {
         else if (a == "--sense-log") o.sense_log = val();
         else if (a == "--windows") o.windows = val();
         else if (a == "--stall") o.stall = (float)atof(val());
+        else if (a == "--crates") o.crates = atoi(val());
+        else if (a == "--crate-pay") o.crate_pay = (float)atof(val());
+        else if (a == "--falls") o.falls = atoi(val());
         else if (a == "--task-p") o.task_p = (float)atof(val());
         else usage();
     }
@@ -4996,6 +5176,11 @@ int main(int argc, char** argv) {
         int st = (int)(o.stall / DT + 0.5f);
         CK(cudaMemcpyToSymbol(g_stall, &st, sizeof(st)));
         if (st > 0) printf("# stall: a duel on the ground where nothing changes for %g s ends, a draw\n", o.stall);
+        int cn = std::max(0, std::min(o.crates, CRATES));
+        CK(cudaMemcpyToSymbol(g_crates, &cn, sizeof(cn)));
+        CK(cudaMemcpyToSymbol(g_crate_pay, &o.crate_pay, sizeof(o.crate_pay)));
+        CK(cudaMemcpyToSymbol(g_falls, &o.falls, sizeof(o.falls)));
+        printf("# crates: %d a duel of %g shells, %g a shell taken; walls %s the mortar\n", cn, CRATE_SHELLS, o.crate_pay, o.falls ? "fall to" : "stand against");
     }
 #endif
     if (!o.parity_fx.empty()) return run_parity(o.parity_fx, o.parity_out);
