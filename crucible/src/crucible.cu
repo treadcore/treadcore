@@ -2422,6 +2422,13 @@ __constant__ float Q_PBNEAR[17] = {0.663f, 9.564f, 12.269f, 15.035f, 18.374f, 20
 #define PB_OWN_MINE 0.3f               // senses do not say whose a pillbox is; the 68% above is met by these)
 #define START_NEAR 10.0f               // the enemy starts 10 to 40 tiles off (the Duelist steps in under RANGE)
 #define START_FAR 40.0f
+// FAR STARTS (Paul, 18 December 2026, the world gap: in the game no enemy is in sight on 97.5% of the steps, in these
+// duels on 53%; the champion's gate opened on 25% of the game's travelling steps and the game paid it for none, so the
+// CPUs' evolution shut it, and the cards, which never saw the travel, dropped that net). --far P: a share P of the
+// duels on the ground puts the enemy at the farthest of FAR_TRIES free places on the window, a journey first. 0 draws
+// no dice, so every duel is the one it was.
+#define FAR_TRIES 32
+__device__ float g_far = 0.0f;
 __device__ inline float quant(const float* q, float u) {
     float f = fminf(fmaxf(u, 0.0f), 0.99999f) * 16.0f;
     int i = (int)f;
@@ -2462,7 +2469,16 @@ __device__ void lay_ground(Arena& w, Tank& A, Tank& B, Rng& r, const tile_t* win
         float x = (c % T_SIDE) + 0.5f, y = (c / T_SIDE) + 0.5f;
         if (ground_free(w, x, y)) { A.x = x; A.y = y; at = true; }
     }
-    for (int tries = 0; tries < 64; tries++) {
+    bool far = g_far > 0.0f && r.u() < g_far;
+    if (far) {
+        float best = -1.0f;
+        for (int tries = 0; tries < FAR_TRIES; tries++) {
+            float x = r.in(2.0f, ARENA - 2.0f), y = r.in(2.0f, ARENA - 2.0f);
+            float d2 = (x - A.x) * (x - A.x) + (y - A.y) * (y - A.y);
+            if (d2 > best && ground_free(w, x, y)) { best = d2; B.x = x; B.y = y; }
+        }
+    }
+    for (int tries = 0; tries < 64 && !far; tries++) {
         float b = r.in(-3.14159265f, 3.14159265f), d = r.in(START_NEAR, START_FAR);
         float x = A.x + d * __cosf(b), y = A.y + d * __sinf(b);
         if (ground_free(w, x, y)) { B.x = x; B.y = y; break; }
@@ -4251,6 +4267,7 @@ struct Opt {
     int crates = 3;                                  // --crates N: crates a duel on the ground lays (0: none; at most CRATES)
     float crate_pay = 0.05f;                         // --crate-pay P: what the learner is paid a shell it takes from one
     int falls = 1;                                   // --falls 0: the ground's walls never fall to the mortar
+    float far = 0.0f;                                // --far P: the share of duels on the ground begun far apart
     int gauntlet_runs = 256;
     std::string tasks = "";
     float task_p = 0.25f;
@@ -4272,6 +4289,8 @@ static void usage() {
             "crucible ... --stall S (FOREST builds, on the ground): a duel where nothing changes for S s ends a draw (10; 0 never)\n"
             "crucible ... --crates N --crate-pay P --falls 0|1 (FOREST builds, on the ground): N crates a duel (3; at most 4), P a\n"
             "    shell taken (0.05), walls falling to the mortar's splash (1)\n"
+            "crucible ... --far P (FOREST builds, on the ground): a share P of the duels begins with the enemy as far off as the\n"
+            "    window allows, a journey first (0)\n"
             "crucible --sense-log OUT --champions C.bin [--trace-duels N] [--trace-seed S] [--steps N] [--spar P] (NEAR builds):\n"
             "    the senses the champion's net reads in training's duels, every tenth step\n"            "  --tasks DIR [--task-p P]: the first P of each individual's warps play one of DIR's files instead of duels,\n"
             "    on training's own dice, paid for passing, for the way it closed to its goal and for the score;\n"
@@ -5140,6 +5159,7 @@ int main(int argc, char** argv) {
         else if (a == "--crates") o.crates = atoi(val());
         else if (a == "--crate-pay") o.crate_pay = (float)atof(val());
         else if (a == "--falls") o.falls = atoi(val());
+        else if (a == "--far") o.far = (float)atof(val());
         else if (a == "--task-p") o.task_p = (float)atof(val());
         else usage();
     }
@@ -5181,6 +5201,9 @@ int main(int argc, char** argv) {
         CK(cudaMemcpyToSymbol(g_crate_pay, &o.crate_pay, sizeof(o.crate_pay)));
         CK(cudaMemcpyToSymbol(g_falls, &o.falls, sizeof(o.falls)));
         printf("# crates: %d a duel of %g shells, %g a shell taken; walls %s the mortar\n", cn, CRATE_SHELLS, o.crate_pay, o.falls ? "fall to" : "stand against");
+        float fp = std::max(0.0f, std::min(o.far, 1.0f));
+        CK(cudaMemcpyToSymbol(g_far, &fp, sizeof(fp)));
+        if (fp > 0.0f) printf("# far: %g of the duels begin with the enemy at the farthest of %d free places on the window\n", fp, FAR_TRIES);
     }
 #endif
     if (!o.parity_fx.empty()) return run_parity(o.parity_fx, o.parity_out);
