@@ -129,6 +129,10 @@ pub struct Args {
     pub style: voxel::TankStyle,
     /// Start with the bot driving my tank (`--autopilot`; O in play).
     pub autopilot: bool,
+    /// The autopilot drives with this bot style's brain instead of the
+    /// rules' Commander (`--autopilot-style pilot`: the net alone at the
+    /// wheel of my own tank; Paul, 17 December). None: the Commander.
+    pub autopilot_style: Option<&'static treadcore_brain::styles::Style>,
     /// Bot teammates and rivals as plain RuleBots, not fleet roles
     /// (`--plain-bots`).
     pub plain_bots: bool,
@@ -178,6 +182,7 @@ fn parse_args() -> Args {
         keys: None,
         style: voxel::TankStyle::default(),
         autopilot: false,
+        autopilot_style: None,
         plain_bots: false,
         brain_file: None,
         bots: Vec::new(),
@@ -224,6 +229,16 @@ fn parse_args() -> Args {
             "--fleets" => a.fleets = true,
             "--weights" => a.weights = Some(val()),
             "--autopilot" => a.autopilot = true,
+            "--autopilot-style" => {
+                let w = val();
+                match treadcore_brain::styles::find(&w) {
+                    Some(s) => a.autopilot_style = Some(s),
+                    None => {
+                        eprintln!("{}", treadcore_sim::chair::usage("treadcore", &format!("--autopilot-style: no style {:?}: {}", w, treadcore_brain::styles::names())));
+                        std::process::exit(2)
+                    }
+                }
+            }
             "--plain-bots" => a.plain_bots = true,
             "--brain-file" => a.brain_file = Some(val()),
             "--bots" => {
@@ -288,7 +303,7 @@ fn parse_args() -> Args {
             }
 
             "-h" | "--help" => {
-                println!("treadcore [--solo | --lan] [--name N] [--game G] [--want N] [--peer HOST:PORT] [--introducer HOST:PORT] [--no-beacon] [--identity FILE] [--seed S] [--seconds N] [--window X,Y,W,H] [--swarm SECONDS] [--players 1..16] [--teams N] [--rookies N] [--skill 0..1] [--wingmen N] [--fleets] [--weights FILE] [--style bulwark|strider|rattler] [--autopilot] [--plain-bots] [--speed 1|2|4] [--keys FILE] [--map FILE|island] [--industry] [--respawns N|unlimited] [--mute] [--write-sounds DIR]");
+                println!("treadcore [--solo | --lan] [--name N] [--game G] [--want N] [--peer HOST:PORT] [--introducer HOST:PORT] [--no-beacon] [--identity FILE] [--seed S] [--seconds N] [--window X,Y,W,H] [--swarm SECONDS] [--players 1..16] [--teams N] [--rookies N] [--skill 0..1] [--wingmen N] [--fleets] [--weights FILE] [--style bulwark|strider|rattler] [--autopilot] [--autopilot-style STYLE] [--plain-bots] [--speed 1|2|4] [--keys FILE] [--map FILE|island] [--industry] [--respawns N|unlimited] [--mute] [--write-sounds DIR]");
 
 
                 std::process::exit(0);

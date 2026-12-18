@@ -27,7 +27,7 @@ pub struct GoalPlugin;
 
 impl Plugin for GoalPlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(Pilot { brain: { let mut c = Commander::new(0x60A1, "goal"); c.pings = true; c.answers_pings = true; c }, coord: false, folded: false, last: None }).add_systems(Startup, autopilot).add_systems(Update, (pilot, rotation_marks));
+        app.insert_resource(Pilot { brain: { let mut c = Commander::new(0x60A1, "goal"); c.pings = true; c.answers_pings = true; c }, coord: false, folded: false, last: None, driver: None }).add_systems(Startup, autopilot).add_systems(Update, (pilot, rotation_marks));
     }
 }
 
@@ -40,6 +40,10 @@ pub struct Pilot {
     pub folded: bool,
     /// The tick last thought on: once a tick, not once a frame.
     last: Option<Tick>,
+    /// `--autopilot-style`: the brain that drives while the autopilot is on
+    /// (the Pilot: the net alone). The Commander still holds the goal, so O,
+    /// a click and Space turn it on and off as ever. None: the Commander drives.
+    pub driver: Option<Box<dyn Brain>>,
 }
 
 impl Pilot {
@@ -123,6 +127,9 @@ impl Pilot {
 
     /// The top strip's words: the goal and what it is doing.
     pub fn status(&self) -> String {
+        if let (Some(d), false) = (self.driver.as_ref(), self.brain.goal == Goal::Manual) {
+            return format!("GOAL auto: the net drives, {}", d.status());
+        }
         match self.brain.goal {
             Goal::Manual => String::new(),
             Goal::Auto => match self.brain.rung {
@@ -140,6 +147,11 @@ impl Pilot {
 /// who musters the crews and hands out the fort (the host deals the
 /// team as a bots' team for it, session.rs).
 fn autopilot(args: Res<crate::Args>, mut pilot: ResMut<Pilot>) {
+    if let Some(style) = args.autopilot_style {
+        let rules = || -> Box<dyn Brain> { Box::new(Commander::new(0x60A2, "you")) };
+        pilot.driver = Some(treadcore_brain::styles::make(style, &treadcore_brain::fleet::settings(), "you", rules));
+        info!("autopilot: {} ({}) drives my tank", style.name, style.about);
+    }
     if args.autopilot {
         pilot.brain.fleet.on = true;
         pilot.brain.set_goal(Goal::Auto);
@@ -173,7 +185,13 @@ fn pilot(mut view: ResMut<View>, mut orders: ResMut<Orders>, mut pilot: ResMut<P
             }
             let mut seen = obs.clone();
             seen.events = std::mem::take(&mut view.unthought);
-            let cmds = pilot.brain.think_on(&seen, view.map.as_ref());
+            let mut cmds = pilot.brain.think_on(&seen, view.map.as_ref());
+            if pilot.brain.goal != Goal::Manual {
+                let map = view.map.as_ref();
+                if let Some(d) = pilot.driver.as_mut() {
+                    cmds = if seen.me.as_ref().map(|t| t.alive).unwrap_or(false) { d.think_on(&seen, map) } else { vec![] };
+                }
+            }
             orders.0.extend(cmds);
             // On the autopilot, the tank comes back by itself when the
             // match allows it, as a bot's does (V by hand otherwise).
@@ -215,6 +233,27 @@ fn rotation_marks(view: Res<View>, pilot: Res<Pilot>, mut gizmos: Gizmos) {
 mod tests {
     use super::*;
 
+    /// `--autopilot-style pilot` (17 December): with the autopilot on, the
+    /// net drives my tank and the HUD says so; off, the line is empty again.
+    #[test]
+    fn the_net_drives_my_tank_on_the_autopilot() {
+        let style = treadcore_brain::styles::find("pilot").expect("the Pilot is a style");
+        let driver = treadcore_brain::styles::make(style, &treadcore_brain::fleet::settings(), "you", || Box::new(Commander::new(2, "you")));
+        let mut pilot = Pilot { brain: Commander::new(1, "me"), coord: false, folded: false, last: None, driver: Some(driver) };
+        assert_eq!(pilot.status(), "", "off: the wheel is mine");
+        pilot.brain.set_goal(Goal::Auto);
+        assert!(pilot.status().starts_with("GOAL auto: the net drives"), "{}", pilot.status());
+        let mut w = treadcore_sim::World::new(treadcore_sim::Scenario::bots(2));
+        let mut gave = 0;
+        for _ in 0..(5 * TICK_HZ) {
+            let obs = w.observe(0);
+            let cmds = pilot.driver.as_mut().unwrap().think_on(&obs, Some(&w.map));
+            gave += cmds.len();
+            w.step(&cmds.into_iter().map(|cmd| Order { player: 0, cmd }).collect::<Vec<_>>());
+        }
+        assert!(gave > 0, "the net gave my tank no orders in 5 s");
+    }
+
     /// Backlog 50 (roadmap 11c, "allies' goals"): hosting, the screen
     /// shows each allied bot's rung and what it is going for, as the
     /// session's FLEET lines carry them from the bots' own status.
@@ -231,7 +270,7 @@ mod tests {
         }
         let line = format!("{:<12} {}", "ally", ally.status());
         assert!(line.contains("auto > "), "the ally's status names its rung: {}", line);
-        let pilot = Pilot { brain: Commander::new(1, "me"), coord: true, folded: false, last: None };
+        let pilot = Pilot { brain: Commander::new(1, "me"), coord: true, folded: false, last: None, driver: None };
         let screen = pilot.screen(&w.observe(0), &[line.clone()]);
         assert!(screen.contains("FLEET\n") && screen.contains(&line), "{}", screen);
     }
