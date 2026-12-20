@@ -224,7 +224,7 @@ weights! {
     // is finite"). A smelter by the ore is an improvement the cycle offers at w_works; the ore run is a
     // crew's trip when the side's shells run low. 0 turns the run off.
     OreLow "ore_low" 10.0, "ore (game 6): a crew fetches ore when the side's nearest depot holds fewer shells than this; 0 never";
-    OreReach "ore_reach" 40.0, "ore (game 6): a deposit within this of the base is worth a smelter and a run, tiles";
+    OreReach "ore_reach" 17.2783, "ore (game 6): a deposit within this of the base is worth a smelter and a run, tiles";
     // GAME 7, THE LOGISTICS OF A BASE: oil runs when the refinery is short, the city the guard builds as
     // quartermaster, and the first thing supply buys.
     OilLow "oil_low" 6.5997, "oil (game 7): a crew fetches oil when the side's refinery holds less than this; 0 never";
