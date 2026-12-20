@@ -10616,3 +10616,24 @@ Every other file is identical, run for run, at 20 and at 40. treadcore-brain: 17
 **Still open.** Under about 15 tiles G13 and G14 collapse, so the census's reads at 10 to 14 (+0.59) cannot pass the guard. 20 is the value to send. The training course `13-g17-with-an-enemy` keeps the old geometry. The nets' gauntlet (`make gauntlet`) reads G17 anew from today.
 
 **On main, 20 December.** The change waited on the branch `g17-reach` for a month. Since 16 December the guard had again held every candidate with `ore_reach` 20 that passed its reads and its families, on G17 and on G37. On 4472cea with the deposit moved, the rules pass G17 in 200 of 200 runs at `ore_reach` 40 and at 20; treadcore-brain: 206 passed. G37 is not touched: candidates that also shorten the reach at which a base's call is answered (`answer_base` × `ping_defend_reach`, 22 tiles today, about 6 in theirs) still fail it, at 2%.
+
+## 172. The Pilot keeps its bubble up: an interceptor reflex for the one-net brain, 20 December
+
+Paul, on orrery's question of where the Pilot loses its 23 points: "ok. code it."
+
+**Why.** orrery's `tools/pilot-terms.py` pairs the census's REWARD_LOG of a net's census with the rules' on the same seeds, seat by seat. Over 52 seeds the Pilot's seats (`bot_style` 18, `bot_mix` 2) score 25.5 a seat where the rules score 73.5, and the rest of its team does no worse. The Pilot was out of lives by 300 s of 900 in 97% of its games: 1.15 deaths in the first minute against the rules' 0.22. With `CENSUS_ACTS=1` on 24 seeds of a team all of Pilots, 1,003 of 1,195 deaths were by strike drones, 135 by indirect fire, 50 by a tank's direct shot. `OneNetBrain` gave only Move, Stop and FireDirect: its six interceptors never left the bay, and no evolution of the net could launch them.
+
+**What changed.** `onenet_brain.rs air_guard`: the RuleBot's bubble rule (lib.rs, "1. The bubble"): an interceptor launched while fewer than `GUARD` (2) are on station, `GUARD_PRESSED` (4) with a hostile drone within the bubble and 10 tiles, none from inside a working jammer of the side, and the bubble at 8 tiles while three or more hostile drones are near. The orders follow the net's; where to go and when to shoot stay the net's. No sense and no weight changes, so crucible's nets play as before and the GPU and the game read the same inputs.
+
+**Proved.** The census binary of this tree, the champion r0424 v16, 52 seeds from 981,000,000 at 900 s on every map, respawns 3:
+
+| | the Pilot's seats | the trial team, a seat against the others |
+|---|---|---|
+| before | 25.5 | -21.71 ± 1.04 |
+| with the guard | 30.8 | -18.98 ± 1.28 |
+| paired, seed by seed | **+5.31 ± 0.65** | |
+
+treadcore-brain: 207 passed (with `the_pilot_keeps_its_bubble_up`).
+
+**Still open.** The Pilot's seats still score 42 under the rules', most of it advance (-14), enemy pillboxes (-5.4), advance stages (-4.2), pillbox damage (-3.9) and kills (-3.4). It cannot build (-3.2). It still dies about four times in a match, now later.
+

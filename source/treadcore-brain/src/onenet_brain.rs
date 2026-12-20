@@ -33,6 +33,33 @@ pub const TURN_STEP: f32 = 0.4;
 /// Ticks between decisions: crucible's step of 0.1 s.
 pub const DECIDE_TICKS: Tick = (TICK_HZ / 10) as Tick;
 
+/// THE AIR GUARD (20 December 2026): the interceptors kept on station, and how many with a hostile drone near, as the
+/// RuleBot keeps them (lib.rs, "1. The bubble"). A crucible net has no output that launches a drone and no sense that
+/// sees one, so the Pilot went to war with its six interceptors in the bay: 1,003 of 1,195 deaths (84%) were by strike
+/// drones, 4% by a tank's direct shot, and it was out of lives by 300 s of 900 in 97% of its games. It is the tank's
+/// reflex, not the rules' judgment: where to go and when to shoot stay the net's.
+pub const GUARD: usize = 2;
+pub const GUARD_PRESSED: usize = 4;
+
+/// The orders that keep the bubble up: an interceptor when one is wanting, and the bubble wide while a swarm is in.
+pub fn air_guard(obs: &Observation, me: &Tank) -> Vec<Command> {
+    let mut cmds = Vec::new();
+    let hostile = obs.hostile_drones().filter(|d| d.pos.dist(me.pos) <= me.bubble + DETECT_MARGIN + 6.0).count();
+    let up = obs.my_drones().filter(|d| d.kind == DroneKind::Interceptor).count();
+    // Inside a jammer of its own side a drone is lost as it leaves (the RuleBot's rule, step 10i).
+    let grounded = obs.structures.iter().any(|x| {
+        x.kind == StructureKind::Jammer && x.working() && x.owner.map(|o| obs.allied(o)).unwrap_or(false) && x.pos.dist(me.pos) <= JAMMER_RANGE + me.bubble + 1.0
+    });
+    if up < if hostile > 0 { GUARD_PRESSED } else { GUARD } && me.bay.interceptor > 0 && !grounded {
+        cmds.push(Command::Launch { kind: DroneKind::Interceptor, task: DroneTask::Return });
+    }
+    let bubble = if hostile >= 3 { 8.0 } else { BUBBLE_DEFAULT };
+    if (me.bubble - bubble).abs() > 0.5 {
+        cmds.push(Command::SetBubble { radius: bubble });
+    }
+    cmds
+}
+
 fn wrap(mut a: f32) -> f32 {
     while a > std::f32::consts::PI {
         a -= std::f32::consts::TAU;
@@ -312,7 +339,8 @@ impl Brain for OneNetBrain {
             return Vec::new();
         }
         let (Some(map), Some(me)) = (map, obs.me.as_ref().filter(|t| t.alive)) else { return Vec::new() };
-        let Some([turn, speed, fire]) = self.drive(obs, map) else { return Vec::new() };
+        let guard = air_guard(obs, me);
+        let Some([turn, speed, fire]) = self.drive(obs, map) else { return guard };
         let mut cmds = Vec::new();
         let ahead = V2::from_heading(me.heading + turn * std::f32::consts::PI);
         if speed > 0.05 {
@@ -329,6 +357,7 @@ impl Brain for OneNetBrain {
                 cmds.push(Command::FireDirect { at });
             }
         }
+        cmds.extend(guard);
         self.last = format!("turn {:+.2} speed {:.2}{}", turn, speed, if fire > 0.0 { " fire" } else { "" });
         cmds
     }
@@ -373,6 +402,21 @@ mod tests {
     /// A net of zeros has its gate at tanh(0) = 0, shut: it plays the rules exactly.
     fn zero_brain(nin: usize) -> OneNetBrain {
         OneNetBrain::new("zero", OneNet::new(nin, 48, 6, vec![0.0; nw_of(nin, 48, 6)]).unwrap())
+    }
+
+    /// The Pilot's bubble goes up, two on station and no more while the sky is clear.
+    #[test]
+    fn the_pilot_keeps_its_bubble_up() {
+        let mut w = world();
+        w.tanks[1].alive = false;
+        let mut b = zero_brain(WORLD_HYBRID);
+        for _ in 0..10 * TICK_HZ {
+            let obs = w.observe(0);
+            let orders: Vec<Order> = b.think_on(&obs, Some(&w.map)).into_iter().map(|cmd| Order { player: 0, cmd }).collect();
+            w.step(&orders);
+        }
+        let up = w.drones.iter().filter(|d| d.owner == 0 && d.kind == DroneKind::Interceptor).count();
+        assert_eq!(up, GUARD, "interceptors on station in a clear sky");
     }
 
     #[test]

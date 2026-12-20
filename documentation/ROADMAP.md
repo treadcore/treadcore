@@ -1572,6 +1572,9 @@ cause, goal and step, hypothesis, proof (with the seeds a census needs,
 111. G17's deposit within reach. (20 December; LR 171, CI-119.) 16 tiles
     from the port, not 28: the guard held 21 candidates with `ore_reach`
     20 on it. Next: whether a scenario should pin a tuned reach at all.
+112. The Pilot keeps its bubble up. (20 December; LR 172, CI-120.) Its
+    interceptors launched as a reflex: +5.31 a seat. Next: what the net
+    is paid in orrery's evolution, by its own seats (fit=seat).
 
 ## Sequencing
 

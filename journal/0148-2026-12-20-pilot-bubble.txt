@@ -1,0 +1,21 @@
+Newsgroups: treadcore.dev
+From: Paul Richeson <paul@treadcore.org>
+Date: Sun, 20 Dec 2026 21:00:00 +0000
+Subject: [JOURNAL 0148] The Pilot keeps its bubble up
+Message-ID: <0148.20261220@treadcore.org>
+In-Reply-To: <0147.20261220@treadcore.org>
+Organization: treadcore.org
+Keywords: Pilot, one net, interceptors, strike drones, census
+
+## Abstract
+
+The Pilot, the net alone at the wheel, never launched an interceptor:
+the one-net brain had no such order and the net no such sense. 84% of
+its deaths were by strike drones, and it was out of lives a third of the
+way into its matches. It now keeps two interceptors up, four under
+attack, as the RuleBot does. Its seats gain +5.31 +/- 0.65 on 52 seeds.
+
+## Session
+
+source/treadcore-brain/src/onenet_brain.rs. LR 172, CI-120, CHANGELOG,
+ROADMAP 112, this entry. The analysis is orrery's tools/pilot-terms.py.
