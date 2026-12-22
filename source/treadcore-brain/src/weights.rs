@@ -98,12 +98,12 @@ weights! {
     Finish "w_finish" 0.552896, "target: one direct shot from dead";
     Boat "w_boat" 2.0, "target: afloat, a boat sinks at one hit";
     Called "w_called" 0.8, "target: a teammate pinged it";
-    CalledFor "called_for" 7.5, "target: seconds a ping stays a call";
+    CalledFor "called_for" 15.0, "target: seconds a ping stays a call";
     Focus "w_focus" 0.5, "target: each teammate already on it";
     FocusCap "focus_cap" 3.91886, "target: teammates on it before overkill (rounded)";
     Overkill "w_overkill" 0.6, "target: off for each teammate past the cap";
     InRange "w_in_range" 1.4, "target: in direct range now";
-    Threat "w_threat" 0.6, "target: menacing a teammate or the base";
+    Threat "w_threat" 1.2, "target: menacing a teammate or the base";
     BaseR "base_r" 2.24174, "target: the base's reach for w_threat, tiles";
     Stick "w_stick" 0.322391, "target: the one already chosen";
     Shooter "w_shooter" 1.29455, "target: the tank that last shot at this one, for ten seconds (LR 142, the gauntlet's G20)";
@@ -123,7 +123,7 @@ weights! {
     Kite "kite" 1.0, "kite: on (1) or off (0) (rounded)";
     KiteMargin "kite_margin" 0.86037, "kite: the waiting ring past the target's reach, tiles";
     KiteIn "kite_in" 1.125, "kite: the ring a step in ends on, tiles";
-    KiteInAlone "kite_in_alone" 6.0, "kite: the ring a step in ends on with no friend inside `odds_r` of the target, tiles: alone, a shallow step in fires from near the target's reach and is out again before its gun is loaded; with friends, the step in closes (LR 145, the gauntlet's G21 and G22; Paul: \"kite and dance, unless we have backup\")";
+    KiteInAlone "kite_in_alone" 5.40263, "kite: the ring a step in ends on with no friend inside `odds_r` of the target, tiles: alone, a shallow step in fires from near the target's reach and is out again before its gun is loaded; with friends, the step in closes (LR 145, the gauntlet's G21 and G22; Paul: \"kite and dance, unless we have backup\")";
     KiteTurn "kite_turn" 0.8, "kite: seconds a step in takes beyond the drive";
     KiteSpare "kite_spare" 0.4, "kite: seconds of the target's reload to spare";
     // Smoothing (LR 7).
@@ -145,7 +145,7 @@ weights! {
     // Crossings and islands (LR 6.2).
     BridgeSoft "bridge_soft" 24.0, "crossing: a bridge this long or shorter costs no extra";
     LongBridge "k_long" 0.5, "crossing: the square cost of each tile past bridge_soft";
-    BoatCost "c_boat" 5.0, "crossing: a boat's price in material";
+    BoatCost "c_boat" 2.5, "crossing: a boat's price in material";
     Launch "t_launch" 3.0, "crossing: the launch and the landing, in material";
     TreesPerMaterial "tree_material" 1.0, "crossing: material a tree gives";
     ForestNeed "forest_need" 56.5564, "island: trees a base will ask for";
