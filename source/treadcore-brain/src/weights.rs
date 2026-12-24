@@ -99,7 +99,7 @@ weights! {
     Boat "w_boat" 2.0, "target: afloat, a boat sinks at one hit";
     Called "w_called" 0.8, "target: a teammate pinged it";
     CalledFor "called_for" 15.0, "target: seconds a ping stays a call";
-    Focus "w_focus" 0.5, "target: each teammate already on it";
+    Focus "w_focus" 0.452918, "target: each teammate already on it";
     FocusCap "focus_cap" 3.91886, "target: teammates on it before overkill (rounded)";
     Overkill "w_overkill" 0.6, "target: off for each teammate past the cap";
     InRange "w_in_range" 1.4, "target: in direct range now";
@@ -113,7 +113,7 @@ weights! {
     PillboxWorth "pillbox_worth" 1.4, "odds: a hostile pillbox as a share of a tank";
     StrikeWorth "strike_worth" 0.506675, "odds: a hostile strike drone as a share of a tank";
     EngageOdds "engage_odds" 0.353899, "odds: below these, with help coming, mass";
-    PressOdds "press_odds" 1.33767, "odds: above these, close in";
+    PressOdds "press_odds" 0.872597, "odds: above these, close in";
     ComingR "coming_r" 221.036, "odds: teammates this near are coming, tiles";
     MassFor "mass_for" 12.0, "odds: seconds to hold off for them";
     AnswerCap "answer_cap" 1.07631, "pings: this many nearer teammates answer instead (rounded)";
@@ -169,9 +169,9 @@ weights! {
     PingDefendReach "ping_defend_reach" 49.6336, "pings: a call to defend is answered this near, tiles";
     PingDefendHold "ping_defend_hold" 3.0, "pings: a defence is held this many times as long as a rally";
     AnswerBase "answer_base" 0.443922, "the base's alarm (game 12): answered within this share of ping_defend_reach; 0 never";
-    CrateReach "crate_reach" 1.63045, "a crate in sight with what the tank has room for (game 13) is taken within this many tiles, no fight near; 0 never";
+    CrateReach "crate_reach" 1.07747, "a crate in sight with what the tank has room for (game 13) is taken within this many tiles, no fight near; 0 never";
     PingWarnReach "ping_warn_reach" 6.25, "pings: a warning moves a tank this near it, tiles";
-    PingWarnFlee "ping_warn_flee" 15.0, "pings: a warned tank moves this far away, tiles";
+    PingWarnFlee "ping_warn_flee" 13.4068, "pings: a warned tank moves this far away, tiles";
     PingCautionReach "ping_caution_reach" 20.0, "pings: a rally this near a caution is dropped, tiles";
     PingOutnumbered "ping_outnumbered" 1.5, "pings: hostile tanks over ours by this ratio is a call for help";
     HomePick "home_pick" 1.0, "resupply: which base a tank goes home to (choice: nearest | stocked): stocked by shells over the road, front.rs; a depot's store can run dry, so the nearest may be empty";
