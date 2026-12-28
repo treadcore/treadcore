@@ -148,3 +148,10 @@ w_up_stores 0 4
 # tie and the family holds 400 of 400, at 0.74 it holds 56. Under 0.75 no trial can pass, and the fleet
 # read each one through its stages and its held-out reads to find that out. The search may raise it.
 w_pos_defend 0.75 8
+
+# A floor a drill holds (28 December 2026). The family "a raid on the held ground" (LR 68, floor 95%) is
+# all or nothing on this one number: of 780 candidates read, every one of the 33 at 0.1875 held 0 of 400,
+# 23 of 24 at 0.375 held 29 of 400, and every one at 0.75 or more (19, up to 12) held 400 of 400. The
+# search kept proposing 0.1875 inside its best fits, and each such candidate took a census and its
+# held-out reads before the family refused it. A range, not a decree: the search moves from 0.75 up.
+w_defend_ground 0.75 12  # under 0.75 the Commander does not answer a raid on the held ground
