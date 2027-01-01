@@ -110,7 +110,7 @@ weights! {
     FocusBlend "focus_blend" 0.25, "target (LR 117): 0 the near tank in range, 1 the wounded one a teammate is on; 0.5 both as before (each side's terms doubled toward its end)";
     // Tactics: the engagement and assignment.
     OddsR "odds_r" 14.0, "odds: tanks this near the fight count, tiles";
-    PillboxWorth "pillbox_worth" 1.4, "odds: a hostile pillbox as a share of a tank";
+    PillboxWorth "pillbox_worth" 5.6, "odds: a hostile pillbox as a share of a tank";
     StrikeWorth "strike_worth" 0.506675, "odds: a hostile strike drone as a share of a tank";
     EngageOdds "engage_odds" 0.353899, "odds: below these, with help coming, mass";
     PressOdds "press_odds" 0.872597, "odds: above these, close in";
@@ -118,7 +118,7 @@ weights! {
     MassFor "mass_for" 12.0, "odds: seconds to hold off for them";
     AnswerCap "answer_cap" 1.07631, "pings: this many nearer teammates answer instead (rounded)";
     CrewReach "crew_reach" 46.1923, "pings: a crew on a job answers only this near, tiles";
-    Exposure "w_exposure" 0.605073, "stand: cost per gun covering a firing point";
+    Exposure "w_exposure" 1.51534, "stand: cost per gun covering a firing point";
     Flank "w_flank" 0.3, "stand: cost of leaving the flank's bearing";
     Kite "kite" 1.0, "kite: on (1) or off (0) (rounded)";
     KiteMargin "kite_margin" 0.86037, "kite: the waiting ring past the target's reach, tiles";
@@ -152,9 +152,9 @@ weights! {
     SiteForest "w_site_forest" 0.5, "island: a base site's worth of trees enough";
     SiteSmall "w_site_small" 1.0, "island: a base site's cost of a small island";
     SiteArea "site_area" 800.0, "island: an island this large or larger is not small, tiles";
-    SitePoor "site_poor" 0.509789, "island: island_site moves the base off the nearest depot only when that depot's site scores under this (`site_score`, -1 to 1); 2 (before LR 73) always, so on a map of continents a slightly better site an ocean away won";
+    SitePoor "site_poor" 0.838872, "island: island_site moves the base off the nearest depot only when that depot's site scores under this (`site_score`, -1 to 1); 2 (before LR 73) always, so on a map of continents a slightly better site an ocean away won";
     SiteReach "site_reach" 15.0, "island: island_site's better site lies within this many tiles of the nearest depot; 1000 (before LR 73) anywhere, and on atlantic and europe the bases went 70 to 275 tiles off";
-    SiteBeach "w_site_beach" 40.0, "island: tiles of a boat's run a beach's island is worth per point of its site score (`site_score`, -1 a small bare islet to 1 a large forested island), while the side holds no depot (a naval start); 0 (before LR 62) the beach by its run and danger alone; needs island_site";
+    SiteBeach "w_site_beach" 128.0, "island: tiles of a boat's run a beach's island is worth per point of its site score (`site_score`, -1 a small bare islet to 1 a large forested island), while the side holds no depot (a naval start); 0 (before LR 62) the beach by its run and danger alone; needs island_site";
     // Formation (LR 6.3).
     ColumnGap "column_gap" 2.0, "column: tiles between tanks in file on a bridge";
     ColumnPast "column_past" 2.0, "column: the wedge comes back this far past the bridge, tiles";
